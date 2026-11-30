@@ -30,7 +30,7 @@
 .wrap .command-dock .hand .card .cd{background:#15131e}
 .wrap .command-intel .wave-heading,.wrap .cabinet:before{background:linear-gradient(90deg,#34212a,#50362c,#211923);color:var(--goth-light)}
 /* Original atlas already used by main menu/campaign. Keep text and state of all battle controls native. */
-.original-buttons-ready .wrap .command-tools [data-front="home"]{background-image:url("assets/ui/gothic-buttons-original-v58.png");background-size:465.11628% 908.06452%;background-position:78.8535% 73.65269%;background-repeat:no-repeat;color:transparent;min-width:92px;aspect-ratio:215/62}
+.original-buttons-ready .wrap .command-tools [data-front="home"]{background-image:url("assets/ui/gothic-buttons-original-v58.webp");background-size:465.11628% 908.06452%;background-position:78.8535% 73.65269%;background-repeat:no-repeat;color:transparent;min-width:92px;aspect-ratio:215/62}
 .original-buttons-ready .wrap .command-tools [data-front="home"]:focus-visible{outline:2px solid #ffdf9c}
 .wrap button:focus-visible{outline:2px solid #ffdf9c;outline-offset:-2px}
 .wrap .cabinet .cell.held{border-color:#79cce6}

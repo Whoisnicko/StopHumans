@@ -160,15 +160,17 @@ function heroSelect(id){
  if(validSave(loadedSave)){document.getElementById('confirmHeroName').textContent=HERO_CLASSES[id].name;front('confirmView');return true;}
  launchNew(id);return true;
 }
+// HUD writes are skipped when unchanged; heroRender runs every 150 ms during combat.
+function heroSetText(id,text){const el=document.getElementById(id);if(el.textContent!==text)el.textContent=text;}
 function heroRender(){
  const panel=document.getElementById('heroHud');if(!panel)return;
  const active=!!S&&['prep','fight'].includes(S.phase)&&!heroUsesMagic(S);panel.hidden=!active;if(!active)return;
- document.getElementById('heroHudName').textContent=heroClass(S).name+(S.hero.build?.rank?' · '+TALENT_BRANCHES[S.hero.build.branch].name+' '+S.hero.build.rank:'');document.getElementById('heroPower').textContent='Wave '+S.hero.wave+' · '+talentHeroStats(S.hero).damage+' basic damage · '+talentHeroStats(S.hero).descentDamage+' Descent damage';
+ heroSetText('heroHudName',heroClass(S).name+(S.hero.build?.rank?' · '+TALENT_BRANCHES[S.hero.build.branch].name+' '+S.hero.build.rank:''));heroSetText('heroPower','Wave '+S.hero.wave+' · '+talentHeroStats(S.hero).damage+' basic damage · '+talentHeroStats(S.hero).descentDamage+' Descent damage');
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
- document.getElementById('heroHudStatus').textContent=h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?'Deployed · WASD / arrows · automatic attacks':h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q';
- document.getElementById('heroHpText').textContent=Math.ceil(h.hp)+' / '+d.maxHp+' HP';
- document.getElementById('heroHpFill').style.width=(100*h.hp/d.maxHp)+'%';
- button.disabled=!heroCanControl()||h.status!=='throne';const label=h.status==='fallen'?'Warrior Fallen':h.status==='active'?'Warrior Summoned':h.status==='descending'?'Summoning Warrior…':heroAimActive()?'Cancel Summon':'Summon Warrior';const action='<span>'+label+'</span>'+(h.status==='throne'?'<kbd>Q</kbd>':'');if(button.innerHTML!==action)button.innerHTML=action;martialRender(h);
+ heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?'Deployed · WASD / arrows · automatic attacks':h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
+ heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
+ {const fill=document.getElementById('heroHpFill'),w=(100*h.hp/d.maxHp)+'%';if(fill.style.width!==w)fill.style.width=w;}
+ {const off=!heroCanControl()||h.status!=='throne';if(button.disabled!==off)button.disabled=off;}const label=h.status==='fallen'?'Warrior Fallen':h.status==='active'?'Warrior Summoned':h.status==='descending'?'Summoning Warrior…':heroAimActive()?'Cancel Summon':'Summon Warrior';const action='<span>'+label+'</span>'+(h.status==='throne'?'<kbd>Q</kbd>':'');if(button.innerHTML!==action)button.innerHTML=action;martialRender(h);
 }
 
 /* Original procedural armor, cape and blade. All shapes render without remote assets. */

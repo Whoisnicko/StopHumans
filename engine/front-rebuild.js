@@ -1,20 +1,20 @@
 /* v7.61: presentation-only front layout, no gameplay writes. */
 (function(){
  const view=document.getElementById('campaignMapView'),stage=document.getElementById('cm61-stage'),world=document.getElementById('cm61-world');
- const art=new Image();art.onload=()=>document.documentElement.classList.add('g61-assets-ready');art.onerror=()=>document.documentElement.classList.remove('g61-assets-ready');art.src='assets/ui/gothic-controls-v61.webp?v=22a7p61';
- const homeAtlas=new Image();homeAtlas.onload=()=>document.documentElement.classList.add('g63-assets-ready');homeAtlas.onerror=()=>document.documentElement.classList.remove('g63-assets-ready');homeAtlas.src='assets/ui/gothic-controls-wide-v63.webp?v=22a7p63';
+ const art=new Image();art.onload=()=>document.documentElement.classList.add('g61-assets-ready');art.onerror=()=>document.documentElement.classList.remove('g61-assets-ready');art.src='assets/ui/gothic-controls-v61.webp';
+ const homeAtlas=new Image();homeAtlas.onload=()=>document.documentElement.classList.add('g63-assets-ready');homeAtlas.onerror=()=>document.documentElement.classList.remove('g63-assets-ready');homeAtlas.src='assets/ui/gothic-controls-wide-v63.webp';
  const loadV66=path=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=path;});
- Promise.all([loadV66('assets/ui/home-primary-v66.webp?v=22a7p66'),loadV66('assets/ui/home-secondary-v66.webp?v=22a7p66')]).then(()=>document.documentElement.classList.add('g66-home-ready')).catch(()=>document.documentElement.classList.remove('g66-home-ready'));
+ Promise.all([loadV66('assets/ui/home-primary-v66.webp'),loadV66('assets/ui/home-secondary-v66.webp')]).then(()=>document.documentElement.classList.add('g66-home-ready')).catch(()=>document.documentElement.classList.remove('g66-home-ready'));
  if(!view||!stage||!world)return;
  // New art is loaded only when campaign opens. Keep the complete v62 fallback until both images decode.
  let campaignArtRequested=false, toolbarRequested=false;
  const loadCampaignArt=()=>{
   if(view.hidden)return;
-  if(!toolbarRequested){toolbarRequested=true;const toolbar=new Image();toolbar.onload=()=>document.documentElement.classList.add("g65-nav-ready");toolbar.onerror=()=>document.documentElement.classList.remove("g65-nav-ready");toolbar.src="assets/ui/campaign-nav-v65.webp?v=22a7p65";loadV66("assets/ui/campaign-nav-v66.webp?v=22a7p66").then(()=>document.documentElement.classList.add("g66-nav-ready")).catch(()=>document.documentElement.classList.remove("g66-nav-ready"));loadV66("assets/ui/campaign-cards-v67.webp?v=22a7p67").then(()=>document.documentElement.classList.add("g67-cards-ready")).catch(()=>document.documentElement.classList.remove("g67-cards-ready"));}
+  if(!toolbarRequested){toolbarRequested=true;const toolbar=new Image();toolbar.onload=()=>document.documentElement.classList.add("g65-nav-ready");toolbar.onerror=()=>document.documentElement.classList.remove("g65-nav-ready");toolbar.src="assets/ui/campaign-nav-v65.webp";loadV66("assets/ui/campaign-nav-v66.webp").then(()=>document.documentElement.classList.add("g66-nav-ready")).catch(()=>document.documentElement.classList.remove("g66-nav-ready"));loadV66("assets/ui/campaign-cards-v67.webp").then(()=>document.documentElement.classList.add("g67-cards-ready")).catch(()=>document.documentElement.classList.remove("g67-cards-ready"));}
   if(campaignArtRequested)return;
   campaignArtRequested=true;
   const load=path=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=path;});
-  Promise.all([load('assets/ui/region-plaques-v64.webp?v=22a7p64'),load('assets/ui/map-mask-repair-v64.webp?v=22a7p64')]).then(()=>document.documentElement.classList.add('g64-campaign-art-ready')).catch(()=>document.documentElement.classList.remove('g64-campaign-art-ready'));
+  Promise.all([load('assets/ui/region-plaques-v64.webp'),load('assets/ui/map-mask-repair-v64.webp')]).then(()=>document.documentElement.classList.add('g64-campaign-art-ready')).catch(()=>document.documentElement.classList.remove('g64-campaign-art-ready'));
  };
  new MutationObserver(loadCampaignArt).observe(view,{attributes:true,attributeFilter:['hidden']});loadCampaignArt();
  const mq=matchMedia('(max-width:1000px)'),controls=Array.from(view.querySelectorAll('[data-cm-pane]'));

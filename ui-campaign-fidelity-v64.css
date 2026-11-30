@@ -32,7 +32,7 @@
 .g64-campaign-art-ready #front #campaignMapView.v64 .cm-node.selected{z-index:3;filter:drop-shadow(0 0 4px #ffd47a) drop-shadow(0 0 6px #b9753c);outline:none!important}
 .g64-campaign-art-ready #front #campaignMapView.v64 .cm-node:not(.selected):hover{z-index:2;filter:drop-shadow(0 0 3px #e4ae63) brightness(1.12)}
 .g64-campaign-art-ready #front #campaignMapView.v64 .cm-node:focus-visible{outline:2px dashed #ffe0a1!important;outline-offset:1px}
-.g64-campaign-art-ready.original-medals-ready #front #campaignMapView.v64 .cm-node:is([data-medal-tier="1"],[data-medal-tier="2"],[data-medal-tier="3"]) .cm-rank{background-image:url('assets/ui/mastery-medals-original-v58.png');background-size:var(--art-size);background-position:var(--art-pos);background-repeat:no-repeat;align-content:end;font-size:clamp(8px,1.35cqw,20px)}
+.g64-campaign-art-ready.original-medals-ready #front #campaignMapView.v64 .cm-node:is([data-medal-tier="1"],[data-medal-tier="2"],[data-medal-tier="3"]) .cm-rank{background-image:url('assets/ui/mastery-medals-original-v58.webp');background-size:var(--art-size);background-position:var(--art-pos);background-repeat:no-repeat;align-content:end;font-size:clamp(8px,1.35cqw,20px)}
 #front #campaignMapView.v64 .cm-progress{border:1px solid #bd9459;background:linear-gradient(#342637,#17101c);padding:clamp(5px,.7vh,13px);align-items:center;gap:clamp(4px,.55vh,10px);box-shadow:inset 0 0 0 2px #1b1320}
 #front #campaignMapView.v64 .cm-progress strong{font-size:clamp(13px,1.9vh,28px)}
 #front #campaignMapView.v64 .cm-progress-track{height:clamp(8px,1.35vh,22px);border-color:#b49158}

@@ -75,3 +75,6 @@
  .wrap.shared-reserve .reserve-outline span{position:absolute;bottom:12px;left:10px;right:10px;text-align:center;font:italic 11px Georgia,serif;color:#b8a789;letter-spacing:.025em}
  .wrap>.cabinet .coach{font-size:9.5px}.wrap>.cabinet .prep-undo-bar kbd{font-size:9px}.wrap>.cabinet .altar-details summary{font-size:10px}
 }
+
+/* Compact layouts: the fixed build stamp overlapped the autosave line and the home footer, which already shows the version. Match the desktop rule above. */
+@media(max-width:1099px),(max-height:649px){.version-stamp{display:none}}

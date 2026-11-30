@@ -1182,15 +1182,20 @@ function loop(now){
 
 /* ================= UI ================= */
 function setResult(a, b){ S.result = a; S.resultSub = b; }
+// Write HUD text only when it changes: identical rewrites every 150 ms forced style/layout recalcs during combat.
+let chipsMarkup='';
+function setTextIfChanged(el,text){if(el&&el.textContent!==text)el.textContent=text;}
 function renderChips(){
-  $('#hudHeroClass').textContent=heroClass(S).name;
-  $('#hudHeroClass').dataset.class=heroClass(S).id;
-  $('#chips').innerHTML = `
+  const hudClass=$('#hudHeroClass'),cls=heroClass(S);
+  setTextIfChanged(hudClass,cls.name);
+  if(hudClass.dataset.class!==cls.id)hudClass.dataset.class=cls.id;
+  const chips=$('#chips'),html = `
     <span class="chip wave-chip"><span class="hud-icon" aria-hidden="true">⚔</span> Wave <b>${Math.min(S.wave, campaignLimit())}/${campaignLimit()}</b></span>
     <span class="chip battle-meter altar-meter ${S.wallHp < S.wallMax * 0.35 ? 'bad' : ''}" ${battleMeterAttrs(S.wallHp,S.wallMax,'Altar health')}><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <b>${S.wallHp}/${S.wallMax}</b></span>
     <span class="chip soul"><img src="${URL_.alma}" alt="" class="hud-gem"> Souls <b>${sandboxActive()?'∞':S.gold}</b></span>
     <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>
     <span class="chip minor-chip battle-meter reserve-meter" ${battleMeterAttrs(S.bench.filter(Boolean).length,3,'Reserve capacity')}>Reserve <b>${S.bench.filter(Boolean).length}/3</b></span>`;
+  if(html!==chipsMarkup||!chips.firstElementChild){chips.innerHTML=html;chipsMarkup=html;}
   tacticalWave();
 }
 function renderBuyCard(){

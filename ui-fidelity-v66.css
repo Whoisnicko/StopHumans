@@ -53,7 +53,7 @@
 #front #campaignMapView.v66 .g61-heading :is(h1,p){position:relative;z-index:2}
 #front #campaignMapView.v66 .g61-heading::before,#front #campaignMapView.v66 .g61-heading::after{width:min(6%,65px);top:-3px;bottom:-3px}
 #front #campaignMapView.v66 #cm61-stage{isolation:isolate;background:#17121f}
-#front #campaignMapView.v66 #cm61-stage::before{content:'';position:absolute;inset:-16px;background:linear-gradient(#1a1429aa,#17102088),url('assets/campaign-map-v46.webp') center/cover no-repeat;filter:blur(13px) brightness(.57);opacity:.65;pointer-events:none;z-index:0}
+#front #campaignMapView.v66 #cm61-stage::before{content:'';position:absolute;inset:-16px;background:linear-gradient(#1a1429aa,#17102088),url('assets/campaign-map-v46.webp?v=22a7p46') center/cover no-repeat;filter:blur(13px) brightness(.57);opacity:.65;pointer-events:none;z-index:0}
 #front #campaignMapView.v66 #cm61-world{z-index:1}
 #front #campaignMapView.v66 .cm-detail-title small{font-size:clamp(10px,1.4dvh,20px)}
 #front #campaignMapView.v66 .cm-detail-tabs button{font-size:clamp(12px,1.85dvh,25px);line-height:1.1;min-height:clamp(29px,4.1dvh,62px)}
