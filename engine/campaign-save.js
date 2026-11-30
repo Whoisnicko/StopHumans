@@ -43,7 +43,7 @@ function emberSync(state=S,cleared=state?.wave-1,won=state?.phase==='win'){
 }
 function emberRunHTML(state=S){
  if(!emberEligible(state))return '';
- const earned=emberRunEarned(state),balance=emberBalance(),pending=emberExpected(state,state.wave-1,state.phase==='win').some(x=>!emberMergeReceipts(campaignProfileInit().emberReceipts,[x]).every(y=>campaignProfileInit().emberReceipts.includes(y)));
+ const profile=campaignProfileInit(),earned=emberRunEarned(state,profile),balance=emberBalance(profile),saved=emberMergeReceipts(profile.emberReceipts),pending=emberMergeReceipts(saved,emberExpected(state,state.wave-1,state.phase==='win')).length>saved.length;
  return '<p class="ember-run-note" style="color:#f0b36d"><strong>◆ '+earned+' Embers earned this map</strong> · '+balance+' saved'+(pending?' · reward save pending':'')+'</p>';
 }
 
