@@ -1,0 +1,28 @@
+/* V7.75E.2 — scoped store layout; native controls and existing artwork. */
+#sanctumView .ember-exchange-entry{border-color:#bd8047;color:#ffcf91;background:linear-gradient(#503221,#261e23)}
+#emberExchangeView{width:min(1100px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:linear-gradient(140deg,#29212a,#141b25);border:1px solid #ac8957;box-shadow:inset 0 0 0 3px #171a22,0 12px 40px #0008;box-sizing:border-box}
+#emberExchangeView .ex-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#emberExchangeView h2{margin:8px 0;color:#ffe1ad;font:700 clamp(24px,3vw,32px) Georgia,serif}
+#emberExchangeView .ex-wallet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin:10px 0;background:#1b1820;border:1px solid #966638;color:#e4d3bf}
+#emberExchangeBalance{display:inline-flex;align-items:center;gap:4px;color:#ffbd76;font:700 23px Georgia,serif;margin-left:8px}
+#emberExchangeView .ex-wallet small,#emberExchangeStatus{color:#d7c6af;font-size:12px;line-height:1.5}
+#emberExchangeStatus{min-height:1.5em}
+#emberExchangeView .ex-tier>h3{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #806347;padding:8px 0;color:#e4c59e;font:700 19px Georgia,serif}
+#emberExchangeView .ex-tier>h3 span{display:inline-flex;align-items:center;gap:3px;font:600 12px system-ui;color:#ffc386}
+#emberExchangeView .ex-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#emberExchangeView .ex-card{display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:10px;background:#151c25;border:1px solid #77614d;min-width:0}
+#emberExchangeView [data-tier="14"] .ex-card{border-color:#8582a0}
+#emberExchangeView [data-tier="20"] .ex-card{border-color:#c49053}
+#emberExchangeView .ex-art{display:grid;place-items:center;min-height:64px;overflow:hidden}
+#emberExchangeView .ex-art img{max-width:100%;object-fit:contain}
+#emberExchangeView .ex-info h3{margin:0;color:#f1dfc6;font:700 16px Georgia,serif}
+#emberExchangeView .ex-info p{margin:6px 0;color:#c0c9ce;font:12px/1.5 system-ui;overflow-wrap:anywhere}
+#emberExchangeView .ex-owned{font:11px system-ui;color:#e4b989}
+#emberExchangeView .ex-controls button{white-space:normal;min-height:40px;max-width:100%;font-size:12px}
+#emberExchangeView .ex-buy{width:100%}
+#emberExchangeView .ex-confirm{display:flex;flex-wrap:wrap;gap:6px}
+#emberExchangeView .ex-confirm button{flex:1;min-width:0}
+#emberExchangeView button:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:800px){#emberExchangeView .ex-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#emberExchangeView{padding:12px}#emberExchangeView .ex-cards{grid-template-columns:1fr}#emberExchangeView .ex-header>button{width:100%}}
+@media(min-width:1600px) and (min-height:850px){#emberExchangeView{max-height:calc((100dvh - 32px) / var(--ui-scale));width:min(1100px,calc((100vw - 40px) / var(--ui-scale)))}}
