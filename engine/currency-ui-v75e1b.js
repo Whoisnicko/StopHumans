@@ -8,3 +8,10 @@ function currencyHomeRender(){
  const balance=document.getElementById('homeEmberAmount'),art=document.getElementById('homeEmberIcon');
  if(!balance||!art)return;balance.textContent=String(emberBalance());if(!art.querySelector('.currency-icon'))art.innerHTML=currencyIcon('ember');
 }
+
+// Both locations read the same value. No duplicate state, no writes to game economy.
+function currencySoulsRender(gold,unlimited=false){
+ const value=unlimited?'∞':String(gold);
+ for(const el of document.querySelectorAll('[data-soul-balance]'))if(el.textContent!==value)el.textContent=value;
+ for(const el of document.querySelectorAll('[data-soul-art]'))if(!el.querySelector('.currency-icon'))el.innerHTML=currencyIcon('soul');
+}

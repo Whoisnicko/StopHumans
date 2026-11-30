@@ -1246,9 +1246,9 @@ function renderChips(){
   $('#chips').innerHTML = `
     <span class="chip wave-chip"><span class="hud-icon" aria-hidden="true">⚔</span> Wave <b>${Math.min(S.wave, campaignLimit())}/${campaignLimit()}</b></span>
     <span class="chip battle-meter altar-meter ${S.wallHp < S.wallMax * 0.35 ? 'bad' : ''}" ${battleMeterAttrs(S.wallHp,S.wallMax,'Altar health')}><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <b>${S.wallHp}/${S.wallMax}</b></span>
-    <span class="chip soul">${currencyIcon('soul')} Souls <b>${sandboxActive()?'∞':S.gold}</b></span>
     <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>${wolfCount()?`<span class="chip minor-chip" title="Map-bound wolves do not occupy army slots">Wolves <b>${wolfCount()}</b></span>`:''}
     <span class="chip minor-chip battle-meter reserve-meter" ${battleMeterAttrs(S.bench.filter(Boolean).length,3,'Reserve capacity')}>Reserve <b>${S.bench.filter(Boolean).length}/3</b></span>`;
+  currencySoulsRender(S.gold,sandboxActive());
   tacticalWave();
 }
 function renderBuyCard(){
