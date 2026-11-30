@@ -1402,8 +1402,9 @@ function restore(v){
  const indexMap=new Map(),activeDeck=[];
  s.deck.forEach((id,i)=>{if(Object.hasOwn(CARDS,id)){indexMap.set(i,activeDeck.length);activeDeck.push(id);}});
  s.hand=s.hand.filter(c=>Object.hasOwn(CARDS,c.id)&&indexMap.has(c.di)&&s.deck[c.di]===c.id).map(c=>({...c,di:indexMap.get(c.di)}));
- howlNormalize(s,indexMap,s.deck);
+ const oldDeck=s.deck;
  s.deck=activeDeck.length?activeDeck:START_DECK.slice();
+ howlNormalize(s,indexMap,oldDeck);
  s.endOffer=(s.endOffer||[]).filter(id=>Object.hasOwn(CARDS,id));
  if(['win','over'].includes(s.phase)&&s.endOffer.length===0)s.endOffer=Object.keys(CARDS).slice(0,3);
  s.freeHill=false;
