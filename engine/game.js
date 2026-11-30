@@ -1334,6 +1334,8 @@ document.addEventListener('click', e => {
   else if (a === 'fight') startFight();
   else if (a === 'shop') showShop();
   else if (a === 'artifactbuy') buyArtifact(b.dataset.id);
+  else if (a === 'soulcardbuy') soulMerchantBuy(b.dataset.id);
+  else if (a === 'soulcardremove') soulMerchantRemove(Number(b.dataset.i));
   else if (a === 'scrollbuy') requestScrollPurchase(b.dataset.id);
   else if (a === 'scrollconfirm') confirmScrollPurchase();
   else if (a === 'scrollcancel') cancelScrollPurchase();

@@ -1,6 +1,6 @@
 /* Preparation history — deterministic actions only; no RNG rewinds or combat rollback. */
 const PREP_UNDO_LIMIT=10;
-const PREP_UNDO_FIELDS=['units','bench','gold','maxUnits','slotBuys','spinsLeft','spinsPer','bought','artifacts','wallHp','wallMax','hand','confirmFight'];
+const PREP_UNDO_FIELDS=['units','bench','gold','maxUnits','slotBuys','spinsLeft','spinsPer','bought','artifacts','wallHp','wallMax','hand','deck','exhaustedHowl','confirmFight'];
 let prepUndoState=null,prepUndoWave=null,prepUndoStack=[];
 function prepUndoSync(){
  if(prepUndoState!==S||prepUndoWave!==S?.wave||S?.phase!=='prep'){prepUndoState=S;prepUndoWave=S?.wave;prepUndoStack=[];}
@@ -9,7 +9,7 @@ function prepUndoClear(){prepUndoSync();prepUndoStack=[];renderPrepUndo();}
 function prepUndoClone(value){return JSON.parse(JSON.stringify(value));}
 function prepUndoRecord(label,drag=null){
  prepUndoSync();if(!S||S.phase!=='prep'||spinning)return false;
- const data={};for(const key of PREP_UNDO_FIELDS)data[key]=prepUndoClone(S[key]);
+ const data={};for(const key of PREP_UNDO_FIELDS)data[key]=prepUndoClone(key==='exhaustedHowl'?(S[key]||[]):S[key]);
  data.held=[...S.held];
  // Dragged coordinates are already updated by pointermove; capture the actual original position.
  if(drag){const i=S.units.indexOf(drag.u),j=S.bench.indexOf(drag.u),copy=i>=0?data.units[i]:j>=0?data.bench[j]:null;if(!copy)return false;copy.x=drag.ox;copy.y=drag.oy;}
