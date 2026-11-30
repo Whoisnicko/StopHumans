@@ -27,7 +27,7 @@ function guardian72Geometry(name,level,s){
  return {k,x:-(b.l+b.w/2)*k,y:foot-b.b*k,top:foot-b.h*k,foot,width:b.w*k};
 }
 function guardian72Level(u){
- const raw=u.type==='K'?u.nl:u.temp?1:u.lvl;
+ const raw=u.type==='K'?u.nl:u.type==='L'?u.lvl:u.temp?1:u.lvl;
  return Number.isInteger(raw)&&raw>=1&&raw<=3?raw:1;
 }
 function guardian72Frames(name,o={}){

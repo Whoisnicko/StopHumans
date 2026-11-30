@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),g=read('engine/game.js'),art=read('engine/guardian-art-v72.js');
+const code=g.slice(g.indexOf('function werewolfPartner('),g.indexOf('/* Tu zona termina'))+art.slice(art.indexOf('function guardian72Level('),art.indexOf('function guardian72Frames('));
+const harness=`
+const S={units:[],shots:[],fx:[],sandbox:true};const SANDBOX_MAX_ENTITIES=48,WALL_X=40,WORLD_H=260,clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),worldW=()=>572,fieldY=(y,a,b)=>clamp(y,a,b),radius=u=>18+(u.lvl-1)*4,stats=(t,l)=>({hp:80*2**(l-1),cd:.8}),makeUnit=(t,l)=>({type:t,lvl:l,hp:80,maxHp:80,cd:.3}),floatText=()=>{},sfx=()=>{};
+const out={},p={x:100,y:150},cast=()=>summonWerewolf(p);
+let a=cast();out.one=a.lvl===1&&a.temp&&S.units.length===1;a.hp=40;let b=cast();out.two=b===a&&b.lvl===2&&b.hp===120&&b.maxHp===160&&S.units.length===1;
+let c=cast();S.shots=[{tgt:c},{tgt:b}];let d=cast();out.four=d===b&&d.lvl===3&&d.hp===280&&d.maxHp===320&&S.units.length===1;out.retarget=S.shots.every(s=>s.tgt===d);out.art=guardian72Level(d)===3;out.five=cast().lvl===1&&S.units.length===2;out.six=cast().lvl===2&&S.units.length===2;
+cast();cast();out.eight=S.units.length===2&&S.units.every(u=>u.lvl===3);let e=cast();e.hp=0;e.gone=true;out.dead=cast().lvl===1;S.units=S.units.filter(u=>!u.temp);out.cleanup=S.units.length===0;
+S.units=Array.from({length:48},()=>({type:'W',lvl:1,hp:100}));out.cap=cast()===null;S.units[0]={type:'L',lvl:1,temp:true,hp:80,maxHp:80,x:100,y:150,cd:.2};out.capMerge=cast().lvl===2&&S.units.length===48;out.otherUnchanged=S.units.slice(1).every(u=>u.type==='W'&&u.lvl===1);return out;`;
+const result=new Function(code+harness)();for(const [k,v] of Object.entries(result))assert.equal(v,true,k);assert.ok(g.includes('WEREWOLF_MULT=Object.freeze([1,2,4])'));assert.ok(g.includes('S.units = S.units.filter(u => !u.temp)'));console.log(result);
