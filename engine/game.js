@@ -1268,7 +1268,9 @@ function renderHand(){
   $('#hand').innerHTML = S.hand.map((c, i) => {
     const now = !c.used && !howlExhausted(S,c.di) && (c.id!=='aullido'||werewolfCanSummon()) && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);
     const later = !c.used && !now;
-    return cardHTML(c.id, `data-cardi="${i}" ${now ? '' : 'disabled'} title="${later ? (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
+    // Tooltip carries the full rules: small desktop cards clip long descriptions (HUD Quality I).
+    const rules = (CARDS[c.id].n + ': ' + String(CARDS[c.id].d()).replace(/<[^>]*>/g, '')).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return cardHTML(c.id, `data-cardi="${i}" ${now ? '' : 'disabled'} title="${rules}${later ? ' — ' + (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
   }).join('')
     + (S.phase === 'prep' || fight ? `<button class="card buy" data-act="buycard" ${canBuy ? '' : 'disabled'}><span class="plus">+</span><span class="bt">Draw a random card from your deck</span><span class="bc">${cardCost()} souls</span></button>` : '');
   const cards=[...$('#hand').querySelectorAll('[data-cardi]')],mid=(cards.length-1)/2;

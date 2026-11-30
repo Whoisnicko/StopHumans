@@ -1,0 +1,50 @@
+/* STOP HUMANS — HUD Quality I (v7.76 candidate).
+   Desktop battle layout only (>=1100x650, not .hud-small): legibility, hierarchy and card defects.
+   Paint/typography inside existing tracks. No battlefield, reserve, grid-track, card-fan or input geometry changes.
+   Compare with ?hud=classic (removes html.hudq). */
+@media(min-width:1100px) and (min-height:650px){
+ /* 1. Status chips: larger numbers, readable labels. */
+ html.hudq .wrap:not(.hud-small) .hud-top .chip{font-size:11.5px;min-height:28px;padding-inline:7px}
+ html.hudq .wrap:not(.hud-small) .hud-top .chip b{font-size:14px;letter-spacing:.01em}
+ html.hudq .wrap:not(.hud-small) .hud-top .hud-icon{font-size:13px}
+
+ /* 2. Battle controls in the footer: bigger targets, speed clearly labelled and accented. */
+ html.hudq .wrap:not(.hud-small) .command-tools{gap:6px;align-items:center}
+ html.hudq .wrap:not(.hud-small) .command-tools button{font-size:12.5px!important;min-height:28px;padding-inline:10px!important}
+ html.hudq .wrap:not(.hud-small) .command-tools #speedBtn{min-width:84px;font-weight:700!important;color:#ffe2b0;border-color:#dcb173!important;background:linear-gradient(#6a4a33,#2c1f25)!important;box-shadow:inset 0 0 0 1px #17121c,0 0 6px #dcb17355}
+ html.hudq .wrap:not(.hud-small) .command-tools #speedBtn::before{content:"Speed ";font-weight:600;color:#e9cfa6}
+ html.hudq .wrap:not(.hud-small)>.save-line{font-size:11px}
+
+ /* 3. Secondary text floor (was 9.5-10px). */
+ html.hudq .wrap:not(.hud-small) .command-intel .wave-heading small{font-size:11px}
+ html.hudq .wrap:not(.hud-small) .command-dock .hand-h{font-size:12.5px}
+
+ /* 4. Hand cards: the AIM/PREPARATION tag no longer covers the title, and long rules never push
+    the title/art out of the card (full text is in the tooltip). */
+ html.hudq .wrap:not(.hud-small) .command-dock .hand .card .tag{
+  position:static;grid-row:2;grid-column:1/-1;justify-self:end;align-self:end;z-index:3;
+  margin:0 2px 2px 0;padding:1px 4px;font:700 8.5px/1.2 system-ui,sans-serif;letter-spacing:.04em;
+  background:#151a23e6;border:1px solid #c69a59;color:#ffe3b4;pointer-events:none}
+ html.hudq .wrap:not(.hud-small) .command-dock .hand .card .cd{align-self:stretch;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 9px),transparent);mask-image:linear-gradient(#000 calc(100% - 9px),transparent)}
+}
+/* Small desktop cards (~110px): keep the title on its own row so it never runs under the tag or art. */
+@media(min-width:1100px) and (max-width:1599px) and (min-height:650px){
+ html.hudq .wrap:not(.hud-small) .command-dock .hand .card .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+}
+/* Warlord skill state ("Unavailable", "Ready") must not break mid-word. Below 1200px this would grow the top bar. */
+@media(min-width:1200px) and (min-height:650px){
+ html.hudq .wrap:not(.hud-small) .hero-skill .hero-skill-state{white-space:nowrap;overflow-wrap:normal;flex:none}
+}
+/* Taller screens have room in the side columns for larger secondary text. */
+@media(min-width:1100px) and (min-height:900px){
+ html.hudq .wrap:not(.hud-small) .cabinet .coach{font-size:11px;line-height:1.3}
+ html.hudq .wrap:not(.hud-small) .command-intel .wave-count small{font-size:11px}
+}
+/* Wide screens: the top bar has free space, so vital stats can grow into it. */
+@media(min-width:1600px) and (min-height:850px){
+ html.hudq .wrap:not(.hud-small) .hud-top .chip{font-size:13.5px;min-height:40px;padding-inline:12px}
+ html.hudq .wrap:not(.hud-small) .hud-top .chip b{font-size:17px}
+ html.hudq .wrap:not(.hud-small) .hud-top .hud-icon{font-size:16px}
+ html.hudq .wrap:not(.hud-small) .command-tools button{font-size:13px!important}
+}

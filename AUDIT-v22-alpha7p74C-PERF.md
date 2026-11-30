@@ -21,3 +21,12 @@
 ## Noted, not changed (needs approval: HUD frozen)
 - Card titles truncate at 1920x1080 ("Bone Rain · n…").
 - At 1024x768 the battlefield is height-fitted with wide empty side margins.
+
+## HUD Quality I (v7.76 candidate) — on top of V7.75E.2 preview
+Branch merged with `preview-guardians-v72` (V7.75E.2, tactical HUD V7.75E.1C) before this pass. Desktop battle layout only (>=1100x650); mobile/tablet unchanged. New isolated stylesheet `ui-hud-quality-v76.css` under `html.hudq`; `?hud=classic` disables it for side-by-side comparison.
+- Cards: AIM/PREPARATION tag moved to the bottom-right corner of the art (was a 7px tag over the title, truncating names like "Earth Han", "Bone Rai"); long rules (Howl) no longer push the title/art out of small cards — clipped with a fade; full rules now in the card tooltip; small-card titles stay on one line.
+- Status chips (Wave, Altar, Monsters, Reserve): larger numbers; on >=1600x850 they grow into the free top-bar space.
+- Footer controls: 12.5-13px, 28px targets; speed button labelled "Speed ×N" with accent.
+- Secondary text floor raised (hand header, wave heading, autosave; tip and "humans incoming" only on >=900px tall screens where they fit).
+- Warlord skill state no longer breaks mid-word ("Unavailabl/e") on >=1200px widths.
+Verified at 390x844, 844x390, 768x1024, 1024x768, 1100x650, 1200x700, 1280x800, 1366x768, 1440x900, 1600x900, 1920x1080, 2560x1440: canvas size, logical world width and top-bar height identical to `?hud=classic`; no page scroll; no page errors. Node suites 49/63, identical to the V7.75E.2 preview branch.
