@@ -21,7 +21,7 @@ function guardian72Geometry(name,level,s){
  if(!guardian72Playable(level,name))return null;
  const b=GUARDIAN72_BOUNDS[name]?.[level];if(!b)return null;
  const evolved=level>1;
- const maxWidth=(evolved?(name==='dragon'?1.65:level===3?1.48:1.32):(name==='dragon'?1.40:name==='zombi'?1.12:1.15))*s;
+ const maxWidth=(evolved?(name==='dragon'?1.65:level===3?1.48:1.32):(name==='lobo'?1.55:name==='dragon'?1.40:name==='zombi'?1.12:1.15))*s;
  const k=Math.min(s*(evolved ? .94:.88)/b.h,maxWidth/b.w);
  const foot=s*.5-2;
  return {k,x:-(b.l+b.w/2)*k,y:foot-b.b*k,top:foot-b.h*k,foot,width:b.w*k};
@@ -110,4 +110,17 @@ function installGuardian73(sheet){
    (GUARDIAN73_READY[name]||(GUARDIAN73_READY[name]={}))[level]=true;installed++;
   }catch(e){console.warn('Guardian 73 fallback',name,level,e);}
  }});return installed;
+}
+
+/* Provisional quadruped wolf atlas; preserve V73 Tier III and old art fallback. */
+function installWolf75B(sheet){
+ if(!sheet||sheet.width!==320||sheet.height!==128)return 0;let n=0;
+ for(let level=1;level<=2;level++){try{
+ const w=160,h=128,base=inkCanvas(w,h),g=base.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sheet,(level-1)*w,0,w,h,0,0,w,h);
+ const b=guardian72Bounds(g.getImageData(0,0,w,h).data,w,h);if(!b||b.w<16||b.h<16)continue;
+ const variants={base:[],white:[],gray:[]},cache=new Map();
+ for(let frame=0;frame<12;frame++){const [dx,dy]=guardian72Offsets('lobo',frame);for(const mode of Object.keys(variants)){const key=mode+':'+dx+','+dy;let c=cache.get(key);if(!c){c=inkCanvas(w,h);const p=c.getContext('2d');p.imageSmoothingEnabled=false;if(mode==='gray')p.filter='grayscale(1)';p.drawImage(base,dx,dy);p.filter='none';if(mode==='white'){p.globalCompositeOperation='source-atop';p.fillStyle='rgba(255,255,255,.85)';p.fillRect(0,0,w,h);p.globalCompositeOperation='source-over';}cache.set(key,c);}variants[mode].push(c);}}
+ (GUARDIAN72_FRAMES.lobo||(GUARDIAN72_FRAMES.lobo={}))[level]=variants;(GUARDIAN72_BOUNDS.lobo||(GUARDIAN72_BOUNDS.lobo={}))[level]=b;(GUARDIAN73_READY.lobo||(GUARDIAN73_READY.lobo={}))[level]=true;
+ if(level===1){const p=inkCanvas(96,96);p.getContext('2d').drawImage(base,0,10,96,77);URL_.lobo=p.toDataURL('image/png');}n++;
+ }catch(e){console.warn('Wolf atlas fallback',level,e);}}return n;
 }

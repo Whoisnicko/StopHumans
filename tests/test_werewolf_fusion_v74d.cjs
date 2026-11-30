@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),g=read('engine/game.js'),art=read('engine/guardian-art-v72.js');
 const code=g.slice(g.indexOf('function werewolfPartner('),g.indexOf('/* Tu zona termina'))+art.slice(art.indexOf('function guardian72Level('),art.indexOf('function guardian72Frames('));
 const harness=`
-const S={units:[],shots:[],fx:[],sandbox:true};const SANDBOX_MAX_ENTITIES=48,WALL_X=40,WORLD_H=260,clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),worldW=()=>572,fieldY=(y,a,b)=>clamp(y,a,b),radius=u=>18+(u.lvl-1)*4,stats=(t,l)=>({hp:80*2**(l-1),cd:.8}),makeUnit=(t,l)=>({type:t,lvl:l,hp:80,maxHp:80,cd:.3}),floatText=()=>{},sfx=()=>{};
+const S={units:[],shots:[],fx:[],sandbox:true,deck:[]};const academyActive=()=>true,werewolfName=l=>['Wolf','Dire Wolf','Werewolf'][l-1];const SANDBOX_MAX_ENTITIES=48,WALL_X=40,WORLD_H=260,clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),worldW=()=>572,fieldY=(y,a,b)=>clamp(y,a,b),radius=u=>18+(u.lvl-1)*4,stats=(t,l)=>({hp:80*2**(l-1),cd:.8}),makeUnit=(t,l)=>({type:t,lvl:l,hp:80,maxHp:80,cd:.3}),floatText=()=>{},sfx=()=>{};
 const out={},p={x:100,y:150},cast=()=>summonWerewolf(p);
 let a=cast();out.one=a.lvl===1&&a.temp&&S.units.length===1;a.hp=40;let b=cast();out.two=b===a&&b.lvl===2&&b.hp===120&&b.maxHp===160&&S.units.length===1;
 let c=cast();S.shots=[{tgt:c},{tgt:b}];let d=cast();out.four=d===b&&d.lvl===3&&d.hp===280&&d.maxHp===320&&S.units.length===1;out.retarget=S.shots.every(s=>s.tgt===d);out.art=guardian72Level(d)===3;out.five=cast().lvl===1&&S.units.length===2;out.six=cast().lvl===2&&S.units.length===2;

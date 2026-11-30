@@ -264,9 +264,11 @@ const USPR = { W:'zombi', A:'espectro', M:'dragon', N:'nigromante', B:'banshee',
 const UCOL = { W:'w', A:'a', M:'m', N:'leaf', B:'soul', L:'wolf', K:'cream' };
 const MERGEABLE = ['W','A','M','N','B'];
 const WEREWOLF_MULT=Object.freeze([1,2,4]);
+const WEREWOLF_NAMES=Object.freeze(['Wolf','Dire Wolf','Werewolf']);
+function werewolfName(rank){return WEREWOLF_NAMES[rank-1]||WEREWOLF_NAMES[0];}
 /* V7.75 preview: guardian HP/ATK only. URL override allows matched comparisons. */
 const GUARDIAN_BALANCE_LEVELS=Object.freeze([50,65,75,100]);
-const GUARDIAN_BALANCE_PERCENT=(()=>{const q=typeof location==='undefined'?null:new URLSearchParams(location.search).get('guardianPower');const n=Number(q);return GUARDIAN_BALANCE_LEVELS.includes(n)?n:50;})();
+const GUARDIAN_BALANCE_PERCENT=(()=>{const q=typeof location==='undefined'?null:new URLSearchParams(location.search).get('guardianPower');const n=Number(q);return GUARDIAN_BALANCE_LEVELS.includes(n)?n:65;})();
 function guardianBalancePercent(){return GUARDIAN_BALANCE_PERCENT;}
 function guardianBalanceStats(st){const f=guardianBalancePercent()/100;return {...st,hp:Math.max(1,Math.round(st.hp*f)),dmg:Math.round(st.dmg*f)};}
 function guardianBalanceRestore(state){
@@ -361,7 +363,7 @@ const CARDS = {
   manos:   { n:'Earth Hands',ic:'✋', t:'ctl', aim:75, d:()=>'Humans in the area are rooted for 3 s.', play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 75 + e.r) e.root = 3; }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:75, c:'leaf', t:.5, T:.5 }); } },
   huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
   festin:  { n:'Feast',            ic:'❦', t:'sup', d:()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.', play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); } },
-  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a temporary werewolf. Two living wolves of the same rank automatically fuse, up to ★★★.', play(p){ summonWerewolf(p); } },
+  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
   ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 15 HP.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 15);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
   niebla:  { n:'Mist',            ic:'≈', t:'ctl', d:()=>'Humans move 60% slower for 6 s.', play(){ S.buff.slow = 6; bigMsg('MIST'); } },
   temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
@@ -433,7 +435,7 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
     wave:1, wallHp:80, wallMax:80, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
-    deck:META.deck.slice(), artifacts:[], hand:[], aim:null, aimP:null, buff:{ haste:0, slow:0 }, ter:new Map(),
+    deck:META.deck.slice(), exhaustedHowl:[], artifacts:[], hand:[], aim:null, aimP:null, buff:{ haste:0, slow:0 }, ter:new Map(),
     bench:[null, null, null], sel:null, nextQueue:[], seenKinds:new Set(), maxUnits:8, slotBuys:0,
     mods:{ archSpd:1, warHp:1, mageDmg:1, splash:1, coin:1, coinBonus:0, mergeN:3, wallRegen:0 }, offer:[], endOffer:[], result:'', resultSub:'',
   };
@@ -483,14 +485,20 @@ const size = u => u.type === 'L' ? 36+(u.lvl-1)*8 : u.type === 'K' ? Math.round(
 const radius = u => heroIsTarget(u)?HERO_CLASSES.warlord.radius:Math.min(size(u), 34 + u.lvl * 6) / 2 - 2;
 function makeUnit(type, lvl){ const st = stats(type, lvl); return { type, lvl, pile:1, train:0, hp:st.hp, maxHp:st.hp, cd:Math.random() * st.cd, x:0, y:0, flash:0, lunge:0, lx:1, ly:0, ph:Math.random() * 6 }; }
 const refreshHp = u => { u.hp = u.maxHp = stats(u.type, u.lvl, u).hp; };
-/* Howl uses a separate two-copy merge rule. No permanent army slots or normal fusion rules. */
+/* Map-bound Howl units occupy regular field slots; Academy retains legacy temporary summons. */
 function werewolfPartner(u,state=S){
- return state.units.filter(o=>o!==u&&o.type==='L'&&o.temp&&!o.gone&&!o.down&&o.hp>0&&o.lvl===u.lvl&&o.lvl<3).sort((a,b)=>dist(a,u)-dist(b,u))[0]||null;
+ return state.units.filter(o=>o!==u&&o.type==='L'&&!!o.temp===!!u.temp&&!o.gone&&!o.down&&o.hp>0&&o.lvl===u.lvl&&o.lvl<3).sort((a,b)=>dist(a,u)-dist(b,u))[0]||null;
 }
-function werewolfCanSummon(state=S){return !state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES||state.units.some(o=>o.type==='L'&&o.temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);}
+function werewolfLegacy(){return typeof academyActive==='function'&&academyActive();}
+function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return (temp||state.units.filter(o=>!o.temp).reduce((n,o)=>n+(o.pile||1),0)<state.maxUnits)&&(!state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES);}
+function howlExhausted(state,di){return !state.sandbox&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
+function howlExhaust(state,c){if(state.sandbox||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
+function howlNormalize(state,indexMap,oldDeck){const old=Array.isArray(state.exhaustedHowl)?state.exhaustedHowl:[];state.exhaustedHowl=[...new Set(old.filter(di=>Number.isInteger(di)&&oldDeck[di]==='aullido'&&indexMap.has(di)).map(di=>indexMap.get(di)))];for(const c of state.hand){if(c.id==='aullido'&&c.used)howlExhaust(state,c);if(howlExhausted(state,c.di))c.used=true;}}
+function werewolfSpawnPosition(u,p,state){const r=radius(u),min=WALL_X+r+4,max=worldW()-r-4,ymin=r+8,ymax=WORLD_H-r-12;const x0=clamp(p.x,min,max),y0=fieldY(p.y,ymin,ymax);for(let ring=0;ring<=10;ring++){const n=ring?ring*8:1;for(let j=0;j<n;j++){const angle=j*2*Math.PI/n,x=clamp(x0+Math.cos(angle)*ring*12,min,max),y=fieldY(y0+Math.sin(angle)*ring*12,ymin,ymax);if(state.units.every(o=>o.gone||o.temp&&o.hp<=0||Math.hypot(o.x-x,o.y-y)>=radius(o)+r+2))return{x,y};}}return null;}
 function summonWerewolf(p,state=S){
  if(!werewolfCanSummon(state))return null;
- let u=makeUnit('L',1);u.temp=true;u.x=clamp(p.x,WALL_X+20,worldW()-20);u.y=fieldY(p.y,20,WORLD_H-20);u.hx=u.x;u.hy=u.y;
+ let u=makeUnit('L',1);u.temp=werewolfLegacy();u.x=clamp(p.x,WALL_X+20,worldW()-20);u.y=fieldY(p.y,20,WORLD_H-20);u.hx=u.x;u.hy=u.y;
+ if(!werewolfPartner(u,state)&&!u.temp){const pos=werewolfSpawnPosition(u,p,state);if(!pos)return null;Object.assign(u,pos);u.hx=u.x;u.hy=u.y;}
  let merged=false;
  while(u.lvl<3){
   const mate=werewolfPartner(u,state);if(!mate)break;
@@ -502,7 +510,7 @@ function summonWerewolf(p,state=S){
   mate.lvl++;mate.pile=1;mate.maxHp=stats('L',mate.lvl,mate,state).hp;mate.hp=Math.max(1,Math.round(mate.maxHp*ratio));mate.cd=Math.max(0,Math.min(mate.cd,stats('L',mate.lvl,mate,state).cd));mate.flash=.15;
   const rr=radius(mate);mate.x=clamp(mate.x,WALL_X+rr,worldW()-rr);mate.y=fieldY(mate.y,rr,WORLD_H-rr);mate.hx=clamp(mate.hx??mate.x,WALL_X+rr,worldW()-rr);mate.hy=fieldY(mate.hy??mate.y,rr,WORLD_H-rr);
   u=mate;merged=true;
-  state.fx.push({k:'ring',x:u.x,y:u.y,r:34+(u.lvl-1)*8,c:'wolf',t:.5,T:.5});floatText(u.x,u.y-30,'Werewolf '+ '★'.repeat(u.lvl),'gold',12);if(typeof animMark==='function')animMark(u,'summon');
+  state.fx.push({k:'ring',x:u.x,y:u.y,r:34+(u.lvl-1)*8,c:'wolf',t:.5,T:.5});floatText(u.x,u.y-30,werewolfName(u.lvl)+' '+ '★'.repeat(u.lvl),'gold',12);if(typeof animMark==='function')animMark(u,'summon');
  }
  if(!state.units.includes(u)){state.units.push(u);if(typeof animMark==='function')animMark(u,'summon');}
  if(merged)sfx('fusion');
@@ -627,8 +635,8 @@ function doMerge(target, src, chosenInfusion){
 /* ================= Cards en juego ================= */
 /* La mano se conserva entre oleadas: las cards usadas se descartan y solo se roba para completar la mano. */
 function drawHand(){
-  const keep = (S.hand || []).filter(h => !h.used && !h.free);
-  const avail = shuffle(S.deck.map((_, i) => i).filter(i => !keep.some(h => h.di === i)));
+  const keep = (S.hand || []).filter(h => !h.used && !h.free&&!howlExhausted(S,h.di));
+  const avail = shuffle(S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!keep.some(h => h.di === i)));
   const drawn = [];
   while (keep.length + drawn.length < S.handSize && avail.length) { const i = avail.pop(); drawn.push({ id:S.deck[i], di:i, used:false, fresh:true }); }
   keep.forEach(h => { h.fresh = false; });
@@ -637,7 +645,7 @@ function drawHand(){
   if (keep.length && drawn.length) setTimeout(() => tip('keep'), 900);
 }
 const cardCost = () => sandboxActive()?0:5 + S.cardBuys * 3;
-function buyable(){ return S.deck.map((_, i) => i).filter(i => !S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
+function buyable(){ return S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
 function buyCard(){
   if (!(S.phase === 'prep' || S.phase === 'fight')) return;
   const free = buyable(), cost = cardCost();
@@ -655,16 +663,18 @@ function useCard(i){
   const c = S.hand[i];
   if (!c || c.used || !usableNow(c.id)) return;
   const C = CARDS[c.id];
-  if(sandboxActive()&&((c.id==='cripta'&&S.maxUnits>=SANDBOX_MAX_UNITS)||(c.id==='aullido'&&!werewolfCanSummon())))return;
+  if(sandboxActive()&&c.id==='cripta'&&S.maxUnits>=SANDBOX_MAX_UNITS)return;
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','No free army slot or living Wolf to merge.');renderUI();return;}
   if (C.aim) { S.aim = S.aim === i ? null : i; if(S.aim!==null)sfx('cardAim');renderHand(); return; }
   if(S.phase==='prep'){if(spinning||S.drag||S.pendingMerge)return;prepUndoRecord('Play '+C.n);}
   C.play(); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
 }
 function castAim(p){
   const c = S.hand[S.aim];
-  if (!c) { S.aim = null; return; }
-  if(sandboxActive()&&c.id==='aullido'&&!werewolfCanSummon()){S.aim=null;renderHand();return;}
-  CARDS[c.id].play(p); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();
+  if (!c||c.used||!usableNow(c.id)) { S.aim = null; return; }
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','No free army slot or living Wolf to merge.');renderUI();return;}
+  const result=CARDS[c.id].play(p);if(c.id==='aullido'&&!result){S.aim=null;setResult('Howl unavailable','No clear position for a Wolf. Card retained.');renderUI();return;}
+  howlExhaust(S,c);c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
 }
 
 /* ================= Máquina ================= */
@@ -1051,6 +1061,8 @@ function endWave(){
   if(done===5&&biomeId(S)==='ashen'&&!biomeUnlockCathedral())bigMsg('Region unlock could not be saved');
   const learned=knowledgeWave(done),knowledgeNote=knowledgeAnnounce(learned),valor=talentWave(done),valorNote=valor?' · +'+valor+' permanent Valor Point'+(valor===1?'':'s')+'.':'';if(valor){bigMsg('VALOR · +'+valor+' POINT');sfx('fusion');}
   S.wave++;
+  // Map-bound wolves use the new wave's scaling immediately (including full revival).
+  S.units.filter(u=>u.type==='L'&&!u.temp).forEach(refreshHp);
   if(heroClass(S).id==='warlord')S.hero=heroNew('warlord',S.hero.build,S.wave);
   if (done >= campaignLimit()) { S.phase = 'win'; renderUI(); return endRun(true); }
   if(!routeEconomyActive())S.gold += 3; S.spinsLeft = S.spinsPer; S.bought = 0; S.phase = 'prep';
@@ -1090,6 +1102,7 @@ function dropPlan(u){
   const from = S.drag.from;
   if (u.y < WORLD_H && u.x < WALL_X + 4) return { kind:'sell', value:sellValue(u) };
   if (u.y >= WORLD_H - 6) {
+    if(u.type==='L')return {kind:'bad',msg:'Wolves stay in the active army; no reserve training.'};
     let slot = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const d = Math.abs(benchSlot(i).x - u.x); if (d < bd) { bd = d; slot = i; } }
     if (bd > 40) return { kind:'bad', msg:'Drop onto a reserve slot.' };
     const t = S.bench[slot];
@@ -1248,7 +1261,7 @@ function renderHand(){
   $('#relic').innerHTML = S.relic ? `<span class="medal" title="${S.relic.d}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
   const canBuy = buyable().length > 0 && S.gold >= cardCost();
   $('#hand').innerHTML = S.hand.map((c, i) => {
-    const now = !c.used && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);
+    const now = !c.used && !howlExhausted(S,c.di) && (c.id!=='aullido'||werewolfCanSummon()) && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);
     const later = !c.used && !now;
     return cardHTML(c.id, `data-cardi="${i}" ${now ? '' : 'disabled'} title="${later ? (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
   }).join('')
@@ -1296,7 +1309,7 @@ function showDeck(){
   const inRun = S && S.phase !== 'relic', deck = inRun ? S.deck : META.deck;
   const o = $('#ov2');
   o.innerHTML = `<div class="panel"><h2>${inRun ? 'Your current deck' : 'Your starting deck'} · ${deck.length} cards</h2><p>Draw ${S ? S.handSize : 3} random cards per wave. Spend souls to buy more.</p>
-    <div class="cards-row">${deck.map(id => cardHTML(id, 'disabled tabindex="-1"')).join('')}</div>
+    <div class="cards-row">${deck.map((id,di) => cardHTML(id, 'disabled tabindex="-1"',inRun&&howlExhausted(S,di)?'used':'',inRun&&howlExhausted(S,di)?' · spent this map':'')).join('')}</div>
     <button class="go" data-act="closedeck">Close</button></div>`;
   o.hidden = false; o.querySelector('[data-act="closedeck"]').focus();
 }
@@ -1389,6 +1402,7 @@ function restore(v){
  const indexMap=new Map(),activeDeck=[];
  s.deck.forEach((id,i)=>{if(Object.hasOwn(CARDS,id)){indexMap.set(i,activeDeck.length);activeDeck.push(id);}});
  s.hand=s.hand.filter(c=>Object.hasOwn(CARDS,c.id)&&indexMap.has(c.di)&&s.deck[c.di]===c.id).map(c=>({...c,di:indexMap.get(c.di)}));
+ howlNormalize(s,indexMap,s.deck);
  s.deck=activeDeck.length?activeDeck:START_DECK.slice();
  s.endOffer=(s.endOffer||[]).filter(id=>Object.hasOwn(CARDS,id));
  if(['win','over'].includes(s.phase)&&s.endOffer.length===0)s.endOffer=Object.keys(CARDS).slice(0,3);
