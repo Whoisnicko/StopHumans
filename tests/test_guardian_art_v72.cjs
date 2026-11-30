@@ -13,7 +13,7 @@ for(const name of GUARDIAN72_ART.names)for(let level=1;level<=3;level++){
  // Ghost idle uses a distinct vertical offset.
  if(name==='espectro'||name==='banshee')res[name+level]=base.length===12&&white.length===12&&gray.length===12&&base[0]!==white[0]&&base[0]!==gray[0]&&base[0]!==base[1];
 }
-res.skeleton=guardian72Level({type:'K',lvl:1,nl:3,temp:true})===3;res.wolf=guardian72Level({type:'L',lvl:3,temp:true})===1;res.mergeable=guardian72Level({type:'A',lvl:3})===3;res.invalid=guardian72Level({type:'W',lvl:99})===1;res.fallback=guardian72Frames('soldado')===null&&guardian72Frames('zombi',{level:9})===null;
+res.skeleton=guardian72Level({type:'K',lvl:1,nl:3,temp:true})===3;res.wolf=guardian72Level({type:'L',lvl:3,temp:true})===3;res.mergeable=guardian72Level({type:'A',lvl:3})===3;res.invalid=guardian72Level({type:'W',lvl:99})===1;res.fallback=guardian72Frames('soldado')===null&&guardian72Frames('zombi',{level:9})===null;
 res.offsets=guardian72Offsets('zombi',10).join(',')==='3,-1'&&guardian72Offsets('espectro',2).join(',')==='0,-3';
 const before=draws;for(let i=0;i<100;i++)guardian72Frames('dragon',{level:3});res.cached=draws===before;
 return res;`;

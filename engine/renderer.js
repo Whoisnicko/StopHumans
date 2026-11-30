@@ -132,7 +132,8 @@ function draw(){
         ctx.fillStyle = colors.muted; ctx.font = '600 10px Rubik, sans-serif'; ctx.fillText('fallen', u.x, u.y - s / 2 + 4);
         continue;
       }
-      ctx.fillStyle = colors.bg; ctx.globalAlpha = .45; ctx.beginPath(); ctx.ellipse(u.x, u.y + s / 2 - 2, art?Math.min(s*.53,art.width*.38):s/3, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      const shadow=guardian72Shadow(USPR[u.type],guardian72Level(u),s,art);
+      ctx.fillStyle = colors.bg; ctx.globalAlpha = .45; ctx.beginPath(); ctx.ellipse(u.x, u.y + shadow.y, shadow.rx, shadow.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       const bf = bansheeOn(u);
       if (bf > 0) {   // aura de la Banshee: halo violeta que late + notas que suben + etiqueta con el bonus
         const pulse = .5 + .5 * Math.sin(t * 4 + ph);
