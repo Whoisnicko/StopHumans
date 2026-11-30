@@ -264,6 +264,23 @@ const USPR = { W:'zombi', A:'espectro', M:'dragon', N:'nigromante', B:'banshee',
 const UCOL = { W:'w', A:'a', M:'m', N:'leaf', B:'soul', L:'wolf', K:'cream' };
 const MERGEABLE = ['W','A','M','N','B'];
 const WEREWOLF_MULT=Object.freeze([1,2,4]);
+/* V7.75 preview: guardian HP/ATK only. URL override allows matched comparisons. */
+const GUARDIAN_BALANCE_LEVELS=Object.freeze([50,65,75,100]);
+const GUARDIAN_BALANCE_PERCENT=(()=>{const q=typeof location==='undefined'?null:new URLSearchParams(location.search).get('guardianPower');const n=Number(q);return GUARDIAN_BALANCE_LEVELS.includes(n)?n:50;})();
+function guardianBalancePercent(){return GUARDIAN_BALANCE_PERCENT;}
+function guardianBalanceStats(st){const f=guardianBalancePercent()/100;return {...st,hp:Math.max(1,Math.round(st.hp*f)),dmg:Math.round(st.dmg*f)};}
+function guardianBalanceRestore(state){
+ const old=GUARDIAN_BALANCE_LEVELS.includes(state.guardianBalance)?state.guardianBalance:100,now=guardianBalancePercent();
+ if(old!==now){
+  for(const u of [...state.units,...state.bench.filter(Boolean)]){
+   const ratio=Number.isFinite(u.maxHp)&&u.maxHp>0?Math.max(0,Math.min(1,u.hp/u.maxHp)):0;
+   u.maxHp=stats(u.type,u.lvl,u,state).hp;u.hp=u.down||u.gone||u.hp<=0?0:Math.max(1,Math.round(u.maxHp*ratio));
+  }
+  // Fire, orb and reaper are exclusively guardian projectiles. Preserve other spells and human bolts.
+  for(const q of state.shots)if(['fire','orb','reaper'].includes(q.k)&&Number.isFinite(q.dmg))q.dmg*=now/old;
+ }
+ state.guardianBalance=now;
+}
 const LV_MULT = [1, 3.2, 10], LV_CD = [1, .85, .7], LV_RANGE = [1, 1.1, 1.2];
 const guardOf = u => BASE[u.type].guard * [1, 1.15, 1.3][u.lvl - 1];
 const bansheeBuff = lvl => [.3, .5, .8][lvl - 1];
@@ -412,7 +429,7 @@ let S, colors = {};
 
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
   S = {
-    sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build),
+    guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build),
     wave:1, wallHp:80, wallMax:80, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
@@ -460,7 +477,7 @@ function stats(type, lvl, u, state=S){
   if(artifactOwned("boneplate",state)) hp*=1.25;
   if(artifactOwned("hourglass",state) && !b.support) cd/=1.2;
   if(artifactOwned("lens",state) && b.ranged) range*=1.15;
-  return infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u);
+  return guardianBalanceStats(infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u));
 }
 const size = u => u.type === 'L' ? 36+(u.lvl-1)*8 : u.type === 'K' ? Math.round(32 * [1, 1.3, 1.6][(u.nl || 1) - 1]) : u.type === 'M' ? 40 + (u.lvl - 1) * 9 : 34 + (u.lvl - 1) * 9;
 const radius = u => heroIsTarget(u)?HERO_CLASSES.warlord.radius:Math.min(size(u), 34 + u.lvl * 6) / 2 - 2;
@@ -1378,6 +1395,7 @@ function restore(v){
  s.freeHill=false;
  if(typeof s.resultSub==='string')s.resultSub=s.resultSub.replace('Terrain changed. ','');
  s.held=new Set(s.held);s.wins=new Set(s.wins);s.seenKinds=new Set(s.seenKinds);s.ter=new Map();s.relic=RELICS[s.relicIndex]||null;
+ guardianBalanceRestore(s);
  ascensionNormalize(s);
  const refs=[...s.units,...s.bench.filter(Boolean),...s.enemies,...heroRefs(s)];s.shots=s.shots.map(q=>({...q,tgt:refs[q.targetIndex]||null,source:refs[q.sourceIndex]||null}));
  s.offer=s.offer.map(o=>{const legacyNames={"Ectoplasma":"Ectoplasm","Carne dura":"Tough Flesh","Fuego antiguo":"Ancient Fire","Cosecha de almas":"Soul Harvest","Luna llena":"Full Moon","Garras firmes":"Steady Claws","Altar reforzado":"Fortified Altar","Necromancia":"Necromancy","Rugido del dragón":"Dragon Roar","Manos de la tierra":"Earth Hands","Lluvia de huesos":"Bone Rain","Festín":"Feast","Aullido":"Howl","Ofrenda":"Offering","Niebla":"Mist","Temblor":"Earthquake","Murciélagos":"Bats","Cripta ampliada":"Expanded Crypt","Cosecha":"Harvest","Lago maldito":"Cursed Lake","Colina":"Hill","Pantano":"Swamp","Bendición":"Blessing","Carta para esta partida":"Card for this run","Carta":"Card"};o={...o,n:legacyNames[o.n]||o.n,kind:legacyNames[o.kind]||o.kind};let b=BLESS.find(b=>b.n===o.n);if(o.kind==='Blessing'&&b)return {...b,kind:o.kind};let id=Object.keys(CARDS).find(id=>CARDS[id].n===o.n);if(!id && ['Cursed Lake','Hill','Swamp'].includes(o.n))id='cripta';if(!id)throw Error('Invalid reward');return {n:CARDS[id].n,ic:CARDS[id].ic,d:CARDS[id].d(s.wave),kind:o.kind,a:()=>S.deck.push(id)};});
