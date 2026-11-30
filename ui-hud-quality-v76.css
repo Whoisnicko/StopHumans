@@ -48,3 +48,44 @@
  html.hudq .wrap:not(.hud-small) .hud-top .hud-icon{font-size:16px}
  html.hudq .wrap:not(.hud-small) .command-tools button{font-size:13px!important}
 }
+
+/* ---------- HUD Quality II: desktop battle layout reorganisation (with engine/hud-quality-v76.js) ---------- */
+@media(min-width:1100px) and (min-height:650px){
+ /* Command bar: help · tools · audio · menu, right-aligned groups with clear separation; Menu is a readable text button. */
+ html.hudq .wrap:not(.hud-small) .command-tools{flex-wrap:nowrap}
+ html.hudq .wrap:not(.hud-small) .command-tools #tutorialOpen{order:1}
+ html.hudq .wrap:not(.hud-small) .command-tools #tutorialExamples{order:2}
+ html.hudq .wrap:not(.hud-small) .command-tools #runePracticeBtn{order:3;margin-left:12px}
+ html.hudq .wrap:not(.hud-small) .command-tools #musBtn{order:4;margin-left:12px}
+ html.hudq .wrap:not(.hud-small) .command-tools #sfxBtn{order:5}
+ html.hudq .wrap:not(.hud-small) .command-tools [data-front="home"]{order:6;margin-left:12px;aspect-ratio:auto;min-width:0;
+  color:#ffe2b0!important;background:linear-gradient(#4b343d,#231e2a)!important;font-weight:700}
+ html.hudq .wrap:not(.hud-small) .command-tools button:not(:disabled):hover,
+ html.hudq .wrap .hudq-speed-dock #speedBtn:hover{filter:brightness(1.18);box-shadow:inset 0 0 0 1px #17121c,0 0 8px #dcb17366}
+ html.hudq .wrap:not(.hud-small) .command-tools button:focus-visible,
+ html.hudq .wrap .hudq-speed-dock #speedBtn:focus-visible{outline:2px solid #ffe2b0;outline-offset:1px}
+
+ /* Battle speed lives under the wave status: the place players look during combat. */
+ html.hudq .wrap .hudq-speed-dock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;flex:none;
+  padding:5px 6px 5px 9px;border:1px solid #9d7849;border-radius:3px;
+  background:linear-gradient(145deg,#2b2431,#171922);box-shadow:inset 0 0 0 1px #0f0f18}
+ html.hudq .wrap .hudq-speed-label{font:700 12px/1.1 Georgia,serif;color:#f1d8ae;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ html.hudq .wrap .hudq-speed-dock #speedBtn{position:static!important;inset:auto!important;margin:0;min-width:58px;min-height:30px;
+  padding:3px 10px!important;font:700 15px/1 Georgia,serif!important;color:#ffe2b0;
+  border:1px solid #dcb173!important;border-image:none!important;border-radius:3px;
+  background:linear-gradient(#6a4a33,#2c1f25)!important;box-shadow:inset 0 0 0 1px #17121c;cursor:pointer}
+
+ /* Guides moved from the Altar column: same framed look as Field inspection. */
+ html.hudq .wrap .command-intel .hudq-intel-guide{flex:none;border:1px solid #8e6b47;border-radius:3px;
+  background-image:linear-gradient(145deg,#2b2431,#171922);color:#eee1cd;margin:0}
+ html.hudq .wrap .command-intel .hudq-intel-guide>summary{font:700 12px/1.2 Georgia,serif;padding:5px 7px;cursor:pointer;color:#eee1cd}
+ html.hudq .wrap .command-intel .hudq-intel-guide[open]>summary{border-bottom:1px solid #5a4437;color:#ffe1ad}
+ html.hudq .wrap .command-intel .hudq-intel-guide>.pay,
+ html.hudq .wrap .command-intel .hudq-intel-guide>.roster{padding:6px;font-size:11px;max-height:38vh;overflow:auto}
+
+ /* Altar column: unaffordable actions stay legible (they show prices). */
+ html.hudq .wrap:not(.hud-small) .cabinet .btns .btn:disabled:not([data-act="fight"]){opacity:.85;color:#cbbda6}
+
+ /* Combat: the reserve only accepts guardians during preparation, so it steps back visually. */
+ html.hudq .wrap[data-phase="fight"].shared-reserve .reserve-outline{opacity:.55;transition:opacity .25s}
+}

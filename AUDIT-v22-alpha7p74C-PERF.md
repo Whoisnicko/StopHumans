@@ -30,3 +30,11 @@ Branch merged with `preview-guardians-v72` (V7.75E.2, tactical HUD V7.75E.1C) be
 - Secondary text floor raised (hand header, wave heading, autosave; tip and "humans incoming" only on >=900px tall screens where they fit).
 - Warlord skill state no longer breaks mid-word ("Unavailabl/e") on >=1200px widths.
 Verified at 390x844, 844x390, 768x1024, 1024x768, 1100x650, 1200x700, 1280x800, 1366x768, 1440x900, 1600x900, 1920x1080, 2560x1440: canvas size, logical world width and top-bar height identical to `?hud=classic`; no page scroll; no page errors. Node suites 49/63, identical to the V7.75E.2 preview branch.
+
+## HUD Quality II (v7.76 candidate) — desktop battle layout reorganisation
+Module `engine/hud-quality-v76.js` (loaded after game.js, only when `html.hudq`) plus a section in `ui-hud-quality-v76.css`. Desktop (>=1100x650, not `.hud-small`) only; nodes return to their original place on compact layouts or with `?hud=classic`.
+- Battle speed moved from the footer to a framed "Battle speed ×N" control under the wave status in the intel column (×1/×2/×4 cycle unchanged; delegated `data-act` kept).
+- "How to summon & merge" and "Your army" moved from the crowded Altar column to the intel column, styled like Field inspection.
+- Command bar grouped: Guide · Examples | Grimoire | Music · Sound | Menu; Menu is now a readable text button instead of a tiny art plate; hover/focus states.
+- Unaffordable Altar actions stay legible (they show prices); the reserve outline is de-emphasised during combat (`.wrap[data-phase=fight]`).
+Verified: 10 viewports with canvas size, world width, page scroll and errors identical to `?hud=classic`; nodes restore when resizing 1920 -> 390 -> 1024 -> 1366; mouse drag of a guardian into the reserve works in both modes at 1920 and 1366; speed button cycles from its new place; tutorial spotlight unaffected. Node suites 49/63, identical to the V7.75E.2 preview branch.
