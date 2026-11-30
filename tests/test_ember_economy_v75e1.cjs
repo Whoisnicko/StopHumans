@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const src=read('engine/campaign-save.js');
+const result=new Function(src+`
+const CARDS={a:{}},META={deck:['a']},Journey={normalizeRoute:()=>[]};let disk=null,blocked=false,writes=0,S=null;const localStorage={getItem:()=>disk,setItem:(k,v)=>{if(blocked)throw Error('blocked');disk=v;writes++;}};
+const biomeId=s=>s.biomeId||'valley';const out={};const make=(id,region='valley',diff='normal',limit=5,enabled=true)=>({runId:id,biomeId:region,wave:1,phase:'prep',wallHp:80,wallMax:80,campaign:CampaignSave.metadata(id,{id,maxWaves:limit,difficulty:diff,emberEconomy:enabled?1:0,challenge:{version:1,failed:false}})});
+const p=campaignProfileInit();out.fresh=emberBalance()===0;let a=make('runA');out.marker=a.campaign.emberEconomy===1&&CampaignSave.metadata('runA',a.campaign).emberEconomy===1;out.legacy=CampaignSave.metadata('old',{id:'old',maxWaves:5}).emberEconomy===0;
+out.firstWave=emberSync(a,1,false).delta===1;const w=writes;out.repeat=emberSync(a,1,false).delta===0&&writes===w;
+out.loss=emberSync(a,3,false).delta===2&&emberBalance()===3;a.wave=5;emberMarkFirst(a,5);out.firstFlag=a.emberFirstEligible===true;out.firstWin=emberSync(a,5,true).delta===15&&emberBalance()===18;
+out.total=emberRunEarned(a)===18;out.noRepeat=emberSync(a,5,true).delta===0;
+campaignProfileCommit({...campaignProfileInit(),regionalRewards:['valley']});let b=make('runB','valley','veteran');emberMarkFirst(b,5);out.noFirst=b.emberFirstEligible===false;out.veteran=emberSync(b,5,true).delta===16;let c=make('runC','valley','nightmare');c.campaign.challenge.failed=true;emberMarkFirst(c,5);out.nightmare=emberSync(c,5,true).delta===16;
+let d=make('classic','valley','normal',10);emberMarkFirst(d,5);out.classicBoss=emberSync(d,5,false).delta===10;out.classicEnd=emberSync(d,10,true).delta===5;
+let e=make('runE','forest');e.sandbox=true;out.sandbox=emberSync(e,5,true).delta===0;out.old=emberSync(make('old','valley','normal',5,false),5,true).delta===0;
+let fail=make('retry','forest');emberMarkFirst(fail,5);blocked=true;const bal=emberBalance();out.failed=!emberSync(fail,5,true).ok&&emberBalance()===bal;blocked=false;campaignProfileCommit({...campaignProfileInit(),regionalRewards:['valley','forest']});out.retry=emberSync(fail,5,true).delta===18;out.retryOnce=emberSync(fail,5,true).delta===0;
+const saved=JSON.parse(disk),before=emberBalance();campaignProfile=null;campaignProfileInit();out.reload=emberBalance()===before;out.import=campaignProfileCommit(saved)&&emberBalance()===before;
+const bad=campaignProfileNormalize({...saved,emberReceipts:[...saved.emberReceipts,'wave:runA:11','bogus:runA','first:fake:runA','difficulty:runB:nightmare','first:valley:another','wave:runA:1']});out.invalid=emberBalance(bad)===before;out.merge=emberBalance(campaignProfileMerge(saved,bad))===before;
+let first=make('same-region','forest');first.emberFirstEligible=true;out.regionUnique=emberSync(first,5,true).delta===13;
+return out;`)();for(const [k,v] of Object.entries(result))assert.equal(v,true,k);const g=read('engine/game.js');assert.ok(g.includes('emberMarkFirst(S,done);const emberResult=emberSync(S,done'));assert.ok(g.includes('const reward=emberSync(S);'));assert.ok(g.includes('emberSync(CampaignSave.decode(loadedSave).state)'));assert.ok(read('engine/sanctum.js').includes('emberBalance(p)'));console.log(result);
