@@ -49,9 +49,8 @@
  html.hudq .wrap:not(.hud-small) .command-tools button{font-size:13px!important}
 }
 
-/* ---------- HUD Quality II: desktop battle layout reorganisation (with engine/hud-quality-v76.js) ---------- */
+/* ---------- Command bar (all desktop modes) ---------- */
 @media(min-width:1100px) and (min-height:650px){
- /* Command bar: help · tools · audio · menu, right-aligned groups with clear separation; Menu is a readable text button. */
  html.hudq .wrap:not(.hud-small) .command-tools{flex-wrap:nowrap}
  html.hudq .wrap:not(.hud-small) .command-tools #tutorialOpen{order:1}
  html.hudq .wrap:not(.hud-small) .command-tools #tutorialExamples{order:2}
@@ -60,32 +59,172 @@
  html.hudq .wrap:not(.hud-small) .command-tools #sfxBtn{order:5}
  html.hudq .wrap:not(.hud-small) .command-tools [data-front="home"]{order:6;margin-left:12px;aspect-ratio:auto;min-width:0;
   color:#ffe2b0!important;background:linear-gradient(#4b343d,#231e2a)!important;font-weight:700}
- html.hudq .wrap:not(.hud-small) .command-tools button:not(:disabled):hover,
- html.hudq .wrap .hudq-speed-dock #speedBtn:hover{filter:brightness(1.18);box-shadow:inset 0 0 0 1px #17121c,0 0 8px #dcb17366}
- html.hudq .wrap:not(.hud-small) .command-tools button:focus-visible,
- html.hudq .wrap .hudq-speed-dock #speedBtn:focus-visible{outline:2px solid #ffe2b0;outline-offset:1px}
-
- /* Battle speed lives under the wave status: the place players look during combat. */
- html.hudq .wrap .hudq-speed-dock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;flex:none;
-  padding:5px 6px 5px 9px;border:1px solid #9d7849;border-radius:3px;
-  background:linear-gradient(145deg,#2b2431,#171922);box-shadow:inset 0 0 0 1px #0f0f18}
- html.hudq .wrap .hudq-speed-label{font:700 12px/1.1 Georgia,serif;color:#f1d8ae;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- html.hudq .wrap .hudq-speed-dock #speedBtn{position:static!important;inset:auto!important;margin:0;min-width:58px;min-height:30px;
-  padding:3px 10px!important;font:700 15px/1 Georgia,serif!important;color:#ffe2b0;
-  border:1px solid #dcb173!important;border-image:none!important;border-radius:3px;
-  background:linear-gradient(#6a4a33,#2c1f25)!important;box-shadow:inset 0 0 0 1px #17121c;cursor:pointer}
-
- /* Guides moved from the Altar column: same framed look as Field inspection. */
- html.hudq .wrap .command-intel .hudq-intel-guide{flex:none;border:1px solid #8e6b47;border-radius:3px;
-  background-image:linear-gradient(145deg,#2b2431,#171922);color:#eee1cd;margin:0}
- html.hudq .wrap .command-intel .hudq-intel-guide>summary{font:700 12px/1.2 Georgia,serif;padding:5px 7px;cursor:pointer;color:#eee1cd}
- html.hudq .wrap .command-intel .hudq-intel-guide[open]>summary{border-bottom:1px solid #5a4437;color:#ffe1ad}
- html.hudq .wrap .command-intel .hudq-intel-guide>.pay,
- html.hudq .wrap .command-intel .hudq-intel-guide>.roster{padding:6px;font-size:11px;max-height:38vh;overflow:auto}
-
- /* Altar column: unaffordable actions stay legible (they show prices). */
+ html.hudq .wrap:not(.hud-small) .command-tools button:not(:disabled):hover{filter:brightness(1.18);box-shadow:inset 0 0 0 1px #17121c,0 0 8px #dcb17366}
+ html.hudq .wrap:not(.hud-small) .command-tools button:focus-visible{outline:2px solid #ffe2b0;outline-offset:1px}
  html.hudq .wrap:not(.hud-small) .cabinet .btns .btn:disabled:not([data-act="fight"]){opacity:.85;color:#cbbda6}
-
- /* Combat: the reserve only accepts guardians during preparation, so it steps back visually. */
- html.hudq .wrap[data-phase="fight"].shared-reserve .reserve-outline{opacity:.55;transition:opacity .25s}
 }
+
+/* ---------- HUD III: desktop battle layout (engine/hud-quality-v76.js adds .hud3) ----------
+   top = battle state · left = Altar actions · bottom = the player (hero, hand, build). */
+.wrap.hud3{--hud3-left:clamp(228px,15.6vw,300px);--hud3-player:clamp(214px,27vh,390px);
+ grid-template-columns:var(--hud3-left) minmax(0,1fr)!important;
+ grid-template-rows:auto minmax(0,1fr) var(--hud3-player) 34px!important;
+ grid-template-areas:"top top" "machine field" "machine player" "footer footer"!important}
+.wrap.hud3>.command-intel,.wrap.hud3 .command-dock>.reserve-outline,.wrap.hud3 #speedBtn{display:none!important}
+
+/* Field: the engine fits the battlefield (without the reserve strip) to the stage; the strip is clipped. */
+.wrap.hud3>.lane{min-height:0;overflow:hidden}
+.wrap.hud3 #battleViewport{min-height:0;overflow:hidden;align-items:flex-start!important;justify-content:center!important}
+
+/* Top bar */
+.wrap.hud3>.hud-top{display:flex!important;align-items:center;gap:14px;padding:6px 12px!important;min-height:88px;grid-template-columns:none!important}
+.wrap.hud3>.hud-top>.hud-brand-group{flex:none;width:clamp(92px,7vw,136px)}
+.wrap.hud3>.hud-top>.chips{flex:none;display:flex!important;flex-wrap:nowrap!important;gap:6px;max-width:none}
+.wrap.hud3 .hud-top .chip.wave-chip,.wrap.hud3 .hud-top .chip.reserve-meter{display:none!important}
+.wrap.hud3 .hud-top .chip{min-height:50px!important;padding-inline:14px!important;font-size:13px!important}
+.wrap.hud3 .hud-top .chip b{font-size:20px!important}
+.wrap.hud3 .hud-top .chip.altar-meter{min-width:158px}
+.wrap.hud3 .hud-top .chip.altar-meter b{font-size:23px!important;color:#c9f0cf}
+.wrap.hud3 .hud3-reserve{flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;border-left:1px solid #5a4437;border-right:1px solid #5a4437}
+.wrap.hud3 .hud3-reserve-copy{display:flex;flex-direction:column;gap:3px;width:100px}
+.wrap.hud3 .hud3-reserve-copy b{font:700 13px Georgia,serif;color:#ffe1ad;letter-spacing:.07em;text-transform:uppercase}
+.wrap.hud3 .hud3-reserve-copy span{font:600 11px/1.3 system-ui,sans-serif;color:#d9ccb8}
+.wrap.hud3 .hud3-reserve-view{display:block;height:clamp(58px,7.2vh,84px);aspect-ratio:192/73;border:1px solid #725031;border-radius:4px;background:#141b25;cursor:grab;touch-action:none}
+.wrap.hud3[data-phase="fight"] .hud3-reserve{opacity:.72}
+
+/* Incoming wave (top right) */
+.wrap.hud3>.hud-top>#waveDetails{margin-left:auto;flex:0 1 660px;min-width:330px;position:relative;align-self:stretch;display:flex;margin-block:0;padding:0;border:0;background:none;box-shadow:none}
+.wrap.hud3 #waveDetails>summary{list-style:none;flex:1;display:flex;align-items:center;min-width:0;cursor:pointer;padding:6px 12px;border:1px solid #c58a54;border-radius:4px;background:linear-gradient(110deg,#3a2128,#22161d 45%,#15131b)}
+.wrap.hud3 #waveDetails>summary::-webkit-details-marker{display:none}
+.wrap.hud3 #waveDetails .wave-expand{display:none}
+.wrap.hud3 #banner{display:flex!important;align-items:center;gap:16px;width:100%;min-width:0;flex-wrap:nowrap;background:none;border:0;padding:0}
+.wrap.hud3 #banner .wave-heading{display:flex;align-items:center;gap:8px;flex:none;background:none!important;border:0!important;padding:0!important;margin:0}
+.wrap.hud3 #banner .wave-emblem{font-size:20px;color:#edce99}
+.wrap.hud3 #banner .wave-heading small{display:block;font:600 11px system-ui,sans-serif;letter-spacing:.1em;color:#e8b89a}
+.wrap.hud3 #banner .wave-heading strong{display:block;font:700 25px Georgia,serif;color:#ffe1ab;white-space:nowrap}
+.wrap.hud3 #banner .wave-heading strong i{font-size:16px;color:#c7a98b;font-style:normal}
+.wrap.hud3 #banner .wave-count{display:flex;flex-direction:column;align-items:center;flex:none}
+.wrap.hud3 #banner .wave-count b{font:700 27px/1 Georgia,serif;color:#ffe1ab}
+.wrap.hud3 #banner .wave-count small{font:600 10px system-ui,sans-serif;color:#d9ccb8;letter-spacing:.05em;white-space:nowrap}
+.wrap.hud3 #banner .wave-types{display:flex;gap:6px;flex-wrap:wrap;min-width:0;flex:1}
+.wrap.hud3 #banner .wave-type{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid #6f5642;border-radius:3px;background:#17141b;color:#f1e3cc}
+.wrap.hud3 #banner .wave-type img{width:30px;height:30px;image-rendering:pixelated}
+.wrap.hud3 #banner .wave-type b{font:700 13px system-ui,sans-serif}
+.wrap.hud3 #banner .wave-progress{flex:0 0 110px;height:6px;border-radius:3px;background:#211c29;outline:1px solid #6f5642;overflow:hidden;display:block}
+.wrap.hud3 #banner .wave-progress i{display:block;height:100%;background:#e09a5c}
+.wrap.hud3 #banner .wave-detail-label{flex:none;font:700 11px system-ui,sans-serif;color:#f4d9b1;border:1px solid #ba935e;border-radius:3px;padding:3px 8px;white-space:nowrap}
+.wrap.hud3 #waveDetails[open] #waveBox{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:min(540px,60vw);max-height:60vh;overflow:auto;padding:10px;border:1px solid #c58a54;border-radius:4px;background:#15131bf7;box-shadow:0 10px 24px #000b}
+
+/* Player zone: hero · hand · build */
+.wrap.hud3 .command-dock>.table{grid-area:player!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;transform:none!important;
+ display:grid!important;grid-template-columns:minmax(330px,25%) minmax(0,1fr) minmax(250px,18%);gap:0;padding:0!important;overflow:hidden}
+.wrap.hud3 .table>.hud-class-status{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;justify-content:center;gap:6px;padding:10px 12px;border-right:1px solid #5a4437;min-width:0;min-height:0;overflow:hidden}
+.wrap.hud3 .table>.hud-class-status:has(#heroHud:not([hidden]))>.hud-hero-class{display:none}
+.wrap.hud3 .table>.hand-col{grid-column:2;grid-row:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding:8px 12px!important}
+.wrap.hud3 .table>.hand-col>.hand{flex:1;min-height:0}
+.wrap.hud3 .table>.hud3-build{grid-column:3;grid-row:1}
+
+/* Warlord */
+.wrap.hud3 #heroHud:not([hidden]){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"sym info" "life rage" "deploy deploy" "skills skills" "extra extra";gap:6px 10px;width:100%;max-width:none!important;min-width:0;margin:0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.wrap.hud3 #heroHud>.hero-run-symbol{grid-area:sym;align-self:center;font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid #cba26d;border-radius:5px;background:radial-gradient(#4d2f2a,#1b1418);color:#e9c38c}
+.wrap.hud3 #heroHud>div:not([class]){grid-area:info;min-width:0;display:flex;flex-direction:column}
+.wrap.hud3 #heroHud #heroHudName{font:700 19px Georgia,serif;color:#ffe1ad}
+.wrap.hud3 #heroHud #heroPower,.wrap.hud3 #heroHud #heroHudStatus{font:600 11.5px/1.3 system-ui,sans-serif;color:#d9ccb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.hud3 #heroHud>.hero-life{grid-area:life}
+.wrap.hud3 #heroHud>.hero-rage{grid-area:rage}
+.wrap.hud3 #heroHud>.hero-life,.wrap.hud3 #heroHud>.hero-rage{display:flex;flex-direction:column;gap:3px;min-width:0;font:700 12px system-ui,sans-serif}
+.wrap.hud3 #heroHud .hero-hp-track,.wrap.hud3 #heroHud .hero-rage-track{height:9px!important;width:100%!important}
+.wrap.hud3 #heroHud>#heroDeploy{grid-area:deploy;min-height:34px;font-size:15px}
+.wrap.hud3 #heroHud>.hero-skills{grid-area:skills;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.wrap.hud3 #heroHud .hero-skill{min-height:36px;padding:3px 6px!important;font-size:12px}
+.wrap.hud3 #heroHud .hero-skill b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.wrap.hud3 #heroHud .hero-skill .hero-skill-state{white-space:nowrap;overflow-wrap:normal;flex:none;font-size:10px}
+.wrap.hud3 #heroHud>#heroRetaliation,.wrap.hud3 #heroHud>#heroLab{grid-area:extra}
+
+/* Sorcerer */
+.wrap.hud3 #magicHud:not([hidden]){display:flex!important;flex-direction:column;gap:8px;width:100%;max-width:none!important;min-width:0;margin:0;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.wrap.hud3 #magicHud .magic-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.wrap.hud3 #magicHud .magic-mana{grid-column:1/-1;min-width:0}
+.wrap.hud3 #magicHud .magic-message{grid-column:1/-1;font-size:12px;white-space:normal}
+.wrap.hud3 #magicHud .magic-spells{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+
+/* Build: relic, artifacts and army */
+.wrap.hud3 .hud3-build{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-left:1px solid #5a4437;min-width:0;min-height:0;overflow:auto}
+.wrap.hud3 .hud3-build-title{margin:0;font:700 13px Georgia,serif;color:#ffe1ad;letter-spacing:.07em;text-transform:uppercase}
+.wrap.hud3 .hud3-build>.owned-upgrades{display:flex!important;flex-direction:column;gap:8px;margin:0;padding:0;border:0;background:none}
+.wrap.hud3 .hud3-build #relic,.wrap.hud3 .hud3-build #artifactShelf{margin:0;padding:7px 8px;border:1px solid #8e6b47;border-radius:3px;background:linear-gradient(145deg,#2b2431,#171922);color:#eee1cd}
+.wrap.hud3 .hud3-build #relic:empty{display:none}
+.wrap.hud3 .hud3-build #relic{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}
+.wrap.hud3 .hud3-build #relic .medal{grid-row:1/3}
+.wrap.hud3 .hud3-build #relic .rn{font:700 14px Georgia,serif;color:#e4ba78}
+.wrap.hud3 .hud3-build #relic .rd{font:12px/1.35 system-ui,sans-serif;color:#ddd0bd}
+.wrap.hud3 .hud3-build>details{border:1px solid #8e6b47;border-radius:3px;background:#1d1a24;margin:0}
+.wrap.hud3 .hud3-build>details>summary{padding:6px 8px;font:700 12px Georgia,serif;cursor:pointer;color:#eee1cd}
+.wrap.hud3 .hud3-build>details[open]>summary{border-bottom:1px solid #5a4437;color:#ffe1ad}
+.wrap.hud3 .hud3-build>details>.roster{padding:6px;font-size:12px}
+
+/* Altar: bigger machine, normalised symbols, compact guide, speed under DEFEND! */
+.wrap.hud3 .cabinet .summon-machine:has(#summonLever[data-lever-art="ready"]){grid-template-columns:minmax(0,1fr) 54px}
+.wrap.hud3 .cabinet .cell{overflow:hidden}
+.wrap.hud3 .cabinet .cell img{image-rendering:pixelated}
+.wrap.hud3 .cabinet .cell[aria-label^="Zombie"] img{scale:1.45}
+.wrap.hud3 .cabinet .cell[aria-label^="Wraith"] img{scale:1.38}
+.wrap.hud3 .cabinet .cell[aria-label^="Necromancer"] img{scale:1.55}
+.wrap.hud3 .cabinet .cell[aria-label^="Banshee"] img{scale:1.22}
+.wrap.hud3 .cabinet #btns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.wrap.hud3 .cabinet #btns>.spin-counter,.wrap.hud3 .cabinet #btns>[data-act="fight"]{grid-column:1/-1}
+.wrap.hud3 .cabinet #btns>[data-act="buy"],.wrap.hud3 .cabinet #btns>[data-act="slot"]{min-height:40px;font-size:12px!important;line-height:1.2;white-space:normal}
+.wrap.hud3 .cabinet .altar-details{flex:none}
+.wrap.hud3 .hud3-speed{display:grid;grid-template-columns:40px repeat(4,minmax(0,1fr));gap:4px;height:40px;flex:none;border-radius:4px}
+.wrap.hud3 .hud3-speed-icon{display:flex;align-items:center;justify-content:center;border:1px solid #5a4437;border-radius:3px;background:#17151f;color:#e9cfa6}
+.wrap.hud3 .hud3-speed .btn{min-height:0!important;margin:0;padding:0!important;font:700 15px Georgia,serif!important;color:#f4d9b1;border:1px solid #ba935e;border-radius:3px;background:linear-gradient(#4b343d,#231e2a);cursor:pointer}
+.wrap.hud3 .hud3-speed .btn[aria-pressed="true"]{color:#1d1410;background:linear-gradient(#f1c98a,#b9844a)!important;border-color:#ffe2b0}
+.wrap.hud3 .hud3-speed .btn:focus-visible{outline:2px solid #ffe2b0;outline-offset:1px}
+.wrap.hud3[data-phase="fight"] .hud3-speed{box-shadow:0 0 0 1px #dcb173,0 0 12px #dcb17355}
+.wrap.hud3[data-phase="fight"] .hud3-speed-icon{color:#ffe2b0}
+
+/* HUD III refinements */
+.wrap.hud3>.hud-top{flex-wrap:nowrap!important}
+.wrap.hud3>.hud-top>#waveDetails{min-width:0}
+.wrap.hud3 .hud3-reserve-copy{width:136px}
+.wrap.hud3 .cabinet #btns>[data-act="buy"]{grid-column:1!important;grid-row:2!important}
+.wrap.hud3 .cabinet #btns>[data-act="slot"]{grid-column:2!important;grid-row:2!important}
+.wrap.hud3 .cabinet #btns>.spin-counter{grid-row:1!important}
+.wrap.hud3 .cabinet #btns>[data-act="fight"]{grid-row:3!important}
+/* Tall screens: skills in one column so names and states read in full. */
+@media(min-height:900px){
+ .wrap.hud3 #heroHud>.hero-skills{grid-template-columns:minmax(0,1fr)}
+ .wrap.hud3 #heroHud .hero-skill{min-height:30px}
+}
+/* Medium widths: compact top bar. */
+@media(max-width:1599px){
+ .wrap.hud3>.hud-top{gap:10px;padding-inline:8px!important}
+ .wrap.hud3 .hud3-reserve{padding:0 10px;gap:8px}
+ .wrap.hud3 .hud3-reserve-copy{width:auto}
+ .wrap.hud3 .hud3-reserve-copy span{display:none}
+ .wrap.hud3 .hud-top .chip{padding-inline:10px!important}
+ .wrap.hud3 .hud-top .chip.altar-meter{min-width:140px}
+ .wrap.hud3 #banner{gap:10px}
+ .wrap.hud3 #banner .wave-heading strong{font-size:21px}
+ .wrap.hud3 #banner .wave-emblem,.wrap.hud3 #banner .wave-detail-label{display:none}
+ .wrap.hud3 #banner .wave-progress{flex-basis:70px}
+}
+/* Short screens: compact hero so the whole panel fits. */
+@media(max-height:899px){
+ .wrap.hud3 .table>.hud-class-status{padding:6px 10px;gap:4px}
+ .wrap.hud3 #heroHud:not([hidden]){gap:4px 8px}
+ .wrap.hud3 #heroHud>.hero-run-symbol{display:none}
+ .wrap.hud3 #heroHud>div:not([class]){grid-column:1/-1}
+ .wrap.hud3 #heroHud #heroHudName{font-size:16px}
+ .wrap.hud3 #heroHud #heroPower{display:none}
+ .wrap.hud3 #heroHud>#heroDeploy{min-height:28px;font-size:13px}
+ .wrap.hud3 #heroHud .hero-skill{min-height:28px;padding:2px 5px!important}
+ .wrap.hud3 #heroHud .hero-skill small{display:none}
+}
+.wrap.hud3>.lane{grid-template-rows:auto minmax(0,1fr)!important;padding:0!important}
+.wrap.hud3 .table>.hud-class-status>.hud-hero-class{align-self:flex-start;width:auto!important;max-width:100%;margin:0;padding:0!important;font:700 19px Georgia,serif!important;color:#ffe1ad!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
+/* Large screens: follow the game's own UI scale (1 at 1920x1080). */
+.wrap.hud3{--hud3-left:clamp(228px,15.6vw,calc(300px * var(--ui-scale,1)))}
+.wrap.hud3>.hud-top>*,.wrap.hud3 .table>.hud-class-status,.wrap.hud3 .hud3-build,.wrap.hud3 .table>.hand-col>.hand-h,.wrap.hud3 .hud3-speed{zoom:var(--ui-scale,1)}
+/* Tall content (Sandbox magic lab) scrolls instead of clipping the top of the hero panel. */
+.wrap.hud3 .table>.hud-class-status{justify-content:safe center;overflow-y:auto}
