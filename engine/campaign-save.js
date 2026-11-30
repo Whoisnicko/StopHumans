@@ -113,13 +113,13 @@ function campaignClaimEndCard(index){
  if(campaignEndClaimed())return false;
  const p=campaignProfileInit();return campaignProfileCommit({...p,claims:[...p.claims,{runId:sessionRunId,cardId:S.endOffer[index]}]});
 }
-function campaignProfileBackup(){return {version:1,deck:campaignProfileInit(),spellKnowledge:spellKnowledge,warlordTalents:talentInit()};}
+function campaignProfileBackup(){return {version:1,deck:campaignProfileInit(),startingDeck:{version:1,cards:deckSelection()},spellKnowledge:spellKnowledge,warlordTalents:talentInit()};}
 function campaignImportProfile(p){
  if(!p||p.version!==1)throw Error('Unsupported profile backup');
  const deck=campaignProfileNormalize(p.deck);const spells=knowledgeNormalize(p.spellKnowledge),talents=talentNormalize(p.warlordTalents);
  if(!campaignProfileCommit(campaignProfileMerge(campaignProfileInit(),deck)))throw Error('Could not save imported deck');
  spellKnowledge=masteryMergeProfiles(spellKnowledge,spells);knowledgeDirty=true;talentProfile=talentMerge(talentInit(),talents);talentDirty=true;
- const kOK=knowledgeFlush(),tOK=talentFlush();if(!kOK||!tOK)throw Error('Profile import incomplete; retry');
+ const kOK=knowledgeFlush(),tOK=talentFlush(),dOK=deckBuilderImport(p.startingDeck);if(!kOK||!tOK||!dOK)throw Error('Profile import incomplete; retry');
 }
 function campaignWrite(v){
  // Preserve the raw legacy save once, before the first schema upgrade.
