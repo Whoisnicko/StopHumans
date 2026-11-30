@@ -125,7 +125,7 @@ function draw(){
     if (it.u) {
       const u = it.u, inBench = u.y >= WORLD_H - 6 && !S.units.includes(u), s = inBench ? Math.min(size(u), 44) : size(u) * 1.28, dragging = S.drag && S.drag.u === u, ph = u.ph;
       const pose = feelPose(u,visualPose(u, now)), motion=animMotion(u,pose,feelClock,inBench);
-      const art=guardian72Geometry(USPR[u.type],guardian72Level(u),s),uiTop=art?art.top:-s/2;
+      const art=guardian72Geometry(USPR[u.type],guardian72Level(u),s),uiTop=art?art.top:guardian72FallbackRect(USPR[u.type],guardian72Level(u),s).y;
       const {ox,oy,rot,sx,sy}=motion,frame=pose.frame;
       if (u.down) {   // caído en el piso: acostado, gris, sin barra de vida
         ctx.globalAlpha = .7; sprite(USPR[u.type], u.x, u.y + s * .22, s, { rot:Math.PI / 2, gray:true, guardianLevel:guardian72Level(u) }); ctx.globalAlpha = 1;
@@ -211,10 +211,17 @@ function bar(x, y, w, h, p, c){ ctx.fillStyle = colors.bg; ctx.fillRect(x, y, w,
 
 
 function sprite(name,x,y,h,o={}){
- const frames=guardian72Frames(name,o)||(o.flash?SPRW[name]:o.gray?SPRGRAY[name]:(SPRLEVEL[name]?.[o.guardianLevel??o.level]||SPR[name]));
- if(!frames?.length){ctx.fillStyle='#d6bc85';ctx.fillRect(x-8,y-8,16,16);return;}
- const fr=frames[Math.abs(Math.floor(o.frame||0))%frames.length];if(!fr){ctx.fillStyle=MONSTER_TINT[name]||'#b7bbd4';ctx.fillRect(x-h*.22,y-h*.35,h*.44,h*.7);ctx.fillStyle='#201b32';ctx.fillRect(x-h*.12,y-h*.16,h*.08,h*.08);ctx.fillRect(x+h*.04,y-h*.16,h*.08,h*.08);return;}const w=h*fr.width/fr.height;const geom=guardian72Frames(name,o)?guardian72Geometry(name,o.guardianLevel??o.level??1,h):null;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(o.rot&&(!feelReduced()||o.gray))ctx.rotate(o.rot);if(o.flipX||o.sy||o.sx)ctx.scale((o.flipX?-1:1)*(o.sx||1),o.sy||1);if(geom&&!fr.image&&!o.gray)ctx.drawImage(fr,geom.x,geom.y,fr.width*geom.k,fr.height*geom.k);else if(fr.image)ctx.drawImage(fr.image,fr.sx,fr.sy,fr.width,fr.height,-w/2,-h/2,w,h);else ctx.drawImage(fr,-w/2,-h/2,w,h);ctx.restore();
+ const level=o.guardianLevel??o.level??1,custom=guardian72Frames(name,o),frames=custom||(o.flash?SPRW[name]:o.gray?SPRGRAY[name]:(SPRLEVEL[name]?.[level]||SPR[name]));
+ const fr=frames?.length?frames[Math.abs(Math.floor(o.frame||0))%frames.length]:null;
+ if(!fr){
+  if(name==='lobo'){const box=guardian72FallbackRect(name,level,h,1,!!o.gray);ctx.fillStyle=MONSTER_TINT[name]||'#b7bbd4';ctx.fillRect(x+box.x+box.w*.28,y+box.y+box.h*.15,box.w*.44,box.h*.7);return;}
+  if(!frames?.length){ctx.fillStyle='#d6bc85';ctx.fillRect(x-8,y-8,16,16);return;}
+  ctx.fillStyle=MONSTER_TINT[name]||'#b7bbd4';ctx.fillRect(x-h*.22,y-h*.35,h*.44,h*.7);ctx.fillStyle='#201b32';ctx.fillRect(x-h*.12,y-h*.16,h*.08,h*.08);ctx.fillRect(x+h*.04,y-h*.16,h*.08,h*.08);return;
+ }
+ const geom=custom?guardian72Geometry(name,level,h):null,rect=guardian72FrameRect(name,level,h,fr,geom,!!o.gray);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(o.rot&&(!feelReduced()||o.gray))ctx.rotate(o.rot);if(o.flipX||o.sy||o.sx)ctx.scale((o.flipX?-1:1)*(o.sx||1),o.sy||1);
+ if(fr.image)ctx.drawImage(fr.image,fr.sx,fr.sy,fr.width,fr.height,rect.x,rect.y,rect.w,rect.h);else ctx.drawImage(fr,rect.x,rect.y,rect.w,rect.h);
+ ctx.restore();
 }
 let bgCache=null,bgWidth=0;
 function drawV18Field(W){

@@ -7,6 +7,6 @@ return [1,2,3].map((lvl,j)=>{const s=[36,44,52][j]*1.28,b=[b1,b2,b3][j],g=guardi
 const near=(a,b)=>Math.abs(a-b)<1e-7;
 const expected=[.6,.96,1],prior=[1,1.2,1],relative=[.6,.8,1];
 for(const x of run.slice(0,3)){assert.ok(near(x.g.k,x.old*expected[x.lvl-1]));assert.ok(near(x.g.y+x.b.b*x.g.k,x.g.foot));assert.ok(near(x.g.top,x.g.foot-x.b.h*x.g.k));assert.ok(near(x.sh.y,x.g.foot));assert.ok(near(x.sh.rx,x.oldShadow*expected[x.lvl-1]));assert.ok(near(x.sh.ry,4*expected[x.lvl-1]));}
-for(const x of run.slice(0,3)){const j=x.lvl-1;assert.ok(near(x.g.k/(x.old*prior[j]),relative[j]));assert.ok(near(x.sh.rx/(x.oldShadow*prior[j]),relative[j]));}assert.ok(run[1].g.width>run[0].g.width);assert.ok(near(run[3].dragon.k,Math.min(56.32*.94/95,56.32*1.65/146)));assert.ok(near(run[3].fallback.rx,56.32/3));assert.equal(run[3].fallback.ry,4);
+for(const x of run.slice(0,3)){const j=x.lvl-1;assert.ok(near(x.g.k/(x.old*prior[j]),relative[j]));assert.ok(near(x.sh.rx/(x.oldShadow*prior[j]),relative[j]));}assert.ok(run[1].g.width>run[0].g.width);assert.ok(near(run[3].dragon.k,Math.min(56.32*.94/95,56.32*1.65/146)));assert.ok(near(run[3].fallback.rx,56.32/3*.96));assert.ok(near(run[3].fallback.ry,4*.96));
 assert.ok(read('engine/renderer.js').includes('guardian72Shadow(USPR[u.type],guardian72Level(u),s,art)'));assert.ok(read('engine/renderer.js').includes('u.y + uiTop - 12'));assert.ok(read('engine/renderer.js').includes('u.y + uiTop - 7'));
 console.log(run);

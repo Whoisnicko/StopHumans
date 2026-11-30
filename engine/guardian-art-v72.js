@@ -18,6 +18,8 @@ function guardian72Bounds(data,w,h){
  return r>=l?{l,t,r:r+1,b:b+1,w:r-l+1,h:b-t+1}:null;
 }
 // V7.75B4: relative to B3, Wolf I ×0.60 and Dire Wolf II ×0.80.
+const WOLF_RENDER_REVISION='7.75B5';
+const WOLF_ATLAS_READY=new Set();
 const WOLF_VISUAL_SCALES=Object.freeze([.60,1.20*.80,1]);
 function guardian72VisualScale(name,level){return name==='lobo'?(WOLF_VISUAL_SCALES[level-1]??1):1;}
 function guardian72Geometry(name,level,s){
@@ -32,8 +34,24 @@ function guardian72Geometry(name,level,s){
 }
 // Presentation-only shadow; logical radius and sprite foot remain unchanged.
 function guardian72Shadow(name,level,s,art){
- const scale=art?guardian72VisualScale(name,level):1;
- return {y:art?art.foot:s*.5-2,rx:art?Math.min(s*.53*scale,art.width*.38):s/3,ry:4*scale};
+ const scale=guardian72VisualScale(name,level);
+ return {y:art?art.foot:s*.5-2,rx:art?Math.min(s*.53*scale,art.width*.38):s/3*scale,ry:4*scale};
+}
+function guardian72FallbackRect(name,level,h,aspect=1,fallen=false){
+ const scale=guardian72VisualScale(name,level),height=h*scale,width=height*aspect;
+ return {x:-width/2,y:name==='lobo'&&!fallen?h*.5-2-height:-height/2,w:width,h:height};
+}
+function guardian72FrameRect(name,level,h,fr,geom,fallen=false){
+ if(geom&&!fr.image&&!fallen)return {x:geom.x,y:geom.y,w:fr.width*geom.k,h:fr.height*geom.k};
+ if(geom&&!fr.image&&fallen&&name==='lobo'){const b=GUARDIAN72_BOUNDS[name][level];return {x:-(b.l+b.w/2)*geom.k,y:-(b.t+b.h/2)*geom.k,w:fr.width*geom.k,h:fr.height*geom.k};}
+ return guardian72FallbackRect(name,level,h,fr.width/fr.height,fallen);
+}
+function wolfRenderDiagnostic(){
+ return 'Render '+WOLF_RENDER_REVISION+' | '+[1,2,3].map(level=>{
+ const g=guardian72Geometry('lobo',level,(36+(level-1)*8)*1.28);
+ const source=level===3?(GUARDIAN73_READY.lobo?.[3]?'V73':'fallback'):(WOLF_ATLAS_READY.has(level)?'PNG':g?'old atlas':'fallback');
+ return 'Wolf '+['I','II','III'][level-1]+' '+Math.round(guardian72VisualScale('lobo',level)/[1,1.2,1][level-1]*100)+'% '+source+(g?' '+Math.round(g.width)+'px':'');
+ }).join(' · ');
 }
 function guardian72Level(u){
  const raw=u.type==='K'?u.nl:u.type==='L'?u.lvl:u.temp?1:u.lvl;
@@ -129,7 +147,7 @@ function installWolf75B(sheet){
  const b=guardian72Bounds(g.getImageData(0,0,w,h).data,w,h);if(!b||b.w<16||b.h<16)continue;
  const variants={base:[],white:[],gray:[]},cache=new Map();
  for(let frame=0;frame<12;frame++){const [dx,dy]=guardian72Offsets('lobo',frame);for(const mode of Object.keys(variants)){const key=mode+':'+dx+','+dy;let c=cache.get(key);if(!c){c=inkCanvas(w,h);const p=c.getContext('2d');p.imageSmoothingEnabled=false;if(mode==='gray')p.filter='grayscale(1)';p.drawImage(base,dx,dy);p.filter='none';if(mode==='white'){p.globalCompositeOperation='source-atop';p.fillStyle='rgba(255,255,255,.85)';p.fillRect(0,0,w,h);p.globalCompositeOperation='source-over';}cache.set(key,c);}variants[mode].push(c);}}
- (GUARDIAN72_FRAMES.lobo||(GUARDIAN72_FRAMES.lobo={}))[level]=variants;(GUARDIAN72_BOUNDS.lobo||(GUARDIAN72_BOUNDS.lobo={}))[level]=b;(GUARDIAN73_READY.lobo||(GUARDIAN73_READY.lobo={}))[level]=true;
+ (GUARDIAN72_FRAMES.lobo||(GUARDIAN72_FRAMES.lobo={}))[level]=variants;(GUARDIAN72_BOUNDS.lobo||(GUARDIAN72_BOUNDS.lobo={}))[level]=b;(GUARDIAN73_READY.lobo||(GUARDIAN73_READY.lobo={}))[level]=true;WOLF_ATLAS_READY.add(level);
  if(level===1){const p=inkCanvas(96,96);p.getContext('2d').drawImage(base,0,10,96,77);URL_.lobo=p.toDataURL('image/png');}n++;
  }catch(e){console.warn('Wolf atlas fallback',level,e);}}return n;
 }

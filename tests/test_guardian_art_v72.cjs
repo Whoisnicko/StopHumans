@@ -19,6 +19,6 @@ const before=draws;for(let i=0;i<100;i++)guardian72Frames('dragon',{level:3});re
 return res;`;
 const res=new Function(mod+harness)();for(const [k,v] of Object.entries(res))assert.equal(v,true,k);
 assert.ok(assets.includes('installGuardian72(guardianSheet)')&&assets.includes('guardian72Enabled()?loadArtImage'),'optional load');
-assert.ok(render.includes('guardian72Frames(name,o)||')&&render.includes('guardianLevel:guardian72Level(u)'),'render fallback');
+assert.ok(render.includes('custom=guardian72Frames(name,o)')&&render.includes('frames=custom||')&&render.includes('guardianLevel:guardian72Level(u)'),'render fallback');
 assert.ok(html.indexOf('engine/guardian-art-v72.js')<html.indexOf('engine/assets.js'),'load order');
 console.log(res);

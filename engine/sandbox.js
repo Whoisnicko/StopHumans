@@ -213,6 +213,7 @@ function renderSandbox(){
  const prep=S.phase==='prep',ready=prep||S.phase==='fight';sbEl('sbStressSummary').textContent=sbStressSummary();for(const id of ['sbDifficulty','sbDensity','sbPace','sbPower'])sbEl(id).disabled=!ready||academyActive();sbEl('sbRegion').disabled=!ready;sbEl('sbWave').disabled=!ready;sbEl('sbBoss').disabled=!ready;
  const actual=(S.phase==='fight'?[...S.enemies.filter(e=>e.hp>0),...S.queue]:S.nextQueue)||[];
  const names=[...new Set(actual.filter(e=>e.boss).map(enemyDisplayName))];
+ sbEl('sbWolfRender').textContent=wolfRenderDiagnostic();
  sbEl('sbLoaded').textContent=biomeDef(S).name+' · W'+S.wave+' · '+(names.join(' / ')||S.sandboxEncounter?.name||'Wave');
  for(const b of p.querySelectorAll('[data-sb-boss]')){b.disabled=spinning||!ready;b.setAttribute('aria-pressed',String(S.sandboxEncounter?.bossId===b.dataset.sbBoss));}
  if(heroUsesMagic(S))magicRenderSandbox();
