@@ -17,20 +17,22 @@ function guardian72Bounds(data,w,h){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>32){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
  return r>=l?{l,t,r:r+1,b:b+1,w:r-l+1,h:b-t+1}:null;
 }
-const DIRE_WOLF_VISUAL_SCALE=1.20;
+// V7.75B4: relative to B3, Wolf I ×0.60 and Dire Wolf II ×0.80.
+const WOLF_VISUAL_SCALES=Object.freeze([.60,1.20*.80,1]);
+function guardian72VisualScale(name,level){return name==='lobo'?(WOLF_VISUAL_SCALES[level-1]??1):1;}
 function guardian72Geometry(name,level,s){
  if(!guardian72Playable(level,name))return null;
  const b=GUARDIAN72_BOUNDS[name]?.[level];if(!b)return null;
  const evolved=level>1;
  const maxWidth=(evolved?(name==='dragon'?1.65:name==='lobo'&&level===2?1.55:level===3?1.48:1.32):(name==='lobo'?1.55:name==='dragon'?1.40:name==='zombi'?1.12:1.15))*s;
- const visualScale=name==='lobo'&&level===2?DIRE_WOLF_VISUAL_SCALE:1;
+ const visualScale=guardian72VisualScale(name,level);
  const k=Math.min(s*(evolved ? .94:.88)/b.h,maxWidth/b.w)*visualScale;
  const foot=s*.5-2;
  return {k,x:-(b.l+b.w/2)*k,y:foot-b.b*k,top:foot-b.h*k,foot,width:b.w*k};
 }
 // Presentation-only shadow; logical radius and sprite foot remain unchanged.
 function guardian72Shadow(name,level,s,art){
- const scale=name==='lobo'&&level===2&&art?DIRE_WOLF_VISUAL_SCALE:1;
+ const scale=art?guardian72VisualScale(name,level):1;
  return {y:art?art.foot:s*.5-2,rx:art?Math.min(s*.53*scale,art.width*.38):s/3,ry:4*scale};
 }
 function guardian72Level(u){
