@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-const merchant=read('engine/soul-merchant-v75d.js'),undo=read('engine/prep-undo.js');
+const merchant=read('engine/currency-ui-v75e1b.js')+read('engine/soul-merchant-v75d.js'),undo=read('engine/prep-undo.js');
 const res=new Function(merchant+undo+`
 const CARDS=Object.fromEntries(Object.keys(SOUL_CARD_PRICES).map(id=>[id,{n:id,d:()=>id}])),deckCopyCap=id=>id==='aullido'?4:2,howlExhausted=(s,i)=>!s.sandbox&&s.deck[i]==='aullido'&&s.exhaustedHowl.includes(i);
 const S={wave:1,phase:'prep',gold:100,deck:['rugido','manos','huesos','festin','aullido','aullido'],exhaustedHowl:[5],hand:[{id:'rugido',di:0,used:false},{id:'aullido',di:4,used:false},{id:'aullido',di:5,used:true}],units:[],bench:[],held:new Set(),maxUnits:8,slotBuys:0,spinsLeft:3,spinsPer:3,bought:0,artifacts:[],wallHp:80,wallMax:80,confirmFight:false};
