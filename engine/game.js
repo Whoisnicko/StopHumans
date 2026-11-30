@@ -1287,6 +1287,7 @@ function renderUI(){
   $('#result').innerHTML = `${S.result}<small>${S.resultSub}</small>`;
   const cost = spinCost(), canBuy = prep && S.gold >= cost && !spinning;
   const lever=$('#summonLever');lever.disabled=!prep||S.spinsLeft<=0||spinning;lever.classList.toggle('is-pulling',spinning);lever.setAttribute('aria-busy',String(spinning));
+  if(typeof soulLeverSync==='function')soulLeverSync(S,prep,spinning,!lever.disabled,S.wins.size>0);
   $('#summonCaption').textContent=battleSummonCaption(S,spinning);
   $('#reels').dataset.phase=spinning?'rolling':prep?'prep':'locked';
   if($('#pay').dataset.mergeN!==String(S.mods.mergeN))renderPay();
