@@ -17,11 +17,17 @@ function guardian72Bounds(data,w,h){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>32){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
  return r>=l?{l,t,r:r+1,b:b+1,w:r-l+1,h:b-t+1}:null;
 }
-// V7.75B4: relative to B3, Wolf I ×0.60 and Dire Wolf II ×0.80.
-const WOLF_RENDER_REVISION='7.75B5';
+// V7.75B6: Dire Wolf is another 20% smaller than B5; Wolf I and Werewolf III unchanged.
+const WOLF_RENDER_REVISION='7.75B6';
 const WOLF_ATLAS_READY=new Set();
-const WOLF_VISUAL_SCALES=Object.freeze([.60,1.20*.80,1]);
+const WOLF_VISUAL_SCALES=Object.freeze([.60,1.20*.80*.80,1]);
 function guardian72VisualScale(name,level){return name==='lobo'?(WOLF_VISUAL_SCALES[level-1]??1):1;}
+function guardian72UIWidth(name,level,base=34){
+ return name==='lobo'&&level===2?Math.max(18,base*.8):base;
+}
+function guardian72SelectionRadius(name,level,s){
+ return (s/2+8)*(name==='lobo'&&level===2?.8:1);
+}
 function guardian72Geometry(name,level,s){
  if(!guardian72Playable(level,name))return null;
  const b=GUARDIAN72_BOUNDS[name]?.[level];if(!b)return null;
