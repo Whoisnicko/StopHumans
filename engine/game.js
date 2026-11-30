@@ -363,7 +363,7 @@ const CARDS = {
   manos:   { n:'Earth Hands',ic:'✋', t:'ctl', aim:75, d:()=>'Humans in the area are rooted for 3 s.', play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 75 + e.r) e.root = 3; }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:75, c:'leaf', t:.5, T:.5 }); } },
   huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
   festin:  { n:'Feast',            ic:'❦', t:'sup', d:()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.', play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); } },
-  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
+  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map without using an army slot. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
   ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 15 HP.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 15);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
   niebla:  { n:'Mist',            ic:'≈', t:'ctl', d:()=>'Humans move 60% slower for 6 s.', play(){ S.buff.slow = 6; bigMsg('MIST'); } },
   temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
@@ -485,12 +485,12 @@ const size = u => u.type === 'L' ? 36+(u.lvl-1)*8 : u.type === 'K' ? Math.round(
 const radius = u => heroIsTarget(u)?HERO_CLASSES.warlord.radius:Math.min(size(u), 34 + u.lvl * 6) / 2 - 2;
 function makeUnit(type, lvl){ const st = stats(type, lvl); return { type, lvl, pile:1, train:0, hp:st.hp, maxHp:st.hp, cd:Math.random() * st.cd, x:0, y:0, flash:0, lunge:0, lx:1, ly:0, ph:Math.random() * 6 }; }
 const refreshHp = u => { u.hp = u.maxHp = stats(u.type, u.lvl, u).hp; };
-/* Map-bound Howl units occupy regular field slots; Academy retains legacy temporary summons. */
+/* Map-bound Howl units are capacity-exempt, not collision-exempt. Academy retains legacy temporary summons. */
 function werewolfPartner(u,state=S){
  return state.units.filter(o=>o!==u&&o.type==='L'&&!!o.temp===!!u.temp&&!o.gone&&!o.down&&o.hp>0&&o.lvl===u.lvl&&o.lvl<3).sort((a,b)=>dist(a,u)-dist(b,u))[0]||null;
 }
 function werewolfLegacy(){return typeof academyActive==='function'&&academyActive();}
-function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return (temp||state.units.filter(o=>!o.temp).reduce((n,o)=>n+(o.pile||1),0)<state.maxUnits)&&(!state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES);}
+function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return !state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES;}
 function howlExhausted(state,di){return !state.sandbox&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
 function howlExhaust(state,c){if(state.sandbox||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
 function howlNormalize(state,indexMap,oldDeck){const old=Array.isArray(state.exhaustedHowl)?state.exhaustedHowl:[];state.exhaustedHowl=[...new Set(old.filter(di=>Number.isInteger(di)&&oldDeck[di]==='aullido'&&indexMap.has(di)).map(di=>indexMap.get(di)))];for(const c of state.hand){if(c.id==='aullido'&&c.used)howlExhaust(state,c);if(howlExhausted(state,c.di))c.used=true;}}
@@ -520,7 +520,8 @@ function summonWerewolf(p,state=S){
 function zoneMax(){ return Math.max(3 * TILE, Math.floor(Math.min(worldW() * 0.5, 430) / TILE) * TILE); }
 /* Ocupación: cada monstruo ocupa un círculo según su tamaño y nunca se superpone con otro. */
 const fieldUnits = () => S.units.filter(u => !u.temp);
-const fieldCount = () => fieldUnits().reduce((s, u) => s + u.pile, 0);
+const fieldCount = () => fieldUnits().reduce((s, u) => s + (u.type==='L'?0:u.pile), 0);
+const wolfCount = () => fieldUnits().filter(u=>u.type==='L').length;
 // Reserve slots keep their index; only the display position changes in the shared dock.
 function sharedReserve(){return document.querySelector('.wrap').classList.contains('shared-reserve');}
 const benchSlot = i => ({ x:(sharedReserve()?worldW()-330:WALL_X+34) + i * 62, y:WORLD_H + 32 });
@@ -664,7 +665,7 @@ function useCard(i){
   if (!c || c.used || !usableNow(c.id)) return;
   const C = CARDS[c.id];
   if(sandboxActive()&&c.id==='cripta'&&S.maxUnits>=SANDBOX_MAX_UNITS)return;
-  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','No free army slot or living Wolf to merge.');renderUI();return;}
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   if (C.aim) { S.aim = S.aim === i ? null : i; if(S.aim!==null)sfx('cardAim');renderHand(); return; }
   if(S.phase==='prep'){if(spinning||S.drag||S.pendingMerge)return;prepUndoRecord('Play '+C.n);}
   C.play(); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
@@ -672,7 +673,7 @@ function useCard(i){
 function castAim(p){
   const c = S.hand[S.aim];
   if (!c||c.used||!usableNow(c.id)) { S.aim = null; return; }
-  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','No free army slot or living Wolf to merge.');renderUI();return;}
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   const result=CARDS[c.id].play(p);if(c.id==='aullido'&&!result){S.aim=null;setResult('Howl unavailable','No clear position for a Wolf. Card retained.');renderUI();return;}
   howlExhaust(S,c);c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
 }
@@ -1245,7 +1246,7 @@ function renderChips(){
     <span class="chip wave-chip"><span class="hud-icon" aria-hidden="true">⚔</span> Wave <b>${Math.min(S.wave, campaignLimit())}/${campaignLimit()}</b></span>
     <span class="chip battle-meter altar-meter ${S.wallHp < S.wallMax * 0.35 ? 'bad' : ''}" ${battleMeterAttrs(S.wallHp,S.wallMax,'Altar health')}><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <b>${S.wallHp}/${S.wallMax}</b></span>
     <span class="chip soul"><img src="${URL_.alma}" alt="" class="hud-gem"> Souls <b>${sandboxActive()?'∞':S.gold}</b></span>
-    <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>
+    <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>${wolfCount()?`<span class="chip minor-chip" title="Map-bound wolves do not occupy army slots">Wolves <b>${wolfCount()}</b></span>`:''}
     <span class="chip minor-chip battle-meter reserve-meter" ${battleMeterAttrs(S.bench.filter(Boolean).length,3,'Reserve capacity')}>Reserve <b>${S.bench.filter(Boolean).length}/3</b></span>`;
   tacticalWave();
 }

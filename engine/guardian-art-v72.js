@@ -21,7 +21,7 @@ function guardian72Geometry(name,level,s){
  if(!guardian72Playable(level,name))return null;
  const b=GUARDIAN72_BOUNDS[name]?.[level];if(!b)return null;
  const evolved=level>1;
- const maxWidth=(evolved?(name==='dragon'?1.65:level===3?1.48:1.32):(name==='lobo'?1.55:name==='dragon'?1.40:name==='zombi'?1.12:1.15))*s;
+ const maxWidth=(evolved?(name==='dragon'?1.65:name==='lobo'&&level===2?1.55:level===3?1.48:1.32):(name==='lobo'?1.55:name==='dragon'?1.40:name==='zombi'?1.12:1.15))*s;
  const k=Math.min(s*(evolved ? .94:.88)/b.h,maxWidth/b.w);
  const foot=s*.5-2;
  return {k,x:-(b.l+b.w/2)*k,y:foot-b.b*k,top:foot-b.h*k,foot,width:b.w*k};
@@ -112,7 +112,7 @@ function installGuardian73(sheet){
  }});return installed;
 }
 
-/* Provisional quadruped wolf atlas; preserve V73 Tier III and old art fallback. */
+/* Detailed quadruped Wolf/Dire Wolf atlas; preserve V73 Tier III and old art fallback. */
 function installWolf75B(sheet){
  if(!sheet||sheet.width!==320||sheet.height!==128)return 0;let n=0;
  for(let level=1;level<=2;level++){try{
