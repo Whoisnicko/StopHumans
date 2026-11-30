@@ -14,4 +14,4 @@ click(['data-ember-buy'],{emberBuy:'rugido'});click(['data-ember-confirm'],{embe
 click(['data-ember-back']);out.back=frontCurrent==='sanctumView';return out;
 `)({addEventListener(){},querySelector(){return null}});
 for(const [k,v] of Object.entries(res))assert.equal(v,true,k);
-const html=read('index.html');assert.ok(html.includes('id="emberExchangeView"'));assert.ok(html.includes('data-ember-open'));assert.ok(html.includes('v22-alpha.7.75E2-preview'));assert.ok(html.indexOf('engine/ember-exchange-v75e2.js')<html.indexOf('engine/game.js?v='));console.log('Ember Exchange UI: '+(Object.keys(res).length+4)+' checks passed');
+const html=read('index.html');assert.ok(html.includes('id="emberExchangeView"'));assert.ok(html.includes('data-ember-open'));assert.ok(/v22-alpha\.7\.75E2A?-preview/.test(html));assert.ok(html.indexOf('engine/ember-exchange-v75e2.js')<html.indexOf('engine/game.js?v='));console.log('Ember Exchange UI: '+(Object.keys(res).length+4)+' checks passed');
