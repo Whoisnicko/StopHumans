@@ -1,0 +1,22 @@
+/* V7.75E1B. Independent wallet row, never part of the status footer. */
+.currency-icon{display:inline-flex;flex:0 0 auto;width:1.45em;height:1.45em;vertical-align:middle;align-items:center;justify-content:center;line-height:1;isolation:isolate}
+.currency-icon img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 1px 2px #000)}
+.currency-icon [hidden]{display:none!important}
+.currency-icon .currency-fallback{font-size:1.15em}
+.currency-soul{color:#8ee8ff}.currency-ember{color:#ffc282}
+#front #homeView.v66:not([hidden]){grid-template-rows:auto minmax(0,1fr) auto auto!important}
+#front #homeView.v66 #homeWallet{display:flex;align-items:center;justify-content:flex-end;justify-self:stretch;min-width:0;min-height:0;padding:clamp(2px,.6dvh,8px) clamp(3px,1.1vw,20px) 0;z-index:4}
+#homeWallet .ember-wallet{display:flex;align-items:center;gap:7px;max-width:100%;min-height:0;padding:3px 12px 3px 6px;border:1px solid #a77a4e;border-radius:4px;background:linear-gradient(135deg,#37251f,#14151e 65%);color:#f5ca8f;font:700 clamp(12px,1.6dvh,22px)/1.1 Georgia,serif;box-shadow:inset 0 0 0 2px #120f16,0 2px 8px #0008;cursor:pointer}
+#homeWallet .ember-wallet:hover,#homeWallet .ember-wallet:focus-visible{border-color:#ffce82;box-shadow:inset 0 0 0 2px #120f16,0 0 9px #d7804860}
+#homeEmberIcon{display:flex;align-items:center;font-size:clamp(16px,2.5dvh,30px)}
+#homeEmberAmount{font-size:1.35em;min-width:1ch;color:#ffe1ac;font-variant-numeric:tabular-nums}
+#homeWallet .ember-wallet-label{color:#d9a36f;text-transform:uppercase;letter-spacing:.055em;font-size:.82em}
+#sanctumView .sanctum-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+#sanctumView .sanctum-stats .ember-stat{border-color:#a77a4e;background:linear-gradient(135deg,#33251f,#111823)}
+#sanctumView .ember-stat strong{display:flex;align-items:center;justify-content:center;gap:5px;color:#f4bd7b;font-variant-numeric:tabular-nums}
+.ember-run-note .currency-icon{margin-right:3px}
+.wrap .chip.soul .currency-icon{width:1.45em;height:1.45em}
+.shop-balance{display:inline-flex;align-items:center;gap:5px}
+.shop-buy .currency-icon,.soul-merchant button .currency-icon{width:1.15em;height:1.15em}
+@media(max-width:700px){#sanctumView .sanctum-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#sanctumView .sanctum-stats .ember-stat{grid-column:1/-1}}
+@media(max-height:520px){#front #homeView.v66 #homeWallet{padding-top:1px}#homeWallet .ember-wallet{padding:2px 8px;gap:4px}#homeEmberIcon{font-size:15px}}

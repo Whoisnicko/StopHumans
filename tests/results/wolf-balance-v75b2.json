@@ -1,0 +1,589 @@
+{
+  "cases": 750,
+  "combats": 1500,
+  "aggregate": {
+    "all": {
+      "65": {
+        "wins": 265,
+        "timeouts": 0,
+        "altar": 27.12,
+        "losses": 3.33,
+        "winTime": 22.56,
+        "baselineWinsLost": 156,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 421,
+        "timeouts": 0,
+        "altar": 44.38,
+        "losses": 2.35,
+        "winTime": 20.11,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 750
+    },
+    "starter": {
+      "65": {
+        "wins": 7,
+        "timeouts": 0,
+        "altar": 8.73,
+        "losses": 1.97,
+        "winTime": 24.91,
+        "baselineWinsLost": 12,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 19,
+        "timeouts": 0,
+        "altar": 37.57,
+        "losses": 1.63,
+        "winTime": 23.47,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 30
+    },
+    "normalStarter": {
+      "65": {
+        "wins": 5,
+        "timeouts": 0,
+        "altar": 19.2,
+        "losses": 1.9,
+        "winTime": 24.6,
+        "baselineWinsLost": 5,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 10,
+        "timeouts": 0,
+        "altar": 70.4,
+        "losses": 1.5,
+        "winTime": 22.85,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 10
+    },
+    "early": {
+      "65": {
+        "wins": 73,
+        "timeouts": 0,
+        "altar": 28.39,
+        "losses": 2.73,
+        "winTime": 24.48,
+        "baselineWinsLost": 45,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 118,
+        "timeouts": 0,
+        "altar": 50.26,
+        "losses": 1.47,
+        "winTime": 20.36,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 180
+    },
+    "boss": {
+      "65": {
+        "wins": 119,
+        "timeouts": 0,
+        "altar": 28.46,
+        "losses": 3.48,
+        "winTime": 23.8,
+        "baselineWinsLost": 56,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 175,
+        "timeouts": 0,
+        "altar": 42.42,
+        "losses": 2.65,
+        "winTime": 19.98,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 330
+    },
+    "wolf": {
+      "65": {
+        "wins": 1,
+        "timeouts": 0,
+        "altar": 0.89,
+        "losses": 6.02,
+        "winTime": 33.5,
+        "baselineWinsLost": 23,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 24,
+        "timeouts": 0,
+        "altar": 21.33,
+        "losses": 5.1,
+        "winTime": 29.72,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 90
+    },
+    "allIII": {
+      "65": {
+        "wins": 60,
+        "timeouts": 0,
+        "altar": 80,
+        "losses": 0,
+        "winTime": 18.66,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "100": {
+        "wins": 60,
+        "timeouts": 0,
+        "altar": 80,
+        "losses": 0,
+        "winTime": 14.34,
+        "baselineWinsLost": 0,
+        "baselineLossesWon": 0,
+        "wolfIII": 0
+      },
+      "cases": 60
+    },
+    "difficulty": {
+      "normal": {
+        "65": {
+          "wins": 109,
+          "timeouts": 0,
+          "altar": 33.9,
+          "losses": 3.07,
+          "winTime": 22.22,
+          "baselineWinsLost": 52,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 161,
+          "timeouts": 0,
+          "altar": 51.14,
+          "losses": 2.03,
+          "winTime": 19.74,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 250
+      },
+      "veteran": {
+        "65": {
+          "wins": 86,
+          "timeouts": 0,
+          "altar": 26.54,
+          "losses": 3.38,
+          "winTime": 22.65,
+          "baselineWinsLost": 54,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 140,
+          "timeouts": 0,
+          "altar": 43.74,
+          "losses": 2.34,
+          "winTime": 20.1,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 250
+      },
+      "nightmare": {
+        "65": {
+          "wins": 70,
+          "timeouts": 0,
+          "altar": 20.93,
+          "losses": 3.54,
+          "winTime": 22.97,
+          "baselineWinsLost": 50,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 120,
+          "timeouts": 0,
+          "altar": 38.27,
+          "losses": 2.68,
+          "winTime": 20.62,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 250
+      }
+    },
+    "wave": {
+      "1": {
+        "65": {
+          "wins": 58,
+          "timeouts": 0,
+          "altar": 43.46,
+          "losses": 2.46,
+          "winTime": 23.57,
+          "baselineWinsLost": 21,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 79,
+          "timeouts": 0,
+          "altar": 65.86,
+          "losses": 1.16,
+          "winTime": 19.71,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 90
+      },
+      "2": {
+        "65": {
+          "wins": 15,
+          "timeouts": 0,
+          "altar": 13.33,
+          "losses": 3.01,
+          "winTime": 28.02,
+          "baselineWinsLost": 24,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 39,
+          "timeouts": 0,
+          "altar": 34.67,
+          "losses": 1.78,
+          "winTime": 21.66,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 90
+      },
+      "3": {
+        "65": {
+          "wins": 43,
+          "timeouts": 0,
+          "altar": 28.67,
+          "losses": 3.4,
+          "winTime": 17.96,
+          "baselineWinsLost": 43,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 86,
+          "timeouts": 0,
+          "altar": 57.33,
+          "losses": 1.78,
+          "winTime": 20.43,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 120
+      },
+      "4": {
+        "65": {
+          "wins": 30,
+          "timeouts": 0,
+          "altar": 20,
+          "losses": 3.75,
+          "winTime": 19.57,
+          "baselineWinsLost": 12,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 42,
+          "timeouts": 0,
+          "altar": 28,
+          "losses": 3.41,
+          "winTime": 19.3,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 120
+      },
+      "5": {
+        "65": {
+          "wins": 119,
+          "timeouts": 0,
+          "altar": 28.46,
+          "losses": 3.48,
+          "winTime": 23.8,
+          "baselineWinsLost": 56,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 175,
+          "timeouts": 0,
+          "altar": 42.42,
+          "losses": 2.65,
+          "winTime": 19.98,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 330
+      }
+    },
+    "region": {
+      "valley": {
+        "65": {
+          "wins": 53,
+          "timeouts": 0,
+          "altar": 27.96,
+          "losses": 3.25,
+          "winTime": 20.61,
+          "baselineWinsLost": 34,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 87,
+          "timeouts": 0,
+          "altar": 46.07,
+          "losses": 2.21,
+          "winTime": 20.16,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 150
+      },
+      "forest": {
+        "65": {
+          "wins": 62,
+          "timeouts": 0,
+          "altar": 31.88,
+          "losses": 3.18,
+          "winTime": 23.57,
+          "baselineWinsLost": 30,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 92,
+          "timeouts": 0,
+          "altar": 48.71,
+          "losses": 2.19,
+          "winTime": 20.42,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 150
+      },
+      "frozen": {
+        "65": {
+          "wins": 52,
+          "timeouts": 0,
+          "altar": 26.52,
+          "losses": 3.4,
+          "winTime": 24.24,
+          "baselineWinsLost": 29,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 81,
+          "timeouts": 0,
+          "altar": 42.56,
+          "losses": 2.44,
+          "winTime": 21.01,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 150
+      },
+      "ashen": {
+        "65": {
+          "wins": 53,
+          "timeouts": 0,
+          "altar": 26.21,
+          "losses": 3.37,
+          "winTime": 21.98,
+          "baselineWinsLost": 30,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 83,
+          "timeouts": 0,
+          "altar": 43.59,
+          "losses": 2.37,
+          "winTime": 19.08,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 150
+      },
+      "cathedral": {
+        "65": {
+          "wins": 45,
+          "timeouts": 0,
+          "altar": 23.05,
+          "losses": 3.45,
+          "winTime": 22.21,
+          "baselineWinsLost": 33,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 78,
+          "timeouts": 0,
+          "altar": 40.99,
+          "losses": 2.53,
+          "winTime": 19.84,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 150
+      }
+    },
+    "solo": {
+      "soloW": {
+        "65": {
+          "wins": 0,
+          "timeouts": 0,
+          "altar": 0,
+          "losses": 4.97,
+          "winTime": null,
+          "baselineWinsLost": 5,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 5,
+          "timeouts": 0,
+          "altar": 13.33,
+          "losses": 4.33,
+          "winTime": 44.8,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 30
+      },
+      "soloA": {
+        "65": {
+          "wins": 12,
+          "timeouts": 0,
+          "altar": 29.27,
+          "losses": 3.63,
+          "winTime": 25.82,
+          "baselineWinsLost": 18,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 30,
+          "timeouts": 0,
+          "altar": 80,
+          "losses": 1.47,
+          "winTime": 18.74,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 30
+      },
+      "soloM": {
+        "65": {
+          "wins": 30,
+          "timeouts": 0,
+          "altar": 80,
+          "losses": 1.1,
+          "winTime": 28.51,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 30,
+          "timeouts": 0,
+          "altar": 80,
+          "losses": 0.1,
+          "winTime": 20.81,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 30
+      },
+      "soloN": {
+        "65": {
+          "wins": 0,
+          "timeouts": 0,
+          "altar": 0,
+          "losses": 5,
+          "winTime": null,
+          "baselineWinsLost": 3,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 3,
+          "timeouts": 0,
+          "altar": 8,
+          "losses": 4.57,
+          "winTime": 27.27,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 30
+      },
+      "soloB": {
+        "65": {
+          "wins": 0,
+          "timeouts": 0,
+          "altar": 0,
+          "losses": 5,
+          "winTime": null,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "100": {
+          "wins": 0,
+          "timeouts": 0,
+          "altar": 0,
+          "losses": 5,
+          "winTime": null,
+          "baselineWinsLost": 0,
+          "baselineLossesWon": 0,
+          "wolfIII": 0
+        },
+        "cases": 30
+      }
+    }
+  }
+}

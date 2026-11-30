@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),src=read('engine/deck-builder-v75c.js'),g=read('engine/game.js'),html=read('index.html');
+const res=new Function(src+`
+const START_DECK=['rugido','manos','huesos','festin','aullido'],CARDS=Object.fromEntries([...START_DECK,'niebla'].map(id=>[id,{n:id,d:()=>id}]));
+const META={deck:[...START_DECK,'aullido','aullido','aullido','aullido','rugido','rugido','niebla']},disk={};const store={get:(k,d)=>disk[k]??d},durableWrite=(k,v)=>{disk[k]=JSON.parse(JSON.stringify(v));return true;};
+const out={};out.default=JSON.stringify(deckSelection())===JSON.stringify(START_DECK);
+const build=['aullido','aullido','aullido','aullido','rugido','rugido','niebla'];out.valid=deckValid(build,META.deck);out.save=deckStore(build);out.roundtrip=JSON.stringify(deckSelection())===JSON.stringify(build);
+out.capHowl=!deckValid([...build,'aullido'],META.deck);out.capOther=!deckValid([...build,'rugido'],META.deck);out.locked=!deckValid([...build,'fake'],META.deck);out.unowned=!deckValid([...build,'niebla'],META.deck);out.min=!deckValid(build.slice(0,4),META.deck);out.max=!deckValid([...build,'manos','festin'],META.deck);
+const snapshot=deckRunSnapshot();snapshot.pop();out.separate=deckSelection().length===7&&META.deck.length===12;out.sandbox=deckRunSnapshot(true).length===12;out.restore=deckBuilderImport({version:1,cards:START_DECK})&&deckSelection().length===5;out.oldBackup=deckBuilderImport(undefined)&&deckSelection().length===5;
+disk[DECK_BUILD_KEY]={version:1,cards:['fake']};out.corrupt=JSON.stringify(deckSelection())===JSON.stringify(START_DECK);
+out.noFreeCopies=!deckValid(['aullido','aullido','rugido','manos','festin'],START_DECK);out.collectionUntouched=META.deck.length===12;return out;`)();
+for(const [k,v] of Object.entries(res))assert.equal(v,true,k);assert.ok(g.includes('deck:deckRunSnapshot(sandbox)'));assert.ok(g.includes('howlExhaust(S,c)'));assert.ok(html.includes('id="deckBuilderView"'));assert.ok(html.indexOf('engine/deck-builder-v75c.js')<html.indexOf('engine/game.js?v='));assert.ok(read('engine/campaign-save.js').includes('deckBuilderImport(p.startingDeck)'));assert.ok(read('engine/sandbox.js').includes('deckSelection():Object.keys(CARDS)'));console.log(res);

@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const merchant=read('engine/currency-ui-v75e1b.js')+read('engine/soul-merchant-v75d.js'),undo=read('engine/prep-undo.js');
+const res=new Function(merchant+undo+`
+const CARDS=Object.fromEntries(Object.keys(SOUL_CARD_PRICES).map(id=>[id,{n:id,d:()=>id}])),deckCopyCap=id=>id==='aullido'?4:2,howlExhausted=(s,i)=>!s.sandbox&&s.deck[i]==='aullido'&&s.exhaustedHowl.includes(i);
+const S={wave:1,phase:'prep',gold:100,deck:['rugido','manos','huesos','festin','aullido','aullido'],exhaustedHowl:[5],hand:[{id:'rugido',di:0,used:false},{id:'aullido',di:4,used:false},{id:'aullido',di:5,used:true}],units:[],bench:[],held:new Set(),maxUnits:8,slotBuys:0,spinsLeft:3,spinsPer:3,bought:0,artifacts:[],wallHp:80,wallMax:80,confirmFight:false};
+const META={deck:S.deck.slice()},original=JSON.stringify(META),out={};let spinning=false,menuOpen=false,academy=false,open=true,scrollPurchasePending=null;
+const shopAvailable=()=>S.phase==='prep'&&!menuOpen&&!spinning,academyActive=()=>academy,$=q=>q==='#ov2'?{hidden:!open}:q==='#ov2 .hades-shop'?open?{}:null:null,escapeHTML=x=>x,uiArtCard=()=>'',setResult=()=>{},sfx=()=>{},renderUI=()=>{},showShop=()=>{},persist=()=>{},tacticalClearEnemy=()=>{},tacticalHide=()=>{},document={querySelectorAll:()=>[]};
+const start=S.deck.slice();out.offerCount=soulCardOffers(S).length===4;out.stable=JSON.stringify(soulCardOffers(S))===JSON.stringify(soulCardOffers(S));out.rotate=JSON.stringify(soulCardOffers({...S,wave:2}))!==JSON.stringify(soulCardOffers(S));out.howl=soulCardOffers(S)[0]==='aullido';
+out.purchase=soulMerchantBuy('aullido')&&S.gold===92&&S.deck[6]==='aullido'&&S.hand.length===3;out.appendIndices=S.exhaustedHowl[0]===5&&S.hand[1].di===4;
+out.second=soulMerchantBuy('aullido')&&S.deck.length===8;out.cap=!soulMerchantBuy('aullido')&&S.gold===84;out.notOffered=!soulMerchantBuy('eclipse');
+out.spent=!soulMerchantRemove(5);out.remove=soulMerchantRemove(0)&&S.gold===79&&S.deck.length===7;out.remap=S.exhaustedHowl[0]===4&&S.hand.length===2&&S.hand[0].di===3&&S.hand[1].di===4;out.remapSpent=!soulMerchantRemove(4);
+open=false;out.closed=!soulMerchantBuy('rugido');open=true;academy=true;out.academy=!soulMerchantBuy('rugido');academy=false;
+const before=JSON.stringify(S.deck);const count=prepUndoStack.length;out.undoCaptured=count===3&&prepUndoStack.at(-1).data.deck.length===8&&prepUndoStack.at(-1).data.exhaustedHowl[0]===5;
+open=false;const last=prepUndoStack.at(-1).data;for(const key of PREP_UNDO_FIELDS)S[key]=last[key];out.undoRestores=S.deck.length===8&&S.exhaustedHowl[0]===5&&S.hand.length===3&&S.gold===84;
+out.min=!soulCardRemoveCheck({...S,deck:start.slice(0,5)},0);out.max=!soulCardBuyCheck({...S,deck:Array(12).fill('manos')},'aullido');out.money=!soulCardBuyCheck({...S,gold:0},'rugido');out.collection=JSON.stringify(META)===original;
+out.markup=soulMerchantHTML().includes('Soul Merchant')&&soulMerchantHTML().includes('data-act="soulcardremove"');return out;`)();
+for(const [k,v] of Object.entries(res))assert.equal(v,true,k);assert.ok(read('engine/game.js').includes("soulMerchantBuy(b.dataset.id)"));assert.ok(read('engine/shop.js').includes('soulMerchantHTML()'));console.log(res);

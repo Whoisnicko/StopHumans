@@ -263,6 +263,26 @@ const NAMES = { W:'Zombie', A:'Wraith', M:'Dragon', N:'Necromancer', B:'Banshee'
 const USPR = { W:'zombi', A:'espectro', M:'dragon', N:'nigromante', B:'banshee', L:'lobo', K:'esqueleto' };
 const UCOL = { W:'w', A:'a', M:'m', N:'leaf', B:'soul', L:'wolf', K:'cream' };
 const MERGEABLE = ['W','A','M','N','B'];
+const WEREWOLF_MULT=Object.freeze([1,2,4]);
+const WEREWOLF_NAMES=Object.freeze(['Wolf','Dire Wolf','Werewolf']);
+function werewolfName(rank){return WEREWOLF_NAMES[rank-1]||WEREWOLF_NAMES[0];}
+/* V7.75 preview: guardian HP/ATK only. URL override allows matched comparisons. */
+const GUARDIAN_BALANCE_LEVELS=Object.freeze([50,65,75,100]);
+const GUARDIAN_BALANCE_PERCENT=(()=>{const q=typeof location==='undefined'?null:new URLSearchParams(location.search).get('guardianPower');const n=Number(q);return GUARDIAN_BALANCE_LEVELS.includes(n)?n:65;})();
+function guardianBalancePercent(){return GUARDIAN_BALANCE_PERCENT;}
+function guardianBalanceStats(st){const f=guardianBalancePercent()/100;return {...st,hp:Math.max(1,Math.round(st.hp*f)),dmg:Math.round(st.dmg*f)};}
+function guardianBalanceRestore(state){
+ const old=GUARDIAN_BALANCE_LEVELS.includes(state.guardianBalance)?state.guardianBalance:100,now=guardianBalancePercent();
+ if(old!==now){
+  for(const u of [...state.units,...state.bench.filter(Boolean)]){
+   const ratio=Number.isFinite(u.maxHp)&&u.maxHp>0?Math.max(0,Math.min(1,u.hp/u.maxHp)):0;
+   u.maxHp=stats(u.type,u.lvl,u,state).hp;u.hp=u.down||u.gone||u.hp<=0?0:Math.max(1,Math.round(u.maxHp*ratio));
+  }
+  // Fire, orb and reaper are exclusively guardian projectiles. Preserve other spells and human bolts.
+  for(const q of state.shots)if(['fire','orb','reaper'].includes(q.k)&&Number.isFinite(q.dmg))q.dmg*=now/old;
+ }
+ state.guardianBalance=now;
+}
 const LV_MULT = [1, 3.2, 10], LV_CD = [1, .85, .7], LV_RANGE = [1, 1.1, 1.2];
 const guardOf = u => BASE[u.type].guard * [1, 1.15, 1.3][u.lvl - 1];
 const bansheeBuff = lvl => [.3, .5, .8][lvl - 1];
@@ -343,7 +363,7 @@ const CARDS = {
   manos:   { n:'Earth Hands',ic:'✋', t:'ctl', aim:75, d:()=>'Humans in the area are rooted for 3 s.', play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 75 + e.r) e.root = 3; }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:75, c:'leaf', t:.5, T:.5 }); } },
   huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
   festin:  { n:'Feast',            ic:'❦', t:'sup', d:()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.', play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); } },
-  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a werewolf at the target for this wave.', play(p){ const u = makeUnit('L', 1); u.temp = true; u.x = clamp(p.x, WALL_X + 20, worldW() - 20); u.y = fieldY(p.y,20,WORLD_H-20); S.units.push(u); } },
+  aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map without using an army slot. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
   ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 15 HP.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 15);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
   niebla:  { n:'Mist',            ic:'≈', t:'ctl', d:()=>'Humans move 60% slower for 6 s.', play(){ S.buff.slow = 6; bigMsg('MIST'); } },
   temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
@@ -411,20 +431,20 @@ let S, colors = {};
 
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
   S = {
-    sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build),
+    guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build),
     wave:1, wallHp:80, wallMax:80, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
-    deck:META.deck.slice(), artifacts:[], hand:[], aim:null, aimP:null, buff:{ haste:0, slow:0 }, ter:new Map(),
+    deck:deckRunSnapshot(sandbox), exhaustedHowl:[], artifacts:[], hand:[], aim:null, aimP:null, buff:{ haste:0, slow:0 }, ter:new Map(),
     bench:[null, null, null], sel:null, nextQueue:[], seenKinds:new Set(), maxUnits:8, slotBuys:0,
     mods:{ archSpd:1, warHp:1, mageDmg:1, splash:1, coin:1, coinBonus:0, mergeN:3, wallRegen:0 }, offer:[], endOffer:[], result:'', resultSub:'',
   };
-  if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
+  if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:1,emberEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
   setResult('Choose your relic', '');
   renderUI();
   showOv(`<h2>Defend ${biomeDef(S).name}</h2>
   <p>Hero: <b>${heroClass(S).name}</b>. Humans march toward the Altar. Summon guardians, match symbols and prepare your defense.</p>
-  <div class="deckbar"><span>Your starting deck: <b>${META.deck.length} cards</b></span><button class="link" data-act="deck">View deck</button></div>
+  <div class="deckbar"><span>Your starting deck: <b>${S.deck.length} cards</b></span><button class="link" data-act="deck">View deck</button></div>
   <p><b>Choose 1 relic</b> for this run:</p>
   <div class="relics">${RELICS.map((r, i) => !regionalRelicAvailable(r) ? '' : `<button class="relic-opt" data-act="relic" data-i="${i}"><span class="medal">${relicArt(r)}</span><span class="rn">${r.n}</span><span class="rd">${r.d}</span></button>`).join('')}</div>`);
 }
@@ -452,24 +472,56 @@ function stats(type, lvl, u, state=S){
   if (type === 'W') hp *= state.mods.warHp;
   if (type === 'A') cd /= state.mods.archSpd;
   if (type === 'M') { dmg *= state.mods.mageDmg; splash *= state.mods.splash; }
-  if (type === 'L') { hp = b.hp + 10 * state.wave; dmg = b.dmg + 2 * state.wave; }
+  if (type === 'L') { const factor=WEREWOLF_MULT[lvl-1]||1;hp = (b.hp + 10 * state.wave)*factor; dmg = (b.dmg + 2 * state.wave)*factor; }
   if (u && u.train) { const factor=1+.5*guardianTraining(u); hp *= factor; dmg *= factor; } // entrenamiento en la reserva: +50% por oleada
   if (u && u.pile > 1) { hp *= u.pile; dmg *= u.pile; } // una pila de 2 pelea como 2 monsters juntos
   if(artifactOwned("bloodfang",state)) dmg*=1.2;
   if(artifactOwned("boneplate",state)) hp*=1.25;
   if(artifactOwned("hourglass",state) && !b.support) cd/=1.2;
   if(artifactOwned("lens",state) && b.ranged) range*=1.15;
-  return infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u);
+  return guardianBalanceStats(infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u));
 }
-const size = u => u.type === 'L' ? 36 : u.type === 'K' ? Math.round(32 * [1, 1.3, 1.6][(u.nl || 1) - 1]) : u.type === 'M' ? 40 + (u.lvl - 1) * 9 : 34 + (u.lvl - 1) * 9;
+const size = u => u.type === 'L' ? 36+(u.lvl-1)*8 : u.type === 'K' ? Math.round(32 * [1, 1.3, 1.6][(u.nl || 1) - 1]) : u.type === 'M' ? 40 + (u.lvl - 1) * 9 : 34 + (u.lvl - 1) * 9;
 const radius = u => heroIsTarget(u)?HERO_CLASSES.warlord.radius:Math.min(size(u), 34 + u.lvl * 6) / 2 - 2;
 function makeUnit(type, lvl){ const st = stats(type, lvl); return { type, lvl, pile:1, train:0, hp:st.hp, maxHp:st.hp, cd:Math.random() * st.cd, x:0, y:0, flash:0, lunge:0, lx:1, ly:0, ph:Math.random() * 6 }; }
 const refreshHp = u => { u.hp = u.maxHp = stats(u.type, u.lvl, u).hp; };
+/* Map-bound Howl units are capacity-exempt, not collision-exempt. Academy retains legacy temporary summons. */
+function werewolfPartner(u,state=S){
+ return state.units.filter(o=>o!==u&&o.type==='L'&&!!o.temp===!!u.temp&&!o.gone&&!o.down&&o.hp>0&&o.lvl===u.lvl&&o.lvl<3).sort((a,b)=>dist(a,u)-dist(b,u))[0]||null;
+}
+function werewolfLegacy(){return typeof academyActive==='function'&&academyActive();}
+function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return !state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES;}
+function howlExhausted(state,di){return !state.sandbox&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
+function howlExhaust(state,c){if(state.sandbox||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
+function howlNormalize(state,indexMap,oldDeck){const old=Array.isArray(state.exhaustedHowl)?state.exhaustedHowl:[];state.exhaustedHowl=[...new Set(old.filter(di=>Number.isInteger(di)&&oldDeck[di]==='aullido'&&indexMap.has(di)).map(di=>indexMap.get(di)))];for(const c of state.hand){if(c.id==='aullido'&&c.used)howlExhaust(state,c);if(howlExhausted(state,c.di))c.used=true;}}
+function werewolfSpawnPosition(u,p,state){const r=radius(u),min=WALL_X+r+4,max=worldW()-r-4,ymin=r+8,ymax=WORLD_H-r-12;const x0=clamp(p.x,min,max),y0=fieldY(p.y,ymin,ymax);for(let ring=0;ring<=10;ring++){const n=ring?ring*8:1;for(let j=0;j<n;j++){const angle=j*2*Math.PI/n,x=clamp(x0+Math.cos(angle)*ring*12,min,max),y=fieldY(y0+Math.sin(angle)*ring*12,ymin,ymax);if(state.units.every(o=>o.gone||o.temp&&o.hp<=0||Math.hypot(o.x-x,o.y-y)>=radius(o)+r+2))return{x,y};}}return null;}
+function summonWerewolf(p,state=S){
+ if(!werewolfCanSummon(state))return null;
+ let u=makeUnit('L',1);u.temp=werewolfLegacy();u.x=clamp(p.x,WALL_X+20,worldW()-20);u.y=fieldY(p.y,20,WORLD_H-20);u.hx=u.x;u.hy=u.y;
+ if(!werewolfPartner(u,state)&&!u.temp){const pos=werewolfSpawnPosition(u,p,state);if(!pos)return null;Object.assign(u,pos);u.hx=u.x;u.hy=u.y;}
+ let merged=false;
+ while(u.lvl<3){
+  const mate=werewolfPartner(u,state);if(!mate)break;
+  const ratio=clamp((u.hp+mate.hp)/Math.max(1,u.maxHp+mate.maxHp),0,1);
+  // Keep the existing wolf nearest the cast. Transfer in-flight enemy projectile targets.
+  for(const shot of state.shots||[])if(shot.tgt===u)shot.tgt=mate;
+  if(state.sel===u)state.sel=mate;
+  const index=state.units.indexOf(u);if(index>=0)state.units.splice(index,1);
+  mate.lvl++;mate.pile=1;mate.maxHp=stats('L',mate.lvl,mate,state).hp;mate.hp=Math.max(1,Math.round(mate.maxHp*ratio));mate.cd=Math.max(0,Math.min(mate.cd,stats('L',mate.lvl,mate,state).cd));mate.flash=.15;
+  const rr=radius(mate);mate.x=clamp(mate.x,WALL_X+rr,worldW()-rr);mate.y=fieldY(mate.y,rr,WORLD_H-rr);mate.hx=clamp(mate.hx??mate.x,WALL_X+rr,worldW()-rr);mate.hy=fieldY(mate.hy??mate.y,rr,WORLD_H-rr);
+  u=mate;merged=true;
+  state.fx.push({k:'ring',x:u.x,y:u.y,r:34+(u.lvl-1)*8,c:'wolf',t:.5,T:.5});floatText(u.x,u.y-30,werewolfName(u.lvl)+' '+ '★'.repeat(u.lvl),'gold',12);if(typeof animMark==='function')animMark(u,'summon');
+ }
+ if(!state.units.includes(u)){state.units.push(u);if(typeof animMark==='function')animMark(u,'summon');}
+ if(merged)sfx('fusion');
+ return u;
+}
 /* Tu zona termina justo en el borde de una casilla, así el terreno nunca queda cruzando la línea. */
 function zoneMax(){ return Math.max(3 * TILE, Math.floor(Math.min(worldW() * 0.5, 430) / TILE) * TILE); }
 /* Ocupación: cada monstruo ocupa un círculo según su tamaño y nunca se superpone con otro. */
 const fieldUnits = () => S.units.filter(u => !u.temp);
-const fieldCount = () => fieldUnits().reduce((s, u) => s + u.pile, 0);
+const fieldCount = () => fieldUnits().reduce((s, u) => s + (u.type==='L'?0:u.pile), 0);
+const wolfCount = () => fieldUnits().filter(u=>u.type==='L').length;
 // Reserve slots keep their index; only the display position changes in the shared dock.
 function sharedReserve(){return document.querySelector('.wrap').classList.contains('shared-reserve');}
 const benchSlot = i => ({ x:(sharedReserve()?worldW()-330:WALL_X+34) + i * 62, y:WORLD_H + 32 });
@@ -584,8 +636,8 @@ function doMerge(target, src, chosenInfusion){
 /* ================= Cards en juego ================= */
 /* La mano se conserva entre oleadas: las cards usadas se descartan y solo se roba para completar la mano. */
 function drawHand(){
-  const keep = (S.hand || []).filter(h => !h.used && !h.free);
-  const avail = shuffle(S.deck.map((_, i) => i).filter(i => !keep.some(h => h.di === i)));
+  const keep = (S.hand || []).filter(h => !h.used && !h.free&&!howlExhausted(S,h.di));
+  const avail = shuffle(S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!keep.some(h => h.di === i)));
   const drawn = [];
   while (keep.length + drawn.length < S.handSize && avail.length) { const i = avail.pop(); drawn.push({ id:S.deck[i], di:i, used:false, fresh:true }); }
   keep.forEach(h => { h.fresh = false; });
@@ -594,7 +646,7 @@ function drawHand(){
   if (keep.length && drawn.length) setTimeout(() => tip('keep'), 900);
 }
 const cardCost = () => sandboxActive()?0:5 + S.cardBuys * 3;
-function buyable(){ return S.deck.map((_, i) => i).filter(i => !S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
+function buyable(){ return S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
 function buyCard(){
   if (!(S.phase === 'prep' || S.phase === 'fight')) return;
   const free = buyable(), cost = cardCost();
@@ -612,16 +664,18 @@ function useCard(i){
   const c = S.hand[i];
   if (!c || c.used || !usableNow(c.id)) return;
   const C = CARDS[c.id];
-  if(sandboxActive()&&((c.id==='cripta'&&S.maxUnits>=SANDBOX_MAX_UNITS)||(c.id==='aullido'&&S.units.length>=SANDBOX_MAX_ENTITIES)))return;
+  if(sandboxActive()&&c.id==='cripta'&&S.maxUnits>=SANDBOX_MAX_UNITS)return;
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   if (C.aim) { S.aim = S.aim === i ? null : i; if(S.aim!==null)sfx('cardAim');renderHand(); return; }
   if(S.phase==='prep'){if(spinning||S.drag||S.pendingMerge)return;prepUndoRecord('Play '+C.n);}
   C.play(); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
 }
 function castAim(p){
   const c = S.hand[S.aim];
-  if (!c) { S.aim = null; return; }
-  if(sandboxActive()&&c.id==='aullido'&&S.units.length>=SANDBOX_MAX_ENTITIES){S.aim=null;renderHand();return;}
-  CARDS[c.id].play(p); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();
+  if (!c||c.used||!usableNow(c.id)) { S.aim = null; return; }
+  if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
+  const result=CARDS[c.id].play(p);if(c.id==='aullido'&&!result){S.aim=null;setResult('Howl unavailable','No clear position for a Wolf. Card retained.');renderUI();return;}
+  howlExhaust(S,c);c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
 }
 
 /* ================= Máquina ================= */
@@ -1001,6 +1055,7 @@ function endWave(){
   S.zones = []; S.shots = []; S.aim = null;
   if (S.mods.wallRegen) S.wallHp = Math.min(S.wallMax, S.wallHp + S.mods.wallRegen);
   const done = S.wave;
+  emberMarkFirst(S,done);const emberResult=emberSync(S,done,done>=campaignLimit());const emberNote=emberResult.ok?(emberResult.delta?' · +'+emberResult.delta+' Embers':''):' · Ember reward pending save';if(emberResult.delta)bigMsg('◆ +'+emberResult.delta+' EMBERS');
   if(done===5&&!regionalRelicGrant(biomeId(S)))bigMsg('Regional relic could not be saved');
   if(done===5&&biomeId(S)==='valley'&&!biomeUnlockForest())bigMsg('Region unlock could not be saved');
   if(done===5&&biomeId(S)==='forest'&&!biomeUnlockFrozen())bigMsg('Region unlock could not be saved');
@@ -1008,6 +1063,8 @@ function endWave(){
   if(done===5&&biomeId(S)==='ashen'&&!biomeUnlockCathedral())bigMsg('Region unlock could not be saved');
   const learned=knowledgeWave(done),knowledgeNote=knowledgeAnnounce(learned),valor=talentWave(done),valorNote=valor?' · +'+valor+' permanent Valor Point'+(valor===1?'':'s')+'.':'';if(valor){bigMsg('VALOR · +'+valor+' POINT');sfx('fusion');}
   S.wave++;
+  // Map-bound wolves use the new wave's scaling immediately (including full revival).
+  S.units.filter(u=>u.type==='L'&&!u.temp).forEach(refreshHp);
   if(heroClass(S).id==='warlord')S.hero=heroNew('warlord',S.hero.build,S.wave);
   if (done >= campaignLimit()) { S.phase = 'win'; renderUI(); return endRun(true); }
   if(!routeEconomyActive())S.gold += 3; S.spinsLeft = S.spinsPer; S.bought = 0; S.phase = 'prep';
@@ -1015,7 +1072,7 @@ function endWave(){
   genTerrain();
   drawHand();
   S.nextQueue = rollWave(S.wave,biomeId(S),campaignDifficulty(S));
-  setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}`);
+  setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}${emberNote}`);
   if (done % 2 === 0) {
     S.phase = 'reward';
     const blessings = shuffle(BLESS.filter(b => !b.ok || b.ok())).slice(0, 2).map(b => ({ ...b, kind:'Blessing' }));
@@ -1031,7 +1088,7 @@ function endRun(won){
   S.endOffer = [...new Set(shuffle(notOwned).concat(shuffle(Object.keys(CARDS))))].slice(0, 3);
   const head = won ? `<h2>The Valley stands!</h2><p>You survived all ${campaignLimit()} waves and defeated <b>${S.kills}</b> humans.</p>`
                    : `<h2>The Altar has fallen</h2><p>You reached wave <b>${S.wave}</b> of ${campaignLimit()} and defeated <b>${S.kills}</b> humans.</p>`;
-  showOv(`${head}<p><b>Reward:</b> Choose 1 card to add to your starting deck for future runs.</p>
+  showOv(`${head}<p><b>Reward:</b> Choose 1 permanent card copy to add to your collection for future runs.</p>
   <div class="cards-row">${S.endOffer.map((id, i) => cardHTML(id, `data-act="endcard" data-i="${i}"`)).join('')}</div>`);
 }
 
@@ -1047,6 +1104,7 @@ function dropPlan(u){
   const from = S.drag.from;
   if (u.y < WORLD_H && u.x < WALL_X + 4) return { kind:'sell', value:sellValue(u) };
   if (u.y >= WORLD_H - 6) {
+    if(u.type==='L')return {kind:'bad',msg:'Wolves stay in the active army; no reserve training.'};
     let slot = 0, bd = 1e9; for (let i = 0; i < 3; i++) { const d = Math.abs(benchSlot(i).x - u.x); if (d < bd) { bd = d; slot = i; } }
     if (bd > 40) return { kind:'bad', msg:'Drop onto a reserve slot.' };
     const t = S.bench[slot];
@@ -1192,10 +1250,10 @@ function renderChips(){
   const chips=$('#chips'),html = `
     <span class="chip wave-chip"><span class="hud-icon" aria-hidden="true">⚔</span> Wave <b>${Math.min(S.wave, campaignLimit())}/${campaignLimit()}</b></span>
     <span class="chip battle-meter altar-meter ${S.wallHp < S.wallMax * 0.35 ? 'bad' : ''}" ${battleMeterAttrs(S.wallHp,S.wallMax,'Altar health')}><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <b>${S.wallHp}/${S.wallMax}</b></span>
-    <span class="chip soul"><img src="${URL_.alma}" alt="" class="hud-gem"> Souls <b>${sandboxActive()?'∞':S.gold}</b></span>
-    <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>
+    <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>${wolfCount()?`<span class="chip minor-chip" title="Map-bound wolves do not occupy army slots">Wolves <b>${wolfCount()}</b></span>`:''}
     <span class="chip minor-chip battle-meter reserve-meter" ${battleMeterAttrs(S.bench.filter(Boolean).length,3,'Reserve capacity')}>Reserve <b>${S.bench.filter(Boolean).length}/3</b></span>`;
   if(html!==chipsMarkup||!chips.firstElementChild){chips.innerHTML=html;chipsMarkup=html;}
+  currencySoulsRender(S.gold,sandboxActive());
   tacticalWave();
 }
 function renderBuyCard(){
@@ -1210,7 +1268,7 @@ function renderHand(){
   $('#relic').innerHTML = S.relic ? `<span class="medal" title="${S.relic.d}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
   const canBuy = buyable().length > 0 && S.gold >= cardCost();
   $('#hand').innerHTML = S.hand.map((c, i) => {
-    const now = !c.used && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);
+    const now = !c.used && !howlExhausted(S,c.di) && (c.id!=='aullido'||werewolfCanSummon()) && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);
     const later = !c.used && !now;
     return cardHTML(c.id, `data-cardi="${i}" ${now ? '' : 'disabled'} title="${later ? (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
   }).join('')
@@ -1255,10 +1313,10 @@ function renderUI(){
   magicRender();
 }
 function showDeck(){
-  const inRun = S && S.phase !== 'relic', deck = inRun ? S.deck : META.deck;
+  const inRun = S && S.phase !== 'relic', deck = S ? S.deck : deckSelection();
   const o = $('#ov2');
   o.innerHTML = `<div class="panel"><h2>${inRun ? 'Your current deck' : 'Your starting deck'} · ${deck.length} cards</h2><p>Draw ${S ? S.handSize : 3} random cards per wave. Spend souls to buy more.</p>
-    <div class="cards-row">${deck.map(id => cardHTML(id, 'disabled tabindex="-1"')).join('')}</div>
+    <div class="cards-row">${deck.map((id,di) => cardHTML(id, 'disabled tabindex="-1"',inRun&&howlExhausted(S,di)?'used':'',inRun&&howlExhausted(S,di)?' · spent this map':'')).join('')}</div>
     <button class="go" data-act="closedeck">Close</button></div>`;
   o.hidden = false; o.querySelector('[data-act="closedeck"]').focus();
 }
@@ -1282,6 +1340,8 @@ document.addEventListener('click', e => {
   else if (a === 'fight') startFight();
   else if (a === 'shop') showShop();
   else if (a === 'artifactbuy') buyArtifact(b.dataset.id);
+  else if (a === 'soulcardbuy') soulMerchantBuy(b.dataset.id);
+  else if (a === 'soulcardremove') soulMerchantRemove(Number(b.dataset.i));
   else if (a === 'scrollbuy') requestScrollPurchase(b.dataset.id);
   else if (a === 'scrollconfirm') confirmScrollPurchase();
   else if (a === 'scrollcancel') cancelScrollPurchase();
@@ -1335,7 +1395,7 @@ function snapshot(){
   return JSON.parse(JSON.stringify({version:CAMPAIGN_SAVE_VERSION,runId:id,name:runName,savedAt:Date.now(),worldWidth:worldW(),state}));
 }
 function validSave(v){return CampaignSave.valid(v);}
-function persist(){if(sandboxActive()||!S||spinning||S.drag||S.pendingMerge||S.phase==='relic')return false;const v=snapshot();loadedSave=v;const ok=campaignWrite(v);if(ok)$('#saveStatus').textContent='Autosaved · '+new Date(v.savedAt).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});return ok;}
+function persist(){if(sandboxActive()||!S||spinning||S.drag||S.pendingMerge||S.phase==='relic')return false;const reward=emberSync(S);const v=snapshot();loadedSave=v;const ok=campaignWrite(v);if(ok)$('#saveStatus').textContent='Autosaved · '+new Date(v.savedAt).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})+(reward.ok?'':' · Ember reward pending');return ok;}
 function restore(v){
  v=CampaignSave.decode(v);
  const s=JSON.parse(JSON.stringify(v.state));s.biomeId=s.campaign?.maxWaves===5?biomeId(s):'valley';
@@ -1351,12 +1411,15 @@ function restore(v){
  const indexMap=new Map(),activeDeck=[];
  s.deck.forEach((id,i)=>{if(Object.hasOwn(CARDS,id)){indexMap.set(i,activeDeck.length);activeDeck.push(id);}});
  s.hand=s.hand.filter(c=>Object.hasOwn(CARDS,c.id)&&indexMap.has(c.di)&&s.deck[c.di]===c.id).map(c=>({...c,di:indexMap.get(c.di)}));
+ const oldDeck=s.deck;
  s.deck=activeDeck.length?activeDeck:START_DECK.slice();
+ howlNormalize(s,indexMap,oldDeck);
  s.endOffer=(s.endOffer||[]).filter(id=>Object.hasOwn(CARDS,id));
  if(['win','over'].includes(s.phase)&&s.endOffer.length===0)s.endOffer=Object.keys(CARDS).slice(0,3);
  s.freeHill=false;
  if(typeof s.resultSub==='string')s.resultSub=s.resultSub.replace('Terrain changed. ','');
  s.held=new Set(s.held);s.wins=new Set(s.wins);s.seenKinds=new Set(s.seenKinds);s.ter=new Map();s.relic=RELICS[s.relicIndex]||null;
+ guardianBalanceRestore(s);
  ascensionNormalize(s);
  const refs=[...s.units,...s.bench.filter(Boolean),...s.enemies,...heroRefs(s)];s.shots=s.shots.map(q=>({...q,tgt:refs[q.targetIndex]||null,source:refs[q.sourceIndex]||null}));
  s.offer=s.offer.map(o=>{const legacyNames={"Ectoplasma":"Ectoplasm","Carne dura":"Tough Flesh","Fuego antiguo":"Ancient Fire","Cosecha de almas":"Soul Harvest","Luna llena":"Full Moon","Garras firmes":"Steady Claws","Altar reforzado":"Fortified Altar","Necromancia":"Necromancy","Rugido del dragón":"Dragon Roar","Manos de la tierra":"Earth Hands","Lluvia de huesos":"Bone Rain","Festín":"Feast","Aullido":"Howl","Ofrenda":"Offering","Niebla":"Mist","Temblor":"Earthquake","Murciélagos":"Bats","Cripta ampliada":"Expanded Crypt","Cosecha":"Harvest","Lago maldito":"Cursed Lake","Colina":"Hill","Pantano":"Swamp","Bendición":"Blessing","Carta para esta partida":"Card for this run","Carta":"Card"};o={...o,n:legacyNames[o.n]||o.n,kind:legacyNames[o.kind]||o.kind};let b=BLESS.find(b=>b.n===o.n);if(o.kind==='Blessing'&&b)return {...b,kind:o.kind};let id=Object.keys(CARDS).find(id=>CARDS[id].n===o.n);if(!id && ['Cursed Lake','Hill','Swamp'].includes(o.n))id='cripta';if(!id)throw Error('Invalid reward');return {n:CARDS[id].n,ic:CARDS[id].ic,d:CARDS[id].d(s.wave),kind:o.kind,a:()=>S.deck.push(id)};});
@@ -1370,13 +1433,13 @@ function restore(v){
  persist();
 }
 function showRewardRestored(){showOv(`<h2>Choose your reward</h2><div class="offers">${S.offer.map((o,i)=>`<button class="offer" data-act="reward" data-i="${i}"><span class="ic">${rewardArt(o)}</span><span class="nm">${o.n} <small class="reward-kind">· ${o.kind||'Reward'}</small></span><span class="ds">${o.d}</span></button>`).join('')}</div>`);}
-function showEndRestored(){const claimed=campaignEndClaimed(),legacy=S.campaign?.legacyTerminal;showOv(`<h2>${S.phase==='win'?'The Altar stands!':'The Altar has fallen'}</h2><p>${S.phase==='win'?'You survived all '+campaignLimit()+' waves.':'You reached wave '+S.wave+' of '+campaignLimit()+'.'} ${S.kills} humans defeated.</p>${outcomeSummary(S,campaignLimit(),BIOME_DATA[biomeId(S)].name)}${S.phase==='win'&&biomeId(S)==='valley'&&biomeUnlocked('forest')?'<p>Cursed Forest unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='forest'&&biomeUnlocked('frozen')?'<p>Frozen Wasteland unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='frozen'&&biomeUnlocked('ashen')?'<p>Ashen Kingdom unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='ashen'&&biomeUnlocked('cathedral')?'<p>The Fallen Cathedral unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='cathedral'?'<p>All five regional battles conquered!</p>':''}${S.phase==='win'&&campaignProfileInit().regionalRewards?.includes(biomeId(S))?'<p class="regional-unlock-note">Legendary regional relic available in Infernal Treasury.</p>':''}${challengeResultHTML(S)}${claimed?`<p>${legacy?'This completed legacy run is archived. Its reward status cannot be recovered safely.':'Your permanent card reward has been saved.'}</p><button class="go" data-front="home">Return to menu</button>`:`<p>Choose one card for your next run.</p><div class="cards-row">${S.endOffer.map((id,i)=>cardHTML(id,`data-act="endcard" data-i="${i}"`)).join('')}</div><p id="endRewardNotice" role="status"></p>`}<button class="btn" data-front="scores">View scores</button>`);}
+function showEndRestored(){const claimed=campaignEndClaimed(),legacy=S.campaign?.legacyTerminal;showOv(`<h2>${S.phase==='win'?'The Altar stands!':'The Altar has fallen'}</h2><p>${S.phase==='win'?'You survived all '+campaignLimit()+' waves.':'You reached wave '+S.wave+' of '+campaignLimit()+'.'} ${S.kills} humans defeated.</p>${outcomeSummary(S,campaignLimit(),BIOME_DATA[biomeId(S)].name)}${S.phase==='win'&&biomeId(S)==='valley'&&biomeUnlocked('forest')?'<p>Cursed Forest unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='forest'&&biomeUnlocked('frozen')?'<p>Frozen Wasteland unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='frozen'&&biomeUnlocked('ashen')?'<p>Ashen Kingdom unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='ashen'&&biomeUnlocked('cathedral')?'<p>The Fallen Cathedral unlocked · select it in New Game.</p>':S.phase==='win'&&biomeId(S)==='cathedral'?'<p>All five regional battles conquered!</p>':''}${S.phase==='win'&&campaignProfileInit().regionalRewards?.includes(biomeId(S))?'<p class="regional-unlock-note">Legendary regional relic available in Infernal Treasury.</p>':''}${challengeResultHTML(S)}${emberRunHTML(S)}${claimed?`<p>${legacy?'This completed legacy run is archived. Its reward status cannot be recovered safely.':'Your permanent card reward has been saved.'}</p><button class="go" data-front="home">Return to menu</button>`:`<p>Choose one permanent copy for your card collection.</p><div class="cards-row">${S.endOffer.map((id,i)=>cardHTML(id,`data-act="endcard" data-i="${i}"`)).join('')}</div><p id="endRewardNotice" role="status"></p>`}<button class="btn" data-front="scores">View scores</button>`);}
 let frontHistory=[],frontCurrent=null;
 function frontHistoryStep(history,current,next){if(next==='homeView')return [];if(!current||current===next)return history;const i=history.lastIndexOf(next);return i>=0?history.slice(0,i):[...history,current];}
 function frontBack(){const target=frontHistory.at(-1);if(target==='campaignMapView'){campaignMapOpen();return;}if(target==='homeView'||!target){showHome();return;}front(target);}
-function front(panel){frontHistory=frontHistoryStep(frontHistory,frontCurrent,panel);frontCurrent=panel;heroCancelAim(false);heroClearKeys();magicCancel();closeBestiary();tacticalHide();$('#front').hidden=false;menuOpen=true;document.querySelector('.wrap').inert=true;$('#ov').inert=true;$('#ov2').inert=true;for(const el of document.querySelectorAll('.front-view'))el.hidden=el.id!==panel;if(typeof uiArtOpen==='function')uiArtOpen(panel);$('#'+panel+' button:not([disabled]),#'+panel+' input')?.focus();}
+function front(panel){frontHistory=frontHistoryStep(frontHistory,frontCurrent,panel);frontCurrent=panel;heroCancelAim(false);heroClearKeys();magicCancel();closeBestiary();tacticalHide();$('#front').hidden=false;menuOpen=true;document.querySelector('.wrap').inert=true;$('#ov').inert=true;$('#ov2').inert=true;for(const el of document.querySelectorAll('.front-view'))el.hidden=el.id!==panel;if(typeof uiArtOpen==='function')uiArtOpen(panel);if(panel==='newGameView')deckBuilderSummary();if(panel==='homeView')currencyHomeRender();$('#'+panel+' button:not([disabled]),#'+panel+' input')?.focus();}
 function closeFront(){frontHistory=[];frontCurrent=null;menuOpen=false;$('#front').hidden=true;document.querySelector('.wrap').inert=false;$('#ov').inert=false;$('#ov2').inert=false;last=performance.now();resize();if(S)renderPrepUndo();}
-function showHome(){if(spinning)return;if(sandboxActive()){sandboxExit();return;}if(S){cancelDrag();persist();}if(!S||storageOK)loadedSave=store.get(SAVE_KEY,null);if(!validSave(loadedSave))loadedSave=null;regionalRelicSync(loadedSave?.state);knowledgeFromSave(loadedSave);knowledgeFromScores();talentFromSave(loadedSave);talentFromScores();if(talentDirty)talentFlush();if(knowledgeDirty)knowledgeFlush();knowledgeSummaryRender();$('#knowledgeSummary').textContent+=' · Starting deck: '+META.deck.length+' cards'+(campaignProfileIssue?' · Profile storage unavailable':'');$('#playerName').value=profile.name;const canContinue=!!(S||loadedSave);$('#continueBtn').disabled=!canContinue;$('#homeView').classList.toggle('has-save',canContinue);$('#homeError').textContent='';$('#continueInfo').textContent=loadedSave?`${loadedSave.name} · ${heroClass(loadedSave.state).name} · Wave ${Math.min(loadedSave.state.wave,loadedSave.version<18?10:campaignLimit(loadedSave.state))}/${loadedSave.version<18?10:campaignLimit(loadedSave.state)} · ${new Date(loadedSave.savedAt).toLocaleString('en')}`:'The invasion awaits.';if(S&&!loadedSave)$('#continueInfo').textContent='Current run · ready to resume';$('#continueBtn').title=$('#continueInfo').textContent;front('homeView');}
+function showHome(){if(spinning)return;if(sandboxActive()){sandboxExit();return;}if(S){cancelDrag();persist();}if(!S||storageOK)loadedSave=store.get(SAVE_KEY,null);if(!validSave(loadedSave))loadedSave=null;if(loadedSave)emberSync(CampaignSave.decode(loadedSave).state);regionalRelicSync(loadedSave?.state);knowledgeFromSave(loadedSave);knowledgeFromScores();talentFromSave(loadedSave);talentFromScores();if(talentDirty)talentFlush();if(knowledgeDirty)knowledgeFlush();knowledgeSummaryRender();$('#knowledgeSummary').textContent+=' · Starting deck: '+deckSelection().length+' cards'+(campaignProfileIssue?' · Profile storage unavailable':'');$('#playerName').value=profile.name;const canContinue=!!(S||loadedSave);$('#continueBtn').disabled=!canContinue;$('#homeView').classList.toggle('has-save',canContinue);$('#homeError').textContent='';$('#continueInfo').textContent=loadedSave?`${loadedSave.name} · ${heroClass(loadedSave.state).name} · Wave ${Math.min(loadedSave.state.wave,loadedSave.version<18?10:campaignLimit(loadedSave.state))}/${loadedSave.version<18?10:campaignLimit(loadedSave.state)} · ${new Date(loadedSave.savedAt).toLocaleString('en')}`:'The invasion awaits.';if(S&&!loadedSave)$('#continueInfo').textContent='Current run · ready to resume';$('#continueBtn').title=$('#continueInfo').textContent;front('homeView');}
 function beginNew(){let name=$('#playerName').value.trim().slice(0,20);if(!name){$('#nameError').textContent='Enter your name (1–20 characters).';$('#playerName').focus();return;}profile.name=name;durableWrite(PROFILE_KEY,profile);heroChoose('campaign');}
 function launchNew(heroId=heroPending,build=talentPending,maxWaves=Number($('#campaignLength').value)===10?10:5){const region=biomeRegionChoice(),difficulty=difficultyId(campaignMapDifficulty);if(region!=='valley'||difficulty!=='normal')maxWaves=5;if(!difficultyUnlocked(campaignProfileInit(),region,difficulty))return;if(talentDirty&&!talentFlush()){alert('Your Valor progress could not be saved. Enable browser storage before replacing this run.');return;}if(knowledgeDirty&&!knowledgeFlush()){alert('Your permanent spell knowledge could not be saved. Enable browser storage before replacing this run.');return;}campaignProfileInit();runName=profile.name;sessionRunId=uid();loadedSave=null;try{localStorage.removeItem(SAVE_KEY);}catch(e){}savedWorldWidth=null;closeFront();newGame(false,heroId,build,maxWaves===10?10:5,region,difficulty);$('#saveStatus').textContent='Choose a relic to create your first save.';}
 function scores(){const v=store.get(SCORES_KEY,[]);return Array.isArray(v)?v:[];}
@@ -1435,7 +1498,7 @@ if(typeof ResizeObserver!=='undefined'){const stageObserver=new ResizeObserver((
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-front]');if(!b||b.disabled)return;ev.preventDefault();const a=b.dataset.front;
  if(a==='home')showHome();if(a==='new')campaignMapOpen(true);if(a==='campaign')campaignMapOpen();if(a==='campaign-start')campaignMapStart();if(a==='campaign-scores')campaignMapScores();if(a==='campaign-sandbox')sandboxLaunchOpen();if(a==='new-confirm')beginNew();if(a==='credits')front('creditsView');if(a==='confirm'&&!$('#confirmView').hidden)launchNew(heroPending);if(a==='back')frontBack();if(a==='resume')closeFront();
  if(a==='continue'){try{if(S){closeFront();if(S.phase==='journey')journeyShow();}else if(loadedSave)restore(loadedSave);}catch(e){$('#homeError').textContent='Could not restore this run. Start a new one or import a backup.';}}
- if(a==='sanctum')sanctumOpen();if(a==='codex')codexOpen();if(a==='treasury')relicTreasuryOpen();if(a==='sanctum-talents')talentOpen('library');if(a==='settings')showSettings();if(a==='scores')showScores();if(a==='cloud')cloudScores();if(a==='publish')publishScore();if(a==='export')exportSave();if(a==='import')$('#importFile').click();
+ if(a==='deck-builder')deckBuilderOpen();if(a==='sanctum')sanctumOpen();if(a==='codex')codexOpen();if(a==='treasury')relicTreasuryOpen();if(a==='sanctum-talents')talentOpen('library');if(a==='settings')showSettings();if(a==='scores')showScores();if(a==='cloud')cloudScores();if(a==='publish')publishScore();if(a==='export')exportSave();if(a==='import')$('#importFile').click();
 });
 $('#heroSelectView').addEventListener('click',ev=>{const b=ev.target.closest('[data-hero-class]');if(b&&!b.disabled)heroSelect(b.dataset.heroClass);});
 document.addEventListener('keydown',ev=>{if(ev.target.matches('input,select,textarea'))ev.stopImmediatePropagation();if(menuOpen){if(ev.key==='Escape'&&frontCurrent==='sandboxLaunchView'&&sandboxSetupReopen){closeFront();}else if(ev.key==='Escape'&&frontCurrent&&frontCurrent!=='homeView'){frontBack();}else if(ev.key==='Escape'&&S){closeFront();}else if(ev.key==='Enter'&&ev.target.id==='playerName')beginNew();ev.stopImmediatePropagation();}},true);

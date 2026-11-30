@@ -1,0 +1,18 @@
+/* Hades Room: scoped merchant grid, responsive. */
+.soul-merchant{border-top:1px solid #756149;padding:14px 0;margin-top:12px}
+.soul-merchant header h3{color:#e9c58c;margin:0 0 5px}
+.soul-merchant header p,.soul-merchant .sm-remove p{font-size:12px;color:#cfc0a8;margin:5px 0}
+.soul-merchant .sm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.soul-merchant .sm-card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:9px;border:1px solid #65543d;background:#20232d;border-radius:5px}
+.soul-merchant .sm-art{width:52px;display:grid;place-items:center;overflow:hidden}
+.soul-merchant .sm-art img{max-width:100%;height:auto}
+.soul-merchant .sm-art .ui-collection-art{width:52px;height:64px}
+.soul-merchant h4{margin:0;font-size:14px;color:#ead7b4}
+.soul-merchant small{font-size:10px;color:#baac94}
+.soul-merchant .sm-info p{font-size:12px;line-height:1.35;margin:5px 0}
+.soul-merchant .sm-card button{grid-column:1/-1;min-height:36px}
+.soul-merchant .sm-remove{margin-top:10px;border:1px solid #65543d;padding:8px;border-radius:4px}
+.soul-merchant .sm-remove summary{cursor:pointer;color:#e9c58c;font-weight:600}
+.soul-merchant .sm-remove ul{list-style:none;margin:5px 0;padding:0}
+.soul-merchant .sm-remove li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #3f3b3a;flex-wrap:wrap}
+.soul-merchant button:disabled{opacity:.45;cursor:not-allowed}
