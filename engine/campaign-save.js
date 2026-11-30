@@ -1,7 +1,7 @@
 /* Campaign schema and permanent deck receipts. Route economy is versioned; legacy runs retain their original rewards. */
 const CAMPAIGN_SAVE_VERSION=18;
 /* Ember rewards, derived from unique receipts instead of a mutable earned balance.
-   Future exchange spending will use a separate transaction ledger in this same profile. */
+   Exchange spending uses a separate transaction ledger in this same profile. */
 const EMBER_REWARDS=Object.freeze({wave:1,boss:5,challenge:3,veteran:3,nightmare:6,first:5});
 const EMBER_REGIONS=Object.freeze(['valley','forest','frozen','ashen','cathedral']);
 function emberReceipt(raw){
@@ -15,7 +15,53 @@ function emberReceipt(raw){
 function emberMergeReceipts(a,b=[]){
  const map=new Map();for(const raw of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){const r=emberReceipt(raw);if(r&&!map.has(r.key))map.set(r.key,raw);}return [...map.values()];
 }
-function emberBalance(profile=campaignProfileInit()){return emberMergeReceipts(profile.emberReceipts).reduce((n,x)=>n+emberReceipt(x).amount,0);}
+/* V7.75E.2 — immutable v1 price schedule; future prices need a new receipt version. */
+const EMBER_EXCHANGE_V1=Object.freeze({
+ rugido:8, manos:8, huesos:8, ofrenda:8,
+ festin:14, niebla:14, temblor:14, murcielagos:14, cosecha:14,
+ aullido:20, eclipse:20, cripta:20
+});
+const emberExchangeCap=id=>id==='aullido'?4:2;
+function emberPurchaseReceipt(raw){
+ if(typeof raw!=='string')return null;
+ const m=/^v1:([a-z]+):([1-4])$/.exec(raw);
+ if(!m||!Object.hasOwn(EMBER_EXCHANGE_V1,m[1])||!campaignCardId(m[1])||Number(m[2])>emberExchangeCap(m[1]))return null;
+ return {id:raw,cardId:m[1],ordinal:Number(m[2]),cost:EMBER_EXCHANGE_V1[m[1]]};
+}
+function emberMergePurchases(a,b=[]){
+ const out=new Set();
+ for(const list of [a,b]){
+  if(list===undefined)continue;
+  if(!Array.isArray(list))throw Error('Invalid Ember purchase ledger');
+  for(const raw of list){if(!emberPurchaseReceipt(raw))throw Error('Invalid Ember purchase receipt');out.add(raw);}
+ }
+ const receipts=[...out].sort(),counts=new Map();
+ for(const raw of receipts){const r=emberPurchaseReceipt(raw),n=(counts.get(r.cardId)||0)+1;if(n!==r.ordinal)throw Error('Incomplete Ember purchase ledger');counts.set(r.cardId,n);}
+ return receipts;
+}
+function emberEarned(profile){return emberMergeReceipts(profile.emberReceipts).reduce((n,x)=>n+emberReceipt(x).amount,0);}
+function emberSpent(profile){return emberMergePurchases(profile.emberPurchases).reduce((n,x)=>n+emberPurchaseReceipt(x).cost,0);}
+function emberValidateProfile(p){
+ if(emberSpent(p)>emberEarned(p))throw Error('Conflicting Ember purchases exceed earned balance');
+ return p;
+}
+function emberOwnedCount(p,id){return p.baseDeck.filter(x=>x===id).length+p.claims.filter(r=>r.cardId===id).length+emberMergePurchases(p.emberPurchases).filter(raw=>emberPurchaseReceipt(raw).cardId===id).length;}
+function emberBuyCard(id){
+ if(!menuOpen||frontCurrent!=='emberExchangeView'||sandboxActive())return {ok:false,reason:'Exchange is available only in Eternal Sanctum.'};
+ if(!Object.hasOwn(EMBER_EXCHANGE_V1,id)||!campaignCardId(id))return {ok:false,reason:'Unknown card.'};
+ try{
+  const memory=campaignProfileInit(),disk=campaignProfileDisk();
+  if(!disk)return {ok:false,reason:'Profile storage unavailable. Try again.'};
+  const p=campaignProfileMerge(disk,memory);
+  if(emberOwnedCount(p,id)>=emberExchangeCap(id))return {ok:false,reason:'Collection purchase limit reached.'};
+  if(emberBalance(p)<EMBER_EXCHANGE_V1[id])return {ok:false,reason:'Not enough Embers.'};
+  const purchases=emberMergePurchases(p.emberPurchases);
+  const n=purchases.filter(raw=>emberPurchaseReceipt(raw).cardId===id).length+1;
+  if(!campaignProfileCommit({...p,emberPurchases:[...purchases,'v1:'+id+':'+n]}))return {ok:false,reason:'Purchase could not be saved. Nothing was charged.'};
+  return {ok:true,reason:'Card added permanently to your collection.'};
+ }catch(e){return {ok:false,reason:'Profile conflict or storage error. Purchase cancelled.'};}
+}
+function emberBalance(profile=campaignProfileInit()){return emberEarned(profile)-emberSpent(profile);}
 function emberRunEarned(state=S,profile=campaignProfileInit()){if(!state||state.sandbox||state.campaign?.emberEconomy!==1)return 0;return emberMergeReceipts(profile.emberReceipts).reduce((n,x)=>{const r=emberReceipt(x);return n+(r.run===state.runId?r.amount:0);},0);}
 function emberEligible(state){return !!state&&!state.sandbox&&state.campaign?.emberEconomy===1&&CampaignSave.validId(state.runId)&&state.campaign.id===state.runId;}
 function emberMarkFirst(state,done){
@@ -127,7 +173,7 @@ function campaignProfileNormalize(v){
  if(!v||v.version!==1||!Array.isArray(v.baseDeck)||!Array.isArray(v.claims))throw Error('Invalid permanent profile');
  const baseDeck=v.baseDeck.filter(campaignCardId);if(!baseDeck.length)throw Error('Empty starting deck');
  const claims=new Map();for(const r of v.claims){if(!CampaignSave.validId(r?.runId)||!campaignCardId(r?.cardId))throw Error('Invalid reward receipt');if(!claims.has(r.runId))claims.set(r.runId,{runId:r.runId,cardId:r.cardId});}
- return {version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)};
+ return emberValidateProfile({version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),emberPurchases:emberMergePurchases(v.emberPurchases),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)});
 }
 function campaignProfileDisk(){const raw=localStorage.getItem(CAMPAIGN_PROFILE_KEY);return raw===null?null:campaignProfileNormalize(JSON.parse(raw));}
 function campaignProfileMerge(a,b){
@@ -136,12 +182,12 @@ function campaignProfileMerge(a,b){
  const baseDeck=a.baseDeck.slice(),counts=new Map(),seen=new Map();for(const id of baseDeck)counts.set(id,(counts.get(id)||0)+1);
  for(const id of b.baseDeck){const n=(seen.get(id)||0)+1;seen.set(id,n);if(n>(counts.get(id)||0))baseDeck.push(id);}
  const claims=new Map(a.claims.map(r=>[r.runId,r]));for(const r of b.claims)if(!claims.has(r.runId))claims.set(r.runId,r);
- return {version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(a.emberReceipts,b.emberReceipts),forestUnlocked:a.forestUnlocked===true||b.forestUnlocked===true||a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,frozenUnlocked:a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,ashenUnlocked:a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,cathedralUnlocked:a.cathedralUnlocked===true||b.cathedralUnlocked===true,regionalRewards:[...new Set([...normalizeRegionalRewards(a),...normalizeRegionalRewards(b)])],mastery:mergeMastery(a,b),regionalSeals:[...new Set([...normalizeRegionalSeals(a),...normalizeRegionalSeals(b)])]};
+ return emberValidateProfile({version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(a.emberReceipts,b.emberReceipts),emberPurchases:emberMergePurchases(a.emberPurchases,b.emberPurchases),forestUnlocked:a.forestUnlocked===true||b.forestUnlocked===true||a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,frozenUnlocked:a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,ashenUnlocked:a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,cathedralUnlocked:a.cathedralUnlocked===true||b.cathedralUnlocked===true,regionalRewards:[...new Set([...normalizeRegionalRewards(a),...normalizeRegionalRewards(b)])],mastery:mergeMastery(a,b),regionalSeals:[...new Set([...normalizeRegionalSeals(a),...normalizeRegionalSeals(b)])]});
 }
-function campaignProfileApply(p){campaignProfile=p;META.deck=[...p.baseDeck,...p.claims.map(r=>r.cardId)];}
+function campaignProfileApply(p){campaignProfile=p;META.deck=[...p.baseDeck,...p.claims.map(r=>r.cardId),...emberMergePurchases(p.emberPurchases).map(raw=>emberPurchaseReceipt(raw).cardId)];}
 function campaignProfileInit(){
  if(campaignProfile)return campaignProfile;
- const fallback={version:1,baseDeck:META.deck.slice(),claims:[],emberReceipts:[],forestUnlocked:false,frozenUnlocked:false,ashenUnlocked:false,cathedralUnlocked:false,regionalRewards:[],regionalSeals:[],mastery:{valley:0,forest:0,frozen:0,ashen:0,cathedral:0}};
+ const fallback={version:1,baseDeck:META.deck.slice(),claims:[],emberReceipts:[],emberPurchases:[],forestUnlocked:false,frozenUnlocked:false,ashenUnlocked:false,cathedralUnlocked:false,regionalRewards:[],regionalSeals:[],mastery:{valley:0,forest:0,frozen:0,ashen:0,cathedral:0}};
  try{const p=campaignProfileDisk();if(p)campaignProfileApply(p);else{localStorage.setItem(CAMPAIGN_PROFILE_KEY,JSON.stringify(fallback));campaignProfileApply(fallback);}campaignProfileIssue=false;}
  catch(e){campaignProfileIssue=true;campaignProfileApply(fallback);}
  return campaignProfile;
