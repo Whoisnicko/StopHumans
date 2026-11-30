@@ -12,11 +12,11 @@ function sandboxPerf(now,delta){
  if(!sbPerfStart||delta>1000){sbPerfStart=now;sbPerfFrames=0;sbPerfWorst=0;return;}
  sbPerfFrames++;sbPerfWorst=Math.max(sbPerfWorst,delta);
  const elapsed=now-sbPerfStart;if(elapsed<1000)return;
- const fps=Math.round(sbPerfFrames*1000/elapsed);const perf=sbEl('sbPerf'),label=fps+' FPS · '+Math.round(sbPerfWorst)+' ms';if(perf.textContent!==label)perf.textContent=label;const asc=sbEl('sbAscension');if(asc)asc.textContent=ascensionSandboxSummary();sbPerfStart=now;sbPerfFrames=0;sbPerfWorst=0;
+ const fps=Math.round(sbPerfFrames*1000/elapsed);const perf=sbEl('sbPerf'),label=fps+' FPS · '+Math.round(sbPerfWorst)+' ms';if(perf.textContent!==label)perf.textContent=label;const stress=sbEl('sbStressSummary');if(stress)stress.textContent=sbStressSummary();const asc=sbEl('sbAscension');if(asc)asc.textContent=ascensionSandboxSummary();sbPerfStart=now;sbPerfFrames=0;sbPerfWorst=0;
 }
 function sandboxRefill(){if(!sandboxActive())return;S.gold=999999;S.spinsLeft=999;S.maxUnits=Math.min(S.maxUnits,SANDBOX_MAX_UNITS);}
 function sandboxCards(){S.deck=Object.keys(CARDS);S.hand=S.deck.map((id,di)=>({id,di,used:false}));S.aim=null;}
-function sandboxInitialize(){sandboxRefill();sandboxCards();S.sandboxGod=academyActive();sbEl('sbWave').value=String(S.wave);sbEl('sbRegion').value=biomeId(S);sandboxStatus('Select any map, wave or boss. No unlock required. Free Sandbox starts with real damage; God mode is optional.');sbEl('sandboxPanel').open=academyActive();sandboxRefreshWaveOptions();}
+function sandboxInitialize(){S.sbStress=sbStressConfig();sbStressSync();sandboxRefill();sandboxCards();S.sandboxGod=academyActive();sbEl('sbWave').value=String(S.wave);sbEl('sbRegion').value=biomeId(S);sandboxStatus('Select any map, wave or boss. No unlock required. Free Sandbox starts with real damage; God mode is optional.');sbEl('sandboxPanel').open=academyActive();sandboxRefreshWaveOptions();}
 function sandboxCanEdit(){return sandboxActive()&&!menuOpen&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open&&['prep','fight'].includes(S.phase);}
 function sandboxEnter(heroId='sorcerer',build=null,setup=null){
  if(!menuOpen||spinning||sandboxActive()||sandboxParked)return;
@@ -157,11 +157,11 @@ function sandboxLoadEncounter(encounter,autoFight=false){
  if(!sandboxActive()||academyActive()||!encounter)return false;
  if(S.phase==='fight')sandboxResetBattle('Switching test encounter.');
  S.biomeId=encounter.region;if(typeof fieldNormalizeArmy==='function')fieldNormalizeArmy();S.wave=encounter.w;sbPerfStart=0;sbPerfFrames=0;sbPerfWorst=0;sbEl('sbPerf').textContent='FPS —';
- heroResetWave();magicResetWave();sandboxHeal();sandboxCards();S.nextQueue=encounter.queue.map(q=>({...q}));
+ heroResetWave();magicResetWave();sandboxHeal();sandboxCards();S.nextQueue=sbStressActive(S)?sbStressQueue(encounter.queue,sbStressGet(S)):encounter.queue.map(q=>({...q}));
  S.sandboxEncounter={region:encounter.region,w:encounter.w,name:encounter.name,bossId:encounter.bossId||null,queue:encounter.queue.map(q=>({...q}))};
  sbEl('sbBoss').value=encounter.bossId||encounter.queue.find(q=>q.boss)?.bossId||(encounter.queue.some(q=>q.boss)?'classic':'');
  sbEl('sbRegion').value=encounter.region;sandboxRefreshWaveOptions();sandboxRefreshRoster(encounter.region);sbEl('sbWave').value=String(encounter.w);
- prepUndoClear();setResult('Sandbox',encounter.name+' ready');sandboxStatus(encounter.name+' ready · army retained');renderUI();
+ sbStressSync();prepUndoClear();setResult('Sandbox',encounter.name+' ready');sandboxStatus(encounter.name+' ready · army retained');renderUI();
  if(autoFight){sbEl('sandboxPanel').open=false;startFight();}return true;
 }
 function sandboxPickRegion(region){
@@ -193,12 +193,15 @@ function sandboxAction(a){
  else if(a==='stop'){sandboxResetBattle();return;}
  else if(a==='wave'||a==='waveStart'){sandboxLoadEncounter(sandboxEncounter(sbEl('sbRegion').value,sbEl('sbWave').value),a==='waveStart');return;}
  else if(a==='boss'||a==='bossStart'){if(!sbEl('sbBoss').value){sandboxStatus('Select a boss first.');return;}sandboxPickBoss(sbEl('sbBoss').value,a==='bossStart');return;}
+ else if(a==='stressApply'||a==='stressReset'){sbStressApply(a==='stressReset');return;}
+ else if(a==='wavePrev'||a==='waveNext'){sbStressStep(a==='waveNext'?1:-1);return;}
+ else if(a==='reinforce'){sbStressAdd(10);return;}
  else if(a==='retry'){if(S.sandboxEncounter)sandboxLoadEncounter(S.sandboxEncounter,true);else sandboxStatus('Load an encounter first.');return;}
  else if(a==='fight'&&prep){if(!S.nextQueue.length){sandboxStatus('Add enemies or load a wave first.');return;}sbEl('sandboxPanel').open=false;startFight();return;}
  else if(['unit','unit1','unit2','unit3'].includes(a)&&prep){prepUndoClear();const rank=a==='unit'?Number(sbEl('sbLevel').value):Number(a.slice(-1)),count=Number(sbEl('sbUnitCount').value)||1;const added=sandboxSummonRank(rank,count);msg=added+' / '+count+' Tier '+rank+' guardians added'+(added<count?' · field/reserve full.':'.');}
  else if(a==='clearUnits'&&prep){prepUndoClear();S.units=[];S.bench=[null,null,null];S.sel=null;msg='Army cleared.';}
  else if(a==='enemyOnly'){const encounter=sandboxEnemyEncounter(sbEl('sbEnemy').value,biomeId(S),S.wave);if(encounter)sandboxLoadEncounter(encounter,false);return;}
- else if(a==='enemy'){const kind=sbEl('sbEnemy').value;if(!Object.hasOwn(KIND,kind))return;if(!regionalEnemyAllowed(kind,biomeId(S))){sandboxStatus('Select '+BIOME_DATA[REGIONAL_ENEMIES[kind].region].name+' or use Test enemy only.');return;}const q=prep?S.nextQueue:S.queue;const n=Math.min(Number(sbEl('sbCount').value)||1,Math.max(0,SANDBOX_MAX_ENEMIES-q.length-(prep?0:S.enemies.length)));for(let i=0;i<n;i++)q.push(sandboxEnemy(kind,S.wave));if(!prep)S.spawnT=0;msg=n+' enemies added to '+(prep?'next wave.':'spawn queue.');}
+ else if(a==='enemy'){const kind=sbEl('sbEnemy').value;if(!Object.hasOwn(KIND,kind))return;if(!regionalEnemyAllowed(kind,biomeId(S))){sandboxStatus('Select '+BIOME_DATA[REGIONAL_ENEMIES[kind].region].name+' or use Test enemy only.');return;}const q=prep?S.nextQueue:S.queue,stress=sbStressActive(S);const n=Math.min(Number(sbEl('sbCount').value)||1,Math.max(0,(stress?SB_STRESS_MAX:SANDBOX_MAX_ENEMIES)-q.length-(prep?0:S.enemies.filter(e=>e.hp>0).length)));for(let i=0;i<n;i++){const e=sandboxEnemy(kind,S.wave);q.push(stress?sbStressScale(e,sbStressGet(S)):e);}if(!prep)S.spawnT=0;msg=n+' enemies added to '+(prep?'next wave.':'spawn queue.');}
  else if(a==='clearEnemies'){if(prep){S.nextQueue=[];msg='Wave queue cleared.';}else{sandboxResetBattle('Enemies cleared. Ready for another test.');return;}}
  else if(a==='cards'){prepUndoClear();sandboxCards();msg='All cards refilled.';}
  else if(a==='magicMana'||a==='magicCooldown'||a==='magicRefill'){magicSandboxAction(a);msg='Magic lab settings updated.';}
@@ -207,25 +210,25 @@ function sandboxAction(a){
 }
 function renderSandbox(){
  const p=sbEl('sandboxPanel'),on=sandboxActive();p.hidden=!on;academyPaint();if(!on)return;
- const prep=S.phase==='prep',ready=prep||S.phase==='fight';sbEl('sbRegion').disabled=!ready;sbEl('sbWave').disabled=!ready;sbEl('sbBoss').disabled=!ready;
+ const prep=S.phase==='prep',ready=prep||S.phase==='fight';sbEl('sbStressSummary').textContent=sbStressSummary();for(const id of ['sbDifficulty','sbDensity','sbPace','sbPower'])sbEl(id).disabled=!ready||academyActive();sbEl('sbRegion').disabled=!ready;sbEl('sbWave').disabled=!ready;sbEl('sbBoss').disabled=!ready;
  const actual=(S.phase==='fight'?[...S.enemies.filter(e=>e.hp>0),...S.queue]:S.nextQueue)||[];
  const names=[...new Set(actual.filter(e=>e.boss).map(enemyDisplayName))];
  sbEl('sbLoaded').textContent=biomeDef(S).name+' · W'+S.wave+' · '+(names.join(' / ')||S.sandboxEncounter?.name||'Wave');
  for(const b of p.querySelectorAll('[data-sb-boss]')){b.disabled=spinning||!ready;b.setAttribute('aria-pressed',String(S.sandboxEncounter?.bossId===b.dataset.sbBoss));}
  if(heroUsesMagic(S))magicRenderSandbox();
  sbEl('sbGod').textContent='God mode: '+(S.sandboxGod?'ON':'OFF');sbEl('sbGod').setAttribute('aria-pressed',String(S.sandboxGod));const damageMode=sbEl('sbDamageMode');damageMode.textContent=S.sandboxGod?'IMMUNE':'DAMAGE ON';damageMode.setAttribute('data-immune',String(S.sandboxGod));
- for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(academyActive()&&['unit1','unit2','unit3'].includes(a))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
+ for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(academyActive()&&['unit1','unit2','unit3','stressApply','stressReset','wavePrev','waveNext','reinforce'].includes(a))||(a==='wavePrev'&&S.wave<=1)||(a==='waveNext'&&S.wave>=sbStressMaxWave(biomeId(S)))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
 }
 function sandboxDrawerAction(action){
  const p=sbEl('sandboxPanel');
  if(!p||p.hidden||academyActive())return;
- if(action==='army'){sandboxTab('army');p.open=true;}else p.open=!p.open;
+ if(action==='army'||action==='encounter'){sandboxTab(action);p.open=true;}else p.open=!p.open;
  sandboxDrawerSync();
 }
 function sandboxDrawerSync(){
  const p=sbEl('sandboxPanel');if(!p)return;
  for(const b of p.querySelectorAll('[data-sb-drawer]')){
-  const open=p.open&&(b.dataset.sbDrawer!=='army'||!!p.querySelector('[data-sb-tab="army"][aria-selected="true"]'));
+  const open=p.open&&(b.dataset.sbDrawer==='toggle'||!!p.querySelector('[data-sb-tab="'+b.dataset.sbDrawer+'"][aria-selected="true"]'));
   b.setAttribute('aria-expanded',String(open));
  }
 }
