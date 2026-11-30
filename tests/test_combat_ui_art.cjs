@@ -16,7 +16,7 @@ res.fallback=!battleArtHTML(null,'ZOM').includes('<img')&&battleArtHTML(null,'ZO
 res.escape=battleArtHTML(null,'<bad>').includes('&lt;bad>');
 return res;`;
 const res=new Function(src+'\n'+harness)();for(const [k,v] of Object.entries(res))assert.equal(v,true,k);
-assert.ok(g.includes('battleMeterAttrs(S.wallHp,S.wallMax')&&g.includes('battleMeterAttrs(fieldCount(),S.maxUnits'),'meter hooks');
+assert.ok(g.includes('altar-segmented')&&g.includes('aria-valuemax="${S.wallMax}"')&&g.includes('battleMeterAttrs(fieldCount(),S.maxUnits'),'meter hooks (altar is segmented since HUD III)');
 assert.ok(g.includes('battleSummonCaption(S,spinning)')&&g.includes('aria-pressed="${S.held.has(i)}"'),'slot hooks');
 assert.ok(g.includes('battleArtHTML(GOTHIC_DATA.cards[id],C.ic)')&&g.includes('battleCardState(extra)'),'card hooks');
 assert.ok(g.includes('With <b>${mergeN} stacked</b>')&&g.includes("dataset.mergeN!==String(S.mods.mergeN)"),'Necromancy guide');

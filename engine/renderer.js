@@ -13,17 +13,17 @@ function drawForestAltar(hurt,glow,frozen=false){
   ctx.fillStyle=frozen?'#d9f6ff':'#b7ffde';ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(0,22);ctx.lineTo(-9,13);ctx.lineTo(-12,-11);ctx.closePath();ctx.fill();ctx.translate(-x,-y);
  }
  if(hurt||glow){const radius=Math.max(18,W*.065),g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,hurt?'rgba(255,80,68,.48)':frozen?'rgba(97,224,255,.42)':'rgba(96,255,187,.44)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);}
- ctx.fillStyle='#10221d';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#95a77f';ctx.lineWidth=1;ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);bar(x-bw/2,by,bw,5,S.wallHp/S.wallMax,hurt?colors.red:colors.soul);ctx.restore();
+ ctx.fillStyle='#10221d';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#95a77f';ctx.lineWidth=1;ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);altarBar(x-bw/2,by,bw,5,hurt?colors.red:colors.soul);ctx.restore();
 }
 function ashenArtReady(){return typeof ashenBattlefieldArt!=='undefined'&&!!ashenBattlefieldArt;}
 function drawAshenAltar(hurt,glow){
  const W=worldW(),x=W*.089,y=WORLD_H*.43,bw=Math.min(68,W*.12),by=WORLD_H*.29;ctx.save();
  if(!ashenArtReady()){ctx.fillStyle='#392724';ctx.beginPath();ctx.ellipse(x,y+22,23,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ed6e28';ctx.strokeStyle='#ffd287';ctx.beginPath();ctx.moveTo(x,y-27);ctx.lineTo(x+13,y-10);ctx.lineTo(x+9,y+15);ctx.lineTo(x,y+25);ctx.lineTo(x-10,y+12);ctx.lineTo(x-13,y-10);ctx.closePath();ctx.fill();ctx.stroke();}
  if(hurt||glow){const radius=Math.max(18,W*.065),g=ctx.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,hurt?'rgba(255,55,35,.48)':'rgba(255,157,66,.42)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);}
- ctx.fillStyle='#231b1b';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#ce9562';ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);bar(x-bw/2,by,bw,5,S.wallHp/S.wallMax,hurt?colors.red:colors.soul);ctx.restore();
+ ctx.fillStyle='#231b1b';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#ce9562';ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);altarBar(x-bw/2,by,bw,5,hurt?colors.red:colors.soul);ctx.restore();
 }
 function cathedralArtReady(){return typeof cathedralBattlefieldArt!=='undefined'&&!!cathedralBattlefieldArt;}
-function drawCathedralAltar(hurt,glow){const W=worldW(),x=W*.079,y=WORLD_H*.37,bw=Math.min(68,W*.12),by=WORLD_H*.20;ctx.save();if(!cathedralArtReady()){ctx.fillStyle='#382a50';ctx.beginPath();ctx.ellipse(x,y+25,24,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a66eea';ctx.strokeStyle='#f2ceff';ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x+14,y-9);ctx.lineTo(x+10,y+20);ctx.lineTo(x,y+29);ctx.lineTo(x-14,y+10);ctx.lineTo(x-14,y-9);ctx.closePath();ctx.fill();ctx.stroke();}if(hurt||glow){const q=Math.max(18,W*.065),g=ctx.createRadialGradient(x,y,0,x,y,q);g.addColorStop(0,hurt?'rgba(255,55,65,.48)':'rgba(185,92,255,.45)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-q,y-q,q*2,q*2);}ctx.fillStyle='#24192f';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#ccae7c';ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);bar(x-bw/2,by,bw,5,S.wallHp/S.wallMax,hurt?colors.red:colors.soul);ctx.restore();}
+function drawCathedralAltar(hurt,glow){const W=worldW(),x=W*.079,y=WORLD_H*.37,bw=Math.min(68,W*.12),by=WORLD_H*.20;ctx.save();if(!cathedralArtReady()){ctx.fillStyle='#382a50';ctx.beginPath();ctx.ellipse(x,y+25,24,12,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#a66eea';ctx.strokeStyle='#f2ceff';ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x+14,y-9);ctx.lineTo(x+10,y+20);ctx.lineTo(x,y+29);ctx.lineTo(x-14,y+10);ctx.lineTo(x-14,y-9);ctx.closePath();ctx.fill();ctx.stroke();}if(hurt||glow){const q=Math.max(18,W*.065),g=ctx.createRadialGradient(x,y,0,x,y,q);g.addColorStop(0,hurt?'rgba(255,55,65,.48)':'rgba(185,92,255,.45)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-q,y-q,q*2,q*2);}ctx.fillStyle='#24192f';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#ccae7c';ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);altarBar(x-bw/2,by,bw,5,hurt?colors.red:colors.soul);ctx.restore();}
 function drawInkAltar(t){
  const hurt=S.fx.some(f=>f.k==='altar'),glow=S.fx.some(f=>f.k==='altarGlow');
  if(biomeId(S)==='cathedral'){drawCathedralAltar(hurt,glow);return;}
@@ -35,7 +35,7 @@ function drawInkAltar(t){
   const W=worldW(),x=W*(79/1100),y=WORLD_H*(198/500),bw=Math.min(68,W*.12),by=WORLD_H*.27;
   ctx.save();
   if(hurt||glow){const r=Math.max(18,W*.065),g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,hurt?'rgba(255,80,68,.48)':'rgba(97,224,255,.42)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
-  ctx.fillStyle='#121821';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#a58b61';ctx.lineWidth=1;ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);bar(x-bw/2,by,bw,5,S.wallHp/S.wallMax,hurt?colors.red:colors.soul);ctx.restore();return;
+  ctx.fillStyle='#121821';ctx.fillRect(x-bw/2-2,by-2,bw+4,9);ctx.strokeStyle='#a58b61';ctx.lineWidth=1;ctx.strokeRect(x-bw/2-2,by-2,bw+4,9);altarBar(x-bw/2,by,bw,5,hurt?colors.red:colors.soul);ctx.restore();return;
  }
  ctx.save();ctx.fillStyle=hurt?'#753c48':'#29232f';ctx.fillRect(0,0,WALL_X-3,WORLD_H);
  ctx.strokeStyle='#b4a080';ctx.lineWidth=1;
@@ -47,7 +47,7 @@ function drawInkAltar(t){
   ctx.strokeStyle='#746475';for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(10+j*7,y+61);ctx.lineTo(14+j*7,y+64);ctx.stroke();}ctx.strokeStyle='#b4a080';
  }
  if(glow){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(158,215,185,.16)';ctx.fillRect(0,0,WALL_X+6,WORLD_H);}
- ctx.restore();bar(5,8,WALL_X-14,5,S.wallHp/S.wallMax,colors.soul);
+ ctx.restore();altarBar(5,8,WALL_X-14,5,colors.soul);
 }
 function drawInkReserve(W){
  ctx.save();ctx.fillStyle='#141b25';ctx.fillRect(0,WORLD_H,W,LOGIC_H-WORLD_H);ctx.strokeStyle='#46382c';ctx.lineWidth=1;
@@ -207,6 +207,8 @@ function draw(){
   if (S.aim !== null) { ctx.fillStyle = colors.soul; ctx.font = '600 12px Rubik, sans-serif'; ctx.fillText('Click the field to cast · time slowed', W / 2, 38); }
   ctx.restore();
 }
+/* Altar segments: one block per segment, lost ones stay dim. */
+function altarBar(x,y,w,h,c){const n=Math.max(1,Math.round(S.wallMax)),gap=n>1?1:0,sw=(w-gap*(n-1))/n;ctx.fillStyle=colors.bg;ctx.fillRect(x-1,y-1,w+2,h+2);for(let i=0;i<n;i++){ctx.fillStyle=i<S.wallHp?c:'#3a2c33';ctx.fillRect(x+i*(sw+gap),y,sw,h);}}
 function bar(x, y, w, h, p, c){ ctx.fillStyle = colors.bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, w * clamp(p, 0, 1), h); }
 
 

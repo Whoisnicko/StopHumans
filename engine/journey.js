@@ -19,7 +19,7 @@ const ROUTE_REWARDS=Object.freeze({
  crypt:Object.freeze({souls:0,recruit:true,overflow:3}),
  shrine:Object.freeze({souls:6}),
  forge:Object.freeze({souls:3,infusionDiscount:2}),
- sanctuary:Object.freeze({souls:3,heal:15})
+ sanctuary:Object.freeze({souls:3,heal:2})
 });
 const ROUTE_RECRUITS=Object.freeze(['W','A','M','N','B']);
 function routeEconomyActive(){return !!S&&!S.sandbox&&S.campaign?.routeEconomy===1;}
@@ -29,7 +29,7 @@ function routeRewardText(n){
  if(!routeEconomyActive())return 'Legacy destination · no additional reward';
  const d=ROUTE_REWARDS[n.icon];
  if(d.recruit)return 'Recruit '+NAMES[routeRecruit(n)]+' ★ free · '+d.overflow+' souls if no space';
- if(d.heal)return '+'+d.souls+' souls · restore up to '+d.heal+' Altar HP ('+Math.max(0,Math.min(d.heal,S.wallMax-S.wallHp))+' now)';
+ if(d.heal)return '+'+d.souls+' souls · restore up to '+d.heal+' Altar segments ('+Math.max(0,Math.min(d.heal,S.wallMax-S.wallHp))+' now)';
  if(d.artifactDiscount)return '+'+d.souls+' souls · −'+d.artifactDiscount+' souls per artifact this preparation';
  if(d.infusionDiscount)return '+'+d.souls+' souls · −'+d.infusionDiscount+' souls per infusion this preparation';
  return '+'+d.souls+' souls';
@@ -38,7 +38,7 @@ function routeApply(n){
  if(!routeEconomyActive())return '';
  const d=ROUTE_REWARDS[n.icon];S.gold+=d.souls;
  if(d.recruit){const type=routeRecruit(n),u=makeUnit(type,1);if(fieldCount()<S.maxUnits&&placeNew(u))return NAMES[type]+' ★ recruited to field.';if(toBench(u))return NAMES[type]+' ★ recruited to reserve.';S.gold+=d.overflow;return '+'+d.overflow+' souls · no room for guardian.';}
- if(d.heal){const heal=Math.max(0,Math.min(d.heal,S.wallMax-S.wallHp));S.wallHp+=heal;return '+'+d.souls+' souls · +'+heal+' Altar HP.';}
+ if(d.heal){const heal=Math.max(0,Math.min(d.heal,S.wallMax-S.wallHp));S.wallHp+=heal;return '+'+d.souls+' souls · +'+heal+' Altar segments.';}
  return routeRewardText(n);
 }
 const journeyDone=()=>S.wave-1;

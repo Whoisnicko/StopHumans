@@ -30,6 +30,21 @@
  speed.innerHTML='<span class="hud3-speed-icon" aria-hidden="true"><svg width="22" height="16" viewBox="0 0 22 16"><path d="M1 1l9 7-9 7zM11 1l9 7-9 7z" fill="currentColor"/></svg></span>'+
   [1,2,3,4].map(n=>'<button type="button" class="btn" data-hud3-speed="'+n+'" aria-pressed="false">×'+n+'</button>').join('');
  const build=document.createElement('div');build.className='hud3-build';build.innerHTML='<h3 class="hud3-build-title">Your build</h3>';
+ // Logo with the command buttons under it (the footer row is no longer needed).
+ const brand=document.createElement('div');brand.className='hud3-brand';
+ const brandGroup=q('.hud-top>.hud-brand-group'),tools=q('.command-tools'),saveLine=q('.save-line'),cabinet=q('.cabinet');
+ // Field capacity next to the souls that buy it (+1 slot sits right under it).
+ const monsters=document.createElement('div');monsters.className='hud3-monsters';
+ monsters.innerHTML='<span class="hud3-monsters-label">Monsters</span><b class="hud3-monsters-value">0/0</b><span class="hud3-monsters-bar" aria-hidden="true"><i></i></span><span class="hud3-monsters-wolves" hidden></span>';
+ function syncMonsters(){
+  if(typeof S==='undefined'||!S||!monsters.isConnected)return;
+  const n=typeof fieldCount==='function'?fieldCount():S.units.length,max=S.maxUnits||1,w=typeof wolfCount==='function'?wolfCount():0;
+  const text=n+'/'+max,val=monsters.querySelector('.hud3-monsters-value');if(val.textContent!==text)val.textContent=text;
+  monsters.querySelector('.hud3-monsters-bar i').style.width=Math.min(100,100*n/max)+'%';
+  const wolves=monsters.querySelector('.hud3-monsters-wolves');wolves.hidden=!w;if(w&&wolves.textContent!=='+ '+w+' wolves')wolves.textContent='+ '+w+' wolves';
+  monsters.classList.toggle('full',n>=max);
+ }
+ if(typeof renderChips==='function'){const prevChips=renderChips;renderChips=function(){const out=prevChips.apply(this,arguments);syncMonsters();return out;};}
 
  /* ---------- relocation ---------- */
  const homes=new Map();
@@ -49,12 +64,15 @@
    move(upgrades,build);move(armyGuide,build);
    move(payGuide,caption.parentNode,caption.nextSibling);
    btns.parentNode.insertBefore(speed,btns.nextSibling);
-   wrap.classList.add('hud3');
+   if(brandGroup&&tools){top.insertBefore(brand,top.firstChild);move(brandGroup,brand);move(tools,brand);}
+   if(cabinet)cabinet.appendChild(monsters);
+   if(saveLine)move(saveLine,build);
+   wrap.classList.add('hud3');syncMonsters();
   }else{
    wrap.classList.remove('hud3');
    wrap.style.removeProperty('--hud3-player');
    restore();
-   reserve.remove();speed.remove();build.remove();
+   reserve.remove();speed.remove();build.remove();brand.remove();monsters.remove();
   }
   syncSpeed();
   if(typeof resize==='function'){try{resize();if(typeof S!=='undefined'&&S&&typeof renderFrame==='function')renderFrame();}catch(e){}}
@@ -74,7 +92,7 @@
   if(!active())return;
   const lane=q('.lane'),view=q('#battleViewport');if(!lane||!view)return;
   const minP=window.innerHeight>=900?250:200,maxP=Math.round(window.innerHeight*.42);
-  const main=wrap.clientHeight-top.getBoundingClientRect().height-34-24;
+  const main=wrap.clientHeight-top.getBoundingClientRect().height-20;
   const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+(lane.clientHeight-view.clientHeight)+6;
   const want=Math.round(Math.max(minP,Math.min(maxP,main-fieldH)));
   const now=parseFloat(wrap.style.getPropertyValue('--hud3-player'))||0;

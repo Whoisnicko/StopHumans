@@ -341,7 +341,7 @@ const RELICS = [
   { n:'Ancient Tomb', art:1,     ic:'✝', d:'Start with a ★★ Zombie.', a:()=>{ S.startZombiee = 2; } },
   { n:'Soul Eye', art:2,      ic:'◉', d:'Hold one extra symbol and gain +2 souls per soul line.', a:()=>{ S.holdsMax++; S.mods.coinBonus += 2; } },
   { n:'Forbidden Grimoire', art:3,ic:'▤', d:'Draw 4 cards per wave instead of 3.', a:()=>{ S.handSize = 4; } },
-  { n:'Ancestral Altar', art:4,   ic:'⌂', d:'The Altar gains +25 HP and heals 8 after each wave.', a:()=>{ S.wallMax += 25; S.wallHp = S.wallMax; S.mods.wallRegen = 8; } },
+  { n:'Ancestral Altar', art:4,   ic:'⌂', d:'The Altar gains +3 segments and restores 1 after each wave.', a:()=>{ S.wallMax += 3; S.wallHp = S.wallMax; S.mods.wallRegen = 1; } },
   { n:'Earth Stone (inactive)', art:5,ic:'▲', d:'Temporarily disabled while terrain is paused.', disabled:true, a:()=>{} }, // keep legacy save index
   ...REGIONAL_RELICS.map(r=>({...r,a:()=>{}})),
 ];
@@ -352,7 +352,7 @@ const BLESS = [
   { n:'Soul Harvest',ic:'◉', d:'Soul lines grant double souls.',            a:()=>S.mods.coin *= 2 },
   { n:'Full Moon',      ic:'☾', d:'+1 free spin each preparation phase.',          a:()=>S.spinsPer++ },
   { n:'Steady Claws',   ic:'✋', d:'Hold one extra symbol.',                 a:()=>S.holdsMax++ },
-  { n:'Fortified Altar', ic:'⌂', d:'Altar gains +15 max HP and fully heals.', a:()=>{ S.wallMax += 15; S.wallHp = S.wallMax; } },
+  { n:'Fortified Altar', ic:'⌂', d:'Altar gains +2 segments and is fully restored.', a:()=>{ S.wallMax += 2; S.wallHp = S.wallMax; } },
   { n:'Necromancy',     ic:'★', d:'Merges require 2 matching monsters instead of 3.', ok:()=>S.mods.mergeN > 2, a:()=>{S.mods.mergeN=2;reconcileNecromancyStacks();} },
 ];
 
@@ -364,7 +364,7 @@ const CARDS = {
   huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
   festin:  { n:'Feast',            ic:'❦', t:'sup', d:()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.', play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); } },
   aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map without using an army slot. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
-  ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 15 HP.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 15);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
+  ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 2 segments.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 2);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
   niebla:  { n:'Mist',            ic:'≈', t:'ctl', d:()=>'Humans move 60% slower for 6 s.', play(){ S.buff.slow = 6; bigMsg('MIST'); } },
   temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
   eclipse: { n:'Eclipse',           ic:'◐', t:'atk', d:()=>'All humans lose 30% of current HP.', play(){ S.enemies.forEach(e => damage(e, Math.ceil(e.hp * .3), { pierce:true })); bigMsg('ECLIPSE'); } },
@@ -402,7 +402,7 @@ const TIPS = {
   buy:    'Out of spins? Spend <b>souls</b> on an extra spin or card. Every defeated human grants 1 soul.',
   fight:  'Check your <b>cards</b>: combat cards are played during battle. When ready, click <b>DEFEND!</b>',
   cards:  'Click a <b>card</b> during battle. AIM cards slow time; click the field to target.',
-  wall:   'Humans reached the Altar! Put <b>Zombies</b> in their path or play a card.',
+  wall:   'A human reached the Altar and broke a segment (arsonists break 2, bosses 3). Put <b>Zombies</b> in their path or play a card.',
   death:  'A monster fell. It revives next wave, or sooner with <b>Feast</b>.',
   empty:  'All your monsters fell! Use cards or buy one with souls. The Altar still fires lightning.',
   keep:   'Unused cards <b>carry over</b>. Only missing cards are drawn, marked NEW.',
@@ -432,7 +432,7 @@ let S, colors = {};
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
   S = {
     guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build),
-    wave:1, wallHp:80, wallMax:80, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
+    wave:1, wallHp:ALTAR_SEGMENTS, wallMax:ALTAR_SEGMENTS, altarSegments:1, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
     deck:deckRunSnapshot(sandbox), exhaustedHowl:[], artifacts:[], hand:[], aim:null, aimP:null, buff:{ haste:0, slow:0 }, ter:new Map(),
@@ -914,7 +914,7 @@ function update(dt){
       const cover=regionalRangerCover(e,targets,forcedHero,Wd);
       if(cover&&sp>0){const d=dist(e,cover),step=Math.min(d,sp*dt);moveHuman(e,(cover.x-e.x)/d*step,(cover.y-e.y)/d*step,dt);continue;}
       for (const u of targets) { if (u.down||u.hp<=0||infusionHidden(u)) continue; const d = dist(e, u); if (d <= rng && d < best) { best = d; tgt = u; } }
-      const altarInRange = !forcedHero && e.x - WALL_X <= rng;
+      const altarInRange = false; // Altar segments: humans must reach it to breach.
       if (tgt || altarInRange) {
         e.cd -= dt;
         if (e.cd <= 0) {
@@ -923,7 +923,7 @@ function update(dt){
           else S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, altar:true, tx:WALL_X - 6, ty:e.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
           e.lunge = .12; sfx('bolt');
         }
-      } else if(forcedHero){const d=dist(e,forcedHero);if(d>0)moveHuman(e,(forcedHero.x-e.x)/d*sp*dt,(forcedHero.y-e.y)/d*sp*dt,dt);}else moveHuman(e, -sp * dt, 0,dt);
+      } else if(forcedHero){const d=dist(e,forcedHero);if(d>0)moveHuman(e,(forcedHero.x-e.x)/d*sp*dt,(forcedHero.y-e.y)/d*sp*dt,dt);}else if(e.x<=WALL_X+e.r+2)altarBreach(e);else moveHuman(e, -sp * dt, 0,dt);
       continue;
     }
     let tgt = forcedHero;
@@ -940,15 +940,14 @@ function update(dt){
       const d = dist(e, tgt);
       if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const dealt=heroDamageTarget(tgt,ashEnemyAttack(e)); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
       else moveHuman(e, (tgt.x - e.x) / d * sp * dt, (tgt.y - e.y) / d * sp * dt,dt);
-    } else if (e.x <= WALL_X + e.r + 2) {
-      e.cd -= dt;
-      if (e.cd <= 0) { e.cd = 1; hitAltar(ashEnemyAttack(e) * (e.kind === 'ant' ? 3 : 1)); }
-    } else moveHuman(e, -sp * dt, 0,dt);
+    } else if (e.x <= WALL_X + e.r + 2) altarBreach(e);
+    else moveHuman(e, -sp * dt, 0,dt);
   }
   if(biomeId(S)==='frozen'){for(const u of S.units){frostCoast(u,dt,Wd);u.y=fieldY(u.y,radius(u),WORLD_H-radius(u));}for(const e of alive){frostCoast(e,dt,Wd);e.y=fieldY(e.y,e.r,WORLD_H-e.r);}}
   const deadE = S.enemies.filter(e => e.hp <= 0);
   if (deadE.length) {
     deadE.forEach(e => {
+      if(e.breached){burst(WALL_X-6,e.y,'red',8,90);return;}
       if(typeof animCorpse==='function')animCorpse(e);
       if(e.catResurrected){burst(e.x,e.y,'red',10,110);feelImpact(e.x,e.y,'death');return;}
       catRememberCorpse(e);
@@ -971,7 +970,7 @@ function update(dt){
       }
     });
     S.enemies = S.enemies.filter(e => e.hp > 0);
-    const rewarded=deadE.filter(e=>!e.catResurrected).length;S.kills += rewarded; S.gold += rewarded; sfx('grunt');
+    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += rewarded; sfx('grunt');
   }
   const dead = S.units.filter(u => u.hp <= 0 && !u.down);
   if (dead.length) {
@@ -999,6 +998,10 @@ function damage(e, d, o = {}){
   }
   return d;
 }
+/* Altar segments: each human that reaches the Altar is destroyed and breaks segments. */
+const ALTAR_SEGMENTS=10;
+function altarBreachHits(e){return e.boss?3:e.kind==='ant'?2:1;}
+function altarBreach(e){if(e.hp<=0||e.breached)return;e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
 function hitAltar(d){ if(sandboxGod())return;S.wallHp -= Math.round(d);relicCheckHalo();feelNumber(WALL_X+14,30,d,'altar');feelImpact(WALL_X-8,WORLD_H*.42,'altar'); S.fx.push({ k:'altar', t:0.2, T:0.2 }); S.shake = Math.max(S.shake, 4); burst(WALL_X - 8, rnd(30, WORLD_H - 30), 'soul', 8, 90); sfx('altar'); tip('wall'); }
 function zap(e, d, from){
   hitEnemy(e, d, 'soul', { pierce:true, kb:40 });
@@ -1037,7 +1040,7 @@ function landShot(s){
     burst(s.tx, s.ty, 'm', 14, 140); burst(s.tx, s.ty, 'gold', 8, 100);
     S.shake = Math.max(S.shake, 3); feelImpact(s.tx,s.ty,'fire',null,Math.max(24,s.splash));sfx('boom');
   } else if (s.k === 'bolt') {
-    if (s.altar) hitAltar(s.dmg*ashShotFactor(s));
+    if (s.altar) hitAltar(1); // legacy in-flight bolts from older saves
     else if (s.tgt && s.tgt.hp > 0) { const dealt=heroDamageTarget(s.tgt,s.dmg*ashShotFactor(s)*regionalShotFactor(s,s.tgt));ashApplyBurn(s.tgt,s,dealt);catApplySlow(s.tgt,s,dealt); s.tgt.flash = .15; if(dealt)feelNumber(s.tgt.x,s.tgt.y-radius(s.tgt)-10,dealt,'ally');feelImpact(s.tgt.x,s.tgt.y,'steel',s.tgt); burst(s.tgt.x, s.tgt.y, 'steel', 5, 60); sfx('clash'); }
   }
 }
@@ -1247,7 +1250,7 @@ function renderChips(){
   if(hudClass.dataset.class!==cls.id)hudClass.dataset.class=cls.id;
   const chips=$('#chips'),html = `
     <span class="chip wave-chip"><span class="hud-icon" aria-hidden="true">⚔</span> Wave <b>${Math.min(S.wave, campaignLimit())}/${campaignLimit()}</b></span>
-    <span class="chip battle-meter altar-meter ${S.wallHp < S.wallMax * 0.35 ? 'bad' : ''}" ${battleMeterAttrs(S.wallHp,S.wallMax,'Altar health')}><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <b>${S.wallHp}/${S.wallMax}</b></span>
+    <span class="chip altar-meter altar-segmented ${S.wallHp <= Math.ceil(S.wallMax * 0.3) ? 'bad' : ''}" role="meter" aria-label="Altar segments" aria-valuemin="0" aria-valuemax="${S.wallMax}" aria-valuenow="${S.wallHp}" title="Each human that reaches the Altar breaks one segment (arsonists 2, bosses 3)."><span class="hud-icon hp-icon" aria-hidden="true">♥</span> Altar <span class="altar-pips" aria-hidden="true">${Array.from({length:S.wallMax},(_,i)=>'<i class="'+(i<S.wallHp?'on':'off')+'"></i>').join('')}</span> <b>${S.wallHp}/${S.wallMax}</b></span>
     <span class="chip minor-chip battle-meter capacity-meter" ${battleMeterAttrs(fieldCount(),S.maxUnits,'Field capacity')}>Monsters <b>${fieldCount()}/${S.maxUnits}</b></span>${wolfCount()?`<span class="chip minor-chip" title="Map-bound wolves do not occupy army slots">Wolves <b>${wolfCount()}</b></span>`:''}
     <span class="chip minor-chip battle-meter reserve-meter" ${battleMeterAttrs(S.bench.filter(Boolean).length,3,'Reserve capacity')}>Reserve <b>${S.bench.filter(Boolean).length}/3</b></span>`;
   if(html!==chips._markup||!chips.firstElementChild){chips.innerHTML=html;chips._markup=html;}
@@ -1399,7 +1402,7 @@ function validSave(v){return CampaignSave.valid(v);}
 function persist(){if(sandboxActive()||!S||spinning||S.drag||S.pendingMerge||S.phase==='relic')return false;const reward=emberSync(S);const v=snapshot();loadedSave=v;const ok=campaignWrite(v);if(ok)$('#saveStatus').textContent='Autosaved · '+new Date(v.savedAt).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})+(reward.ok?'':' · Ember reward pending');return ok;}
 function restore(v){
  v=CampaignSave.decode(v);
- const s=JSON.parse(JSON.stringify(v.state));s.biomeId=s.campaign?.maxWaves===5?biomeId(s):'valley';
+ const s=JSON.parse(JSON.stringify(v.state));if(!s.altarSegments){const m=Number.isFinite(s.wallMax)&&s.wallMax>0?s.wallMax:80,h=Number.isFinite(s.wallHp)?s.wallHp:m,nm=Math.max(1,Math.round(m/8));s.wallMax=nm;s.wallHp=Math.max(0,Math.min(nm,Math.ceil(Math.max(0,h)/m*nm)));if(s.mods&&s.mods.wallRegen)s.mods.wallRegen=Math.max(1,Math.round(s.mods.wallRegen/8));s.altarSegments=1;}s.biomeId=s.campaign?.maxWaves===5?biomeId(s):'valley';
  s.ashPatches=biomeId(s)==='ashen'&&s.phase==='fight'&&Array.isArray(s.ashPatches)?s.ashPatches.filter(p=>p&&[p.x,p.y,p.r,p.until].every(Number.isFinite)&&p.r>0&&p.r<=65&&p.until>s.fightT&&p.until<=s.fightT+5).slice(0,8):[];s.ashGroundNext=Number.isFinite(s.ashGroundNext)&&s.ashGroundNext>s.fightT?s.ashGroundNext:Math.floor(s.fightT||0)+1;
  s.catCorpses=biomeId(s)==='cathedral'&&s.phase==='fight'&&Array.isArray(s.catCorpses)?s.catCorpses.filter(c=>c&&KIND[c.kind]&&!KIND[c.kind].boss&&c.kind!=='divineHierophant'&&[c.x,c.y,c.maxHp,c.dmg,c.sp,c.r,c.until].every(Number.isFinite)&&c.maxHp>0&&c.until>s.fightT&&c.until<=s.fightT+8).slice(0,60):[];s.catTollNext=Number.isFinite(s.catTollNext)&&s.catTollNext>s.fightT?s.catTollNext:(Math.floor((s.fightT||0)/20)+1)*20;
  s.hero=heroNormalize(s,v.worldWidth);heroCancelAim(false);heroClearKeys();

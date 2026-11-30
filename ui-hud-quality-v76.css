@@ -228,3 +228,76 @@
 .wrap.hud3>.hud-top>*,.wrap.hud3 .table>.hud-class-status,.wrap.hud3 .hud3-build,.wrap.hud3 .table>.hand-col>.hand-h,.wrap.hud3 .hud3-speed{zoom:var(--ui-scale,1)}
 /* Tall content (Sandbox magic lab) scrolls instead of clipping the top of the hero panel. */
 .wrap.hud3 .table>.hud-class-status{justify-content:safe center;overflow-y:auto}
+
+/* ---------- Altar segments (all layouts): one block per segment ---------- */
+.chip.altar-segmented .altar-pips{display:inline-flex;align-items:center;gap:2px;margin:0 5px;vertical-align:middle}
+.chip.altar-segmented .altar-pips i{display:block;width:6px;height:13px;border-radius:1px;background:linear-gradient(#b8ecb2,#3b824e);box-shadow:inset 0 0 0 1px #0f1a12}
+.chip.altar-segmented .altar-pips i.off{background:#2a2230;box-shadow:inset 0 0 0 1px #5a4437}
+.chip.altar-segmented.bad .altar-pips i.on{background:linear-gradient(#ffb0a3,#b8392f)}
+.chip.altar-segmented.bad{border-color:#ce7666}
+
+/* ---------- HUD III · round 2 ---------- */
+/* No footer: the command buttons live under the logo. */
+.wrap.hud3{grid-template-rows:auto minmax(0,1fr) var(--hud3-player)!important;grid-template-areas:"top top" "machine field" "machine player"!important}
+.wrap.hud3>header{display:none!important}
+.wrap.hud3 .hud3-brand{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+.wrap.hud3 .hud3-brand>.hud-brand-group{width:clamp(120px,9vw,170px)!important;display:flex;justify-content:center}
+.wrap.hud3 .hud3-brand>.hud-brand-group .game-brand img{max-height:46px;width:auto}
+.wrap.hud3 .hud3-brand>.command-tools{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;position:static!important;margin:0!important;padding:0!important}
+.wrap.hud3 .hud3-brand>.command-tools button{min-height:24px!important;padding:0 8px!important;font-size:11.5px!important;margin-left:0!important}
+.wrap.hud3 .hud3-brand>.command-tools #runePracticeBtn,.wrap.hud3 .hud3-brand>.command-tools #musBtn,.wrap.hud3 .hud3-brand>.command-tools [data-front="home"]{margin-left:8px!important}
+
+/* Altar segments, prominent in the top bar */
+.wrap.hud3 .hud-top .chip.altar-segmented{min-width:0;padding-inline:14px!important;gap:6px}
+.wrap.hud3 .hud-top .chip.altar-segmented .altar-pips{gap:3px;margin:0 6px}
+.wrap.hud3 .hud-top .chip.altar-segmented .altar-pips i{width:11px;height:24px;border-radius:2px}
+.wrap.hud3 .hud-top .chip.capacity-meter,.wrap.hud3 .hud-top .chip[title^="Map-bound"]{display:none!important}
+
+/* Altar column, in sectors: economy (souls · monsters · +1 slot) → gacha (machine · undo · spins · buy) → battle (DEFEND! · speed) → Hades. */
+.wrap.hud3>.cabinet{display:flex!important;flex-direction:column!important;gap:7px!important;overflow-y:auto}
+.wrap.hud3>.cabinet>.gacha-heading,.wrap.hud3>.cabinet>.side,.wrap.hud3>.cabinet #btns{display:contents!important}
+.wrap.hud3 .cabinet .gacha-soul-wallet{order:1}
+.wrap.hud3 .cabinet .hud3-monsters{order:2}
+.wrap.hud3 .cabinet #btns>[data-act="slot"]{order:3}
+.wrap.hud3 .cabinet .gacha-title{order:4;margin-top:4px!important}
+.wrap.hud3 .cabinet>.summon-machine{order:5}
+.wrap.hud3 .cabinet>.summon-caption{order:6}
+.wrap.hud3 .cabinet>.altar-details{order:7}
+.wrap.hud3 .cabinet .prep-undo-bar{order:8}
+.wrap.hud3 .cabinet #btns>.spin-counter{order:9}
+.wrap.hud3 .cabinet #btns>[data-act="buy"]{order:10}
+.wrap.hud3 .cabinet #btns>[data-act="fight"]{order:11;margin-top:4px}
+.wrap.hud3 .cabinet .hud3-speed{order:12}
+.wrap.hud3 .cabinet #hadesRoom{order:13}
+.wrap.hud3 .cabinet #result{order:14}
+.wrap.hud3 .cabinet #coach{order:15}
+.wrap.hud3 .cabinet #btns>*{grid-column:auto!important;grid-row:auto!important;flex:none}
+.wrap.hud3 .cabinet #btns>[data-act="slot"],.wrap.hud3 .cabinet #btns>[data-act="buy"]{min-height:34px;font-size:12.5px!important;white-space:nowrap}
+.wrap.hud3 .hud3-monsters{flex:none;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 10px;padding:7px 12px;border:1px solid #92734f;border-radius:4px;background:linear-gradient(145deg,#382e3d,#1b1b28 70%);box-shadow:inset 0 0 0 1px #0f0f18,inset 0 0 0 2px #5a4437}
+.wrap.hud3 .hud3-monsters-label{font:700 12px Georgia,serif;letter-spacing:.07em;text-transform:uppercase;color:#eee1cd}
+.wrap.hud3 .hud3-monsters-value{justify-self:end;font:700 22px Georgia,serif;color:#ffdfaa;font-variant-numeric:tabular-nums}
+.wrap.hud3 .hud3-monsters-bar{grid-column:1/-1;height:6px;border-radius:3px;background:#211c29;outline:1px solid #5a4437;overflow:hidden}
+.wrap.hud3 .hud3-monsters-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8823f,#e2bf6e)}
+.wrap.hud3 .hud3-monsters.full .hud3-monsters-bar i{background:linear-gradient(90deg,#b8613f,#ef9a5c)}
+.wrap.hud3 .hud3-monsters-wolves{grid-column:1/-1;font:600 11px system-ui,sans-serif;color:#d9ccb8}
+.wrap.hud3 .hud3-build>.save-line{position:static!important;margin-top:auto;font-size:11px;color:#b0a58e;padding:0;max-width:none;inset:auto!important}
+.wrap.hud3 .hud3-brand>.command-tools button{display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:3px;white-space:nowrap!important;width:auto!important;min-width:0!important;height:24px;line-height:1!important;font:700 11.5px Georgia,serif!important;letter-spacing:0!important;border-image:none!important;aspect-ratio:auto!important}
+.wrap.hud3 .hud3-brand>.command-tools button *{display:inline!important;margin:0!important;font:inherit!important}
+.wrap.hud3 .hud3-build>.save-line b,.wrap.hud3 .hud3-build>.save-line::after,.wrap.hud3 .hud3-build>.save-line::before{display:none!important;content:none!important}
+@media(max-width:1599px){
+ .wrap.hud3 .hud3-brand>.command-tools button{padding:0 6px!important;font-size:10.5px!important}
+ .wrap.hud3 .hud3-brand>.command-tools #runePracticeBtn,.wrap.hud3 .hud3-brand>.command-tools #musBtn,.wrap.hud3 .hud3-brand>.command-tools [data-front="home"]{margin-left:4px!important}
+ .wrap.hud3 .hud-top .chip.altar-segmented{padding-inline:10px!important}
+ .wrap.hud3 .hud-top .chip.altar-segmented .altar-pips{gap:2px;margin:0 4px}
+ .wrap.hud3 .hud-top .chip.altar-segmented .altar-pips i{width:8px;height:20px}
+ .wrap.hud3 .hud-top .chip.altar-segmented b{font-size:19px!important}
+ .wrap.hud3 #banner .wave-types{display:none}
+}
+.wrap.hud3 .hud3-brand>.command-tools{width:max-content!important;max-width:none!important}
+.wrap.hud3 .hud3-brand>.command-tools button{flex:none!important}
+@media(max-width:1279px){
+ .wrap.hud3 .hud3-reserve-copy{display:none}
+ .wrap.hud3 #banner .wave-heading small,.wrap.hud3 #banner .wave-count small{display:none}
+ .wrap.hud3 #banner .wave-heading strong{font-size:19px}
+ .wrap.hud3 .hud-top .chip.altar-segmented .altar-pips i{width:6px}
+}
