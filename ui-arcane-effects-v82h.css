@@ -1,0 +1,71 @@
+/* V7.82H — organic plasma texture / shared expanded HUD atmosphere. Existing illustrations, geometry and event targets remain untouched.
+   Static layered backgrounds only: no overlays receiving input, no extra animation loop.
+   Scope: expanded desktop layout, all biomes, opt-out via ?hudfx=classic. */
+html.hudq .wrap.hud3.v82-field.v82-fit.v82f.v82g{
+ --arc-plasma-l:url("assets/ui/effects/arcane-plasma-left-v82h.webp");
+ --arc-plasma-r:url("assets/ui/effects/arcane-plasma-right-v82h.webp");
+ --arc-region:#162b24;
+ --arc-rail:rgba(8,19,22,.53);
+}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="forest"]{--arc-region:#182b24;--arc-rail:rgba(9,20,17,.58)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="frozen"]{--arc-region:#203642;--arc-rail:rgba(12,26,41,.55)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="ashen"]{--arc-region:#3b2523;--arc-rail:rgba(36,15,15,.60)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="cathedral"]{--arc-region:#30283f;--arc-rail:rgba(24,16,35,.60)}
+/* Use the actual regional artwork already mapped by region82, with a dark veil.
+   Only a decorative crown background; the original playable canvas is untouched.
+   Avoid a sharp repeated scenery seam by fading the bottom of the crown. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .v82-crown{
+ background-color:var(--arc-region)!important;
+ background-image:radial-gradient(ellipse at 48% 0%,#a33dca33,transparent 35%),
+ linear-gradient(180deg,var(--arc-rail) 0%,var(--arc-rail) 38%,#101a20dd 100%),
+ var(--v82-backdrop,none)!important;
+ background-size:100% 100%,100% 100%,100% auto!important;
+ background-position:center,center,center top!important;
+ background-repeat:no-repeat!important;
+ box-shadow:inset 0 1px #ba976333,inset 0 -2px #53bac126!important;
+}
+/* Fine, irregular raster plasma at the edges of the cabinet, behind its original machinery. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet{
+ background-color:#15151e!important;
+ background-image:var(--arc-plasma-l),var(--arc-plasma-r),
+ radial-gradient(ellipse at 15% 42%,#42224c38,transparent 42%),
+ radial-gradient(ellipse at 85% 42%,#183a4933,transparent 42%),
+ repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 7px),
+ linear-gradient(150deg,#201e28,#12161e 80%)!important;
+ background-position:left 34%,right 34%,center,center,center,center!important;
+ background-size:auto 36%,auto 36%,100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+}
+/* Preserve the ornate deck frame and all original card, relic and hero art.
+   Each background is painted behind its own content; the effects can't block input. */
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud-class-status{
+ background-color:#141922!important;
+ background-image:var(--arc-plasma-l),var(--arc-plasma-r),
+ radial-gradient(ellipse at 50% 38%,#16303b40,transparent 70%),
+ radial-gradient(ellipse at 0% 100%,#45236540,transparent 42%),
+ radial-gradient(ellipse at 100% 100%,#45236540,transparent 42%),
+ repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),
+ linear-gradient(155deg,#18202a,#11131d 80%)!important;
+ background-position:left bottom,right bottom,center,center,center,center,center!important;
+ background-size:auto 96%,auto 96%,100% 100%,100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{
+ background-size:auto 100%,auto 100%,100% 100%,100% 100%,100% 100%,auto,100% 100%!important;
+}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build{
+ background-size:auto 94%,auto 94%,100% 100%,100% 100%,100% 100%,auto,100% 100%!important;
+}
+/* The artifact sanctuary has an opaque source image: keep it intact, use the
+   surrounding panel rather than repainting slots. Preserve all decorative frame assets. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock .hand-h{
+ background:linear-gradient(90deg,#31253a,#18262d 45%,#201b29)!important;
+ box-shadow:inset 0 -1px #ae845b88!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #handTitle,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #deckLink{
+ text-shadow:0 1px 2px #0b0b11!important;
+}
+/* No forced animations or dynamic filters. CSS backgrounds are fully static. */
