@@ -68,9 +68,20 @@
   const u=parseFloat(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
   const w=crown.clientWidth||lane.clientWidth;if(w<=0)return;
   // All three plates fit the actual battlefield width, not the monitor's raw pixel count.
-  const s=Math.max(.5,Math.min(u,(w-24)/(wrap.classList.contains('v82-polish')?1280:1210)));
+  const beta=wrap.classList.contains('v82-beta');
+  const compact=beta&&w<1160;
+  const widths=compact?[330,290,460]:[440,350,550];
+  const total=widths.reduce((a,b)=>a+b,0)+24;
+  const s=beta?Math.max(.45,Math.min(u,(w-16)/total)):Math.max(.5,Math.min(u,(w-24)/(wrap.classList.contains('v82-polish')?1280:1210)));
   const value=s.toFixed(3);
-  if(crown.style.getPropertyValue('--v82-scale')!==value)crown.style.setProperty('--v82-scale',value);
+  const set=(node,key,val)=>{if(node.style.getPropertyValue(key)!==val)node.style.setProperty(key,val);};
+  set(crown,'--v82-scale',value);
+  if(beta){
+   const density=compact?'compact':'regular';
+   if(crown.dataset.density!==density)crown.dataset.density=density;
+   ['--v82-toolbar-w','--v82-reserve-w','--v82-wave-w'].forEach((key,i)=>set(crown,key,widths[i]+'px'));
+   set(wrap,'--v82-top-scale',value);
+  }
  }
  function region82(){
   if(!expanded82()||typeof S==='undefined'||!S)return;
@@ -83,6 +94,8 @@
  const remaster82=new URLSearchParams(location.search).get('hudart')!=='classic';
  const polish82=remaster82&&new URLSearchParams(location.search).get('hudpolish')!=='classic';
  if(polish82&&v82Enabled)wrap.classList.add('v82-polish');
+ const beta82=polish82&&v82Enabled&&new URLSearchParams(location.search).get('hudbeta')!=='classic';
+ if(beta82)wrap.classList.add('v82-beta');
  let socket82=null;
  function art82(src,w,h,ready){
   const im=new Image();
@@ -103,6 +116,14 @@
    const deckArt=()=>{if(veins&&corner)wrap.classList.add('v82-arcane-art');};
    art82('arcane-veins-v82c.webp',63,142,()=>{veins=true;deckArt();});
    art82('arcane-corner-v82c.webp',63,54,()=>{corner=true;deckArt();});
+   if(beta82){
+    art82('reserve-plaque-v82d.webp',1057,242,()=>{reserveLoaded=true;enableReserve82();crown.classList.add('v82-reserve-clean');});
+    art82('wave-crimson-v82d.webp',877,190,()=>crown.classList.add('v82-wave-crimson','v82-wave-clean'));
+    let vectorHalo=false,vectorCorner=false;
+    const vectorReady=()=>{if(vectorHalo&&vectorCorner)wrap.classList.add('v82-vector-art');};
+    art82('arcane-halo-v82d.svg',600,280,()=>{vectorHalo=true;vectorReady();});
+    art82('arcane-corner-v82d.svg',96,96,()=>{vectorCorner=true;vectorReady();});
+   }
   }
  }
  const cycle=document.createElement('button');cycle.type='button';cycle.className='btn v81-cycle';cycle.dataset.v81Slot='6';cycle.textContent='» ×1';cycle.title='Battle speed: ×1. Click to change.';
@@ -252,7 +273,9 @@
  function paintMirror(){
   if(!active()||typeof S==='undefined'||!S)return;
   const r=view.getBoundingClientRect();if(!r.width||!r.height)return;
-  const dpr=Math.min(2,window.devicePixelRatio||1),bw=Math.max(1,Math.round(r.width*dpr)),bh=Math.max(1,Math.round(r.height*dpr));
+  // High-density reserve mirror only; cap physical pixels independently of the game canvas.
+  const limit=beta82&&expanded82()?3:2;
+  const dpr=Math.min(limit,window.devicePixelRatio||1,Math.sqrt(400000/Math.max(1,r.width*r.height))),bw=Math.max(1,Math.round(r.width*dpr)),bh=Math.max(1,Math.round(r.height*dpr));
   if(view.width!==bw)view.width=bw;if(view.height!==bh)view.height=bh;
   const g=view.getContext('2d');if(!g)return;
   const s=strip(),W=worldW(),sx=cv.width/W,sy=cv.height/LOGIC_H,kx=bw/s.lw,ky=bh/s.th;
@@ -337,7 +360,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82C';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82D';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';

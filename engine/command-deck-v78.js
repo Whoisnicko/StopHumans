@@ -23,7 +23,10 @@
    const W=table.clientWidth,H=table.clientHeight;if(!W||!H||!tr.width||!tr.height)return;
    const k=W/tr.width,L=(hr.left-tr.left)*k,R=(hr.right-tr.left)*k;
    if(!(L>0&&R>L&&R<W))return;
-   const s=H/330, dpr=Math.min(2,window.devicePixelRatio||1);
+   const s=H/330;
+   // A sharper presentation layer on HiDPI displays, with a 3.5 MP memory ceiling.
+   const modern=wrap.classList.contains('v82-beta')&&wrap.classList.contains('v82-field');
+   const dpr=modern?Math.min(3,window.devicePixelRatio||1,Math.sqrt(3500000/Math.max(1,W*H))):Math.min(2,window.devicePixelRatio||1);
    const props={'--cd-top-space':Math.ceil(27*s+3),'--cd-bottom-space':Math.ceil(33*s+3),'--cd-joint-space':Math.ceil(33*s+4),'--cd-side-space':Math.ceil(25*s+4)};
    for(const [name,n] of Object.entries(props)){const val=n+'px';if(table.style.getPropertyValue(name)!==val)table.style.setProperty(name,val);}
    const key=[W,H,L.toFixed(2),R.toFixed(2),dpr].join(':');if(key===lastKey)return;lastKey=key;

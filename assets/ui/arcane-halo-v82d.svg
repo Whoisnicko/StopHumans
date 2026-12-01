@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="280" viewBox="0 0 600 280">
+<defs>
+ <radialGradient id="violet"><stop stop-color="#9a48e5" stop-opacity=".27"/><stop offset=".55" stop-color="#7439ac" stop-opacity=".08"/><stop offset="1" stop-color="#4f216d" stop-opacity="0"/></radialGradient>
+ <radialGradient id="cyan"><stop stop-color="#22a5bb" stop-opacity=".12"/><stop offset="1" stop-color="#176672" stop-opacity="0"/></radialGradient>
+ <linearGradient id="v" x1="0" y1="1" x2=".85" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#d28bff" stop-opacity=".65"/><stop offset=".45" stop-color="#9852dd" stop-opacity=".25"/><stop offset="1" stop-color="#633995" stop-opacity="0"/></linearGradient>
+ <linearGradient id="c" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#45d5e2" stop-opacity=".35"/><stop offset="1" stop-color="#195267" stop-opacity="0"/></linearGradient>
+ <g id="branches" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 277L24 254 18 238 40 215 34 194 65 169 58 146 76 128 69 109 96 82 91 61" stroke="#8e44cf" stroke-opacity=".11" stroke-width="8"/>
+  <path d="M6 277L24 254 18 238 40 215 34 194 65 169 58 146 76 128 69 109 96 82 91 61M24 254l27-8 17-20 29-7 16-29 25-8M40 215l19-7 8-15 24-8M65 169l26-6 18-24 22-6M76 128l-25-12-6-19-21-11" stroke="url(#v)" stroke-width="1.7"/>
+  <path d="M0 253L16 223 9 195 25 174 15 145 34 115 28 92 47 63M59 208l30 7 18-7 33 12 20-11M97 219l23 24 27 1 17 19" stroke="url(#c)" stroke-width="1.2"/>
+  <path d="M15 268l5-5 5 5-5 5zM42 230l3-3 3 3-3 3zM75 181l3-3 3 3-3 3z" fill="#b66cff" fill-opacity=".28"/>
+ </g>
+</defs>
+<ellipse cx="20" cy="280" rx="175" ry="135" fill="url(#violet)"/>
+<ellipse cx="580" cy="280" rx="175" ry="135" fill="url(#violet)"/>
+<ellipse cx="300" cy="110" rx="270" ry="160" fill="url(#cyan)"/>
+<use href="#branches"/><use href="#branches" transform="translate(600 0) scale(-1 1)"/>
+<path d="M145 264h310M190 14h220" stroke="#ac8a55" stroke-opacity=".10" stroke-width="1"/>
+<path d="M297 263l3-3 3 3-3 3zM297 14l3-3 3 3-3 3z" fill="#61b5c2" fill-opacity=".24"/>
+</svg>
