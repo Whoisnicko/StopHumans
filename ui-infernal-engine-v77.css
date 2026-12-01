@@ -1,21 +1,21 @@
 /* Infernal Engine visual preview. Only the existing Soul Gacha machine is restyled.
    Original click targets, symbols, state and classic fallback remain in the DOM.
-   Geometry measured from source mockup: x=11..424, y=272..573. */
+   Full source geometry: x=11..424, y=105..578; all layers scale together. */
 html.infernal-ready .wrap>.cabinet>.summon-machine{
- display:block!important;position:relative!important;width:100%!important;max-width:360px!important;
- aspect-ratio:413/301;min-height:0!important;height:auto!important;flex:none!important;
+ display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;container-type:inline-size;
+ aspect-ratio:413/473;min-height:0!important;max-height:none!important;height:auto!important;flex:none!important;
  padding:0!important;margin-inline:auto!important;overflow:hidden!important;isolation:isolate;
  background:radial-gradient(ellipse at 38% 48%,#20212a,#11131b 76%);border:0!important;box-shadow:none!important;
 }
 html.infernal-ready .wrap>.cabinet>.summon-machine::before{
- content:"";position:absolute;left:0;bottom:0;width:86.4407%;aspect-ratio:357/468;
+ content:"";position:absolute;left:0;top:0;width:86.4407%;aspect-ratio:357/468;
  background:url("assets/ui/infernal-engine/frame.png") center/100% 100% no-repeat;
- clip-path:inset(35.6838% 0 0 0);pointer-events:none;z-index:0;
+ pointer-events:none;z-index:0;
 }
 html.infernal-ready .wrap>.cabinet .summon-machine>#reels{
- position:absolute!important;inset:3% auto auto 12.1%!important;width:58.6%!important;height:80%!important;
+ position:absolute!important;inset:37.21% auto auto 12.1%!important;width:58.1%!important;height:51.58%!important;
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;
- gap:2%!important;padding:0!important;min-width:0!important;min-height:0!important;box-sizing:border-box;
+ column-gap:2.51%!important;row-gap:2.46%!important;padding:0!important;min-width:0!important;min-height:0!important;box-sizing:border-box;
  border:0!important;border-image:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:1;
 }
 html.infernal-ready .wrap>.cabinet #reels>.cell{
@@ -45,12 +45,12 @@ html.infernal-ready .wrap>.cabinet #summonLever>.lever-track,
 html.infernal-ready .wrap>.cabinet #summonLever>.lever-art-slot,
 html.infernal-ready .wrap>.cabinet #summonLever>.lever-label{display:none!important}
 html.infernal-ready .wrap>.cabinet #summonLever::before{
- content:"";position:absolute;left:0;top:47.51%;width:61.16%;aspect-ratio:74/77;
+ content:"";position:absolute;left:0;top:65.5391%;width:61.16%;aspect-ratio:74/77;
  background:url("assets/ui/infernal-engine/pivot.png") center/100% 100% no-repeat;
  pointer-events:none;z-index:1;
 }
 html.infernal-ready .wrap>.cabinet #summonLever::after{
- content:"";position:absolute;left:30.55%;top:13.62%;width:69.42%;aspect-ratio:84/139;
+ content:"";position:absolute;left:30.55%;top:43.9746%;width:69.42%;aspect-ratio:84/139;
  background:url("assets/ui/infernal-engine/arm.png") center/100% 100% no-repeat;
  transform-origin:8.33% 102.16%;transform:rotate(-12deg);
  transition:transform 180ms ease-out,filter 150ms ease-out;
@@ -63,3 +63,39 @@ html.infernal-ready .wrap>.cabinet #summonLever[data-lever-state="win"]::after{f
 html.infernal-ready .wrap>.cabinet #summonLever:focus-visible{outline:2px solid #ffdf99;outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){html.infernal-ready .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(0deg)}}
 html.reduce-motion.infernal-ready .wrap>.cabinet #summonLever::after,html.infernal-ready body.reduce-motion .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(0deg)}
+
+/* Full crown and wallet restoration. Existing live balance node is reparented,
+   not copied. The original title is retained for assistive technology. */
+html.infernal-ready .wrap>.cabinet>.gacha-heading{display:none!important}
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-title{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+ margin:0!important;overflow:hidden!important;clip-path:inset(50%)!important;
+ white-space:nowrap!important;border:0!important;
+}
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet{
+ position:absolute!important;inset:18.6% auto auto 31.23%!important;width:23%!important;
+ height:7.4%!important;min-height:0!important;min-width:0!important;
+ padding:0!important;margin:0!important;display:flex!important;align-items:center!important;
+ justify-content:center!important;background:none!important;border:0!important;box-shadow:none!important;z-index:3;
+}
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet [data-soul-art],
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet .gacha-soul-label{display:none!important}
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet [data-soul-balance]{
+ font:700 clamp(9px,6.2cqw,28px)/1 Georgia,serif!important;
+ color:#fff2d9!important;text-shadow:0 1px 2px #000;
+ font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;
+}
+/* Replace the baked nonfunctional + glyph with a decorative seal, not a fake button. */
+html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet::after{
+ content:"◆";position:absolute;left:113%;top:12%;width:25%;height:76%;
+ display:grid;place-items:center;background:radial-gradient(#253f48,#121820);
+ color:#82e2e9;font:700 4cqw/1 Georgia,serif;border-radius:2px;pointer-events:none;
+}
+html.infernal-ready .wrap>.cabinet>.summon-machine::after{
+ content:"";position:absolute;left:34.8668%;top:88.3721%;width:14.2857%;aspect-ratio:59/55;
+ background:url("assets/ui/infernal-engine/gear.png") center/100% 100% no-repeat;
+ pointer-events:none;z-index:3;
+}
+@media(max-width:1099px),(max-height:649px){
+ html.infernal-ready .wrap.hud-small>.cabinet>.summon-machine{max-width:min(100%,420px)!important;justify-self:center}
+}
