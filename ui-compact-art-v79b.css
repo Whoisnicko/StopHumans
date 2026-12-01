@@ -218,11 +218,11 @@ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-buil
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-stage{width:min(100%,var(--bs-width,170px),280px);height:auto!important;max-height:none!important;aspect-ratio:280/227!important;display:block!important}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot{border:1px solid #ad8150;box-shadow:0 0 0 1px #392b23;background:#12131a}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{border:1px solid #ad8150;background:#131820}
-html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-stage{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-stage{
  background:url("assets/ui/command-deck/sanctuary-frame-v79d.webp") center/100% 100% no-repeat!important;
 }
-html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot{border:0;box-shadow:none}
-html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{background:transparent}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot{border:0!important;box-shadow:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{background:transparent!important}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count{padding:2px 6px;line-height:1.1;min-height:17px}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build{gap:3px!important}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.hud3-build-title{min-height:20px!important;padding-block:0!important}
