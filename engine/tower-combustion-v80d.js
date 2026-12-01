@@ -121,7 +121,7 @@
   if(!still&&now-last<32){schedule();return;}last=now;
   if(!bounds()){canvas.hidden=true;return;}
   const lever=document.getElementById('summonLever'),machine=lever?.parentElement,shop=document.getElementById('hadesRoom');
-  const defend=cabinet.querySelector('#btns>[data-act="fight"]'),buy=cabinet.querySelector('#btns>[data-act="buy"]');
+  const buy=cabinet.querySelector('#btns>[data-act="buy"]');
   const busy=!!lever?.classList.contains('is-pulling'),reward=!!machine?.querySelector('canvas.tower-vfx:not([hidden])')||lever?.dataset.leverState==='win';
   const canSpin=!!lever&&!lever.disabled&&!busy,canBuy=!!buy&&!buy.disabled&&!!lever&&lever.disabled&&!busy;
   const t=still?.82:now/1000;
@@ -129,7 +129,6 @@
   // Screen blend adds light without obscuring lettering; never paint over the reel grid.
   ctx.globalCompositeOperation='screen';
   hades(rect(shop),t,!!shop&&!shop.disabled,still);
-  if(defend&&!defend.disabled)pulseButton(rect(defend),still?.58:phase(t,2.35)*(canSpin?.72:1),defend.classList.contains('warn'));
   if(canBuy)pulseButton(rect(buy),still?.68:phase(t+.28,1.85),false,true);
   if(canSpin&&!reward&&root.classList.contains('infernal-ready'))leverEffect(rect(lever),t,still);
   ctx.globalCompositeOperation='source-over';
