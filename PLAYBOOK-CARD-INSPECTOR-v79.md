@@ -13,3 +13,6 @@ Check all twelve unique illustrations in hand/gallery/collection, no card title 
 
 ## V7.79C — Unified Build Sanctuary
 Production base 260768a95caf167e236d62f241e5926df6f3a1a2. Check 0–6 purchased artifacts, selected initial relic, unified 1–7 count, complete icons with no adjacent atlas-cell bleed, hover and click details, keyboard focus, responsive layout at 1920x1080 and 1366x768, army disclosure and unchanged battle height. Compare ?build=classic. No production promotion.
+
+## V7.79D — Source-art sanctuary
+See PLAYBOOK-BUILD-SANCTUARY-v79D.md. No production promotion.

@@ -6,7 +6,40 @@
  const img=new Image();img.onload=()=>{if(img.naturalWidth===1448&&img.naturalHeight===1086)root.classList.add('infernal-art-ready')};img.src='assets/ui/command-deck/card-art-v79b.webp';
  const tip=document.createElement('div');tip.id='infernalHudTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
  root.classList.add('compact-art-ready');
- if(p.get('build')!=='classic')root.classList.add('build-sanctuary');
+ if(p.get('build')!=='classic'){
+  const load=(url,w,h)=>new Promise((resolve,reject)=>{
+   const im=new Image();im.onload=()=>im.naturalWidth===w&&im.naturalHeight===h?resolve():reject(Error(url));im.onerror=()=>reject(Error(url));im.src=url;
+  });
+  Promise.all([load('assets/ui/command-deck/sanctuary-frame-v79d.webp',280,227),load('assets/ui/artifact-atlas-v19.webp',660,208)]).then(()=>{
+   const upgrades=document.querySelector('.owned-upgrades'),wrap=document.querySelector('.wrap'),table=wrap?.querySelector('.command-dock>.table');
+   if(!upgrades||!wrap||!table)return;
+   let panel=null,queued=false;
+   const ro=new ResizeObserver(schedule);
+   function fit(){
+    queued=false;const next=upgrades.closest('.hud3-build');
+    if(next!==panel){if(panel)ro.unobserve(panel);panel=next;if(panel)ro.observe(panel);}
+    if(!panel||!root.classList.contains('interior-ready'))return;
+    const st=getComputedStyle(panel),num=x=>parseFloat(x)||0;
+    const width=panel.clientWidth-num(st.paddingLeft)-num(st.paddingRight);
+    const title=panel.querySelector('.hud3-build-title'),summary=panel.querySelector('details>summary');
+    const height=panel.clientHeight-num(st.paddingTop)-num(st.paddingBottom);
+    const available=Math.max(0,height-(title?.offsetHeight||22)-(summary?.offsetHeight||24)-24-3*num(st.rowGap)-4);
+    const artWidth=Math.floor(Math.min(width,available*280/227));
+    const mode=artWidth>=145?'radial':'compact';
+    const cell=Math.max(22,Math.min(38,Math.floor((width-21)/4),Math.floor((available-3)/2)));
+    const values={'--bs-width':Math.max(0,artWidth)+'px','--bs-cell':cell+'px'};
+    for(const [k,v] of Object.entries(values))if(upgrades.style.getPropertyValue(k)!==v)upgrades.style.setProperty(k,v);
+    if(upgrades.dataset.bsMode!==mode)upgrades.dataset.bsMode=mode;
+   }
+   function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
+   root.classList.add('build-sanctuary');
+   ro.observe(table);
+   new MutationObserver(schedule).observe(wrap,{attributes:true,attributeFilter:['class']});
+   new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});
+   window.addEventListener('resize',schedule);
+   schedule();
+  }).catch(()=>{/* Keep the V7.79B layout if art or browser support fails. */});
+ }
  const selector='.hud3 [data-hud-info],.hud3 #heroHud .hero-run-symbol,.hud3 #heroHud .hero-skill,.hud3 #magicHud .magic-crystal,.hud3 #magicHud .magic-spell';
  let owner=null;
  function hide(){tip.hidden=true;owner=null}
@@ -25,9 +58,10 @@
   const v=describe(el);if(!v)return;
   tip.replaceChildren();const b=document.createElement('strong'),t=document.createElement('span'),m=document.createElement('small');
   b.textContent=v[0];t.textContent=v[1];m.textContent=v[2];
-  if(root.classList.contains('build-sanctuary')&&el.dataset.hudInfo==='artifact'){
-   const art=el.querySelector('.artifact-thumb')?.cloneNode(true);
-   if(art){art.classList.add('build-tip-art');tip.appendChild(art);}
+  if(root.classList.contains('build-sanctuary')){
+   const artifact=el.dataset.hudInfo==='artifact';
+   const art=artifact?el.querySelector('.artifact-thumb')?.cloneNode(true):el.dataset.hudInfo==='relic'?el.querySelector('.bs-relic-art')?.cloneNode(true):null;
+   if(art){art.classList.add(artifact?'build-tip-art':'build-tip-relic');tip.appendChild(art);}
   }
   tip.append(b,t,m);tip.hidden=false;owner=el;
   const r=el.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+(r.width-tip.offsetWidth)/2))+'px';
