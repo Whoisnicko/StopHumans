@@ -13,3 +13,6 @@ Verify intact large corner joints and columns, continuous rail with flame at bas
 
 ## V7.78C — Measured frame repair
 Verify both central dividers, full bottom crest, all four flames and rails, text/art visibility, skill names and costs, scrolling, compact layout and field space. Check at 1920×1080, 1536×864, 1366×768 and 1100×650. Compare ?commanddeck=classic. No production promotion.
+
+## V7.78D — compact responsive deck
+Check bottom crest with no duplicate bar, aligned rail/pillar sockets, lower HUD height, card/hero readability and scroll; test at 1920×1080, 1536×864, 1366×768 and compact/mobile. Confirm battlefield gains available height and original Gacha unchanged. Classic comparison remains available.

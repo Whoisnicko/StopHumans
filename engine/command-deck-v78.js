@@ -1,4 +1,4 @@
-/* V7.78C — measured decorative canvas. One redraw per layout change; no game loop. */
+/* V7.78D — aligned rail and isolated lower crest. Redraw only on layout changes. */
 (()=>{'use strict';
  const root=document.documentElement;
  if(new URLSearchParams(location.search).get('commanddeck')==='classic'||!root.classList.contains('hudq'))return;
@@ -24,19 +24,21 @@
    const k=W/tr.width,L=(hr.left-tr.left)*k,R=(hr.right-tr.left)*k;
    if(!(L>0&&R>L&&R<W))return;
    const s=H/330, dpr=Math.min(2,window.devicePixelRatio||1);
-   const props={'--cd-top-space':Math.ceil(35*s+3),'--cd-bottom-space':Math.ceil(52*s+2),'--cd-joint-space':Math.ceil(33*s+4),'--cd-side-space':Math.ceil(25*s+4)};
+   const props={'--cd-top-space':Math.ceil(27*s+3),'--cd-bottom-space':Math.ceil(33*s+3),'--cd-joint-space':Math.ceil(33*s+4),'--cd-side-space':Math.ceil(25*s+4)};
    for(const [name,n] of Object.entries(props)){const val=n+'px';if(table.style.getPropertyValue(name)!==val)table.style.setProperty(name,val);}
    const key=[W,H,L.toFixed(2),R.toFixed(2),dpr].join(':');if(key===lastKey)return;lastKey=key;
    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);
    ctx.imageSmoothingEnabled=true;
    function draw(sx,sy,sw,sh,x,y,w,h){if(w>0&&h>0)ctx.drawImage(atlas,sx,sy,sw,sh,x,y,w,h);}
-   // Long rails span the three bays; the full joints cover their ends.
-   const xs=[0,L,R,W];
-   for(let i=0;i<3;i++){
-    const x=xs[i],w=xs[i+1]-x;
-    draw(176,0,197,17,x,0,w,17*s);
-    draw(176,24,196,34,x,H-34*s,w,34*s);
+   // Join the rails under the opaque column sockets, not across their outer feet.
+   // Crop unused dark top/bottom rows from the lower rail and align its base to
+   // the actual pillar base. One continuous baseline for all three bays.
+   const spans=[[24*s,L-15*s],[L+15*s,R-15*s],[R+15*s,W-24*s]];
+   for(const [a,b] of spans){
+    const w=b-a;if(w<=0)continue;
+    draw(176,0,197,17,a,0,w,17*s);
+    draw(176,29,196,28,a,H-32*s,w,28*s);
    }
    // Four complete columns at the actual visual boundaries; never grid-relative.
    draw(0,0,75,330,0,0,75*s,H);
@@ -45,7 +47,15 @@
    draw(80,0,92,330,R-46*s,0,92*s,H);
    const center=(L+R)/2;
    draw(176,64,119,35,center-59.5*s,0,119*s,35*s);
-   draw(176,104,117,52,center-58.5*s,H-52*s,117*s,52*s);
+   // The source lower crest is asymmetric and includes a second rail to its right.
+   // Isolate the actual medallion and wings with a silhouette clip. Its real
+   // center is source x=44, not the midpoint of the old 117px crop.
+   const m=.80*s, ox=center-44*m, oy=H-51*m;
+   const silhouette=[[40,3],[49,3],[52,9],[59,11],[64,17],[71,13],[84,25],[76,33],[66,35],[61,43],[52,47],[44,51],[35,47],[28,42],[23,35],[12,33],[3,25],[14,16],[22,18],[29,12],[36,10]];
+   ctx.save();ctx.beginPath();
+   silhouette.forEach(([x,y],i)=>i?ctx.lineTo(ox+x*m,oy+y*m):ctx.moveTo(ox+x*m,oy+y*m));
+   ctx.closePath();ctx.clip();
+   draw(176,104,88,51,ox,oy,88*m,51*m);ctx.restore();
   }
   function schedule(){if(!queued){queued=true;requestAnimationFrame(paint);}}
   if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);ro.observe(table);ro.observe(hand);}

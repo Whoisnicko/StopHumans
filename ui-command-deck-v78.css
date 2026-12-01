@@ -246,3 +246,37 @@ html.command-deck-ornate .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,
 @media(min-width:1600px) and (min-height:900px){
  html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi] .cd{font-size:12px!important}
 }
+
+/* V7.78D: recover battlefield height without shrinking text globally.
+   Smaller vertical gutters match the ornament baseline. Keep scrollable side panels. */
+html.command-deck-ornate .wrap.hud3 .command-dock>.table{
+ --cd-top-space:25px;--cd-bottom-space:30px;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hand-col>.hand-h{
+ flex-basis:21px!important;min-height:21px!important;padding-block:1px!important;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hand-col>.hand{
+ padding-block:4px!important;
+}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi]{
+ grid-template-rows:21px minmax(36px,38%) minmax(0,1fr)!important;
+ padding:4px!important;gap:2px!important;
+ flex-basis:clamp(116px,9.2vw,170px)!important;
+}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi] .cn{padding-block:2px!important}
+html.command-deck-ornate .wrap.hud3 .hud3-build-title{padding-block:3px!important}
+html.command-deck-ornate .wrap.hud3 .hud3-build #relic,
+html.command-deck-ornate .wrap.hud3 .hud3-build #artifactShelf{padding-block:5px!important}
+html.command-deck-ornate .wrap.hud3 .table>.hud3-build{gap:4px!important}
+html.command-deck-ornate .wrap.hud3 .hud3-build>.owned-upgrades{gap:4px!important}
+html.command-deck-ornate .wrap.hud3 .table>.hud-class-status #heroHud:not([hidden]){gap:3px 7px!important}
+html.command-deck-ornate .wrap.hud3 #heroHud>.hero-run-symbol{width:30px;height:30px}
+html.command-deck-ornate .wrap.hud3 #heroHud>#heroDeploy{min-height:27px!important;padding-block:3px!important}
+html.command-deck-ornate .wrap.hud3 #heroHud .hero-skill:not([hidden]){min-height:28px!important;padding-block:2px!important}
+html.command-deck-ornate .wrap.hud3 #heroHud>.hero-skills{gap:3px!important}
+@media(max-width:1450px) and (min-width:1100px){
+ html.command-deck-ornate .wrap.hud3 .command-dock>.table{
+  grid-template-columns:minmax(205px,20%) minmax(0,1fr) minmax(280px,29%)!important;
+ }
+ html.command-deck-ornate .wrap.hud3 .table>.hand-col>.hand{justify-content:safe center}
+}
