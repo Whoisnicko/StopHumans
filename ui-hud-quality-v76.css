@@ -334,3 +334,19 @@
  .wrap.hud3 .hud3-build{gap:5px;padding:7px 10px}
  .wrap.hud3 .hud3-build #relic .rd{font-size:11px}
 }
+
+/* V7.77D: remove duplicate top altar meter; the battlefield renderer still draws its
+   segmented HP bar directly above the altar. Classic HUD remains available. */
+html.hudq .wrap>.hud-top #chips>.chip.altar-meter,
+html.hudq .wrap>.hud-top #chips>.chip.altar-segmented{display:none!important}
+/* Mirror the bottom side tracks, preserving the hero's original larger track
+   and the build panel's original smaller track. DOM order matches visual order. */
+.wrap.hud3 .command-dock>.table{
+ grid-template-columns:minmax(250px,18%) minmax(0,1fr) minmax(330px,25%)!important;
+}
+.wrap.hud3 .table>.hud3-build{
+ grid-column:1;grid-row:1;border-left:0;border-right:1px solid #5a4437;
+}
+.wrap.hud3 .table>.hud-class-status{
+ grid-column:3;grid-row:1;border-right:0;border-left:1px solid #5a4437;
+}

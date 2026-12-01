@@ -59,8 +59,8 @@
   if(want){
    top.insertBefore(reserve,chips.nextSibling);
    move(wave,top);
-   move(status,table,table.firstChild);
-   table.appendChild(build);
+   move(status,table);
+   table.insertBefore(build,table.firstChild);
    move(upgrades,build);move(armyGuide,build);
    move(payGuide,caption.parentNode,caption.nextSibling);
    btns.parentNode.insertBefore(speed,btns.nextSibling);

@@ -10,3 +10,6 @@ Test frame width, lever clipping and unexpected vertical line, proportions on re
 
 ## V7.77C follow-up
 Confirm centered crown and grid, horizontal fit, no clipping at rest and during pull; confirm prior approvals remain. Compare on desktop and mobile. Same preview URL; classic fallback unchanged.
+
+## V7.77D — HUD cleanup
+V7.77C user playtest approved 10/10. Verify top altar counter absent, battlefield health bar responds to damage, build/relics on lower left and selected hero lower right; test Warlord and Sorcerer, cards, reserve and skills, compact/desktop transitions and classic query. Infernal Engine unchanged.
