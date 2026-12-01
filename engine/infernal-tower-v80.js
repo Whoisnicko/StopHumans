@@ -87,6 +87,42 @@
    animation=requestAnimationFrame(frame);
   }
   root.classList.add('tower-ready');
+  // Keep the existing Undo node and handler. Only move the freshly rendered spin
+  // counter from #btns; remove the previous counter so there is always exactly one.
+  function mountUtilityRow(){
+   const btns=document.getElementById('btns'),undo=document.getElementById('prepUndoBar');
+   const button=document.getElementById('undoBtn'),status=document.getElementById('undoStatus');
+   if(!btns||!undo||!button||!status||!btns.parentNode)return;
+   const row=document.createElement('div');row.className='tower-utility-row';row.hidden=true;
+   btns.parentNode.insertBefore(row,btns);row.appendChild(undo);
+   const count=document.createElement('span');count.className='tower-undo-count';count.setAttribute('aria-hidden','true');
+   button.appendChild(count);
+   function syncUndo(){
+    const n=typeof prepUndoStack!=='undefined'?prepUndoStack.length:0;
+    const detail=status.textContent+' · Ctrl+Z';
+    count.textContent=n?'×'+n:'';
+    undo.title=detail;button.title=detail;
+    button.setAttribute('aria-label','Undo last preparation action. '+detail);
+    undo.setAttribute('aria-label',detail);
+    undo.tabIndex=button.disabled&&!undo.hidden?0:-1;
+    row.classList.toggle('tower-no-undo',undo.hidden);
+   }
+   function sync(){
+    const next=btns.querySelector(':scope > .spin-counter'),old=row.querySelector('.spin-counter');
+    if(next){if(old)old.remove();row.appendChild(next);}
+    row.hidden=!row.querySelector('.spin-counter');
+    syncUndo();
+   }
+   if(typeof renderPrepUndo==='function'){
+    const previous=renderPrepUndo;renderPrepUndo=function(){const out=previous.apply(this,arguments);syncUndo();return out;};
+   }
+   if(typeof renderUI==='function'){
+    const previous=renderUI;renderUI=function(){const out=previous.apply(this,arguments);sync();return out;};
+   }
+   sync();
+   root.classList.add('tower-utility-ready');
+  }
+  try{mountUtilityRow();}catch(e){/* Visual enhancement only. */}
   // New standalone illustrations are optional, independently gated by image load.
   for(const [name,w,h,flag] of [['soul-flame',66,82,'tower-flame-ready'],['hades-gate',127,128,'tower-gate-ready']]){
    const image=new Image();
@@ -94,6 +130,10 @@
    image.onerror=()=>{};
    image.src='assets/ui/infernal-tower/'+name+'-v80a.webp';
   }
+  const shield=new Image();
+  shield.onload=()=>{if(shield.naturalWidth===128&&shield.naturalHeight===152)root.classList.add('tower-shield-ready');};
+  shield.onerror=()=>{};
+  shield.src='assets/ui/infernal-tower/bone-shield-v80b.webp';
   window.infernalTower=Object.freeze({clear,celebrate,enabled,result:notice});
   window.addEventListener('resize',()=>{clear();toast.hidden=true;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();toast.hidden=true;}});

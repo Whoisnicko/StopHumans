@@ -197,3 +197,87 @@ html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-copy small{
  html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{width:22px!important;height:24px!important;flex-basis:22px}
  html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades{height:38px!important}
 }
+
+/* V7.80B — one utility row, same physical controls; never change core actions. */
+.tower-utility-row[hidden]{display:none!important}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row{
+ order:8;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ align-items:center;gap:0;min-width:0;flex:none;box-sizing:border-box;
+ border:4px solid transparent!important;border-image:var(--tower-status) 18 41 fill / 5px 13px stretch!important;
+ padding:2px 5px;background:#111821;min-height:34px;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row.tower-no-undo{grid-template-columns:minmax(0,1fr)}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row>.prep-undo-bar{
+ display:flex!important;align-items:center;justify-content:center;min-width:0;min-height:0;
+ margin:0!important;padding:0 4px!important;gap:0!important;background:none!important;
+ border:0!important;border-image:none!important;box-shadow:none!important;position:relative;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row>.prep-undo-bar[hidden]{display:none!important}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoStatus{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+ clip-path:inset(50%);white-space:nowrap!important;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row kbd{display:none!important}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:3px;
+ white-space:nowrap!important;min-width:0;min-height:24px!important;
+ max-width:100%;padding:1px 3px!important;margin:0!important;
+ font:700 clamp(9px,.8vw,12px)/1.1 Georgia,serif!important;
+ border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+ color:#f3d7ac;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn>span[aria-hidden="true"]:not(.tower-undo-count){
+ width:18px;height:18px;flex:none;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn>.tower-undo-count{
+ display:inline!important;width:auto;height:auto;background:none!important;font:700 10px/1 system-ui,sans-serif;color:#83dbe2;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn>.tower-undo-count:empty{display:none!important}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn:disabled{opacity:.52;cursor:default}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row #undoBtn:not(:disabled):hover{color:#c1f9ff;text-shadow:0 0 5px #65c7d799}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row>.spin-counter{
+ display:block!important;box-sizing:border-box;min-width:0;margin:0!important;padding:4px 3px!important;
+ text-align:center;border:0!important;border-left:1px solid #806043!important;border-radius:0!important;
+ background:none!important;box-shadow:none!important;min-height:0!important;
+ font:500 clamp(9px,.8vw,12px)/1.15 system-ui,sans-serif!important;color:#bde8ed;
+ overflow-wrap:normal;
+}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row.tower-no-undo>.spin-counter{border-left:0!important}
+html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row>.spin-counter b{color:#ffe0a8;font-weight:700}
+/* Transparent original bone shield replaces the framed atlas tile. */
+html.tower-ready.tower-shield-ready .wrap>.cabinet #btns>.btn[data-act="fight"]{
+ gap:5px;position:relative;isolation:isolate;
+}
+html.tower-ready.tower-shield-ready .wrap>.cabinet #btns>.btn[data-act="fight"]>.tower-shield{
+ width:32px!important;height:37px!important;max-height:100%;flex:0 0 32px;
+ background:url('assets/ui/infernal-tower/bone-shield-v80b.webp') center/contain no-repeat!important;
+ filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 0 3px #39cddb50);
+}
+html.tower-ready.tower-shield-ready .wrap>.cabinet #btns>.btn[data-act="fight"]>span:last-child{min-width:0}
+/* All four speed buttons share the same dark fill and bronze frame.
+   Only the selected button has twin crystal lights and a small lower rune. */
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn,
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]{
+ background:linear-gradient(180deg,#302831 0%,#201c26 45%,#171820 100%)!important;
+ color:#efd2a5!important;border:3px solid transparent!important;
+ border-image:var(--tower-buy) 18 53 / 5px 10px stretch!important;
+ text-shadow:0 1px 2px #000!important;box-shadow:none!important;
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]{
+ color:#cbfaff!important;text-shadow:0 0 5px #49c5d795,0 1px 2px #000!important;
+ box-shadow:inset 0 0 0 1px #55afba66,inset 0 -3px 7px #3d98a121!important;
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 4% 50%,#9bffff 0 2%,#55d6e7a0 3%,transparent 14%),
+ radial-gradient(ellipse at 96% 50%,#9bffff 0 2%,#55d6e7a0 3%,transparent 14%);
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]::after{
+ content:"";position:absolute;left:50%;right:auto;bottom:0;width:10px;height:4px;
+ transform:translateX(-50%);clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);
+ border-radius:0;background:#77e9ee;box-shadow:none;pointer-events:none;
+}
+@media(max-width:1200px),(max-height:899px){
+ html.tower-ready.tower-shield-ready .wrap>.cabinet #btns>.btn[data-act="fight"]>.tower-shield{width:27px!important;height:31px!important;flex-basis:27px}
+ html.tower-ready.tower-utility-ready .wrap>.cabinet .tower-utility-row{min-height:30px;padding:1px 3px}
+}
