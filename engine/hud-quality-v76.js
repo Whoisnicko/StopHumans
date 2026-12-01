@@ -43,6 +43,7 @@
   monsters.querySelector('.hud3-monsters-bar i').style.width=Math.min(100,100*n/max)+'%';
   const wolves=monsters.querySelector('.hud3-monsters-wolves');wolves.hidden=!w;if(w&&wolves.textContent!=='+ '+w+' wolves')wolves.textContent='+ '+w+' wolves';
   monsters.classList.toggle('full',n>=max);
+  monsters.classList.toggle('over-capacity',n>max);
  }
  if(typeof renderChips==='function'){const prevChips=renderChips;renderChips=function(){const out=prevChips.apply(this,arguments);syncMonsters();return out;};}
 

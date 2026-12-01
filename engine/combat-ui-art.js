@@ -9,7 +9,7 @@ function battleMeterAttrs(value,max,label){
 function battleSummonCaption(state,isSpinning){
  if(isSpinning)return 'Summoning…';
  if(state.phase!=='prep')return 'Summoning locked during battle';
- return (state.spinsLeft>0?'Pull to summon':'Buy a spin')+' · '+state.held.size+'/'+state.holdsMax+' held';
+ return (state.spinsLeft>0?'Pull to summon':'Get Extra Spin')+' · '+state.held.size+'/'+state.holdsMax+' held';
 }
 function battleCellLabel(key,index,state){
  return SYM[key].n+(state.held.has(index)?', held':'')+(state.wins.has(index)?', winning line':'');

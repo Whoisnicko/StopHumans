@@ -62,6 +62,9 @@ function sfx(name){
     case 'tick': tone(700 + audio68Random() * 200, .03, 'square', .03); break;
     case 'stop': tone(300, .05, 'square', .06); break;
     case 'line': [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .14, 'triangle', .14, i * .07)); break;
+    case 'towerDouble': tone(104,.38,'sine',.13,0,null,52);[0,5,9,12,17].forEach((n,i)=>tone(mtof(64+n),.20,'triangle',.07,i*.075));noise(.25,.055,1500,0,null,'bandpass');break;
+    case 'towerSurge': tone(82,.65,'sine',.17,0,null,38);[0,7,12,19,24].forEach((n,i)=>tone(mtof(60+n),.38,'triangle',.085,i*.095));noise(.45,.085,1200,.025,null,'bandpass');break;
+    case 'towerJackpot': tone(62,.9,'sine',.21,0,null,31);[0,7,12,16,19,24,28].forEach((n,i)=>tone(mtof(60+n),.45,'triangle',.09,i*.12));noise(.65,.1,2200,.06,null,'bandpass');break;
     case 'miss': tone(220, .12, 'triangle', .08); tone(196, .16, 'triangle', .08, .1); break;
     case 'fusion': [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => tone(mtof(67 + n), .18, 'square', .07, i * .05)); noise(.5, .08, 6000, .1, null, 'highpass'); break;
     case 'arcaneFire': noise(.45,.30,650,0,null,'lowpass');tone(125,.45,'sine',.32,0,null,40);tone(340,.19,'triangle',.10,0,null,90);break;
@@ -689,6 +692,7 @@ const cellHTML = k => battleArtHTML(URL_[SYM[k].spr],SYM[k].n.slice(0,3).toUpper
 async function spin(){
   if (S.phase !== 'prep' || spinning || S.spinsLeft <= 0) return;
   if(S.drag||S.pendingMerge)return;
+  window.infernalTower?.clear();
   prepUndoClear();
   academySpinStarted(); spinning = true; S.spinsLeft--; S.spunOnce = true; S.confirmFight = false; S.wins.clear(); S.aim = null; renderUI();
   const cells = [...document.querySelectorAll('.cell')];
@@ -712,12 +716,12 @@ async function spin(){
   evaluate();
 }
 function evaluate(){
-  const hits = [];
+  const hits = [], matchedLines = [];
   // Una línea paga si sus símbolos que no son comodín son todos iguales. Tres comodines pagan souls.
   LINES.forEach(l => {
     const s = l.map(i => S.grid[i]), nw = s.filter(k => k !== 'X');
     if (nw.length && !nw.every(k => k === nw[0])) return;
-    hits.push(nw.length ? nw[0] : 'XXX'); l.forEach(i => S.wins.add(i));
+    hits.push(nw.length ? nw[0] : 'XXX'); matchedLines.push(l.slice()); l.forEach(i => S.wins.add(i));
     if (nw.length < 3) setTimeout(() => tip('wild'), 500);
   });
   if (!hits.length) {
@@ -726,7 +730,7 @@ function evaluate(){
     if (S.spinsLeft > 0) tip('hold');
   } else {
     const msgs = []; let gotUnit = false;
-    sfx('line');
+    if(!window.infernalTower?.enabled())sfx('line');
     if (hits.length === 8) { S.gold += 10; msgs.push('JACKPOT! +10 souls'); }
     hits.forEach(k => {
       if (k === 'XXX') { S.gold += 6; msgs.push('Triple wild! +6 souls'); sfx('coin'); }
@@ -739,6 +743,7 @@ function evaluate(){
   }
   if (S.spinsLeft === 0) { if (S.gold >= spinCost()) tip('buy'); else tip('fight'); }
   renderUI();
+  if(hits.length)window.infernalTower?.celebrate(matchedLines,hits);
 }
 function nearMerge(){ return MERGEABLE.some(t => [1,2].some(l => countOf(t, l) >= 2)); }
 const spinCost = () => sandboxActive()?0:4 + S.bought * 2;
@@ -1248,7 +1253,7 @@ function loop(now){
 }
 
 /* ================= UI ================= */
-function setResult(a, b){ S.result = a; S.resultSub = b; }
+function setResult(a, b){ S.result = a; S.resultSub = b; window.infernalTower?.result(a,b); }
 function renderChips(){
   // Write HUD text only when it changes: identical rewrites every 150 ms forced style/layout recalcs during combat.
   const hudClass=$('#hudHeroClass'),cls=heroClass(S);
@@ -1308,9 +1313,9 @@ function renderUI(){
   if($('#pay').dataset.mergeN!==String(S.mods.mergeN))renderPay();
   $('#btns').innerHTML = `
     <div class="spin-counter" aria-live="polite">⟳ <b>${sandboxActive()?"∞":S.spinsLeft}</b> ${S.spinsLeft === 1 ? "spin" : "spins"} remaining</div>
-    <button class="btn ${prep && S.spinsLeft === 0 && canBuy ? 'nudge' : ''}" data-act="buy" ${canBuy ? '' : 'disabled'}>Buy spin · <span class="s">${cost} souls</span></button>
-    <button class="btn" data-act="slot" ${prep && S.gold >= slotCost() && !spinning && (!sandboxActive()||S.maxUnits<SANDBOX_MAX_UNITS) ? '' : 'disabled'} title="Increase field capacity">+1 slot (${S.maxUnits}→${S.maxUnits + 1}) · <span class="s">${slotCost()} souls</span></button>
-    <button class="btn fight ${S.confirmFight ? 'warn' : ''} ${prep && S.spinsLeft === 0 && !canBuy ? 'nudge' : ''}" data-act="fight" ${prep && !spinning ? '' : 'disabled'}>${S.confirmFight ? 'DEFEND ANYWAY' : 'DEFEND!'}</button>`;
+    <button class="btn ${prep && S.spinsLeft === 0 && canBuy ? 'nudge' : ''}" data-act="buy" ${canBuy ? '' : 'disabled'}><span class="tower-icon tower-soul" aria-hidden="true"></span><span>Get Extra Spin · <span class="s">${cost} souls</span></span></button>
+    <button class="btn" data-act="slot" ${prep && S.gold >= slotCost() && !spinning && (!sandboxActive()||S.maxUnits<SANDBOX_MAX_UNITS) ? '' : 'disabled'} title="Increase field capacity"><span class="tower-icon tower-slot" aria-hidden="true"></span><span>Add +1 slot (${S.maxUnits}→${S.maxUnits + 1}) · <span class="s">${slotCost()} souls</span></span></button>
+    <button class="btn fight ${S.confirmFight ? 'warn' : ''} ${prep && S.spinsLeft === 0 && !canBuy ? 'nudge' : ''}" data-act="fight" ${prep && !spinning ? '' : 'disabled'}><span class="tower-icon tower-shield" aria-hidden="true"></span><span>${S.confirmFight ? 'DEFEND ANYWAY' : 'DEFEND!'}</span></button>`;
   const groups = {};
   allMine().forEach(u => { const k = u.type + u.lvl; groups[k] = groups[k] || { u, n:0 }; groups[k].n += u.pile; });
   $('#roster').innerHTML = Object.values(groups).sort((a, b) => b.u.lvl - a.u.lvl).map(({ u, n }) => {
