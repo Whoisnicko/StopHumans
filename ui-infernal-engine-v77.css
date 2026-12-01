@@ -1,0 +1,65 @@
+/* Infernal Engine visual preview. Only the existing Soul Gacha machine is restyled.
+   Original click targets, symbols, state and classic fallback remain in the DOM.
+   Geometry measured from source mockup: x=11..424, y=272..573. */
+html.infernal-ready .wrap>.cabinet>.summon-machine{
+ display:block!important;position:relative!important;width:100%!important;max-width:360px!important;
+ aspect-ratio:413/301;min-height:0!important;height:auto!important;flex:none!important;
+ padding:0!important;margin-inline:auto!important;overflow:hidden!important;isolation:isolate;
+ background:radial-gradient(ellipse at 38% 48%,#20212a,#11131b 76%);border:0!important;box-shadow:none!important;
+}
+html.infernal-ready .wrap>.cabinet>.summon-machine::before{
+ content:"";position:absolute;left:0;bottom:0;width:86.4407%;aspect-ratio:357/468;
+ background:url("assets/ui/infernal-engine/frame.png") center/100% 100% no-repeat;
+ clip-path:inset(35.6838% 0 0 0);pointer-events:none;z-index:0;
+}
+html.infernal-ready .wrap>.cabinet .summon-machine>#reels{
+ position:absolute!important;inset:3% auto auto 12.1%!important;width:58.6%!important;height:80%!important;
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;
+ gap:2%!important;padding:0!important;min-width:0!important;min-height:0!important;box-sizing:border-box;
+ border:0!important;border-image:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:1;
+}
+html.infernal-ready .wrap>.cabinet #reels>.cell{
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+ padding:0!important;border:1px solid #99734a!important;border-radius:3px!important;box-sizing:border-box;
+ background:radial-gradient(ellipse at 50% 40%,#2d2b36,#101119 80%)!important;
+ box-shadow:inset 0 0 0 1px #101017!important;overflow:hidden;
+}
+html.infernal-ready .wrap>.cabinet #reels>.cell img{
+ max-width:94%!important;max-height:94%!important;width:auto!important;height:auto!important;object-fit:contain;image-rendering:pixelated;
+}
+html.infernal-ready .wrap>.cabinet #reels>.cell.held{
+ border-color:#84d8ef!important;box-shadow:inset 0 0 0 2px #78c3d5,0 0 5px #5cb7d155!important;
+}
+html.infernal-ready .wrap>.cabinet #reels>.cell.win{
+ border-color:#f4c979!important;box-shadow:inset 0 0 0 2px #c59a5f,0 0 6px #f3c57855!important;
+}
+html.infernal-ready .wrap>.cabinet #reels>.cell.held.win{box-shadow:inset 0 0 0 2px #85d7e7,0 0 6px #f3c57855!important}
+html.infernal-ready .wrap>.cabinet #reels>.cell:focus-visible{outline:2px solid #fff0b6;outline-offset:-3px}
+html.infernal-ready .wrap>.cabinet .summon-machine>#summonLever{
+ position:absolute!important;inset:0 0 0 70.7%!important;width:29.3%!important;height:100%!important;
+ display:block!important;min-width:0!important;min-height:0!important;max-height:none!important;
+ background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important;z-index:2;transform:none!important;opacity:1!important;
+}
+html.infernal-ready .wrap>.cabinet #summonLever>.lever-track,
+html.infernal-ready .wrap>.cabinet #summonLever>.lever-art-slot,
+html.infernal-ready .wrap>.cabinet #summonLever>.lever-label{display:none!important}
+html.infernal-ready .wrap>.cabinet #summonLever::before{
+ content:"";position:absolute;left:0;top:47.51%;width:61.16%;aspect-ratio:74/77;
+ background:url("assets/ui/infernal-engine/pivot.png") center/100% 100% no-repeat;
+ pointer-events:none;z-index:1;
+}
+html.infernal-ready .wrap>.cabinet #summonLever::after{
+ content:"";position:absolute;left:30.55%;top:13.62%;width:69.42%;aspect-ratio:84/139;
+ background:url("assets/ui/infernal-engine/arm.png") center/100% 100% no-repeat;
+ transform-origin:8.33% 102.16%;transform:rotate(-12deg);
+ transition:transform 180ms ease-out,filter 150ms ease-out;
+ pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px #45dce878);
+}
+html.infernal-ready .wrap>.cabinet #summonLever:not(:disabled):hover::after{filter:brightness(1.16) drop-shadow(0 0 5px #55e8ff)}
+html.infernal-ready .wrap>.cabinet #summonLever.is-pulling::after{transform:rotate(0deg);filter:brightness(1.1)}
+html.infernal-ready .wrap>.cabinet #summonLever:disabled:not(.is-pulling)::after{filter:saturate(.65) brightness(.85)}
+html.infernal-ready .wrap>.cabinet #summonLever[data-lever-state="win"]::after{filter:brightness(1.25) drop-shadow(0 0 5px #6fd0ff)}
+html.infernal-ready .wrap>.cabinet #summonLever:focus-visible{outline:2px solid #ffdf99;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){html.infernal-ready .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(0deg)}}
+html.reduce-motion.infernal-ready .wrap>.cabinet #summonLever::after,html.infernal-ready body.reduce-motion .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(0deg)}
