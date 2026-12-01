@@ -1219,6 +1219,7 @@ function floatText(x, y, text, c, sz){ if (S.floats.length >= 48) {if(sz)return;
 let last = performance.now();
 function loop(now){
   const frameDelta=Math.max(0,now-last);let dt = Math.min(0.05, frameDelta / 1000); last = now;
+  if(window.infernalCardInspector?.isOpen()){requestAnimationFrame(loop);return;}
   sandboxPerf(now,frameDelta);
   heroAimTick();magicFrame(now);
   if (S && !menuOpen && !document.hidden) {
@@ -1264,7 +1265,8 @@ function renderBuyCard(){
 }
 function renderHand(){
   const fight = S.phase === 'fight';
-  $('#handTitle').innerHTML = 'YOUR HAND ('+S.hand.filter(c=>!c.used).length+')<small>'+ (fight ? 'Click a card to cast' : 'Combat cards activate during battle')+'</small>';
+  const inspect=!!window.infernalCardInspector;
+  $('#handTitle').innerHTML = 'YOUR HAND ('+S.hand.filter(c=>!c.used).length+')<small>'+ (inspect ? 'Inspect hand · paused view' : fight ? 'Click a card to cast' : 'Combat cards activate during battle')+'</small>';
   $('#deckLink').textContent = `View deck (${S.deck.length})`;
   $('#relic').innerHTML = S.relic ? `<span class="medal" title="${S.relic.d}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
   const canBuy = buyable().length > 0 && S.gold >= cardCost();
@@ -1273,9 +1275,9 @@ function renderHand(){
     const later = !c.used && !now;
     // Tooltip carries the full rules: small desktop cards clip long descriptions (HUD Quality I).
     const rules = (CARDS[c.id].n + ': ' + String(CARDS[c.id].d()).replace(/<[^>]*>/g, '')).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    return cardHTML(c.id, `data-cardi="${i}" ${now ? '' : 'disabled'} title="${rules}${later ? ' — ' + (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
+    return cardHTML(c.id, `data-cardi="${i}" data-ci-playable="${now}" ${now || inspect ? '' : 'disabled'} ${inspect ? 'aria-label' : 'title'}="${rules}${later ? ' — ' + (isPrepCard(c.id) ? 'Preparation only' : 'Play during combat') : ''}"`, `${c.used ? 'used' : ''} ${later ? 'later' : ''} ${S.aim === i ? 'aim' : ''} ${c.fresh && S.phase === 'prep' ? 'fresh' : ''}`, c.free ? ' · free' : c.fresh && S.phase === 'prep' ? ' · new' : '');
   }).join('')
-    + (S.phase === 'prep' || fight ? `<button class="card buy" data-act="buycard" ${canBuy ? '' : 'disabled'}><span class="plus">+</span><span class="bt">Draw a random card from your deck</span><span class="bc">${cardCost()} souls</span></button>` : '');
+    + (S.phase === 'prep' || fight ? `<button class="card buy" data-act="buycard" ${canBuy ? '' : 'disabled'}><span class="plus">+</span><span class="bt">${inspect ? 'Draw card' : 'Draw a random card from your deck'}</span><span class="bc">${cardCost()} souls</span></button>` : '');
   const cards=[...$('#hand').querySelectorAll('[data-cardi]')],mid=(cards.length-1)/2;
   cards.forEach((card,i)=>{const delta=i-mid,angle=Math.max(-6,Math.min(6,delta*3.6));card.style.setProperty('--fan-angle',angle+'deg');card.style.setProperty('--fan-offset',Math.min(4,Math.abs(delta)*2)+'px');card.style.setProperty('--fan-z',String(i+1));});
 }
@@ -1332,7 +1334,10 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-cell]');
   if (c && !c.disabled) return toggleHold(+c.dataset.cell);
   const k = e.target.closest('[data-cardi]');
-  if (k && !k.disabled) return useCard(+k.dataset.cardi);
+  if (k && !k.disabled) {
+    if(window.infernalCardInspector && k.closest('#hand'))return window.infernalCardInspector.open(+k.dataset.cardi,k);
+    return useCard(+k.dataset.cardi);
+  }
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
   const a = b.dataset.act;

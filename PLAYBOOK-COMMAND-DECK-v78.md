@@ -16,3 +16,6 @@ Verify both central dividers, full bottom crest, all four flames and rails, text
 
 ## V7.78D — compact responsive deck
 Check bottom crest with no duplicate bar, aligned rail/pillar sockets, lower HUD height, card/hero readability and scroll; test at 1920×1080, 1536×864, 1366×768 and compact/mobile. Confirm battlefield gains available height and original Gacha unchanged. Classic comparison remains available.
+
+## V7.79 — Interior and Card Inspector
+V7.78D exterior and height approved 9/10; responsive and card readability not yet fully validated. See PLAYBOOK-CARD-INSPECTOR-v79.md.
