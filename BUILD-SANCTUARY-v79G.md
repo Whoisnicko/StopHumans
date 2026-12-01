@@ -1,0 +1,2 @@
+# V7.79G — Sanctuary Header
+Base fd81477a1e90e8750621c7ce51d66552b3b934e3. V7.79F approved by user, 7/7 checks, visual 9/10. Move existing ARTIFACTS X/7 counter above the radial sanctuary in the DOM. No change to styles, slot coordinates, count formula, responsive size calculations, tooltip code, original art, save status or game mechanics. Classic mode unchanged. Production unchanged. Real browser and Cloudflare verification pending.
