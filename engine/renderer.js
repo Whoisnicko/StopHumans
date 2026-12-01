@@ -64,9 +64,17 @@ function draw(){
     const zm = zoneMax();
     ctx.fillStyle = colors.soul; ctx.globalAlpha = 0.05; ctx.fillRect(WALL_X, 0, zm - WALL_X, WORLD_H); ctx.globalAlpha = 1;
     ctx.setLineDash([6, 6]); ctx.strokeStyle = colors.gold; ctx.beginPath(); ctx.moveTo(zm, 0); ctx.lineTo(zm, WORLD_H); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font = '600 11px Rubik, sans-serif'; ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'left'; ctx.fillStyle = colors.gold; ctx.fillText((biomeId(S)==='valley'?'YOUR VALLEY':biomeDef(S).name.toUpperCase())+' · drag your monsters', WALL_X + 8, WORLD_H - 8);
-    const entry=invasionX(W);ctx.strokeStyle='#e7a36c';ctx.globalAlpha=.5;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(entry,10);ctx.lineTo(entry,WORLD_H-22);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.textAlign='right';ctx.fillStyle=colors.steel;ctx.fillText('← INVASION ENTRY',W-8,WORLD_H-8);
+    const polished=cv.closest('.wrap')?.matches('.hud3.v82-field.v82-polish');
+    ctx.save();ctx.font=polished?'700 11px Georgia, serif':'600 11px Rubik, sans-serif';ctx.textBaseline='alphabetic';
+    ctx.textAlign='left';ctx.fillStyle=colors.gold;
+    const fieldLabel=(biomeId(S)==='valley'?'YOUR VALLEY':biomeDef(S).name.toUpperCase())+' · drag your monsters';
+    if(polished){ctx.strokeStyle='#10131a';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.strokeText(fieldLabel,WALL_X+8,WORLD_H-8);}
+    ctx.fillText(fieldLabel,WALL_X+8,WORLD_H-8);ctx.restore();
+    const entry=invasionX(W);ctx.strokeStyle='#e7a36c';ctx.globalAlpha=.5;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(entry,10);ctx.lineTo(entry,WORLD_H-22);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.save();ctx.textAlign='right';ctx.font=polished?'700 11px Georgia, serif':'600 11px Rubik, sans-serif';ctx.fillStyle=polished?'#ecd9ff':colors.steel;
+    const entryLabel=polished?'» INVASION ENTRY «':'← INVASION ENTRY';
+    if(polished){ctx.strokeStyle='#21142d';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.strokeText(entryLabel,W-8,WORLD_H-8);}
+    ctx.fillText(entryLabel,W-8,WORLD_H-8);ctx.restore();
   }
   for (const z of S.zones) { ctx.fillStyle = colors.muted; ctx.globalAlpha = .14 + .06 * Math.sin(t * 12); ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
 

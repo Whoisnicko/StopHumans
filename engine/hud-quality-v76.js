@@ -68,7 +68,7 @@
   const u=parseFloat(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
   const w=crown.clientWidth||lane.clientWidth;if(w<=0)return;
   // All three plates fit the actual battlefield width, not the monitor's raw pixel count.
-  const s=Math.max(.5,Math.min(u,(w-24)/1210));
+  const s=Math.max(.5,Math.min(u,(w-24)/(wrap.classList.contains('v82-polish')?1280:1210)));
   const value=s.toFixed(3);
   if(crown.style.getPropertyValue('--v82-scale')!==value)crown.style.setProperty('--v82-scale',value);
  }
@@ -81,6 +81,8 @@
  const artwork=[['assets/ui/battle-toolbar-v81b.webp','v81-toolbar-art']];
  // V7.82B uses the approved, cropped source artwork. Each panel falls back independently.
  const remaster82=new URLSearchParams(location.search).get('hudart')!=='classic';
+ const polish82=remaster82&&new URLSearchParams(location.search).get('hudpolish')!=='classic';
+ if(polish82&&v82Enabled)wrap.classList.add('v82-polish');
  let socket82=null;
  function art82(src,w,h,ready){
   const im=new Image();
@@ -94,6 +96,14 @@
   art82('reserve-plaque-v82b.webp',1057,242,()=>{reserveLoaded=true;enableReserve82();});
   art82('reserve-socket-v82b.webp',128,115,im=>{socket82=im;enableReserve82();});
   art82('wave-plaque-v82b.webp',1505,255,()=>crown.classList.add('v82-wave-art'));
+  if(polish82&&v82Enabled){
+   art82('wave-crimson-v82c.webp',877,190,()=>crown.classList.add('v82-wave-crimson'));
+   art82('logo-plaque-v82c.webp',298,94,()=>wrap.classList.add('v82-logo-art'));
+   let veins=false,corner=false;
+   const deckArt=()=>{if(veins&&corner)wrap.classList.add('v82-arcane-art');};
+   art82('arcane-veins-v82c.webp',63,142,()=>{veins=true;deckArt();});
+   art82('arcane-corner-v82c.webp',63,54,()=>{corner=true;deckArt();});
+  }
  }
  const cycle=document.createElement('button');cycle.type='button';cycle.className='btn v81-cycle';cycle.dataset.v81Slot='6';cycle.textContent='» ×1';cycle.title='Battle speed: ×1. Click to change.';
  cycle.addEventListener('click',()=>{
@@ -327,7 +337,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82B';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82C';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';

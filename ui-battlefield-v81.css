@@ -369,3 +369,119 @@ html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-detail-labe
  margin-left:auto;border-color:#bd935f;background:#1c1821;color:#ffe0a9;
 }
 html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #waveDetails:focus-within>summary{outline:1px solid #f0cb8c;outline-offset:-3px}
+
+/* V7.82C: approved Arcane mockup + Crimson Invasion. The DOM remains the only source of live stats. */
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown{
+ grid-template-columns:calc(440px * var(--v82-scale)) calc(330px * var(--v82-scale)) minmax(0,1fr);
+ padding-top:calc(15px * var(--v82-scale));padding-bottom:calc(8px * var(--v82-scale));
+ gap:calc(10px * var(--v82-scale));
+ background-image:linear-gradient(180deg,#0c131b99,#111a2022),var(--v82-backdrop);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art>.hud-top{
+ background:#17151f!important;border:0!important;padding:2px!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .hud3-brand>.hud-brand-group{
+ width:clamp(145px,calc(202px * var(--ui-scale,1)),100%)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .hud3-brand>.hud-brand-group .game-brand{
+ width:100%!important;height:auto!important;aspect-ratio:298/94;
+ background:url("assets/ui/logo-plaque-v82c.webp") center/contain no-repeat;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .game-brand .official-logo{opacity:0!important;position:absolute;pointer-events:none}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .game-brand>span{visibility:hidden}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown>.hud3-reserve{
+ width:330px;gap:7px!important;padding:5px 15px!important;min-height:67px;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy{flex:1 1 auto;min-width:0;max-width:150px}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy b{font:700 17px/1.1 Georgia,serif;letter-spacing:.025em}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy span{font:600 11px/1.15 Georgia,serif}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-view{height:55px!important}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-reserve-art>.hud3-reserve::after{
+ display:block!important;content:""!important;bottom:-6px;width:8px;height:8px;
+ background:linear-gradient(135deg,#f4dcff,#b14dfa 50%,#4b1e83);
+ box-shadow:0 0 8px #c34cf9aa,0 0 15px #b34ad977;z-index:1;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ filter:drop-shadow(0 0 4px #6827a433);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails::before{
+ content:""!important;display:block!important;inset:-19px 0 -12px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/wave-crimson-v82c.webp") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails>summary{
+ border:0!important;border-image:none!important;box-shadow:none!important;background:none!important;
+ min-height:67px;padding:7px 4.5% 5px 15.5%!important;box-sizing:border-box;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner{
+ gap:7px;justify-content:flex-start;align-items:center;color:#ffebc6;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading strong{
+ font:700 19px/1.1 Georgia,serif;text-shadow:0 1px 2px #140505;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading small{
+ font:700 10px/1.1 Georgia,serif;letter-spacing:.015em;color:#ffd9a0;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count{
+ padding:0 5px;border-left:1px solid #d5a16499;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count b{font-size:27px;color:#fff0c9}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count small{font:700 8px/1.1 Georgia,serif;text-align:center;white-space:normal}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-types{
+ flex:0 1 auto;min-width:0;overflow:hidden;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-type{
+ background:linear-gradient(#2a2525,#181418);border-color:#a18150;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-detail-label{
+ margin-left:auto;background:linear-gradient(#302526,#161318);border-color:#c69c5e;color:#ffe1ab;
+ box-shadow:inset 0 0 0 1px #5d3925;font:700 11px/1.15 Georgia,serif;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #waveDetails>summary:is(:hover,:focus-visible) .wave-detail-label{
+ border-color:#ffdc8b;box-shadow:0 0 7px #e2a75966;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hud-class-status,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hand-col{
+ background:radial-gradient(ellipse at 0% 100%,#38234766,transparent 45%),radial-gradient(ellipse at 100% 100%,#17343c66,transparent 43%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),linear-gradient(155deg,#171e28,#10131a 73%)!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hud-class-status,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hand-col{
+ background-image:url("assets/ui/arcane-veins-v82c.webp"),url("assets/ui/arcane-veins-v82c.webp"),radial-gradient(ellipse at 0% 100%,#45285788,transparent 43%),radial-gradient(ellipse at 100% 100%,#163a4366,transparent 43%),linear-gradient(155deg,#191e28,#11141c 73%)!important;
+ background-repeat:no-repeat!important;background-position:left bottom,right bottom,center,center,center!important;
+ background-size:auto 68%,auto 68%,100% 100%,100% 100%,100% 100%!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::before,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::after{
+ content:""!important;display:block!important;position:absolute!important;width:clamp(30px,calc(52px * var(--ui-scale,1)),85px);aspect-ratio:63/54;
+ bottom:auto;top:0;left:0;right:auto;pointer-events:none!important;z-index:10;
+ background:url("assets/ui/arcane-corner-v82c.webp") center/contain no-repeat!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::after{
+ left:auto;right:0;transform:scaleX(-1);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish>.cabinet{
+ background:radial-gradient(ellipse at 12% 37%,#3c254044,transparent 35%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 7px),linear-gradient(155deg,#22202a,#14151d 85%)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock .hand-h{
+ flex-basis:calc(23px * var(--ui-scale,1))!important;min-height:calc(23px * var(--ui-scale,1))!important;
+ background:linear-gradient(90deg,#2e2530,#151b23 70%)!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-polish .command-dock #handTitle{
+ font:700 calc(12px * var(--ui-scale,1))/1.15 Georgia,serif!important;color:#ffe0a7!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-polish .command-dock #handTitle small{
+ font:500 calc(10px * var(--ui-scale,1))/1.15 system-ui,sans-serif!important;color:#d5d1c8;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock #deckLink{font:600 calc(11px * var(--ui-scale,1))/1.1 Georgia,serif!important;color:#eed4a0}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock :is(.hero-skill,.magic-spell,#heroDeploy,#magicCast):not(:disabled):is(:hover,:focus-visible){
+ filter:brightness(1.15);outline:1px solid #f6c97a;outline-offset:-2px;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .cabinet :is(.btn,#hadesRoom):not(:disabled):is(:hover,:focus-visible){
+ filter:brightness(1.12);outline:1px solid #edc17e;outline-offset:-2px;
+}
+@media(max-width:1450px){
+ html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading strong{font-size:17px}
+ html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner{gap:4px}
+}
