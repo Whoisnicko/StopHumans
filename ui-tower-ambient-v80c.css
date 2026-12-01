@@ -1,0 +1,110 @@
+/* V7.80C — Ambient CTA. Additive, non-interactive effects only.
+   Native disabled attributes own availability; no simulated game state.
+   All layers are paint-only, with no layout or hitbox changes. */
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades{
+ isolation:isolate;overflow:visible;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades::before,
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades::after{
+ content:"";position:absolute;pointer-events:none;display:block;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades::before{
+ inset:-11% -12% 0;z-index:1;
+ background:
+ url("assets/ui/infernal-tower/ambient-flames-v80c.svg") center bottom/100% 100% no-repeat,
+ radial-gradient(ellipse at 16% 86%,#2ac3ec59 0%,transparent 34%),
+ radial-gradient(ellipse at 87% 86%,#2ac3ec59 0%,transparent 34%);
+ opacity:.58;transform-origin:center bottom;
+ animation:towerSpectralFlame80c 2.7s ease-in-out infinite;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades::after{
+ inset:-15% -10% -1%;z-index:2;
+ background:
+ radial-gradient(circle at 10% 79%,#caffff 0 1px,#39cbffb0 1.5px,transparent 3px),
+ radial-gradient(circle at 23% 47%,#6ff3ff 0 1px,transparent 2px),
+ radial-gradient(circle at 17% 22%,#48c7f7 0 .75px,transparent 2px),
+ radial-gradient(circle at 84% 83%,#ddffff 0 1px,#39cbffb0 1.5px,transparent 3px),
+ radial-gradient(circle at 94% 50%,#6ff3ff 0 1px,transparent 2px),
+ radial-gradient(circle at 80% 30%,#48c7f7 0 .75px,transparent 2px),
+ radial-gradient(circle at 6% 59%,#4cdaff 0 .75px,transparent 2px),
+ radial-gradient(circle at 89% 13%,#a4ffff 0 .75px,transparent 2px);
+ opacity:.62;animation:towerSpectralEmbers80c 3.4s linear infinite;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom:disabled>.tower-hades::before,
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom:disabled>.tower-hades::after{animation:none;opacity:.24}
+@keyframes towerSpectralFlame80c{
+ 0%,100%{opacity:.44;transform:scale(.98,.88) skewX(-2deg)}
+ 38%{opacity:.84;transform:scale(1.02,1.04) skewX(3deg)}
+ 68%{opacity:.59;transform:scale(.97,.96) skewX(-1deg)}
+}
+@keyframes towerSpectralEmbers80c{
+ 0%{transform:translateY(12%);opacity:0}
+ 22%{opacity:.82}
+ 76%{opacity:.52}
+ 100%{transform:translateY(-27%);opacity:0}
+}
+/* An inner light, not a resized or recolored button. The warning palette remains distinct. */
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"]{
+ position:relative;isolation:isolate;
+ --tower-defend-light:rgba(82,229,217,.30);
+ --tower-defend-rim:rgba(116,255,233,.48);
+ --tower-defend-intensity:.88;
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"].warn{
+ --tower-defend-light:rgba(255,156,86,.26);
+ --tower-defend-rim:rgba(255,194,124,.50);
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"]:not(:disabled)::after{
+ content:"";position:absolute;inset:2px;z-index:1;pointer-events:none;border-radius:3px;
+ box-shadow:inset 0 0 11px 2px var(--tower-defend-light),inset 0 0 0 1px var(--tower-defend-rim);
+ opacity:.28;animation:towerDefendBreath80c 3.6s ease-in-out infinite;
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"]:not(:disabled)>span{position:relative;z-index:2}
+@keyframes towerDefendBreath80c{
+ 0%,100%{opacity:.18}
+ 50%{opacity:var(--tower-defend-intensity,.88)}
+}
+/* While a real spin is available, keep the lever as the stronger cue. */
+html.tower-ready .wrap>.cabinet:has(#summonLever:not(:disabled)) #btns>.btn[data-act="fight"]{
+ --tower-defend-intensity:.48;
+}
+/* Preserve the original lever rotation/transition and win/pull filters. */
+html.tower-ready.infernal-ready .wrap>.cabinet .summon-machine>#summonLever:not(:disabled):not(.is-pulling):not([data-lever-state="win"]):not(:hover)::after{
+ animation:towerLeverBreath80c 2.8s ease-in-out infinite;
+}
+@keyframes towerLeverBreath80c{
+ 0%,100%{filter:brightness(1.03) drop-shadow(0 0 3px #45dce878)}
+ 50%{filter:brightness(1.21) drop-shadow(0 0 6px #66e5f8c0)}
+}
+/* If the lever cannot spin but purchasing is available, only the existing soul icon breathes. */
+html.tower-ready .wrap>.cabinet:has(#summonLever:disabled:not(.is-pulling)) #btns>.btn[data-act="buy"]:not(:disabled)>.tower-soul{
+ animation:towerExtraSpin80c 3.8s ease-in-out infinite;
+}
+@keyframes towerExtraSpin80c{
+ 0%,100%{opacity:.82}
+ 50%{opacity:1}
+}
+/* Pause only the added ambient layers in background tabs. */
+html.tower-ambient-paused .wrap>.cabinet #hadesRoom>.tower-hades::before,
+html.tower-ambient-paused .wrap>.cabinet #hadesRoom>.tower-hades::after,
+html.tower-ambient-paused .wrap>.cabinet #btns>.btn[data-act="fight"]::after,
+html.tower-ambient-paused .wrap>.cabinet #summonLever::after,
+html.tower-ambient-paused .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{animation-play-state:paused!important}
+/* Both in-game and OS reduced-motion preferences: static, legible cues. */
+html.reduce-motion.tower-ready .wrap>.cabinet #hadesRoom>.tower-hades::before,
+html.reduce-motion.tower-ready .wrap>.cabinet #hadesRoom>.tower-hades::after,
+html.reduce-motion.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"]::after,
+html.reduce-motion.tower-ready .wrap>.cabinet #summonLever::after,
+html.reduce-motion.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul,
+html.tower-ready body.reduce-motion .wrap>.cabinet #hadesRoom>.tower-hades::before,
+html.tower-ready body.reduce-motion .wrap>.cabinet #hadesRoom>.tower-hades::after,
+html.tower-ready body.reduce-motion .wrap>.cabinet #btns>.btn[data-act="fight"]::after,
+html.tower-ready body.reduce-motion .wrap>.cabinet #summonLever::after,
+html.tower-ready body.reduce-motion .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ html.tower-ready .wrap>.cabinet #hadesRoom>.tower-hades::before,
+ html.tower-ready .wrap>.cabinet #hadesRoom>.tower-hades::after,
+ html.tower-ready .wrap>.cabinet #btns>.btn[data-act="fight"]::after,
+ html.tower-ready .wrap>.cabinet #summonLever::after,
+ html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{animation:none!important}
+}

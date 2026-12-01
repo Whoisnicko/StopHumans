@@ -136,6 +136,8 @@
   shield.src='assets/ui/infernal-tower/bone-shield-v80b.webp';
   window.infernalTower=Object.freeze({clear,celebrate,enabled,result:notice});
   window.addEventListener('resize',()=>{clear();toast.hidden=true;});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();toast.hidden=true;}});
+  const syncAmbientVisibility=()=>root.classList.toggle('tower-ambient-paused',document.hidden);
+  syncAmbientVisibility();
+  document.addEventListener('visibilitychange',()=>{syncAmbientVisibility();if(document.hidden){clear();toast.hidden=true;}});
  }).catch(()=>{/* Original UI, reward audio and placement messages remain available. */});
 })();
