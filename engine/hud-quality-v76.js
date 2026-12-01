@@ -68,6 +68,26 @@
   const u=parseFloat(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
   const w=crown.clientWidth||lane.clientWidth;if(w<=0)return;
   // All three plates fit the actual battlefield width, not the monitor's raw pixel count.
+  // V7.82E: one physical box per asset; no CSS zoom on grid children.
+  if(wrap.classList.contains('v82-fit')){
+   const compact=w<1180;
+   const widths=compact?[330,310,510]:[410,350,550];
+   const ratios=[1575/248,1057/242,877/190];
+   const sum=widths.reduce((a,b)=>a+b,0);
+   const maxH=Math.max(...widths.map((n,i)=>n/ratios[i]));
+   const hBudget=Math.max(48,Math.min(innerHeight*.125,wrap.clientHeight*.14||innerHeight*.125));
+   // The 20px inset and both 10px gaps are in physical CSS pixels.
+   const s=Math.max(.05,Math.floor(1000*Math.min(u,(w-40)/sum,(hBudget-10)/maxH))/1000);
+   const set=(node,key,val)=>{if(node.style.getPropertyValue(key)===val)return false;node.style.setProperty(key,val);return true;};
+   let changed=set(crown,'--v82-scale',String(s));
+   const density=compact?'compact':'regular';
+   if(crown.dataset.density!==density){crown.dataset.density=density;changed=true;}
+   ['--v82-toolbar-w','--v82-reserve-w','--v82-wave-w'].forEach((key,i)=>{changed=set(crown,key,Math.floor(widths[i]*s*100)/100+'px')||changed;});
+   changed=set(crown,'--v82-row-h',Math.ceil(maxH*s+10)+'px')||changed;
+   changed=set(wrap,'--v82-top-scale',String(s))||changed;
+   changed=set(wrap,'--v82-logo-h',Math.round(Math.min(76*s, hBudget-8))+'px')||changed;
+   return changed;
+  }
   const beta=wrap.classList.contains('v82-beta');
   const compact=beta&&w<1160;
   const widths=compact?[330,290,460]:[440,350,550];
@@ -96,6 +116,8 @@
  if(polish82&&v82Enabled)wrap.classList.add('v82-polish');
  const beta82=polish82&&v82Enabled&&new URLSearchParams(location.search).get('hudbeta')!=='classic';
  if(beta82)wrap.classList.add('v82-beta');
+ const fit82=beta82&&new URLSearchParams(location.search).get('hudfit')!=='classic';
+ if(fit82)wrap.classList.add('v82-fit');
  let socket82=null;
  function art82(src,w,h,ready){
   const im=new Image();
@@ -257,9 +279,9 @@
    size82();
    const out=baseResize.apply(this,arguments);
    if(active()){
-    size82();
+    const crownChanged=size82();
     const before=wrap.style.getPropertyValue('--hud3-player');fitPlayer();
-    if(wrap.style.getPropertyValue('--hud3-player')!==before)baseResize.apply(this,arguments);
+    if(crownChanged||wrap.style.getPropertyValue('--hud3-player')!==before)baseResize.apply(this,arguments);
     const hidden=(LOGIC_H-WORLD_H)*scale+'px';
     if(wrap.style.getPropertyValue('--hud3-hidden-bench-height')!==hidden)wrap.style.setProperty('--hud3-hidden-bench-height',hidden);
    }else if(wrap.style.getPropertyValue('--hud3-hidden-bench-height'))wrap.style.removeProperty('--hud3-hidden-bench-height');
@@ -355,12 +377,24 @@
 
  desktop.addEventListener('change',place);
  window.addEventListener('resize',place);
+ // Catch width changes not accompanied by a window resize (fullscreen, panel layout).
+ if(fit82&&typeof ResizeObserver==='function'){
+  let lastWidth=-1,lastHeight=-1,queued=false;
+  const ro=new ResizeObserver(()=>{
+   if(!expanded82())return;
+   const w=crown.clientWidth,h=wrap.clientHeight;
+   if(w===lastWidth&&h===lastHeight)return;
+   lastWidth=w;lastHeight=h;
+   if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(expanded82()&&typeof resize==='function')resize();});}
+  });
+  ro.observe(lane);ro.observe(wrap);
+ }
  new MutationObserver(place).observe(wrap,{attributes:true,attributeFilter:['class']});
  place();mount81();phase();syncSpeed();
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82D';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82E';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
@@ -376,6 +410,9 @@
     'Battlefield viewport: '+dim(q('#battleViewport')),
     'Command deck: '+dim(table),
     'Battlefield crown: '+dim(crown.isConnected?crown:null),
+    'Top HUD scale: '+(crown.style.getPropertyValue('--v82-scale')||'n/a'),
+    'Toolbar / reserve / wave: '+[bar,reserve,wave].map(dim).join(' | '),
+    'Logo: '+dim(q('.game-brand')),
     'Layout: '+(expanded82()?'expanded battlefield':active()?'desktop HUD3':'compact')
    ].join('\n');
   }
