@@ -394,14 +394,22 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82E';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82F';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
   panel.append(heading,output,copy,close);document.body.appendChild(panel);
   function report(){
    const dim=el=>{const r=el?.getBoundingClientRect();return r?Math.round(r.width)+' × '+Math.round(r.height):'n/a';};
+   const [tr,rr,wr,cr,fr,lr,br]=[bar,reserve,wave,crown,field,q('.game-brand'),top].map(el=>el?.getBoundingClientRect());
+   const live=wrap.classList.contains('v82f')&&expanded82();
+   const clear=live&&tr&&rr&&wr&&cr&&fr&&tr.right<=rr.left+1&&rr.right<=wr.left+1&&wr.right<=cr.right+1&&Math.max(tr.bottom,rr.bottom,wr.bottom)<=fr.top+1;
+   const logoFit=live&&lr&&br&&lr.width<=br.width+1&&lr.height<=br.height+1&&Math.abs(lr.width/Math.max(1,lr.height)-298/94)<.04;
    output.textContent=[
+    'Build: '+document.querySelector('meta[name="game-version"]')?.content,
+    'Top HUD module: '+(live?'V7.82F active':'inactive / classic'),
+    'Top HUD overlap check: '+(live?(clear?'PASS':'FAIL'):'n/a'),
+    'Logo box check: '+(live?(logoFit?'PASS':'FAIL'):'n/a'),
     'Screen (CSS pixels): '+screen.width+' × '+screen.height,
     'Available screen: '+screen.availWidth+' × '+screen.availHeight,
     'Browser viewport: '+innerWidth+' × '+innerHeight,
@@ -418,8 +426,10 @@
   }
   const refresh=()=>requestAnimationFrame(report);
   window.addEventListener('resize',refresh);
+  const diagnosticObserver=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
+  if(diagnosticObserver){diagnosticObserver.observe(crown);diagnosticObserver.observe(top);}
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.textContent);copy.textContent='Copied';}catch(e){const range=document.createRange();range.selectNodeContents(output);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent='Select / Ctrl+C';}});
-  close.addEventListener('click',()=>{window.removeEventListener('resize',refresh);panel.remove();});
+  close.addEventListener('click',()=>{window.removeEventListener('resize',refresh);diagnosticObserver?.disconnect();panel.remove();});
   report();refresh();
  }
 })();
