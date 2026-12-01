@@ -1,0 +1,69 @@
+/* V7.82J — long-form arcane streams and Soul Gacha atmosphere. Backgrounds only. */
+html.hudq .wrap.hud3.v82-field.v82-fit.v82f.v82g{
+ --arc-plasma-l:url("assets/ui/effects/arcane-stream-left-v82j.webp");
+ --arc-plasma-r:url("assets/ui/effects/arcane-stream-right-v82j.webp");
+ --arc-gacha:url("assets/ui/effects/arcane-gacha-v82j.webp");
+ --arc-region:#162b24;
+ --arc-rail:rgba(8,19,22,.53);
+}
+/* Large logical viewports benefit even when device pixel ratio is 1. */
+@media (min-resolution:1.5dppx), (min-height:1350px), (min-width:3000px){
+ html.hudq .wrap.hud3.v82-field.v82-fit.v82f.v82g{
+  --arc-plasma-l:url("assets/ui/effects/arcane-stream-left-v82j@2x.webp");
+  --arc-plasma-r:url("assets/ui/effects/arcane-stream-right-v82j@2x.webp");
+  --arc-gacha:url("assets/ui/effects/arcane-gacha-v82j@2x.webp");
+ }
+}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="forest"]{--arc-region:#182b24;--arc-rail:rgba(9,20,17,.58)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="frozen"]{--arc-region:#203642;--arc-rail:rgba(12,26,41,.55)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="ashen"]{--arc-region:#3b2523;--arc-rail:rgba(36,15,15,.60)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="cathedral"]{--arc-region:#30283f;--arc-rail:rgba(24,16,35,.60)}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .v82-crown{
+ background-color:var(--arc-region)!important;
+ background-image:radial-gradient(ellipse at 48% 0%,#a33dca33,transparent 35%),linear-gradient(180deg,var(--arc-rail) 0%,var(--arc-rail) 38%,#101a20dd 100%),var(--v82-backdrop,none)!important;
+ background-size:100% 100%,100% 100%,100% auto!important;
+ background-position:center,center,center top!important;
+ background-repeat:no-repeat!important;
+ box-shadow:inset 0 1px #ba976333,inset 0 -2px #53bac126!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet{
+ background-color:#15151e!important;
+ background-image:radial-gradient(ellipse at 15% 42%,#42224c55,transparent 42%),radial-gradient(ellipse at 85% 42%,#183a4944,transparent 42%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 7px),linear-gradient(150deg,#201e28,#12161e 80%)!important;
+ background-position:center,center,center,center!important;
+ background-size:100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,repeat,no-repeat!important;
+}
+/* Each plate scales against its actual box, never stretches the plasma on both axes.
+   Transparent textures and fallbacks keep the middle readable and preserve clicks. */
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud-class-status{
+ --arc-size:auto 100%;
+ background-color:#141922!important;
+ background-image:var(--arc-plasma-l),var(--arc-plasma-r),radial-gradient(ellipse at 50% 38%,#16303b40,transparent 70%),radial-gradient(ellipse at 0% 100%,#45236566,transparent 42%),radial-gradient(ellipse at 100% 100%,#45236566,transparent 42%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),linear-gradient(155deg,#18202a,#11131d 80%)!important;
+ background-position:left bottom,right bottom,center,center,center,center,center!important;
+ background-size:var(--arc-size),var(--arc-size),100% 100%,100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{--arc-size:auto 105%}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build{--arc-size:auto 100%}
+@media(max-width:1450px){
+ html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{--arc-size:auto 100%}
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock .hand-h{
+ background:linear-gradient(90deg,#31253a,#18262d 45%,#201b29)!important;
+ box-shadow:inset 0 -1px #ae845b88!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #handTitle,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #deckLink{text-shadow:0 1px 2px #0b0b11!important;}
+/* No animation, filters, layout changes or pointer overlays. */
+
+/* Separate vertical effect directly on the machine background, behind frame::before,
+   live reels, wallet, lever and existing tower FX. No extra DOM or pointer layers. */
+html.hudq.infernal-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet>.summon-machine{
+ background-color:#13151d!important;
+ background-image:var(--arc-gacha),radial-gradient(ellipse at 50% 48%,#20212a,#11131b 76%)!important;
+ background-position:center center,center!important;
+ background-size:100% auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
+}
