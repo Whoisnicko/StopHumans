@@ -10,3 +10,6 @@ Verify thicker visible ornaments, proportional dividers, no text overlap, card f
 
 ## V7.78B — Source Art Reconstruction
 Verify intact large corner joints and columns, continuous rail with flame at base, top/bottom medallions, bronze controls and card legibility. Test 1920×1080 and short desktop, both hero classes, compact mode, card fan/hover/aim, original Gacha and classic fallback. Desktop height may take more battlefield space; verify fit. No production changes.
+
+## V7.78C — Measured frame repair
+Verify both central dividers, full bottom crest, all four flames and rails, text/art visibility, skill names and costs, scrolling, compact layout and field space. Check at 1920×1080, 1536×864, 1366×768 and 1100×650. Compare ?commanddeck=classic. No production promotion.

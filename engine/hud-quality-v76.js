@@ -92,7 +92,8 @@
   if(!active())return;
   const lane=q('.lane'),view=q('#battleViewport');if(!lane||!view)return;
   const ornate=root.classList.contains('command-deck-ornate');
-  const minP=window.innerHeight>=900?(ornate?300:250):(ornate?250:230),maxP=Math.round(window.innerHeight*.42);
+  const maxP=Math.round(window.innerHeight*.42);
+  const minP=ornate?Math.min(maxP,window.innerHeight>=900?340:300):(window.innerHeight>=900?250:230);
   const main=wrap.clientHeight-top.getBoundingClientRect().height-20;
   const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+(lane.clientHeight-view.clientHeight)+6;
   const want=Math.round(Math.max(minP,Math.min(maxP,main-fieldH)));
