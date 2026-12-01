@@ -129,10 +129,14 @@
    if(brandGroup&&tools){top.insertBefore(brand,top.firstChild);move(brandGroup,brand);if(!v81Ready)move(tools,brand);}
    if(cabinet)cabinet.appendChild(monsters);
    if(saveLine)move(saveLine,build);
+   // The source reserve stays in the backing canvas for the interactive mirror.
+   // Clip only its visual strip, even when width is the limiting dimension.
+   wrap.style.setProperty('--hud3-reserve-clip',((LOGIC_H-WORLD_H)/LOGIC_H*100)+'%');
    wrap.classList.add('hud3');syncMonsters();
   }else{
    wrap.classList.remove('hud3');
    wrap.style.removeProperty('--hud3-player');
+   wrap.style.removeProperty('--hud3-reserve-clip');
    restore();
    reserve.remove();if(!v81Ready)speed.remove();build.remove();brand.remove();monsters.remove();
   }
@@ -153,12 +157,18 @@
  function fitPlayer(){
   if(!active())return;
   const lane=q('.lane'),view=q('#battleViewport');if(!lane||!view)return;
-  const ornate=root.classList.contains('command-deck-ornate');
-  const vh=window.innerHeight;
-  const minP=ornate?Math.round(Math.min(260,Math.max(210,vh*.27))):(vh>=900?250:230);
-  const maxP=ornate?Math.max(minP,Math.min(290,Math.round(vh*.32))):Math.round(vh*.42);
-  const main=wrap.clientHeight-top.getBoundingClientRect().height-20;
-  const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+(lane.clientHeight-view.clientHeight)+6;
+  // Work in physical CSS pixels, not nested zoomed HUD coordinates.
+  const style=getComputedStyle(wrap),px=v=>parseFloat(v)||0;
+  const ui=px(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
+  const main=Math.max(0,wrap.clientHeight-top.getBoundingClientRect().height
+   -px(style.paddingTop)-px(style.paddingBottom)-2*px(style.rowGap));
+  if(main<1||view.clientWidth<1)return;
+  const minP=Math.round(Math.min(220*ui,main*.42));
+  const maxP=Math.max(minP,Math.round(main*.48));
+  const chrome=Math.max(0,lane.getBoundingClientRect().height-view.getBoundingClientRect().height);
+  const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+chrome;
+  // Reclaim the old reserve strip for usable player space when width limits the field.
+  // The simulation's logical dimensions and render/pointer scale are unchanged.
   const want=Math.round(Math.max(minP,Math.min(maxP,main-fieldH)));
   const now=parseFloat(wrap.style.getPropertyValue('--hud3-player'))||0;
   if(Math.abs(now-want)>2)wrap.style.setProperty('--hud3-player',want+'px');
@@ -169,7 +179,12 @@
    // New runs measure the world width with the classic layout: identical battlefield size.
    if(active()&&savedWorldWidth===null){wrap.classList.remove('hud3');try{baseResize();}finally{wrap.classList.add('hud3');}}
    const out=baseResize.apply(this,arguments);
-   if(active()){const before=wrap.style.getPropertyValue('--hud3-player');fitPlayer();if(wrap.style.getPropertyValue('--hud3-player')!==before)baseResize.apply(this,arguments);}
+   if(active()){
+    const before=wrap.style.getPropertyValue('--hud3-player');fitPlayer();
+    if(wrap.style.getPropertyValue('--hud3-player')!==before)baseResize.apply(this,arguments);
+    const hidden=(LOGIC_H-WORLD_H)*scale+'px';
+    if(wrap.style.getPropertyValue('--hud3-hidden-bench-height')!==hidden)wrap.style.setProperty('--hud3-hidden-bench-height',hidden);
+   }else if(wrap.style.getPropertyValue('--hud3-hidden-bench-height'))wrap.style.removeProperty('--hud3-hidden-bench-height');
    return out;
   };
  }

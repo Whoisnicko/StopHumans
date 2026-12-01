@@ -1482,12 +1482,15 @@ const compactLayout=()=>matchMedia('(min-width:1100px) and (min-height:650px)').
 function fitBattlefield(availableW,availableH,logicalW){const k=Math.min(availableW/logicalW,availableH/LOGIC_H);return {scale:k,w:logicalW*k,h:LOGIC_H*k};}
 resize=function(){
  const dpr=Math.min(2,window.devicePixelRatio||1),stage=$('#battleViewport'),compact=compactLayout();
- const uiScale=compact?Math.max(1,Math.min(2.5,window.innerWidth/1920,window.innerHeight/1000)):1;
+ // V7.81C: HUD scale is a presentation value, independent of canvas fit and DPR.
+ const geometryScale=compact?Math.max(1,Math.min(2.5,window.innerWidth/1920,window.innerHeight/1000)):1;
+ const uiScale=compact&&document.documentElement.classList.contains('hudq')
+  ?Math.max(1,Math.min(1.5,window.innerWidth/1920,window.innerHeight/1080)):geometryScale;
  const root=document.documentElement,uiValue=String(uiScale);if(root.style.getPropertyValue('--ui-scale')!==uiValue)root.style.setProperty('--ui-scale',uiValue);
  const w=stage.clientWidth;if(w<1)return;
  const targetH=window.innerWidth>=1100?Math.min(600,Math.max(460,window.innerHeight*.68)):Math.min(460,Math.max(280,window.innerHeight*.55));
  // New campaigns keep the previous wide-field sizing estimate; existing saves keep their exact logical width.
- const oldLaneW=compact&&window.innerWidth>=1600?Math.min(w/uiScale,1440):w;
+ const oldLaneW=compact&&window.innerWidth>=1600?Math.min(w/geometryScale,1440):w;
  const logicalW=savedWorldWidth||Math.max(420,oldLaneW/(targetH/LOGIC_H));savedWorldWidth=logicalW;
  const wrap=document.querySelector('.wrap');
  const shared=compact&&logicalW>=650;
