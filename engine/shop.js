@@ -28,7 +28,7 @@ function renderArtifactShelf(){
   const label=escapeHTML(a.name+' — '+a.desc);
   return '<span class="bs-slot" data-bs-slot="'+i+'" tabindex="0" data-hud-info="artifact" data-artifact-id="'+escapeHTML(id)+'" aria-label="'+label+'" title="'+label+'">'+artifactArt(id)+'</span>';
  }).join('');
- box.innerHTML=legacy+'<div class="bs-collection" aria-label="Relic and artifacts"><div class="bs-stage">'+relicSlot+sockets+'</div><div class="bs-count"><span>Artifacts</span><b>'+ids.length+'/6</b></div></div>';
+ box.innerHTML=legacy+'<div class="bs-collection" aria-label="Relic and artifacts"><div class="bs-stage">'+relicSlot+sockets+'</div><div class="bs-count" aria-label="Collected relic and artifacts"><span>Artifacts</span><b>'+(ids.length+(relic?1:0))+'/7</b></div></div>';
  const available=shopAvailable();
  document.querySelectorAll('[data-act="shop"]').forEach(b=>{
   b.disabled=!available;

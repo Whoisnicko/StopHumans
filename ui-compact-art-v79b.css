@@ -226,3 +226,26 @@ html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art .
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count{padding:2px 6px;line-height:1.1;min-height:17px}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build{gap:3px!important}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.hud3-build-title{min-height:20px!important;padding-block:0!important}
+
+/* V7.79F — Sanctuary minimalism. Remove redundant heading only in the
+   approved radial HUD, preserving classic fallback and the live save status. */
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.hud3-build-title{display:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .table>.hud3-build{gap:4px!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #artifactShelf>.bs-collection{gap:4px}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-stage{margin-inline:auto;align-self:center}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-empty{
+ background:radial-gradient(ellipse at 50% 48%,#20252d 0%,#151922 58%,#12131a 100%);
+ color:#9a815d;font-size:clamp(9px,1.2vh,12px);text-shadow:0 0 4px #9d7b4833;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic.bs-empty{background:transparent}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count{
+ position:relative;min-height:20px;padding:3px 8px;line-height:1.15;
+ font-size:clamp(10px,.82vw,12px);letter-spacing:.055em;
+ background:linear-gradient(180deg,#30252b,#1b1922 55%,#15171e);
+ border:1px solid #a77c4b;box-shadow:inset 0 0 0 1px #4c392f;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count b{font-variant-numeric:tabular-nums;color:#ffe1ad;white-space:nowrap}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.save-line{
+ margin-top:auto!important;flex:none;line-height:1.15;font-size:10px!important;
+ opacity:.78;text-align:center;white-space:normal;
+}

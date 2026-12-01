@@ -22,14 +22,16 @@
     // containers follow width and their natural document flow.
     let available=w*227/280;
     if(wrap.classList.contains('hud3')){
-     const title=panel.querySelector('.hud3-build-title'),save=panel.querySelector('.save-line');
+     const save=panel.querySelector('.save-line'),count=upgrades.querySelector('.bs-count'),collection=upgrades.querySelector('.bs-collection');
      const reserve=(el)=>el&&getComputedStyle(el).display!=='none'?el.offsetHeight:0;
-     const gap=num(st.rowGap);
-     available=panel.clientHeight-num(st.paddingTop)-num(st.paddingBottom)-reserve(title)-reserve(save)-20-2*gap-4;
+     const gap=num(st.rowGap),innerGap=collection?num(getComputedStyle(collection).rowGap):3;
+     // Only the counter and the save status remain outside the radial artwork.
+     // Use their actual rendered sizes, not a hardcoded title reservation.
+     available=panel.clientHeight-num(st.paddingTop)-num(st.paddingBottom)-reserve(save)-(reserve(count)||19)-innerGap-(reserve(save)?gap:0)-3;
     }
     // A small scroll is preferable to silently switching the approved art.
     // Minimum 132px only if the actual panel is wide enough.
-    const artWidth=Math.floor(Math.min(w,Math.max(132,available*280/227)));
+    const artWidth=Math.floor(Math.min(w,280,Math.max(132,available*280/227)));
     const value=artWidth+'px';
     if(upgrades.style.getPropertyValue('--bs-width')!==value)upgrades.style.setProperty('--bs-width',value);
     if(upgrades.dataset.bsMode!=='radial')upgrades.dataset.bsMode='radial';
