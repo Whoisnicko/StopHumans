@@ -743,7 +743,7 @@ function evaluate(){
   }
   if (S.spinsLeft === 0) { if (S.gold >= spinCost()) tip('buy'); else tip('fight'); }
   renderUI();
-  if(hits.length)window.infernalTower?.celebrate(matchedLines,hits);
+  if(hits.length&&window.infernalTower?.enabled()){try{window.infernalTower.celebrate(matchedLines,hits);}catch(e){sfx('line');}}
 }
 function nearMerge(){ return MERGEABLE.some(t => [1,2].some(l => countOf(t, l) >= 2)); }
 const spinCost = () => sandboxActive()?0:4 + S.bought * 2;
@@ -1253,7 +1253,7 @@ function loop(now){
 }
 
 /* ================= UI ================= */
-function setResult(a, b){ S.result = a; S.resultSub = b; window.infernalTower?.result(a,b); }
+function setResult(a, b){ S.result = a; S.resultSub = b; try{window.infernalTower?.result(a,b);}catch(e){/* Keep original result text on presentation failure. */} }
 function renderChips(){
   // Write HUD text only when it changes: identical rewrites every 150 ms forced style/layout recalcs during combat.
   const hudClass=$('#hudHeroClass'),cls=heroClass(S);

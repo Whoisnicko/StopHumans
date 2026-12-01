@@ -113,3 +113,16 @@ html.tower-ready.infernal-ready .wrap>.cabinet>.summon-machine>canvas.tower-vfx{
  html.tower-ready .wrap>.cabinet .tower-hades{width:35px;height:35px}
  html.tower-ready .wrap>.cabinet #btns>.btn[data-act="slot"],html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]{padding-inline:6px!important;gap:3px}
 }
+
+/* V7.80 follow-up: actual icons replace generic symbols, not the controls. */
+html.tower-ready .wrap>.cabinet .hud3-speed-icon{background:var(--tower-icons) 71.428571% 0%/800% 200% no-repeat!important;aspect-ratio:1;align-self:center;justify-self:center;width:100%;max-width:34px}
+html.tower-ready .wrap>.cabinet .hud3-speed-icon svg{visibility:hidden}
+html.tower-ready .wrap>.cabinet #undoBtn>span[aria-hidden]{
+ display:inline-block;width:19px;height:19px;font-size:0;vertical-align:middle;
+ background:var(--tower-icons) 42.857143% 0%/800% 200% no-repeat;
+}
+html.tower-ready .wrap>.cabinet .altar-details:not(.retired-army-guide)>summary::after{
+ content:"";display:inline-block;vertical-align:middle;float:right;width:19px;height:19px;
+ background:var(--tower-icons) 28.571429% 0%/800% 200% no-repeat;
+}
+html.tower-ready.infernal-ready .wrap>.cabinet>.summon-machine>canvas.tower-vfx[hidden]{display:none!important}

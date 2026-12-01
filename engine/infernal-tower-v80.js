@@ -27,7 +27,7 @@
   }
   const reduce=()=>root.classList.contains('reduce-motion')||document.body.classList.contains('reduce-motion')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function celebrate(lines,hits){
-   if(!enabled()||!hits?.length){if(hits?.length)sfx('line');return;}
+   if(!enabled()||!hits?.length)return;
    clear();
    const n=hits.length,tier=n===8?4:n>=3?3:n===2||hits.includes('XXX')?2:1;
    sfx(['','line','towerDouble','towerSurge','towerJackpot'][tier]);
@@ -53,7 +53,21 @@
     ctx.clearRect(0,0,w,h);
     const strength=Math.sin(Math.PI*Math.min(1,t))*(.27+tier*.115);
     ctx.globalCompositeOperation='screen';
-    origins.forEach(([x,y])=>{glow(x*w,(y-.055)*h,w*(.10+tier*.026),strength);});
+    origins.forEach(([x,y],i)=>{
+     glow(x*w,(y-.055)*h,w*(.10+tier*.026),strength);
+     // Smooth, transient tongues of spectral fire over the existing braziers.
+     // Their base and size are local to the approved artboard, never the reel grid.
+     const baseX=x*w,baseY=y*h,fh=h*(.023+tier*.014)*(1+.12*Math.sin(t*19+i*2)),fw=w*(.015+tier*.007);
+     const a=strength*.9;
+     ctx.beginPath();ctx.moveTo(baseX-fw,baseY);
+     ctx.quadraticCurveTo(baseX-fw*1.3,baseY-fh*.45,baseX+Math.sin(t*15+i)*fw*.7,baseY-fh);
+     ctx.quadraticCurveTo(baseX+fw*1.25,baseY-fh*.43,baseX+fw,baseY);
+     ctx.closePath();
+     const flame=ctx.createLinearGradient(baseX,baseY-fh,baseX,baseY);
+     flame.addColorStop(0,'rgba(35,170,255,0)');flame.addColorStop(.58,'rgba(49,220,255,'+a+')');
+     flame.addColorStop(1,'rgba(210,255,255,'+Math.min(1,a*1.25)+')');
+     ctx.fillStyle=flame;ctx.fill();
+    });
     glow(.39*w,.13*h,w*(.11+tier*.025),strength*.7,color);
     for(const line of lines){
      const a=pts[line[0]],b=pts[line[2]];if(!a||!b)continue;
