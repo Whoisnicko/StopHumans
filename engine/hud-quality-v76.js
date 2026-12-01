@@ -57,6 +57,26 @@
  const controls=tools&&slots.map(([sel,label])=>[tools.querySelector(sel),label]);
  const legacy=tools&&tools.querySelector('#speedBtn');
  const v81Ready=!!(field&&lane&&tools&&legacy&&controls.every(([el])=>el));
+ // V7.82A: expand the battlefield frame into the former full-width top track.
+ // The decorative crown is separate from the playable canvas and its pointer geometry.
+ const v82Enabled=!!(v81Ready&&brandGroup&&new URLSearchParams(location.search).get('battlefield')!=='classic');
+ const crown=document.createElement('div');crown.className='v82-crown';
+ crown.setAttribute('role','group');crown.setAttribute('aria-label','Battlefield commands, reserve and incoming invasion');
+ function expanded82(){return v82Enabled&&wrap.classList.contains('hud3')&&wrap.classList.contains('v82-field');}
+ function size82(){
+  if(!expanded82()||!crown.isConnected)return;
+  const u=parseFloat(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
+  const w=crown.clientWidth||lane.clientWidth;if(w<=0)return;
+  // All three plates fit the actual battlefield width, not the monitor's raw pixel count.
+  const s=Math.max(.5,Math.min(u,(w-24)/1210));
+  const value=s.toFixed(3);
+  if(crown.style.getPropertyValue('--v82-scale')!==value)crown.style.setProperty('--v82-scale',value);
+ }
+ function region82(){
+  if(!expanded82()||typeof S==='undefined'||!S)return;
+  const region=typeof biomeId==='function'?biomeId(S):'valley';
+  if(crown.dataset.region!==region)crown.dataset.region=region;
+ }
  let narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
  const artwork=[['assets/ui/battle-toolbar-v81b.webp','v81-toolbar-art']];
  const cycle=document.createElement('button');cycle.type='button';cycle.className='btn v81-cycle';cycle.dataset.v81Slot='6';cycle.textContent='» ×1';cycle.title='Battle speed: ×1. Click to change.';
@@ -79,12 +99,13 @@
   // The compact portrait band is in flow; desktop floats above the canvas.
   // On short landscape screens keep the full-width toolbar in its old header.
   const short=wrap.classList.contains('hud-small')&&!narrow.matches&&innerHeight<650;
-  const parent=short?q('header .title'):narrow.matches?lane:field;
+  const integrated=expanded82();
+  const parent=integrated?crown:short?q('header .title'):narrow.matches?lane:field;
   if(!parent)return;
-  const mode=short?'footer':narrow.matches?'band':'overlay';
+  const mode=integrated?'integrated':short?'footer':narrow.matches?'band':'overlay';
   if(bar.parentNode!==parent||bar.dataset.mode!==mode){
    bar.dataset.mode=mode;
-   parent.insertBefore(bar,mode==='band'?field:null);
+   parent.insertBefore(bar,integrated?reserve:mode==='band'?field:null);
   }
   if(wrap.classList.contains('v81-footer')!==short)wrap.classList.toggle('v81-footer',short);
   if(!wrap.classList.contains('v81-ready'))wrap.classList.add('v81-ready');
@@ -119,8 +140,12 @@
   if(want===placed){mount81();return;}
   placed=want;
   if(want){
-   top.insertBefore(reserve,chips.nextSibling);
-   move(wave,top);
+   if(v82Enabled){
+    lane.insertBefore(crown,field);crown.appendChild(reserve);move(wave,crown);
+    wrap.classList.add('v82-field');
+   }else{
+    top.insertBefore(reserve,chips.nextSibling);move(wave,top);
+   }
    move(status,table);
    table.insertBefore(build,table.firstChild);
    move(upgrades,build);move(armyGuide,build);
@@ -134,13 +159,13 @@
    wrap.style.setProperty('--hud3-reserve-clip',((LOGIC_H-WORLD_H)/LOGIC_H*100)+'%');
    wrap.classList.add('hud3');syncMonsters();
   }else{
-   wrap.classList.remove('hud3');
+   wrap.classList.remove('hud3','v82-field');
    wrap.style.removeProperty('--hud3-player');
    wrap.style.removeProperty('--hud3-reserve-clip');
    restore();
-   reserve.remove();if(!v81Ready)speed.remove();build.remove();brand.remove();monsters.remove();
+   reserve.remove();crown.remove();if(!v81Ready)speed.remove();build.remove();brand.remove();monsters.remove();
   }
-  mount81();syncSpeed();
+  mount81();size82();region82();syncSpeed();
   if(typeof resize==='function'){try{resize();if(typeof S!=='undefined'&&S&&typeof renderFrame==='function')renderFrame();}catch(e){}}
  }
 
@@ -170,7 +195,10 @@
   const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+chrome;
   // Reclaim the old reserve strip for usable player space when width limits the field.
   // The simulation's logical dimensions and render/pointer scale are unchanged.
-  const want=Math.round(Math.max(minP,Math.min(maxP,main-fieldH)));
+  // In expanded layout, the battlefield also occupies the logo row.
+  // Keep the approved deck bounds, and account for the crown in field chrome.
+  const full=expanded82()?main+top.getBoundingClientRect().height+px(style.rowGap):main;
+  const want=Math.round(Math.max(minP,Math.min(maxP,full-fieldH)));
   const now=parseFloat(wrap.style.getPropertyValue('--hud3-player'))||0;
   if(Math.abs(now-want)>2)wrap.style.setProperty('--hud3-player',want+'px');
  }
@@ -179,8 +207,10 @@
   resize=function(){
    // New runs measure the world width with the classic layout: identical battlefield size.
    if(active()&&savedWorldWidth===null){wrap.classList.remove('hud3');try{baseResize();}finally{wrap.classList.add('hud3');}}
+   size82();
    const out=baseResize.apply(this,arguments);
    if(active()){
+    size82();
     const before=wrap.style.getPropertyValue('--hud3-player');fitPlayer();
     if(wrap.style.getPropertyValue('--hud3-player')!==before)baseResize.apply(this,arguments);
     const hidden=(LOGIC_H-WORLD_H)*scale+'px';
@@ -255,7 +285,7 @@
  speed.addEventListener('click',ev=>{const b=ev.target.closest('[data-hud3-speed]');if(!b||typeof S==='undefined'||!S)return;S.speed=+b.dataset.hud3Speed;renderUI();});
 
  /* ---------- phase marker + sync on every UI render ---------- */
- function phase(){const p=typeof S!=='undefined'&&S?S.phase:'';if(wrap.dataset.phase!==p)wrap.dataset.phase=p;}
+ function phase(){const p=typeof S!=='undefined'&&S?S.phase:'';if(wrap.dataset.phase!==p)wrap.dataset.phase=p;region82();}
  if(typeof renderUI==='function'){const prev=renderUI;renderUI=function(){const out=prev.apply(this,arguments);phase();syncSpeed();return out;};}
 
  desktop.addEventListener('change',place);
@@ -265,7 +295,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.81D';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82A';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
@@ -280,7 +310,8 @@
     'HUD scale: '+getComputedStyle(root).getPropertyValue('--ui-scale').trim(),
     'Battlefield viewport: '+dim(q('#battleViewport')),
     'Command deck: '+dim(table),
-    'Layout: '+(active()?'desktop HUD3':'compact')
+    'Battlefield crown: '+dim(crown.isConnected?crown:null),
+    'Layout: '+(expanded82()?'expanded battlefield':active()?'desktop HUD3':'compact')
    ].join('\n');
   }
   const refresh=()=>requestAnimationFrame(report);

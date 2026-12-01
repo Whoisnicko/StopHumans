@@ -175,3 +175,126 @@ html.hudq .wrap.hud3 .table>.hud-class-status{justify-content:safe center!import
 }
 #hud81Diagnostic pre{white-space:pre-wrap;user-select:text;font:13px/1.6 monospace}
 #hud81Diagnostic button{margin:4px 8px 0 0;padding:8px 12px;background:#302733;color:#ffe4ae;border:1px solid #b58a51;cursor:pointer}
+
+/* V7.82A — the top-right grid cell joins the battlefield. No simulation geometry changes.
+   A protected, region-matched decorative strip carries the real live controls. */
+.v82-crown{display:none}
+html.hudq .wrap.hud3.v82-field{
+ grid-template-areas:"top field" "machine field" "machine player"!important;
+}
+html.hudq .wrap.hud3.v82-field>.hud-top{
+ grid-area:top!important;justify-content:center;align-items:center;
+ min-width:0!important;overflow:hidden!important;padding:4px!important;
+ background:linear-gradient(145deg,#322632,#17141c 70%)!important;
+ border:1px solid #947048!important;
+}
+html.hudq .wrap.hud3.v82-field>.hud-top>:not(.hud3-brand){display:none!important}
+html.hudq .wrap.hud3.v82-field>.hud-top>.hud3-brand{max-width:100%;flex:none}
+html.hudq .wrap.hud3.v82-field .hud3-brand>.hud-brand-group{
+ width:135px!important;max-width:100%!important;
+}
+html.hudq .wrap.hud3.v82-field .hud3-brand>.hud-brand-group .game-brand{
+ height:56px!important;
+}
+html.hudq .wrap.hud3.v82-field>.lane{
+ grid-area:field!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto auto minmax(0,1fr)!important;
+ overflow:hidden;min-height:0;min-width:0;
+}
+html.hudq .wrap.hud3.v82-field>.lane>#sandboxPanel{grid-column:1;grid-row:1}
+html.hudq .wrap.hud3.v82-field>.lane>#battleViewport{
+ grid-column:1;grid-row:3;align-self:stretch!important;
+ align-items:flex-start!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown{
+ --v82-scale:1;--v82-backdrop:url("assets/battlefield-full-v19.webp");
+ position:relative;z-index:7;grid-column:1;grid-row:2;box-sizing:border-box;
+ display:grid!important;grid-template-columns:calc(440px * var(--v82-scale)) calc(265px * var(--v82-scale)) minmax(0,1fr);
+ align-items:center;gap:calc(8px * var(--v82-scale));min-width:0;
+ padding:calc(13px * var(--v82-scale)) 8px calc(5px * var(--v82-scale));
+ background:linear-gradient(180deg,#10181eaa,#111a2055),var(--v82-backdrop) center top/100% auto no-repeat,#172821;
+ border-bottom:1px solid #a57c4944;overflow:visible;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="forest"]{--v82-backdrop:url("assets/battlefield-forest-v39.webp?v=22a7p39")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="frozen"]{--v82-backdrop:url("assets/battlefield-frozen-v38.webp?v=22a7p38")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="ashen"]{--v82-backdrop:url("assets/battlefield-ashen-v43.webp?v=22a7p43")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="cathedral"]{--v82-backdrop:url("assets/battlefield-cathedral-v44.webp?v=22a7p44")}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"]{
+ position:relative!important;inset:auto!important;justify-content:flex-start;
+ width:100%;min-width:0;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"]>.v81-tools{
+ width:100%!important;max-width:100%!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"] .v81-cycle[data-v81-slot]{
+ font-size:calc(17px * var(--v82-scale))!important;
+}
+/* Actual approved bronze frame, live content and new transparent chain ornament.
+   A solid metal border and dark background remain if an asset cannot load. */
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails{
+ zoom:var(--v82-scale)!important;box-sizing:border-box;
+ position:relative;align-self:center;min-width:0;max-width:100%;
+ margin:0!important;isolation:isolate;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails>summary{
+ border:5px solid #bb8a50!important;
+ border-image:url("assets/ui/frame-bronze-v19.svg") 12 stretch!important;
+ background:linear-gradient(155deg,#352634,#191a23 55%,#121b24)!important;
+ box-shadow:0 3px 6px #000a,inset 0 0 0 1px #302019!important;
+ border-radius:0!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve::before,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails::before{
+ content:"";position:absolute;top:-15px;left:0;right:0;height:16px;
+ background:url("assets/ui/hanging-chain-v82.svg") 12% top/13px 16px no-repeat,
+ url("assets/ui/hanging-chain-v82.svg") 88% top/13px 16px no-repeat;
+ pointer-events:none;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve::after,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails::after{
+ content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;
+ transform:translateX(-50%) rotate(45deg);border:1px solid #eac079;
+ background:linear-gradient(135deg,#b9ffff,#15b5c8 45%,#134452);
+ box-shadow:0 0 3px #001015;pointer-events:none;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve{
+ width:265px;display:flex;gap:6px;align-items:center;justify-content:space-between;
+ padding:3px 5px!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy{display:flex!important;flex:0 0 96px;width:96px;gap:2px}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy b{font-size:13px}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy span{display:block!important;font:600 9px/1.2 system-ui,sans-serif}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-view{
+ height:48px!important;width:auto!important;max-width:100%;flex:none;
+ aspect-ratio:192/73;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails{
+ display:block!important;justify-self:end;width:100%;max-width:610px;
+ padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails[hidden]{display:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails[open]{z-index:12}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails>summary{
+ display:flex!important;min-height:58px;align-items:center;padding:3px 7px!important;cursor:pointer;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner{gap:7px;justify-content:space-between}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-heading small{display:block!important;font-size:9px;letter-spacing:.06em}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-heading strong{font-size:19px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-emblem{display:none}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-count b{font-size:23px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-count small{display:block!important;font-size:8px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-types{
+ display:flex!important;min-width:0;flex:1 1 0;max-height:34px;overflow:hidden;gap:3px;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type{gap:2px;padding:1px 3px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type img{width:23px;height:23px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type b{font-size:11px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-progress{flex:0 1 55px;min-width:20px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-detail-label{display:inline-block!important;font-size:10px;padding:3px 5px}
+html.hudq .wrap.hud3.v82-field .v82-crown #waveDetails[open] #waveBox{
+ top:calc(100% + 6px);right:0;width:min(520px,100%);max-height:calc(42dvh / var(--v82-scale));z-index:30;
+}
+/* The compact/mobile HUD is untouched; at desktop widths the crown uses its own measured scale. */
