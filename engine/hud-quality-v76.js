@@ -58,10 +58,14 @@
  const legacy=tools&&tools.querySelector('#speedBtn');
  const v81Ready=!!(field&&lane&&tools&&legacy&&controls.every(([el])=>el));
  let narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
- const artwork=[
-  ['assets/ui/battle-toolbar-v81.webp','v81-toolbar-art'],
-  ['assets/ui/battle-speed-v81.webp','v81-speed-art']
- ];
+ const artwork=[['assets/ui/battle-toolbar-v81b.webp','v81-toolbar-art']];
+ const cycle=document.createElement('button');cycle.type='button';cycle.className='btn v81-cycle';cycle.dataset.v81Slot='6';cycle.textContent='» ×1';cycle.title='Battle speed: ×1. Click to change.';
+ cycle.addEventListener('click',()=>{
+  if(typeof S==='undefined'||!S)return;
+  S.speed=([1,2,3,4].includes(S.speed)?S.speed%4:0)+1;
+  renderUI();
+  syncSpeed();
+ });
  function updateAudio81(){
   if(!v81Ready)return;
   for(const [el,label] of controls.slice(3,5)){
@@ -87,14 +91,14 @@
  }
  if(v81Ready){
   controls.forEach(([el,label],i)=>{
-   el.dataset.v81Slot=String(i+1);
+   el.dataset.v81Slot=String(i===5?7:i+1);
    el.setAttribute('aria-label',label);
    if(!el.title)el.title=label;
   });
   legacy.hidden=true;legacy.setAttribute('aria-hidden','true');legacy.tabIndex=-1;
   tools.classList.add('v81-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','Battle commands');
-  speed.classList.add('v81-speed');
-  bar.append(tools,speed);
+  tools.insertBefore(cycle,controls[5][0]);
+  bar.append(tools);
   for(const [src,cls] of artwork){
    const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>bar.classList.remove(cls);img.src=src;
   }
@@ -223,7 +227,15 @@
  }
 
  /* ---------- battle speed ×1–×4: preserve the original simulation state ---------- */
- function syncSpeed(){const v=typeof S!=='undefined'&&S?S.speed:1;for(const b of speed.querySelectorAll('[data-hud3-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.hud3Speed===v));}
+ function syncSpeed(){
+  const v=typeof S!=='undefined'&&S?S.speed:1;
+  for(const b of speed.querySelectorAll('[data-hud3-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.hud3Speed===v));
+  const label='» ×'+v;if(cycle.textContent!==label)cycle.textContent=label;
+  const next=([1,2,3,4].includes(v)?v%4:0)+1;
+  cycle.dataset.speed=String(v);
+  cycle.title='Battle speed: ×'+v+'. Click for ×'+next;
+  cycle.setAttribute('aria-label',cycle.title);
+ }
  speed.addEventListener('click',ev=>{const b=ev.target.closest('[data-hud3-speed]');if(!b||typeof S==='undefined'||!S)return;S.speed=+b.dataset.hud3Speed;renderUI();});
 
  /* ---------- phase marker + sync on every UI render ---------- */
