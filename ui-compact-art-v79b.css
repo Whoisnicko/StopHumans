@@ -150,57 +150,57 @@ html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell.rea
    The 280x227 artboard contains only ornament and empty sockets, never live item art.
    Classic DOM stays intact and is only hidden when both artwork files load. */
 .bs-collection{display:none!important}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades{display:block!important;flex:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:not(:empty){display:none!important}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades{display:block!important;flex:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #relic,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #relic:not(:empty){display:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #artifactShelf{
  display:block!important;margin:0!important;padding:0!important;min-height:0!important;min-width:0!important;
  border:0!important;border-image:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf>h3,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf>.artifact-owned{display:none!important}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf>.bs-collection{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #artifactShelf>h3,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #artifactShelf>.artifact-owned{display:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades #artifactShelf>.bs-collection{
  display:flex!important;flex-direction:column;align-items:center;gap:3px;width:100%;min-width:0;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-stage{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-stage{
  position:relative;flex:none;width:min(100%,var(--bs-width,170px));aspect-ratio:280/227;
- background:url("assets/ui/command-deck/sanctuary-frame-v79d.webp") center/100% 100% no-repeat;
+ background:radial-gradient(circle at 50.71% 51.98%,#161b25 0 17%,#bd8a4b 17.5% 18.5%,#142b33 19% 27%,#257c8a 27.5% 28%,#14232e 28.5% 35%,#22616b 35.5% 36%,transparent 36.5%),#14151e;
  isolation:isolate;margin:0 auto;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot{
  position:absolute;display:grid;place-items:center;box-sizing:border-box;overflow:hidden;
  width:15.2%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;margin:0;
  background:#12131a;border:0;border-radius:3px;cursor:help;z-index:1;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="0"]{left:27.14%;top:15.42%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="1"]{left:74.29%;top:15.42%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="2"]{left:12.50%;top:50.66%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="3"]{left:88.21%;top:50.66%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="4"]{left:27.14%;top:85.46%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot[data-bs-slot="5"]{left:74.29%;top:85.46%}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot.bs-relic{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="0"]{left:27.14%;top:15.42%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="1"]{left:74.29%;top:15.42%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="2"]{left:12.50%;top:50.66%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="3"]{left:88.21%;top:50.66%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="4"]{left:27.14%;top:85.46%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot[data-bs-slot="5"]{left:74.29%;top:85.46%}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{
  left:50.71%;top:51.98%;width:25%;aspect-ratio:1;
  border-radius:50%;background:transparent;overflow:hidden;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-relic-art{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-relic-art{
  display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-relic-art img{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-relic-art img{
  display:block;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;image-rendering:auto;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-relic-art>*{max-width:100%;max-height:100%;box-sizing:border-box}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot.bs-empty{background:#12131a;color:#514235;font:12px Georgia,serif;cursor:default}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot.bs-relic.bs-empty{background:transparent}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot:not(.bs-empty):is(:hover,:focus-visible){outline:1px solid #f2c780;outline-offset:0;filter:brightness(1.2)}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot .artifact-thumb{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-relic-art>*{max-width:100%;max-height:100%;box-sizing:border-box}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-empty{background:#12131a;color:#514235;font:12px Georgia,serif;cursor:default}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic.bs-empty{background:transparent}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty):is(:hover,:focus-visible){outline:1px solid #f2c780;outline-offset:0;filter:brightness(1.2)}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot .artifact-thumb{
  position:relative!important;display:grid!important;place-items:center;width:100%!important;height:100%!important;
  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:1!important;
  flex:none!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#161b24!important;
 }
 /* The original atlas cell is 220x104: crop around the object without stretching it. */
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-slot .artifact-thumb::after,#infernalHudTip .build-tip-art::after{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot .artifact-thumb::after,#infernalHudTip .build-tip-art::after{
  inset:0 auto 0 50%!important;width:211.53846%!important;height:100%!important;transform:translateX(-50%);
  background-size:300% 200%!important;background-position:var(--atlas-x) var(--atlas-y)!important;
 }
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .bs-count{
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count{
  display:flex;justify-content:space-between;align-items:center;gap:8px;
  width:100%;min-width:0;box-sizing:border-box;padding:3px 7px;
  font:700 11px/1.2 Georgia,serif;color:#f0ce98;text-transform:uppercase;
@@ -208,23 +208,21 @@ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-buil
 }
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.hud3-build-title{min-height:22px!important;padding-block:1px!important;flex:none!important}
 html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>details>summary{padding-block:4px!important}
-/* Compact fallback only when the measured panel cannot fit the radial art at a useful size. */
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-stage{
- display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,var(--bs-cell,28px));
- gap:3px;justify-items:center;align-items:center;width:100%;aspect-ratio:auto;background:none;
-}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot{
- position:relative;left:auto!important;top:auto!important;transform:none;width:min(100%,var(--bs-cell,28px));
- height:var(--bs-cell,28px);aspect-ratio:1;border:1px solid #aa8050;border-radius:3px;
-}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot.bs-relic{grid-column:1/span 2;grid-row:1;border-color:#66b5be;background:#131b24}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="0"]{grid-column:3/span 2;grid-row:1}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="1"]{grid-column:5/span 2;grid-row:1}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="2"]{grid-column:7/span 2;grid-row:1}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="3"]{grid-column:2/span 2;grid-row:2}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="4"]{grid-column:4/span 2;grid-row:2}
-html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades[data-bs-mode="compact"] .bs-slot[data-bs-slot="5"]{grid-column:6/span 2;grid-row:2}
 #infernalHudTip .build-tip-art{float:left;width:78px!important;height:78px!important;aspect-ratio:1!important;overflow:hidden;margin:0 10px 4px 0;border:1px solid #ac8150;border-radius:4px}
 #infernalHudTip .build-tip-relic{float:left;display:grid;place-items:center;width:64px;height:64px;margin:0 10px 4px 0;overflow:hidden}
 #infernalHudTip .build-tip-relic img{width:100%;height:100%;object-fit:contain}
 #infernalHudTip:has(.build-tip-art,.build-tip-relic){min-width:min(260px,88vw);display:flow-root}
+
+/* V7.79E — Model B is mandatory at every size. No grid fallback. */
+.retired-army-guide,.retired-army-guide[hidden]{display:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-stage{width:min(100%,var(--bs-width,170px),280px);height:auto!important;max-height:none!important;aspect-ratio:280/227!important;display:block!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot{border:1px solid #ad8150;box-shadow:0 0 0 1px #392b23;background:#12131a}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{border:1px solid #ad8150;background:#131820}
+html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-stage{
+ background:url("assets/ui/command-deck/sanctuary-frame-v79d.webp") center/100% 100% no-repeat!important;
+}
+html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot{border:0;box-shadow:none}
+html.build-sanctuary-art .wrap .owned-upgrades.owned-upgrades .bs-slot.bs-relic{background:transparent}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap .owned-upgrades.owned-upgrades .bs-count{padding:2px 6px;line-height:1.1;min-height:17px}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build{gap:3px!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build>.hud3-build-title{min-height:20px!important;padding-block:0!important}

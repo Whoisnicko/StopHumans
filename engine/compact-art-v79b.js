@@ -7,40 +7,49 @@
  const tip=document.createElement('div');tip.id='infernalHudTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
  root.classList.add('compact-art-ready');
  if(p.get('build')!=='classic'){
-  const load=(url,w,h)=>new Promise((resolve,reject)=>{
-   const im=new Image();im.onload=()=>im.naturalWidth===w&&im.naturalHeight===h?resolve():reject(Error(url));im.onerror=()=>reject(Error(url));im.src=url;
-  });
-  Promise.all([load('assets/ui/command-deck/sanctuary-frame-v79d.webp',280,227),load('assets/ui/artifact-atlas-v19.webp',660,208)]).then(()=>{
-   const upgrades=document.querySelector('.owned-upgrades'),wrap=document.querySelector('.wrap'),table=wrap?.querySelector('.command-dock>.table');
-   if(!upgrades||!wrap||!table)return;
+  const upgrades=document.querySelector('.owned-upgrades'),wrap=document.querySelector('.wrap'),table=wrap?.querySelector('.command-dock>.table');
+  if(upgrades&&wrap&&table){
    let panel=null,queued=false;
-   const ro=new ResizeObserver(schedule);
+   const ro=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
    function fit(){
-    queued=false;const next=upgrades.closest('.hud3-build');
-    if(next!==panel){if(panel)ro.unobserve(panel);panel=next;if(panel)ro.observe(panel);}
+    queued=false;const next=upgrades.closest('.hud3-build')||upgrades.parentElement;
+    if(next!==panel){if(panel)ro?.unobserve(panel);panel=next;if(panel)ro?.observe(panel);}
     if(!panel||!root.classList.contains('interior-ready'))return;
-    const st=getComputedStyle(panel),num=x=>parseFloat(x)||0;
-    const width=panel.clientWidth-num(st.paddingLeft)-num(st.paddingRight);
-    const title=panel.querySelector('.hud3-build-title'),summary=panel.querySelector('details>summary');
-    const height=panel.clientHeight-num(st.paddingTop)-num(st.paddingBottom);
-    const available=Math.max(0,height-(title?.offsetHeight||22)-(summary?.offsetHeight||24)-24-3*num(st.rowGap)-4);
-    const artWidth=Math.floor(Math.min(width,available*280/227));
-    const mode=artWidth>=145?'radial':'compact';
-    const cell=Math.max(22,Math.min(38,Math.floor((width-21)/4),Math.floor((available-3)/2)));
-    const values={'--bs-width':Math.max(0,artWidth)+'px','--bs-cell':cell+'px'};
-    for(const [k,v] of Object.entries(values))if(upgrades.style.getPropertyValue(k)!==v)upgrades.style.setProperty(k,v);
-    if(upgrades.dataset.bsMode!==mode)upgrades.dataset.bsMode=mode;
+    const num=x=>parseFloat(x)||0,st=getComputedStyle(panel);
+    const w=Math.max(0,panel.clientWidth-num(st.paddingLeft)-num(st.paddingRight));
+    if(!w)return;
+    // The same radial composition is retained at every size. Non-desktop
+    // containers follow width and their natural document flow.
+    let available=w*227/280;
+    if(wrap.classList.contains('hud3')){
+     const title=panel.querySelector('.hud3-build-title'),save=panel.querySelector('.save-line');
+     const reserve=(el)=>el&&getComputedStyle(el).display!=='none'?el.offsetHeight:0;
+     const gap=num(st.rowGap);
+     available=panel.clientHeight-num(st.paddingTop)-num(st.paddingBottom)-reserve(title)-reserve(save)-20-2*gap-4;
+    }
+    // A small scroll is preferable to silently switching the approved art.
+    // Minimum 132px only if the actual panel is wide enough.
+    const artWidth=Math.floor(Math.min(w,Math.max(132,available*280/227)));
+    const value=artWidth+'px';
+    if(upgrades.style.getPropertyValue('--bs-width')!==value)upgrades.style.setProperty('--bs-width',value);
+    if(upgrades.dataset.bsMode!=='radial')upgrades.dataset.bsMode='radial';
    }
    function schedule(){if(!queued){queued=true;requestAnimationFrame(fit);}}
    root.classList.add('build-sanctuary');
-   ro.observe(table);
-   new MutationObserver(schedule).observe(wrap,{attributes:true,attributeFilter:['class']});
-   new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});
+   ro?.observe(table);
+   if(typeof MutationObserver==='function'){
+    new MutationObserver(schedule).observe(wrap,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});
+   }
    window.addEventListener('resize',schedule);
+   const frame=new Image();
+   frame.onload=()=>{if(frame.naturalWidth===280&&frame.naturalHeight===227){root.classList.add('build-sanctuary-art');schedule();}};
+   frame.onerror=()=>{/* Keep the radial CSS fallback, not the old flat grid. */};
+   frame.src='assets/ui/command-deck/sanctuary-frame-v79d.webp';
    schedule();
-  }).catch(()=>{/* Keep the V7.79B layout if art or browser support fails. */});
+  }
  }
- const selector='.hud3 [data-hud-info],.hud3 #heroHud .hero-run-symbol,.hud3 #heroHud .hero-skill,.hud3 #magicHud .magic-crystal,.hud3 #magicHud .magic-spell';
+ const selector='.bs-collection [data-hud-info],.hud3 [data-hud-info],.hud3 #heroHud .hero-run-symbol,.hud3 #heroHud .hero-skill,.hud3 #magicHud .magic-crystal,.hud3 #magicHud .magic-spell';
  let owner=null;
  function hide(){tip.hidden=true;owner=null}
  const text=(el,sel)=>el?.querySelector(sel)?.textContent?.trim()||'';
@@ -71,7 +80,7 @@
  document.addEventListener('pointerout',e=>{if(owner&&!owner.contains(e.relatedTarget))hide()});
  document.addEventListener('focusin',e=>{const el=e.target.closest?.(selector);if(el)show(el)});
  document.addEventListener('focusout',e=>{if(owner&&!owner.contains(e.relatedTarget))hide()});
- document.addEventListener('click',e=>{const el=e.target.closest?.('[data-hud-info],.hero-run-symbol,.magic-crystal,.magic-spell:not(button)');if(el?.closest('.hud3')){if(owner===el&&!tip.hidden&&e.pointerType==='touch')hide();else show(el)}else hide()});
+ document.addEventListener('click',e=>{const el=e.target.closest?.('[data-hud-info],.hero-run-symbol,.magic-crystal,.magic-spell:not(button)');if(el?.closest('.hud3,.bs-collection')){if(owner===el&&!tip.hidden&&e.pointerType==='touch')hide();else show(el)}else hide()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  window.addEventListener('resize',hide);window.addEventListener('scroll',hide,true);
  const avatar=document.querySelector('#heroHud>.hero-run-symbol'),crystal=document.querySelector('#magicHud .magic-crystal');
