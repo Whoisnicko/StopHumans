@@ -301,3 +301,36 @@
  .wrap.hud3 #banner .wave-heading strong{font-size:19px}
  .wrap.hud3 .hud-top .chip.altar-segmented .altar-pips i{width:6px}
 }
+
+/* ---------- HUD III fixes (v7.76a): sizes on wide-but-short screens and long waves ---------- */
+/* Enemy types stay on one line: the top bar never grows with the wave composition. */
+.wrap.hud3>.hud-top{max-height:112px;overflow:hidden}
+.wrap.hud3 #banner .wave-types{flex-wrap:nowrap!important;overflow:hidden;max-height:40px;flex:1 1 0;min-width:0}
+.wrap.hud3 #banner .wave-type{flex:none}
+.wrap.hud3 #waveDetails>summary{overflow:hidden}
+.wrap.hud3>.cabinet{overflow-x:hidden}
+/* Sorcerer: spells in three columns so the panel fits the player zone. */
+.wrap.hud3 #magicHud .magic-spells{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+.wrap.hud3 #magicHud .magic-spell{min-height:0!important;padding:3px 5px!important;font-size:11px!important}
+.wrap.hud3 #magicHud .magic-spell small{font-size:9.5px!important}
+/* Build: artifacts in two columns. */
+.wrap.hud3 .hud3-build #artifactShelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.wrap.hud3 .hud3-build #artifactShelf>:first-child{grid-column:1/-1}
+@media(max-height:899px){
+ .wrap.hud3>.cabinet{gap:5px!important;padding-block:6px!important}
+ .wrap.hud3 .cabinet #result,.wrap.hud3 .cabinet #coach,.wrap.hud3 .cabinet>.summon-caption{display:none!important}
+ .wrap.hud3 .cabinet .gacha-soul-wallet{min-height:34px!important;padding-block:2px!important}
+ .wrap.hud3 .hud3-monsters{padding:4px 10px;gap:2px 8px}
+ .wrap.hud3 .hud3-monsters-value{font-size:18px}
+ .wrap.hud3 .cabinet .gacha-title{font-size:17px!important;padding-block:2px!important;margin-top:0!important}
+ .wrap.hud3 .cabinet #btns>[data-act="slot"],.wrap.hud3 .cabinet #btns>[data-act="buy"],.wrap.hud3 .cabinet #btns>.spin-counter{min-height:28px!important;padding-block:2px!important}
+ .wrap.hud3 .cabinet #btns>[data-act="fight"]{min-height:40px!important;font-size:22px!important}
+ .wrap.hud3 .hud3-speed{height:32px}
+ .wrap.hud3 .cabinet #hadesRoom{min-height:40px!important;padding-block:2px!important}
+ .wrap.hud3 .cabinet .prep-undo-bar{padding:3px 6px!important;min-height:0}
+ .wrap.hud3 .cabinet .prep-undo-bar kbd{display:none}
+ .wrap.hud3 #magicHud .magic-message{display:none}
+ .wrap.hud3 #magicHud:not([hidden]){gap:5px}
+ .wrap.hud3 .hud3-build{gap:5px;padding:7px 10px}
+ .wrap.hud3 .hud3-build #relic .rd{font-size:11px}
+}
