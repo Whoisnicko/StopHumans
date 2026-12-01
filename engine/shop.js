@@ -18,7 +18,7 @@ function shopAvailable(){return !!S&&S.phase==='prep'&&!spinning&&!S.drag&&!S.pe
 function renderArtifactShelf(){
  const box=$('#artifactShelf');if(!box)return;
  const ids=(S.artifacts||[]).filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id));
- box.innerHTML='<h3>Artifacts <b>'+ids.length+'/6</b></h3><div class="artifact-owned">'+(ids.length?ids.map(id=>{const a=SHOP_ARTIFACTS[id],label=escapeHTML(a.name+' — '+a.desc);return '<span tabindex="0" data-hud-info="artifact" data-artifact-id="'+escapeHTML(id)+'" aria-label="'+label+'" title="'+label+'">'+artifactArt(id)+'<b>'+escapeHTML(a.name)+'</b></span>';}).join(''):'<span class="artifact-empty">No artifacts yet.</span>')+Array.from({length:Math.max(0,6-ids.length)},()=>'<span class="compact-empty-slot" aria-hidden="true">·</span>').join('')+'</div>';
+ box.innerHTML='<h3><span class="build-old-label">Artifacts <b>'+ids.length+'/6</b></span><span class="build-unified-label">Upgrades <b>'+(ids.length+(S.relic?1:0))+'/7</b></span></h3><div class="artifact-owned">'+(ids.length?ids.map((id,i)=>{const a=SHOP_ARTIFACTS[id],label=escapeHTML(a.name+' — '+a.desc);return '<span tabindex="0" data-build-slot="'+i+'" data-hud-info="artifact" data-artifact-id="'+escapeHTML(id)+'" aria-label="'+label+'" title="'+label+'">'+artifactArt(id)+'<b>'+escapeHTML(a.name)+'</b></span>';}).join(''):'<span class="artifact-empty">No artifacts yet.</span>')+Array.from({length:Math.max(0,6-ids.length)},(_,i)=>'<span data-build-slot="'+(ids.length+i)+'" class="compact-empty-slot" aria-hidden="true">·</span>').join('')+'</div>';
  const available=shopAvailable();
  document.querySelectorAll('[data-act="shop"]').forEach(b=>{
   b.disabled=!available;

@@ -10,3 +10,6 @@ V7.79 promoted to main with user approval (visual 6/10). Preview only: all hand 
 
 ## V7.79B — original card art and compact HUD
 Check all twelve unique illustrations in hand/gallery/collection, no card title overlap, original card fallback, 0–6 artifact slots, relic and skill hover, Warlord and Sorcerer actions, HP/Rage/Mana visible at 0/20/100%, gallery pause/play/aim, desktop and mobile, unchanged outer frame and battlefield height. Compare ?art=classic. New card effects and hero portraits deferred.
+
+## V7.79C — Unified Build Sanctuary
+Production base 260768a95caf167e236d62f241e5926df6f3a1a2. Check 0–6 purchased artifacts, selected initial relic, unified 1–7 count, complete icons with no adjacent atlas-cell bleed, hover and click details, keyboard focus, responsive layout at 1920x1080 and 1366x768, army disclosure and unchanged battle height. Compare ?build=classic. No production promotion.

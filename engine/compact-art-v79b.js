@@ -6,6 +6,7 @@
  const img=new Image();img.onload=()=>{if(img.naturalWidth===1448&&img.naturalHeight===1086)root.classList.add('infernal-art-ready')};img.src='assets/ui/command-deck/card-art-v79b.webp';
  const tip=document.createElement('div');tip.id='infernalHudTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
  root.classList.add('compact-art-ready');
+ if(p.get('build')!=='classic')root.classList.add('build-sanctuary');
  const selector='.hud3 [data-hud-info],.hud3 #heroHud .hero-run-symbol,.hud3 #heroHud .hero-skill,.hud3 #magicHud .magic-crystal,.hud3 #magicHud .magic-spell';
  let owner=null;
  function hide(){tip.hidden=true;owner=null}
@@ -23,7 +24,12 @@
   if(!root.classList.contains('interior-ready')||window.infernalCardInspector?.isOpen()||!el||!el.isConnected)return;
   const v=describe(el);if(!v)return;
   tip.replaceChildren();const b=document.createElement('strong'),t=document.createElement('span'),m=document.createElement('small');
-  b.textContent=v[0];t.textContent=v[1];m.textContent=v[2];tip.append(b,t,m);tip.hidden=false;owner=el;
+  b.textContent=v[0];t.textContent=v[1];m.textContent=v[2];
+  if(root.classList.contains('build-sanctuary')&&el.dataset.hudInfo==='artifact'){
+   const art=el.querySelector('.artifact-thumb')?.cloneNode(true);
+   if(art){art.classList.add('build-tip-art');tip.appendChild(art);}
+  }
+  tip.append(b,t,m);tip.hidden=false;owner=el;
   const r=el.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+(r.width-tip.offsetWidth)/2))+'px';
   tip.style.top=Math.max(6,r.top-tip.offsetHeight-8)+'px';
  }

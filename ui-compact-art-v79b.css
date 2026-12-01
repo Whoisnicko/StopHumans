@@ -144,3 +144,99 @@ html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell.rea
  html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spells{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* V7.79C — unified build sanctuary. One visual collection, independent game rules.
+   Six artifact sockets surround one equally-sized relic socket. Short displays use
+   a two-row layout. The existing outer deck and battle geometry are untouched. */
+.build-unified-label{display:none}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades{
+ --build-slot:clamp(34px,4.5vh,43px);
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ grid-template-rows:auto repeat(3,var(--build-slot))!important;
+ gap:3px!important;align-items:center!important;justify-items:center!important;
+ padding:4px 8px 6px!important;position:relative;isolation:isolate;min-width:0!important;
+ border:1px solid #876442!important;border-radius:5px;
+ background:radial-gradient(ellipse at 50% 55%,#1b3540 0%,#17232c 32%,#171720 70%)!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades::before{
+ content:"";position:absolute;z-index:-1;left:50%;top:58%;width:calc(var(--build-slot)*2.65);
+ aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #37677577;border-radius:50%;
+ box-shadow:0 0 0 5px #214c571f,inset 0 0 0 5px #214c571f;pointer-events:none;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned{display:contents!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf h3{
+ grid-column:1/-1;grid-row:1;width:100%;box-sizing:border-box;min-width:0;
+ margin:0!important;padding:1px 3px 3px!important;line-height:1.1!important;
+ border:0!important;border-bottom:1px solid #715538!important;font-size:11px!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .build-old-label{display:none!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades .build-unified-label{display:flex!important;align-items:center;justify-content:space-between;width:100%;gap:5px}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:not(:empty){
+ display:grid!important;place-items:center!important;grid-column:3/span 2;grid-row:3;
+ position:relative!important;width:min(100%,var(--build-slot))!important;height:var(--build-slot)!important;
+ aspect-ratio:1;min-width:0!important;min-height:0!important;max-width:none!important;
+ box-sizing:border-box;padding:0!important;margin:0!important;gap:0!important;
+ border:1px solid #ac8150!important;border-image:none!important;border-radius:4px;
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+ background:#121821!important;box-shadow:inset 0 0 0 1px #45352d!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:empty::before{content:"◇";color:#806646;opacity:.55}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic .medal{
+ grid-column:1;grid-row:1;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;
+ padding:3px!important;background:none!important;border:0!important;box-shadow:none!important;
+ display:grid!important;place-items:center!important;overflow:hidden;box-sizing:border-box;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic .medal img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic .rn,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic .rd{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot]{
+ display:grid!important;place-items:center!important;width:min(100%,var(--build-slot))!important;height:var(--build-slot)!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;aspect-ratio:1;
+ margin:0!important;padding:2px!important;box-sizing:border-box;position:relative;overflow:hidden;
+ background:#121821!important;border:1px solid #ac8150!important;border-image:none!important;border-radius:4px;
+ box-shadow:inset 0 0 0 1px #45352d!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="0"]{grid-column:2/span 2;grid-row:2}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="1"]{grid-column:4/span 2;grid-row:2}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="2"]{grid-column:1/span 2;grid-row:3}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="3"]{grid-column:5/span 2;grid-row:3}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="4"]{grid-column:2/span 2;grid-row:4}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="5"]{grid-column:4/span 2;grid-row:4}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span.compact-empty-slot{
+ opacity:1!important;background:#14151c!important;border-color:#614d3c!important;color:#6a5b4d!important;cursor:default;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot]:not(.compact-empty-slot):is(:hover,:focus-visible),
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:focus-within,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:hover:not(:empty){
+ outline:1px solid #e2c184!important;outline-offset:0;box-shadow:0 0 7px #b88e5544!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot] .artifact-thumb{
+ position:relative!important;display:grid!important;place-items:center;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;aspect-ratio:1!important;
+ flex:none!important;overflow:hidden!important;border:0!important;border-radius:2px;background:#161b24!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-thumb::after,#infernalHudTip .build-tip-art::after{
+ /* Atlas cells are 220x104, not square. Keep their ratio and center crop.
+    For wide artwork this displays the object rather than the surrounding background. */
+ inset:0 auto 0 50%!important;width:211.53846%!important;height:100%!important;transform:translateX(-50%);
+ background-size:300% 200%!important;background-position:var(--atlas-x) var(--atlas-y)!important;
+}
+#infernalHudTip .build-tip-art{
+ float:left;width:78px!important;height:78px!important;aspect-ratio:1!important;overflow:hidden;
+ margin:0 10px 4px 0;border:1px solid #ac8150;border-radius:4px;
+}
+#infernalHudTip:has(.build-tip-art){min-width:min(260px,88vw);display:flow-root}
+@media(max-height:850px){
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades{
+  --build-slot:clamp(32px,4.4vh,37px);
+  grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-template-rows:auto repeat(2,var(--build-slot))!important;
+ }
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades::before{display:none}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic,html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #relic:not(:empty){grid-column:1/span 2;grid-row:2}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="0"]{grid-column:3/span 2;grid-row:2}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="1"]{grid-column:5/span 2;grid-row:2}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="2"]{grid-column:7/span 2;grid-row:2}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="3"]{grid-column:2/span 2;grid-row:3}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="4"]{grid-column:4/span 2;grid-row:3}
+ html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .hud3-build .owned-upgrades #artifactShelf .artifact-owned>span[data-build-slot="5"]{grid-column:6/span 2;grid-row:3}
+}
