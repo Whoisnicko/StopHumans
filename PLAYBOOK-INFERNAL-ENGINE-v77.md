@@ -7,3 +7,6 @@ Check crown, real balance changing, gear, nine symbols, original button function
 
 ## V7.77B follow-up
 Test frame width, lever clipping and unexpected vertical line, proportions on resize at 1920×1080 / 1366×768 / mobile. Classic query unchanged.
+
+## V7.77C follow-up
+Confirm centered crown and grid, horizontal fit, no clipping at rest and during pull; confirm prior approvals remain. Compare on desktop and mobile. Same preview URL; classic fallback unchanged.

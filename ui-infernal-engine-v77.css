@@ -1,19 +1,19 @@
 /* Infernal Engine visual preview. Only the existing Soul Gacha machine is restyled.
    Original click targets, symbols, state and classic fallback remain in the DOM.
-   Compact artboard: 380×473. Frame and cells keep their native proportions; the lever is nested closer to the frame. */
+   Centered artboard: 374×473. Frame at x=8; reel, wallet and gear share the same axis. Lever art stays proportional. */
 html.infernal-ready .wrap>.cabinet>.summon-machine{
  display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;container-type:inline-size;
- aspect-ratio:380/473;min-height:0!important;max-height:none!important;height:auto!important;flex:none!important;
+ aspect-ratio:374/473;min-height:0!important;max-height:none!important;height:auto!important;flex:none!important;
  padding:0!important;margin-inline:auto!important;overflow:hidden!important;isolation:isolate;
  background:radial-gradient(ellipse at 38% 48%,#20212a,#11131b 76%);border:0!important;box-shadow:none!important;
 }
 html.infernal-ready .wrap>.cabinet>.summon-machine::before{
- content:"";position:absolute;left:0;top:0;width:93.947368%;aspect-ratio:357/468;
+ content:"";position:absolute;left:2.139037%;top:0;width:95.454545%;aspect-ratio:357/468;
  background:url("assets/ui/infernal-engine/frame.png") center/100% 100% no-repeat;
  pointer-events:none;z-index:0;
 }
 html.infernal-ready .wrap>.cabinet .summon-machine>#reels{
- position:absolute!important;inset:37.21% auto auto 13.157895%!important;width:63.157895%!important;height:51.58%!important;
+ position:absolute!important;inset:37.21% auto auto 15.508021%!important;width:64.171123%!important;height:51.58%!important;
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;
  column-gap:2.51%!important;row-gap:2.46%!important;padding:0!important;min-width:0!important;min-height:0!important;box-sizing:border-box;
  border:0!important;border-image:none!important;border-radius:0!important;background:none!important;box-shadow:none!important;z-index:1;
@@ -36,7 +36,7 @@ html.infernal-ready .wrap>.cabinet #reels>.cell.win{
 html.infernal-ready .wrap>.cabinet #reels>.cell.held.win{box-shadow:inset 0 0 0 2px #85d7e7,0 0 6px #f3c57855!important}
 html.infernal-ready .wrap>.cabinet #reels>.cell:focus-visible{outline:2px solid #fff0b6;outline-offset:-3px}
 html.infernal-ready .wrap>.cabinet .summon-machine>#summonLever{
- position:absolute!important;inset:0 0 0 76.842105%!important;width:23.157895%!important;height:100%!important;
+ position:absolute!important;inset:0 0 0 79.679144%!important;width:20.320856%!important;height:100%!important;
  display:block!important;min-width:0!important;min-height:0!important;max-height:none!important;
  background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;
  padding:0!important;margin:0!important;overflow:hidden!important;z-index:2;transform:none!important;opacity:1!important;
@@ -45,24 +45,24 @@ html.infernal-ready .wrap>.cabinet #summonLever>.lever-track,
 html.infernal-ready .wrap>.cabinet #summonLever>.lever-art-slot,
 html.infernal-ready .wrap>.cabinet #summonLever>.lever-label{display:none!important}
 html.infernal-ready .wrap>.cabinet #summonLever::before{
- content:"";position:absolute;left:0;top:65.5391%;width:84.090909%;aspect-ratio:74/77;
+ content:"";position:absolute;left:0;top:65.5391%;width:97.368421%;aspect-ratio:74/77;
  background:url("assets/ui/infernal-engine/pivot.png") center/100% 100% no-repeat;
  pointer-events:none;z-index:1;
 }
 html.infernal-ready .wrap>.cabinet #summonLever::after{
- content:"";position:absolute;left:43.954545%;top:51.18055%;width:72.545455%;aspect-ratio:84/139;
+ content:"";position:absolute;left:50.894737%;top:51.18055%;width:84%;aspect-ratio:84/139;
  background:url("assets/ui/infernal-engine/arm.png") center/100% 100% no-repeat;
- transform-origin:8.33% 102.16%;transform:rotate(-18deg);
+ transform-origin:8.33% 102.16%;transform:rotate(-24deg);
  transition:transform 180ms ease-out,filter 150ms ease-out;
  pointer-events:none;z-index:2;filter:drop-shadow(0 0 3px #45dce878);
 }
 html.infernal-ready .wrap>.cabinet #summonLever:not(:disabled):hover::after{filter:brightness(1.16) drop-shadow(0 0 5px #55e8ff)}
-html.infernal-ready .wrap>.cabinet #summonLever.is-pulling::after{transform:rotate(-10deg);filter:brightness(1.1)}
+html.infernal-ready .wrap>.cabinet #summonLever.is-pulling::after{transform:rotate(-18deg);filter:brightness(1.1)}
 html.infernal-ready .wrap>.cabinet #summonLever:disabled:not(.is-pulling)::after{filter:saturate(.65) brightness(.85)}
 html.infernal-ready .wrap>.cabinet #summonLever[data-lever-state="win"]::after{filter:brightness(1.25) drop-shadow(0 0 5px #6fd0ff)}
 html.infernal-ready .wrap>.cabinet #summonLever:focus-visible{outline:2px solid #ffdf99;outline-offset:-3px}
-@media(prefers-reduced-motion:reduce){html.infernal-ready .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(-18deg)}}
-html.reduce-motion.infernal-ready .wrap>.cabinet #summonLever::after,html.infernal-ready body.reduce-motion .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(-18deg)}
+@media(prefers-reduced-motion:reduce){html.infernal-ready .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(-24deg)}}
+html.reduce-motion.infernal-ready .wrap>.cabinet #summonLever::after,html.infernal-ready body.reduce-motion .wrap>.cabinet #summonLever::after{transition:none;transform:rotate(-24deg)}
 
 /* Full crown and wallet restoration. Existing live balance node is reparented,
    not copied. The original title is retained for assistive technology. */
@@ -73,7 +73,7 @@ html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-title{
  white-space:nowrap!important;border:0!important;
 }
 html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet{
- position:absolute!important;inset:18.6% auto auto 33.942079%!important;width:25%!important;
+ position:absolute!important;inset:18.6% auto auto 36.639572%!important;width:25.401070%!important;
  height:7.4%!important;min-height:0!important;min-width:0!important;
  padding:0!important;margin:0!important;display:flex!important;align-items:center!important;
  justify-content:center!important;background:none!important;border:0!important;box-shadow:none!important;z-index:3;
@@ -92,7 +92,7 @@ html.infernal-ready .wrap>.cabinet>.summon-machine>.gacha-soul-wallet::after{
  color:#82e2e9;font:700 4cqw/1 Georgia,serif;border-radius:2px;pointer-events:none;
 }
 html.infernal-ready .wrap>.cabinet>.summon-machine::after{
- content:"";position:absolute;left:37.894737%;top:88.3721%;width:15.526316%;aspect-ratio:59/55;
+ content:"";position:absolute;left:40.641711%;top:88.3721%;width:15.775401%;aspect-ratio:59/55;
  background:url("assets/ui/infernal-engine/gear.png") center/100% 100% no-repeat;
  pointer-events:none;z-index:3;
 }
@@ -123,5 +123,15 @@ html.infernal-ready .wrap>.cabinet>.summon-machine{
 @media(max-width:1099px),(max-height:649px){
  html.infernal-ready .wrap.hud-small>.cabinet>.summon-machine{
   width:100%!important;max-width:420px!important;align-self:start!important;justify-self:center!important;
+ }
+}
+
+/* V7.77C: use existing 3px cabinet padding on desktop without changing panel geometry.
+   Center the visual axis; reserve a symmetric half-pixel on either side of the native frame.
+   The original control order, compact layout and overflow remain unchanged. */
+@media(min-width:1100px) and (min-height:650px){
+ html.infernal-ready .wrap:not(.hud-small)>.cabinet>.summon-machine{
+  width:calc(100% + 6px)!important;max-width:none!important;
+  align-self:center!important;justify-self:center!important;margin-inline:-3px!important;
  }
 }
