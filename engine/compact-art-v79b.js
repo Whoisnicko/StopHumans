@@ -31,7 +31,8 @@
     }
     // A small scroll is preferable to silently switching the approved art.
     // Minimum 132px only if the actual panel is wide enough.
-    const artWidth=Math.floor(Math.min(w,280,Math.max(132,available*280/227)));
+    const ui=wrap.classList.contains('hud3')?(num(getComputedStyle(root).getPropertyValue('--ui-scale'))||1):1;
+    const artWidth=Math.floor(Math.min(w,280*ui,Math.max(132,available*280/227)));
     const value=artWidth+'px';
     if(upgrades.style.getPropertyValue('--bs-width')!==value)upgrades.style.setProperty('--bs-width',value);
     if(upgrades.dataset.bsMode!=='radial')upgrades.dataset.bsMode='radial';

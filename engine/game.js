@@ -1485,7 +1485,7 @@ resize=function(){
  // V7.81C: HUD scale is a presentation value, independent of canvas fit and DPR.
  const geometryScale=compact?Math.max(1,Math.min(2.5,window.innerWidth/1920,window.innerHeight/1000)):1;
  const uiScale=compact&&document.documentElement.classList.contains('hudq')
-  ?Math.max(1,Math.min(1.5,window.innerWidth/1920,window.innerHeight/1080)):geometryScale;
+  ?Math.max(1,Math.min(2.5,window.innerWidth/1720,window.innerHeight/960)):geometryScale;
  const root=document.documentElement,uiValue=String(uiScale);if(root.style.getPropertyValue('--ui-scale')!==uiValue)root.style.setProperty('--ui-scale',uiValue);
  const w=stage.clientWidth;if(w<1)return;
  const targetH=window.innerWidth>=1100?Math.min(600,Math.max(460,window.innerHeight*.68)):Math.min(460,Math.max(280,window.innerHeight*.55));

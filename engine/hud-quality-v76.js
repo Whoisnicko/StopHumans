@@ -163,8 +163,9 @@
   const main=Math.max(0,wrap.clientHeight-top.getBoundingClientRect().height
    -px(style.paddingTop)-px(style.paddingBottom)-2*px(style.rowGap));
   if(main<1||view.clientWidth<1)return;
-  const minP=Math.round(Math.min(220*ui,main*.42));
-  const maxP=Math.max(minP,Math.round(main*.48));
+  const minP=Math.round(Math.min(210*ui,main*.33));
+  // Keep the command deck compact; never make it a second battlefield.
+  const maxP=Math.max(minP,Math.round(main*.34));
   const chrome=Math.max(0,lane.getBoundingClientRect().height-view.getBoundingClientRect().height);
   const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+chrome;
   // Reclaim the old reserve strip for usable player space when width limits the field.
@@ -261,4 +262,31 @@
  window.addEventListener('resize',place);
  new MutationObserver(place).observe(wrap,{attributes:true,attributeFilter:['class']});
  place();mount81();phase();syncSpeed();
+ // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
+ if(new URLSearchParams(location.search).get('huddebug')==='1'){
+  const panel=document.createElement('section');panel.id='hud81Diagnostic';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.81D';
+  const output=document.createElement('pre');output.tabIndex=0;
+  const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
+  const close=document.createElement('button');close.type='button';close.textContent='Close';
+  panel.append(heading,output,copy,close);document.body.appendChild(panel);
+  function report(){
+   const dim=el=>{const r=el?.getBoundingClientRect();return r?Math.round(r.width)+' × '+Math.round(r.height):'n/a';};
+   output.textContent=[
+    'Screen (CSS pixels): '+screen.width+' × '+screen.height,
+    'Available screen: '+screen.availWidth+' × '+screen.availHeight,
+    'Browser viewport: '+innerWidth+' × '+innerHeight,
+    'Device pixel ratio: '+(devicePixelRatio||1).toFixed(2),
+    'HUD scale: '+getComputedStyle(root).getPropertyValue('--ui-scale').trim(),
+    'Battlefield viewport: '+dim(q('#battleViewport')),
+    'Command deck: '+dim(table),
+    'Layout: '+(active()?'desktop HUD3':'compact')
+   ].join('\n');
+  }
+  const refresh=()=>requestAnimationFrame(report);
+  window.addEventListener('resize',refresh);
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.textContent);copy.textContent='Copied';}catch(e){const range=document.createRange();range.selectNodeContents(output);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);copy.textContent='Select / Ctrl+C';}});
+  close.addEventListener('click',()=>{window.removeEventListener('resize',refresh);panel.remove();});
+  report();refresh();
+ }
 })();

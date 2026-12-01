@@ -104,3 +104,74 @@ html.hudq .wrap.hud3 #battleHud81 .v81-cycle[data-v81-slot]{
  html.hudq .wrap.hud3 .hud3-reserve-copy{display:none}
  html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,350px)!important}
 }
+
+/* V7.81D — viewport-proportional UI, single zoom per island, no battlefield distortion. */
+html.hudq .wrap.hud3{--hud3-left:clamp(228px,15.6vw,calc(290px * var(--ui-scale,1)))}
+html.hudq .wrap.hud3>.hud-top{padding:calc(5px * var(--ui-scale,1)) calc(9px * var(--ui-scale,1))!important}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:160px!important}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{height:70px!important}
+html.hudq .wrap.hud3 .hud3-reserve-view{height:60px!important}
+html.hudq .wrap.hud3>.hud-top>#waveDetails{flex:0 1 640px;max-width:640px}
+html.hudq .wrap.hud3 #banner .wave-heading strong{font-size:23px}
+html.hudq .wrap.hud3 #banner .wave-count b{font-size:25px}
+html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{
+ width:calc(440px * var(--ui-scale,1))!important;max-width:100%!important;
+}
+/* One gold/bronze socket like the other six controls; cyan reserved for hover. */
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot],
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:not([data-speed="1"]){
+ color:#ffe4ae!important;border:1px solid #ba8245!important;border-radius:3px!important;
+ background:linear-gradient(145deg,#39272b 0%,#211923 48%,#15141d 100%)!important;
+ box-shadow:inset 0 0 0 1px #603b28,inset 0 -2px 0 #9d663b,inset 0 2px 0 #d4a260!important;
+ text-shadow:0 1px 1px #000,0 0 4px #e7a04f44!important;
+}
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:hover{
+ border-color:#f4cc91!important;filter:brightness(1.15);
+}
+html.hudq .wrap.hud3 #battleHud81 .v81-cycle[data-v81-slot]{font-size:calc(17px * var(--ui-scale,1))!important}
+/* The deck's ornament canvas retains its actual grid coordinates; only contents grow. */
+html.hudq .wrap.hud3 .table>.hand-col>.hand-h{
+ zoom:1!important;flex-basis:calc(21px * var(--ui-scale,1))!important;
+ min-height:calc(21px * var(--ui-scale,1))!important;
+ font-size:calc(12px * var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 .table>.hand-col>.hand-h small{font-size:calc(10px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]{
+ height:calc(100% - 8px)!important;
+ max-width:calc(205px * var(--ui-scale,1))!important;
+ max-height:calc(205px * var(--ui-scale,1))!important;
+}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .cn{font-size:calc(13px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .ty{font-size:calc(10px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .tag{font-size:calc(8px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy{
+ max-height:calc(165px * var(--ui-scale,1))!important;
+ max-width:calc(116px * var(--ui-scale,1))!important;
+}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy :is(.bt,.bc){font-size:calc(9px * var(--ui-scale,1))!important}
+html.hudq .wrap.hud3 .hud3-build>.owned-upgrades{zoom:1!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-stage{
+ width:min(100%,var(--bs-width,170px),calc(280px * var(--ui-scale,1)))!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-count{
+ font-size:calc(12px * var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud,
+html.hudq .wrap.hud3 .table>.hud-class-status>#magicHud{zoom:var(--ui-scale,1)}
+html.hudq .wrap.hud3 .table>.hud-class-status{justify-content:safe center!important}
+@media(max-width:1450px){
+ html.hudq .wrap.hud3 .hud3-reserve-view{height:50px!important}
+ html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:125px!important}
+ html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{height:58px!important}
+ html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,380px)!important}
+}
+@media(max-width:1279px){
+ html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,350px)!important}
+}
+#hud81Diagnostic{
+ position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;
+ width:min(440px,94vw);max-height:90dvh;overflow:auto;padding:16px;background:#171822;color:#ffe4ae;
+ border:2px solid #b58a51;box-shadow:0 8px 32px #000c;border-radius:5px;font:14px/1.5 system-ui,sans-serif;
+}
+#hud81Diagnostic pre{white-space:pre-wrap;user-select:text;font:13px/1.6 monospace}
+#hud81Diagnostic button{margin:4px 8px 0 0;padding:8px 12px;background:#302733;color:#ffe4ae;border:1px solid #b58a51;cursor:pointer}
