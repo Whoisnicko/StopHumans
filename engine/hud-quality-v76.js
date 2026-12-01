@@ -107,6 +107,7 @@
   if(!expanded82()||typeof S==='undefined'||!S)return;
   const region=typeof biomeId==='function'?biomeId(S):'valley';
   if(crown.dataset.region!==region)crown.dataset.region=region;
+  if(wrap.dataset.hudRegion!==region)wrap.dataset.hudRegion=region;
  }
  let narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
  const artwork=[['assets/ui/battle-toolbar-v81b.webp','v81-toolbar-art']];
@@ -118,6 +119,9 @@
  if(beta82)wrap.classList.add('v82-beta');
  const fit82=beta82&&new URLSearchParams(location.search).get('hudfit')!=='classic';
  if(fit82)wrap.classList.add('v82-fit');
+ // One presentation for every biome; explicit opt-out for visual comparison.
+ const arcane82=fit82&&new URLSearchParams(location.search).get('hudfx')!=='classic';
+ if(arcane82)wrap.classList.add('v82g');
  let socket82=null;
  function art82(src,w,h,ready){
   const im=new Image();
@@ -206,7 +210,7 @@
  function active(){return wrap.classList.contains('hud3');}
  function place(){
   const want=desktop.matches&&!wrap.classList.contains('hud-small');
-  if(want===placed){mount81();return;}
+  if(want===placed){mount81();region82();return;}
   placed=want;
   if(want){
    if(v82Enabled){
@@ -394,7 +398,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82F';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82G';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
@@ -408,6 +412,8 @@
    output.textContent=[
     'Build: '+document.querySelector('meta[name="game-version"]')?.content,
     'Top HUD module: '+(live?'V7.82F active':'inactive / classic'),
+    'Arcane HUD: '+(live&&wrap.classList.contains('v82g')?'V7.82G active':'inactive / classic'),
+    'HUD region: '+(wrap.dataset.hudRegion||'n/a'),
     'Top HUD overlap check: '+(live?(clear?'PASS':'FAIL'):'n/a'),
     'Logo box check: '+(live?(logoFit?'PASS':'FAIL'):'n/a'),
     'Screen (CSS pixels): '+screen.width+' × '+screen.height,
