@@ -7,3 +7,6 @@
 
 ## V7.78A — Render correction
 Verify thicker visible ornaments, proportional dividers, no text overlap, card fan, Warlord/Sorcerer, scroll on short displays, and compact mode. Compare ?commanddeck=classic. No production changes.
+
+## V7.78B — Source Art Reconstruction
+Verify intact large corner joints and columns, continuous rail with flame at base, top/bottom medallions, bronze controls and card legibility. Test 1920×1080 and short desktop, both hero classes, compact mode, card fan/hover/aim, original Gacha and classic fallback. Desktop height may take more battlefield space; verify fit. No production changes.

@@ -108,3 +108,107 @@ html.command-deck-ready .wrap.hud3 .hud3-build :is(#relic,#artifactShelf,details
 html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-skill,.magic-spell){padding-inline:7px!important}
 html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(#heroDeploy,#magicCast){padding-inline:8px!important}
 html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,.hero-rage-track,.magic-meter){border-radius:2px!important}
+
+/* V7.78B — complete source ornaments, no tiling of tiny corner fragments.
+   All decorative sprites are independent of the live controls and are clipped to the deck.
+   At desktop sizes the atlas's 330px height is the common proportional scale. */
+.cd-sprite{display:none}
+.cd-sprite[data-cd-sprite="side"]{background-size:682.6666666666667% 116.36363636363636%;background-position:0% 0%;}
+.cd-sprite[data-cd-sprite="divider"]{background-size:556.5217391304348% 116.36363636363636%;background-position:19.047619047619047% 0%;}
+.cd-sprite[data-cd-sprite="top"]{background-size:259.8984771573604% 2258.823529411765%;background-position:55.87301587301587% 0%;}
+.cd-sprite[data-cd-sprite="bottom"]{background-size:261.2244897959184% 1129.4117647058824%;background-position:55.69620253164557% 6.857142857142858%;}
+.cd-sprite[data-cd-sprite="crestTop"]{background-size:430.25210084033614% 1097.142857142857%;background-position:44.783715012722645% 18.33810888252149%;}
+.cd-sprite[data-cd-sprite="crestBottom"]{background-size:437.60683760683764% 738.4615384615385%;background-position:44.55696202531645% 31.32530120481928%;}
+html.command-deck-ornate .wrap.hud3 .command-dock>.table{
+ --cd-atlas:url('assets/ui/command-deck/ornaments-v78b.png');
+ --cd-bronze:url('assets/ui/command-deck/bronze-v78b.png');
+ position:relative!important;isolation:isolate;container-type:size;box-sizing:border-box;
+ border:0!important;border-image:none!important;padding:14px 22px 20px!important;
+ background:radial-gradient(ellipse at 48% 60%,#17212b,#10131b 64%,#101018)!important;
+ box-shadow:inset 0 0 0 1px #553b2a,inset 0 0 18px #000a!important;
+}
+html.command-deck-ornate .wrap.hud3 .command-dock>.table::before,
+html.command-deck-ornate .wrap.hud3 .command-dock>.table::after{display:none!important;content:none!important}
+html.command-deck-ornate .wrap.hud3 .command-dock>.table>.cd-sprite{
+ --cd-u:calc((100cqh + 34px)/330);
+ display:block;position:absolute;box-sizing:border-box;margin:0;padding:0;border:0;
+ background-image:var(--cd-atlas);background-repeat:no-repeat;
+ pointer-events:none;z-index:4;
+}
+html.command-deck-ornate .wrap.hud3 .table>.cd-side-l,
+html.command-deck-ornate .wrap.hud3 .table>.cd-side-r{grid-area:auto;top:0;bottom:0;width:calc(75 * var(--cd-u));z-index:6}
+html.command-deck-ornate .wrap.hud3 .table>.cd-side-l{left:0}
+html.command-deck-ornate .wrap.hud3 .table>.cd-side-r{right:0;transform:scaleX(-1)}
+html.command-deck-ornate .wrap.hud3 .table>.cd-top{grid-area:auto;top:0;left:calc(50 * var(--cd-u));right:calc(50 * var(--cd-u));height:calc(17 * var(--cd-u));z-index:3}
+html.command-deck-ornate .wrap.hud3 .table>.cd-bottom{grid-row:1;bottom:-20px;height:calc(34 * var(--cd-u));z-index:3}
+html.command-deck-ornate .wrap.hud3 .table>.cd-bottom-l{grid-column:1;left:-12px;right:0}
+html.command-deck-ornate .wrap.hud3 .table>.cd-bottom-ml{grid-column:2;left:0;right:50%}
+html.command-deck-ornate .wrap.hud3 .table>.cd-bottom-mr{grid-column:2;left:50%;right:0}
+html.command-deck-ornate .wrap.hud3 .table>.cd-bottom-r{grid-column:3;left:0;right:-12px}
+html.command-deck-ornate .wrap.hud3 .table>.cd-divider-l,
+html.command-deck-ornate .wrap.hud3 .table>.cd-divider-r{
+ grid-column:2;grid-row:1;top:-14px;bottom:-20px;width:calc(92 * var(--cd-u));z-index:6;
+}
+html.command-deck-ornate .wrap.hud3 .table>.cd-divider-l{left:0;transform:translateX(-50%)}
+html.command-deck-ornate .wrap.hud3 .table>.cd-divider-r{right:0;transform:translateX(50%)}
+html.command-deck-ornate .wrap.hud3 .table>.cd-crest-t,
+html.command-deck-ornate .wrap.hud3 .table>.cd-crest-b{
+ grid-column:2;grid-row:1;left:50%;transform:translateX(-50%);z-index:7;
+}
+html.command-deck-ornate .wrap.hud3 .table>.cd-crest-t{top:-14px;width:calc(119 * var(--cd-u));height:calc(35 * var(--cd-u))}
+html.command-deck-ornate .wrap.hud3 .table>.cd-crest-b{bottom:-20px;width:calc(117 * var(--cd-u));height:calc(52 * var(--cd-u))}
+html.command-deck-ornate .wrap.hud3 .table>.hand-col{
+ background:radial-gradient(ellipse at 45% 62%,#1a2530,#10141d 76%)!important;
+ padding:7px 26px 13px!important;min-height:0;position:relative;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hand-col>.hand-h{
+ padding:4px 7px!important;background:linear-gradient(90deg,#302532,#191923)!important;
+ border-bottom:1px solid #906b45!important;min-height:25px;flex-basis:25px;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hand-col>.hand{
+ padding:9px 9px 9px!important;min-height:0;scrollbar-width:thin;scrollbar-color:#93704a #18131c;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3 .table>.hud-class-status{
+ background:linear-gradient(145deg,#221c29,#12151d 80%)!important;
+ border:0!important;padding:8px 21px 13px!important;
+}
+html.command-deck-ornate .wrap.hud3 .hud3-build-title{
+ background:linear-gradient(90deg,#10272e,#35282e 25%,#35282e 75%,#10272e)!important;
+ color:#f8d399!important;text-align:center;font:700 clamp(12px,1vw,18px) Georgia,serif!important;
+ border:3px solid #805a3b!important;border-image:var(--cd-bronze) 7 / 5px stretch!important;
+ padding:5px 7px!important;
+}
+html.command-deck-ornate .wrap.hud3 .hud3-build :is(#relic,#artifactShelf,details),
+html.command-deck-ornate .wrap.hud3 .table>.hud-class-status :is(.hero-run-symbol,#heroDeploy,#magicCast,.hero-skill,.magic-spell){
+ border:3px solid #98673d!important;border-image:var(--cd-bronze) 7 / 5px stretch!important;
+ background:linear-gradient(145deg,#30252e,#171923 74%)!important;
+}
+html.command-deck-ornate .wrap.hud3 .hud3-build #relic .medal{border-color:#b88b52!important;background:radial-gradient(#21363e,#10141c 75%)!important}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi]{
+ border:3px solid var(--edge,#94663d)!important;border-image:var(--cd-bronze) 7 / 6px stretch!important;
+ background:linear-gradient(155deg,#322632,#10141d 55%)!important;
+ padding:7px!important;box-shadow:inset 0 0 0 2px var(--hud71-card,#ab8050),0 4px 8px #000a!important;
+ flex-basis:clamp(120px,9vw,170px);
+}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi]:is(:hover,:focus-visible,.aim){
+ box-shadow:inset 0 0 0 2px var(--hud71-card,#d6b67e),0 0 8px var(--hud71-card,#d6b67e),0 4px 8px #000b!important;
+}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi] .art{min-height:30px;flex-shrink:0}
+html.command-deck-ornate .wrap.hud3 .command-dock .hand .card.buy{
+ border-image:var(--cd-bronze) 7 / 5px stretch!important;
+ background:radial-gradient(ellipse at 50% 15%,#1a3e4b,#101c27 75%)!important;
+}
+html.command-deck-ornate .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,.hero-rage-track,.magic-meter){
+ outline:1px solid #a67b4c!important;outline-offset:1px;background:#21171a!important;
+}
+@media(min-width:1500px) and (min-height:900px){
+ html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi] .cn{font-size:15px!important}
+ html.command-deck-ornate .wrap.hud3 .command-dock .hand .card[data-cardi] .cd{font-size:12px!important;line-height:1.2}
+}
+@media(min-width:1100px) and (max-height:899px) and (min-height:650px){
+ html.command-deck-ornate .wrap.hud3 .table>.hand-col{padding-top:4px!important;padding-bottom:8px!important}
+ html.command-deck-ornate .wrap.hud3 .table>.hud3-build,
+ html.command-deck-ornate .wrap.hud3 .table>.hud-class-status{padding-top:4px!important;padding-bottom:9px!important}
+ html.command-deck-ornate .wrap.hud3 .hud3-build-title{padding-block:3px!important}
+}
