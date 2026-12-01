@@ -298,3 +298,74 @@ html.hudq .wrap.hud3.v82-field .v82-crown #waveDetails[open] #waveBox{
  top:calc(100% + 6px);right:0;width:min(520px,100%);max-height:calc(42dvh / var(--v82-scale));z-index:30;
 }
 /* The compact/mobile HUD is untouched; at desktop widths the crown uses its own measured scale. */
+
+/* V7.82B — high-resolution source art remaster. Live text and interaction layers stay separate. */
+#battleHud81.v82-toolbar-art>.v81-tools{
+ background:url("assets/ui/battle-toolbar-v82b.webp") center/100% 100% no-repeat transparent!important;
+ aspect-ratio:1575/248!important;
+}
+#battleHud81.v82-toolbar-art [data-v81-slot="1"]{--v82-x:7.5%;--v82-w:12.7%}
+#battleHud81.v82-toolbar-art [data-v81-slot="2"]{--v82-x:21.5%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="3"]{--v82-x:34%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="4"]{--v82-x:46.4%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="5"]{--v82-x:58.9%;--v82-w:11.7%}
+#battleHud81.v82-toolbar-art [data-v81-slot="6"]{--v82-x:72%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="7"]{--v82-x:84.5%;--v82-w:10.5%}
+#battleHud81.v82-toolbar-art .v81-tools>button[data-v81-slot]{
+ left:var(--v82-x)!important;width:var(--v82-w)!important;top:17%!important;height:67%!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot],
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:not([data-speed="1"]){
+ color:transparent!important;font-size:0!important;background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]::after{
+ content:"×" attr(data-speed)!important;display:block!important;position:absolute;left:0;right:0;bottom:3%;height:auto;
+ transform:none!important;background:none!important;box-shadow:none!important;
+ color:#ffe0a1;font:700 clamp(8px,0.85vw,14px)/1 Georgia,serif;text-shadow:0 1px 2px #000;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81.v82-toolbar-art .v81-cycle[data-v81-slot]::after{
+ font-size:calc(12px * var(--v82-scale))!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:hover{
+ border-color:#e9bd75!important;background:#d5a95b15!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve{
+ border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+ padding:4px 12px!important;gap:3px;min-height:58px;isolation:isolate;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ inset:-15px 0 -5px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/reserve-plaque-v82b.webp") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy{
+ flex:0 1 100px;width:auto;min-width:0;padding-left:4px;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy b{
+ font-size:14px;text-shadow:0 1px 2px #000;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy span{font-size:9px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-view{
+ border:0!important;border-radius:0!important;background:transparent!important;height:48px!important;max-width:100%;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails::before{
+ inset:-15px 0 -5px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/wave-plaque-v82b.webp") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails>summary{
+ min-height:58px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+ padding:5px 4.5% 5px 13%!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner{
+ gap:6px;justify-content:flex-start;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-heading strong{font-size:18px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-count b{font-size:24px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-count{padding:0 4px;border-left:1px solid #87613e77}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-types{flex:0 1 auto;max-width:100%;overflow:hidden}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-detail-label{
+ margin-left:auto;border-color:#bd935f;background:#1c1821;color:#ffe0a9;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #waveDetails:focus-within>summary{outline:1px solid #f0cb8c;outline-offset:-3px}

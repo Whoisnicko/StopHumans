@@ -79,6 +79,22 @@
  }
  let narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
  const artwork=[['assets/ui/battle-toolbar-v81b.webp','v81-toolbar-art']];
+ // V7.82B uses the approved, cropped source artwork. Each panel falls back independently.
+ const remaster82=new URLSearchParams(location.search).get('hudart')!=='classic';
+ let socket82=null;
+ function art82(src,w,h,ready){
+  const im=new Image();
+  im.onload=()=>{if(im.naturalWidth===w&&im.naturalHeight===h)ready(im);};
+  im.src='assets/ui/'+src;
+ }
+ if(remaster82&&v81Ready){
+  art82('battle-toolbar-v82b.webp',1575,248,()=>bar.classList.add('v82-toolbar-art','v81-toolbar-art'));
+  let reserveLoaded=false;
+  function enableReserve82(){if(reserveLoaded&&socket82)crown.classList.add('v82-reserve-art');}
+  art82('reserve-plaque-v82b.webp',1057,242,()=>{reserveLoaded=true;enableReserve82();});
+  art82('reserve-socket-v82b.webp',128,115,im=>{socket82=im;enableReserve82();});
+  art82('wave-plaque-v82b.webp',1505,255,()=>crown.classList.add('v82-wave-art'));
+ }
  const cycle=document.createElement('button');cycle.type='button';cycle.className='btn v81-cycle';cycle.dataset.v81Slot='6';cycle.textContent='» ×1';cycle.title='Battle speed: ×1. Click to change.';
  cycle.addEventListener('click',()=>{
   if(typeof S==='undefined'||!S)return;
@@ -121,7 +137,7 @@
   tools.insertBefore(cycle,controls[5][0]);
   bar.append(tools);
   for(const [src,cls] of artwork){
-   const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>bar.classList.remove(cls);img.src=src;
+   const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>{if(!bar.classList.contains('v82-toolbar-art'))bar.classList.remove(cls);};img.src=src;
   }
   const audioObserver=new MutationObserver(updateAudio81);
   for(const [el] of controls.slice(3,5))audioObserver.observe(el,{attributes:true,attributeFilter:['class']});
@@ -230,8 +246,24 @@
   if(view.width!==bw)view.width=bw;if(view.height!==bh)view.height=bh;
   const g=view.getContext('2d');if(!g)return;
   const s=strip(),W=worldW(),sx=cv.width/W,sy=cv.height/LOGIC_H,kx=bw/s.lw,ky=bh/s.th;
-  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.fillStyle='#141b25';g.fillRect(0,0,bw,bh);
-  g.drawImage(cv,s.x0*sx,s.y0*sy,s.lw*sx,s.lh*sy,0,STAR_BAND*ky,bw,s.lh*ky);
+  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
+  if(expanded82()&&socket82&&crown.classList.contains('v82-reserve-art')){
+   // The backing canvas remains authoritative for sprites, slots and drop feedback.
+   // Crop individual live interiors and paint the approved bronze frame above them.
+   // Coordinates are identical to the original mirror and pointer forwarding.
+   g.clearRect(0,0,bw,bh);
+   g.setTransform(kx,0,0,ky,0,0);
+   for(let i=0;i<3;i++){
+    const p=benchSlot(i),x=p.x-s.x0,y=p.y-s.y0+STAR_BAND;
+    g.save();g.beginPath();g.moveTo(x-24,y-20);g.lineTo(x-20,y-24);g.lineTo(x+20,y-24);g.lineTo(x+24,y-20);g.lineTo(x+24,y+20);g.lineTo(x+20,y+24);g.lineTo(x-20,y+24);g.lineTo(x-24,y+20);g.closePath();g.clip();
+    g.drawImage(cv,(p.x-25)*sx,(p.y-25)*sy,50*sx,50*sy,x-25,y-25,50,50);
+    g.restore();
+    g.imageSmoothingEnabled=true;g.drawImage(socket82,x-28,y-27,56,54);g.imageSmoothingEnabled=false;
+   }
+  }else{
+   g.fillStyle='#141b25';g.fillRect(0,0,bw,bh);
+   g.drawImage(cv,s.x0*sx,s.y0*sy,s.lw*sx,s.lh*sy,0,STAR_BAND*ky,bw,s.lh*ky);
+  }
   g.setTransform(kx,0,0,ky,0,0);g.textAlign='center';g.textBaseline='middle';g.font='600 10px Rubik, sans-serif';g.fillStyle='#e6c068';
   for(const u of S.bench){if(!u||u.lvl<=1||u.temp||(S.drag&&S.drag.u===u))continue;g.fillText('★'.repeat(u.lvl),u.x-s.x0,STAR_BAND/2+1);}
  }
@@ -295,7 +327,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82A';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82B';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
