@@ -1,0 +1,87 @@
+/* Command Deck I — modular paint from the approved mockup. No game or card geometry changes.
+   Activate only when all images load. Keep the original borders/layout as fallback. */
+html.command-deck-ready .wrap>.command-dock>.table{
+ --cd-panel:url('assets/ui/command-deck/panel-frame.png');
+ --cd-card:url('assets/ui/command-deck/card-frame.png');
+ --cd-button:url('assets/ui/command-deck/button-frame.png');
+ --cd-divider:url('assets/ui/command-deck/divider.png');
+ --cd-crest:url('assets/ui/command-deck/crest.png');
+ position:relative;
+ background:radial-gradient(ellipse at 50% 90%,#1c2830,#12151e 62%,#111018)!important;
+ border-image:var(--cd-panel) 40 / 9px stretch!important;
+ box-shadow:inset 0 0 0 1px #5c4635,inset 0 0 18px #08090d,0 2px 6px #0009!important;
+}
+html.command-deck-ready .wrap .command-dock .hand .card[data-cardi]{
+ border-image:var(--cd-card) 20 / 5px stretch!important;
+ background:linear-gradient(155deg,#25222e,#14141e 45%,#11151c)!important;
+ box-shadow:inset 0 0 0 2px #121119,inset 0 0 0 3px var(--hud71-card,#a98a60),0 3px 8px #000a;
+}
+html.command-deck-ready .wrap .command-dock .hand .card[data-cardi] .cn{
+ color:#ffe0aa;background:linear-gradient(#342a38,#211c29);text-shadow:0 1px #0c0b11;
+}
+html.command-deck-ready .wrap .command-dock .hand .card[data-cardi] .art{
+ background:radial-gradient(ellipse at 50% 45%,#262c37,#10151d 74%);
+}
+html.command-deck-ready .wrap .command-dock .hand .card[data-cardi] .cd{
+ background:#13161e;color:#eee1ce;
+}
+html.command-deck-ready .wrap .command-dock .hand .card[data-cardi]:is(:hover,:focus-visible,.aim){
+ box-shadow:inset 0 0 0 2px var(--hud71-card,#d6b67e),0 0 8px var(--hud71-card,#d6b67e),0 4px 8px #000b;
+}
+html.command-deck-ready .wrap .command-dock .hand .card.buy{
+ border-image:var(--cd-button) 16 / 7px stretch!important;
+ background:radial-gradient(ellipse at 50% 15%,#183644,#101b25 70%)!important;
+ color:#b9e8ed;box-shadow:inset 0 0 0 1px #517c87,inset 0 0 13px #0c1520;
+}
+html.command-deck-ready .wrap .command-dock .hand .card.buy .plus{color:#75e7f3;text-shadow:0 0 5px #2999b7}
+html.command-deck-ready .wrap .command-dock .hand .card.buy .bc{color:#a7eff4}
+html.command-deck-ready .wrap .command-dock .hand .card.buy:focus-visible{outline:2px solid #bcefff;outline-offset:-3px}
+html.command-deck-ready .wrap.hud3 .table>.hand-col{
+ background-image:var(--cd-divider),var(--cd-divider),radial-gradient(ellipse at 50% 70%,#1b202c,#10131c 75%);
+ background-position:left center,right center,center;
+ background-size:9px 100%,9px 100%,100% 100%;background-repeat:no-repeat;
+ padding-inline:14px!important;
+}
+html.command-deck-ready .wrap.hud3 .table>.hand-col>.hand-h{
+ background:linear-gradient(90deg,#261d29,#342731,#211b25);border-bottom:1px solid #a27b50;
+ color:#ffe1ad;text-shadow:0 1px #0c0b10;padding:3px 6px;
+}
+html.command-deck-ready .wrap.hud3 .table>.hud3-build,
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status{
+ background:linear-gradient(145deg,#241f29,#12151d 75%);
+ border-color:#6b503a;scrollbar-width:thin;scrollbar-color:#96734e #15141c;
+ padding-block:7px;
+}
+html.command-deck-ready .wrap.hud3 .hud3-build-title{
+ color:#ffdfaa;background:linear-gradient(90deg,#1b222b,#3e2c32,#1b222b);
+ border-block:1px solid #926b46;text-shadow:0 1px #0b0b10;padding:4px 6px;
+}
+html.command-deck-ready .wrap.hud3 .hud3-build :is(#relic,#artifactShelf,details){
+ border-image:var(--cd-card) 20 / 4px stretch!important;
+ background:linear-gradient(145deg,#2b2530,#141720 75%)!important;
+}
+html.command-deck-ready .wrap.hud3 .hud3-build #relic .medal{
+ border:1px solid #ac8450;background:radial-gradient(#243740,#10141c 75%);
+ box-shadow:inset 0 0 0 2px #10131c; border-radius:2px;
+}
+html.command-deck-ready .wrap.hud3 :is(#heroHudName,.hud-hero-class){color:#ffe1ad;text-shadow:0 1px #0b0b10}
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-run-symbol,#heroDeploy,#magicCast,.hero-skill,.magic-spell){
+ border-image:var(--cd-card) 20 / 4px stretch!important;
+ background:linear-gradient(145deg,#342a30,#181923 78%)!important;
+}
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-skill,.magic-spell):not(:disabled):hover{filter:brightness(1.15)}
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-skill,.magic-spell,#heroDeploy,#magicCast):focus-visible{outline:2px solid #ffe1ad;outline-offset:-2px}
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,.hero-rage-track,.magic-meter){
+ border-image:var(--cd-card) 20 / 3px stretch!important;
+ background:#19141a;outline:1px solid #967346;outline-offset:0;
+}
+html.command-deck-ready .wrap.hud3 .table>.hud-class-status :is(.hero-skill,.magic-spell,#heroDeploy,#magicCast):disabled{filter:saturate(.55);opacity:.7}
+html.command-deck-ready .wrap.hud3 .command-dock>.table::after{
+ content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+ width:46px;aspect-ratio:113/64;background:var(--cd-crest) center/100% 100% no-repeat;
+ pointer-events:none;z-index:1;clip-path:inset(38% 0 0);
+}
+@media(max-width:1099px),(max-height:649px){
+ html.command-deck-ready .wrap>.command-dock>.table{border-image-width:6px!important}
+ html.command-deck-ready .wrap .command-dock .hand .card[data-cardi]{border-image-width:4px!important}
+}
