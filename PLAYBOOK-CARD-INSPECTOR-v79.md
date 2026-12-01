@@ -7,3 +7,6 @@ Full hand: click title or background; click any card for selected detail. Hover/
 
 ## V7.79A — Full Hand Gallery
 V7.79 promoted to main with user approval (visual 6/10). Preview only: all hand cards shown simultaneously, responsive rows and individual play/aim buttons. Test 1, 3, 6+ cards; preparation and combat, spent and unavailable cards, click, keyboard, Esc/backdrop, no accidental use, exact card index, small display scrolling, pause/resume, and unchanged battle height. In-game asset fidelity still pending screenshot.
+
+## V7.79B — original card art and compact HUD
+Check all twelve unique illustrations in hand/gallery/collection, no card title overlap, original card fallback, 0–6 artifact slots, relic and skill hover, Warlord and Sorcerer actions, HP/Rage/Mana visible at 0/20/100%, gallery pause/play/aim, desktop and mobile, unchanged outer frame and battlefield height. Compare ?art=classic. New card effects and hero portraits deferred.

@@ -1,0 +1,146 @@
+/* V7.79B: original card illustrations and compact interior. The approved outer deck geometry is untouched. */
+.infernal-card-art{display:contents}
+.compact-empty-slot{display:none!important}
+.infernal-card-art[data-card-art="rugido"]{--ia-x:0%;--ia-y:0%}
+.infernal-card-art[data-card-art="manos"]{--ia-x:33.33333333333333%;--ia-y:0%}
+.infernal-card-art[data-card-art="huesos"]{--ia-x:66.66666666666666%;--ia-y:0%}
+.infernal-card-art[data-card-art="festin"]{--ia-x:100%;--ia-y:0%}
+.infernal-card-art[data-card-art="aullido"]{--ia-x:0%;--ia-y:50%}
+.infernal-card-art[data-card-art="ofrenda"]{--ia-x:33.33333333333333%;--ia-y:50%}
+.infernal-card-art[data-card-art="niebla"]{--ia-x:66.66666666666666%;--ia-y:50%}
+.infernal-card-art[data-card-art="temblor"]{--ia-x:100%;--ia-y:50%}
+.infernal-card-art[data-card-art="eclipse"]{--ia-x:0%;--ia-y:100%}
+.infernal-card-art[data-card-art="murcielagos"]{--ia-x:33.33333333333333%;--ia-y:100%}
+.infernal-card-art[data-card-art="cripta"]{--ia-x:66.66666666666666%;--ia-y:100%}
+.infernal-card-art[data-card-art="cosecha"]{--ia-x:100%;--ia-y:100%}
+html.infernal-art-ready .infernal-card-art{
+ position:relative;display:block!important;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;
+ background:#11151b;
+}
+html.infernal-art-ready .infernal-card-art>*{display:none!important}
+html.infernal-art-ready .infernal-card-art::before{
+ content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);
+ background-image:url("assets/ui/command-deck/card-art-v79b.webp");
+ background-size:400% 300%;background-position:var(--ia-x) var(--ia-y);background-repeat:no-repeat;
+}
+html.infernal-art-ready .ui-collection-art{position:relative;overflow:hidden}
+#ciDialog .ci-card-art{min-height:0}
+html.infernal-art-ready #ciDialog .ci-card-art .infernal-card-art::before{width:auto;height:100%;aspect-ratio:1}
+/* Correct the measured windows in the compact 160x160 frame. No title over a corner jewel. */
+html.hudq.interior-ready .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .cn{
+ inset:7% 15% auto!important;height:12%!important;font:700 clamp(10px,.78vw,13px)/1.05 Georgia,serif!important;
+ white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere;text-align:center;
+}
+html.hudq.interior-ready .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .art{
+ inset:23% 13% auto!important;height:42%!important;border:0!important;background:#11151d!important;
+}
+html.hudq.interior-ready .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .cd{
+ inset:87% 11% auto!important;height:8%!important
+}
+html.hudq.interior-ready .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .tag{
+ bottom:35%!important;right:13%!important
+}
+#ciDialog .ci-card-title{inset:7% 15% auto;height:9%;font-size:clamp(12px,1.2vw,18px)}
+/* Compact icon-based build and hero panels. Existing actions and availability remain live. */
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #relic:not(:empty){
+ display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;align-items:center;min-height:48px!important;
+ padding:4px 6px!important;border:1px solid #806044!important;border-image:none!important;
+ background:linear-gradient(145deg,#2b2330,#121820)!important;gap:4px 7px;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #relic .medal{
+ grid-column:1;grid-row:1 / 3;width:44px!important;height:44px!important;min-width:0!important;
+ background-image:var(--ci-atlas)!important;background-size:var(--ci-slot-size)!important;background-position:var(--ci-slot-pos)!important;background-repeat:no-repeat!important;
+ cursor:help;box-sizing:border-box;padding:5px;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #relic .rn{
+ grid-column:2;grid-row:1 / 3;align-self:center;font:700 12px/1.2 Georgia,serif!important;text-align:left;overflow-wrap:anywhere;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #relic .rd{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf{
+ padding:4px 5px!important;min-height:0!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px!important;align-items:center;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned>span:not(.artifact-empty){
+ display:grid!important;place-items:center;min-width:0!important;min-height:0!important;width:100%!important;max-width:40px!important;
+ aspect-ratio:1;box-sizing:border-box;padding:4px!important;border:0!important;position:relative;overflow:hidden;
+ background-image:var(--ci-atlas)!important;background-size:var(--ci-slot-size)!important;background-position:var(--ci-slot-pos)!important;background-repeat:no-repeat!important;
+ color:#705d4b;cursor:help;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned>span:not(.artifact-empty) img{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;image-rendering:pixelated
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned>span:not(.artifact-empty)>b,
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-empty{display:none!important}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .compact-empty-slot{opacity:.52;cursor:default}
+/* The original meter sprite has an opaque center. Do not overlay it over the fill.
+   Use a metallic track and the existing live widths rather than stretching whole gems. */
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,.hero-rage-track,.magic-meter){
+ height:10px!important;border:1px solid #b18a51!important;border-radius:3px!important;outline:1px solid #4d3528!important;
+ padding:1px!important;background:#100d15!important;box-sizing:border-box;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .table>.hud-class-status :is(.hero-hp-track,.hero-rage-track,.magic-meter)::after{content:none!important;display:none!important}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHpFill{background:linear-gradient(#b2ec8a,#4dbe65 48%,#25743d)!important;border-radius:1px}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroRageFill{background:linear-gradient(#ffe0a1,#ed884a 48%,#9a3028)!important;border-radius:1px}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicManaFill{background:linear-gradient(#b4f8ff,#45b9de 48%,#245b9f)!important;border-radius:1px}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud>.hero-run-symbol{
+ width:38px!important;height:38px!important;min-width:38px!important;background:transparent var(--ci-atlas) no-repeat!important;
+ background-size:var(--ci-warlord-size)!important;background-position:var(--ci-warlord-pos)!important;cursor:help;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-crystal{
+ width:38px!important;height:38px!important;min-width:38px!important;background:transparent var(--ci-atlas) no-repeat!important;
+ background-size:var(--ci-sorcerer-size)!important;background-position:var(--ci-sorcerer-pos)!important;cursor:help;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud #heroPower{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud>.hero-skills{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;align-items:center;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill:not([hidden]){
+ display:block!important;position:relative!important;width:100%;min-width:0;min-height:0!important;height:auto!important;
+ aspect-ratio:1;max-width:54px;box-sizing:border-box;padding:0!important;border:1px solid #866343!important;border-image:none!important;
+ background:#171820 var(--skill-art) center/90% 90% no-repeat!important;cursor:pointer;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill:disabled{
+ opacity:.6!important;pointer-events:auto!important;cursor:help;filter:saturate(.72)!important
+}
+#heroSkill-cleave{--skill-art:url("assets/ui/command-deck/skill-cleave.svg")}
+#heroSkill-storm{--skill-art:url("assets/ui/command-deck/skill-storm.svg")}
+#heroSkill-charge{--skill-art:url("assets/ui/command-deck/skill-charge.svg")}
+#heroSkill-cry{--skill-art:url("assets/ui/command-deck/skill-cry.svg")}
+#heroSkill-skin{--skill-art:url("assets/ui/command-deck/skill-skin.svg")}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill>span:not(.hero-skill-state),
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill .hero-skill-state{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill kbd{
+ position:absolute!important;bottom:1px;right:1px;min-width:0!important;padding:1px 3px!important;
+ background:#11141de8!important;border:1px solid #866343!important;color:#f6dcb3;font:9px/1.1 system-ui!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spells{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell{
+ position:relative!important;display:grid!important;place-items:center!important;min-width:0!important;min-height:0!important;aspect-ratio:1;max-width:48px;
+ padding:4px!important;border:1px solid #8a694b!important;border-image:none!important;background:#171820!important;box-sizing:border-box;
+ cursor:help;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell svg{width:100%!important;height:100%!important;max-width:30px;max-height:30px}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell>span:not(:first-child){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell.ready{border-color:var(--rune-color,#8ad9e4)!important;box-shadow:inset 0 0 5px #6dc7df22}
+#infernalHudTip[hidden]{display:none!important}
+#infernalHudTip{
+ position:fixed;z-index:9998;pointer-events:none;max-width:min(300px,88vw);box-sizing:border-box;
+ background:#151922;color:#e8dfd0;border:1px solid #a28053;border-radius:4px;box-shadow:0 5px 18px #000a;padding:9px 11px;
+ font:12px/1.35 system-ui,sans-serif;
+}
+#infernalHudTip strong{display:block;color:#ffdda8;font:700 14px/1.2 Georgia,serif;margin-bottom:4px}
+#infernalHudTip small{display:block;color:#8edce7;margin-top:5px}
+@media(max-width:1450px) and (min-width:1100px){
+ html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spells{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html.hudq.interior-ready.compact-art-ready .wrap.hud3 .hud3-build #artifactShelf .artifact-owned{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -62,7 +62,7 @@
     const a=s=>article.querySelector(s);
     a('.ci-card-visual').classList.add(v.C.t);
     a('.ci-card-title').textContent=v.C.n;
-    a('.ci-card-art').innerHTML=battleArtHTML(GOTHIC_DATA.cards[c.id],v.C.ic);
+    a('.ci-card-art').innerHTML=cardIllustrationHTML(c.id,v.C.ic);
     a('.ci-card-type').textContent=v.kind;
     a('.ci-card-state').textContent=v.status;
     a('.ci-meta').textContent=v.meta;

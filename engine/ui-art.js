@@ -21,6 +21,7 @@ function uiArtRunes(){
 }
 function uiArtOpen(panel){if(panel==='heroSelectView'){uiArtChampionPreview();uiArtRunes();}}
 function uiArtCard(id,c){
+ if(typeof cardIllustrationHTML==='function'&&typeof GOTHIC_DATA!=='undefined')return '<span class="ui-collection-art">'+cardIllustrationHTML(id,c.ic)+'</span>';
  const art=typeof GOTHIC_DATA!=='undefined'?GOTHIC_DATA.cards?.[id]:null;
  const symbol=escapeHTML(c.ic||'◆');
  return '<span class="ui-collection-art"><span aria-hidden="true">'+symbol+'</span>'+(art?'<img src="'+escapeHTML(art)+'" alt="" loading="lazy" decoding="async" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true">':'')+'</span>';

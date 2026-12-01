@@ -211,7 +211,7 @@ Object.assign(URL_,GOTHIC_DATA.sprites);
 const artReady=Promise.resolve();
 const img=k=>`<img src="${URL_[k]}" alt="" decoding="async">`;
 const relicArt=r=>{if(r.id){const src=regionalRelicArt(r);return src?'<img class="regional-relic-art" src="'+src+'" alt="">':'<span class="regional-relic-fallback" aria-hidden="true">'+r.ic+'</span>';}const i=Number.isInteger(r.art)&&r.art>=0&&r.art<6?r.art:5;return `<span class="starter-relic-art" style="--relic-x:${(i%3)*50}%;--relic-y:${Math.floor(i/3)*100}%" aria-hidden="true"><span>${r.ic||"◆"}</span></span>`;};
-function rewardArt(o){const id=Object.keys(CARDS).find(k=>CARDS[k].n===o.n);const theme={'Ectoplasm':'niebla','Tough Flesh':'festin','Ancient Fire':'rugido','Soul Harvest':'cosecha','Full Moon':'aullido','Steady Claws':'manos','Fortified Altar':'ofrenda','Necromancy':'huesos'};return battleArtHTML(GOTHIC_DATA.cards[id||theme[o.n]||'cripta'],o.ic||'◆');}
+function rewardArt(o){const id=Object.keys(CARDS).find(k=>CARDS[k].n===o.n);const theme={'Ectoplasm':'niebla','Tough Flesh':'festin','Ancient Fire':'rugido','Soul Harvest':'cosecha','Full Moon':'aullido','Steady Claws':'manos','Fortified Altar':'ofrenda','Necromancy':'huesos'};return id?cardIllustrationHTML(id,o.ic||'◆'):battleArtHTML(GOTHIC_DATA.cards[theme[o.n]||'cripta'],o.ic||'◆');}
 
 function visualPose(u,t){
   let v=VISUAL.get(u);
@@ -380,11 +380,16 @@ const RETIRED_TERRAIN_CARDS = new Set(['lago','colina','pantano']);
 const isPrepCard = id => !!CARDS[id]?.prep;
 const usableNow = id => isPrepCard(id) ? S.phase === 'prep' : S.phase === 'fight';
 
+const INFERNAL_CARD_ART_IDS=Object.freeze(["rugido","manos","huesos","festin","aullido","ofrenda","niebla","temblor","eclipse","murcielagos","cripta","cosecha"]);
+function cardIllustrationHTML(id,symbol){
+ const fallback=battleArtHTML(GOTHIC_DATA.cards[id],symbol);
+ return INFERNAL_CARD_ART_IDS.includes(id)?'<span class="infernal-card-art" data-card-art="'+id+'">'+fallback+'</span>':fallback;
+}
 function cardHTML(id, attrs = '', extra = '', note = ''){
   const C = CARDS[id];
   const tag = isPrepCard(id) ? '<span class="tag prep">PREPARATION</span>' : C.aim ? '<span class="tag">AIM</span>' : '';
   const TY = { atk:'ATTACK', ctl:'CONTROL', sup:'SUPPORT', sum:'SUMMON' };
-  return `<button class="card ${C.t} ${extra}" data-card-state="${battleCardState(extra)}" ${attrs}>${tag}<span class="cn">${C.n}${note}</span><span class="art">${battleArtHTML(GOTHIC_DATA.cards[id],C.ic)}</span><span class="cd"><span class="ty">${TY[C.t]}</span><span class="card-rules">${C.d()}</span></span></button>`;
+  return `<button class="card ${C.t} ${extra}" data-card-state="${battleCardState(extra)}" ${attrs}>${tag}<span class="cn">${C.n}${attrs.includes('data-cardi=')&&window.infernalCardInspector?'':note}</span><span class="art">${cardIllustrationHTML(id,C.ic)}</span><span class="cd"><span class="ty">${TY[C.t]}</span><span class="card-rules">${C.d()}</span></span></button>`;
 }
 
 /* ================= Tips ================= */
@@ -1268,7 +1273,7 @@ function renderHand(){
   const inspect=!!window.infernalCardInspector;
   $('#handTitle').innerHTML = 'YOUR HAND ('+S.hand.filter(c=>!c.used).length+')<small>'+ (inspect ? 'Inspect hand · paused view' : fight ? 'Click a card to cast' : 'Combat cards activate during battle')+'</small>';
   $('#deckLink').textContent = `View deck (${S.deck.length})`;
-  $('#relic').innerHTML = S.relic ? `<span class="medal" title="${S.relic.d}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
+  $('#relic').innerHTML = S.relic ? `<span class="medal" tabindex="0" data-hud-info="relic" aria-label="${escapeHTML(S.relic.n+' — '+S.relic.d)}" title="${escapeHTML(S.relic.n+' — '+S.relic.d)}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
   const canBuy = buyable().length > 0 && S.gold >= cardCost();
   $('#hand').innerHTML = S.hand.map((c, i) => {
     const now = !c.used && !howlExhausted(S,c.di) && (c.id!=='aullido'||werewolfCanSummon()) && (S.phase === 'prep' || S.phase === 'fight') && usableNow(c.id);

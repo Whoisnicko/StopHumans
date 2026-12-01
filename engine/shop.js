@@ -18,7 +18,7 @@ function shopAvailable(){return !!S&&S.phase==='prep'&&!spinning&&!S.drag&&!S.pe
 function renderArtifactShelf(){
  const box=$('#artifactShelf');if(!box)return;
  const ids=(S.artifacts||[]).filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id));
- box.innerHTML='<h3>Artifacts <b>'+ids.length+'/6</b></h3><div class="artifact-owned">'+(ids.length?ids.map(id=>{const a=SHOP_ARTIFACTS[id];return '<span title="'+a.desc+'">'+artifactArt(id)+'<b>'+a.name+'</b></span>';}).join(''):'<span class="artifact-empty">No artifacts yet.</span>')+'</div>';
+ box.innerHTML='<h3>Artifacts <b>'+ids.length+'/6</b></h3><div class="artifact-owned">'+(ids.length?ids.map(id=>{const a=SHOP_ARTIFACTS[id],label=escapeHTML(a.name+' — '+a.desc);return '<span tabindex="0" data-hud-info="artifact" data-artifact-id="'+escapeHTML(id)+'" aria-label="'+label+'" title="'+label+'">'+artifactArt(id)+'<b>'+escapeHTML(a.name)+'</b></span>';}).join(''):'<span class="artifact-empty">No artifacts yet.</span>')+Array.from({length:Math.max(0,6-ids.length)},()=>'<span class="compact-empty-slot" aria-hidden="true">·</span>').join('')+'</div>';
  const available=shopAvailable();
  document.querySelectorAll('[data-act="shop"]').forEach(b=>{
   b.disabled=!available;
