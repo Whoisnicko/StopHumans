@@ -87,6 +87,13 @@
    animation=requestAnimationFrame(frame);
   }
   root.classList.add('tower-ready');
+  // New standalone illustrations are optional, independently gated by image load.
+  for(const [name,w,h,flag] of [['soul-flame',66,82,'tower-flame-ready'],['hades-gate',127,128,'tower-gate-ready']]){
+   const image=new Image();
+   image.onload=()=>{if(image.naturalWidth===w&&image.naturalHeight===h)root.classList.add(flag);};
+   image.onerror=()=>{};
+   image.src='assets/ui/infernal-tower/'+name+'-v80a.webp';
+  }
   window.infernalTower=Object.freeze({clear,celebrate,enabled,result:notice});
   window.addEventListener('resize',()=>{clear();toast.hidden=true;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();toast.hidden=true;}});

@@ -126,3 +126,74 @@ html.tower-ready .wrap>.cabinet .altar-details:not(.retired-army-guide)>summary:
  background:var(--tower-icons) 28.571429% 0%/800% 200% no-repeat;
 }
 html.tower-ready.infernal-ready .wrap>.cabinet>.summon-machine>canvas.tower-vfx[hidden]{display:none!important}
+
+/* V7.80A — selection contrast and independent, transparent icon art.
+   Do not darken the entire purchase control: its text conveys availability. */
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]{
+ gap:6px;min-height:34px!important;padding-block:1px!important;
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]:disabled{
+ filter:none!important;opacity:1!important;cursor:default;
+ color:#918e93!important;text-shadow:none!important;
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]:disabled .s{color:#71929d!important}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{
+ width:26px!important;height:28px!important;min-width:0!important;flex:0 0 26px;
+ filter:drop-shadow(0 0 3px #37e0ff75);opacity:1!important;
+}
+html.tower-ready.tower-flame-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{
+ background:url('assets/ui/infernal-tower/soul-flame-v80a.webp') center/contain no-repeat!important;
+}
+html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]:disabled>.tower-soul{
+ filter:drop-shadow(0 0 2px #37e0ff65);opacity:.94!important;
+}
+/* Maintain the same outer dimensions for all speed states.
+   The active state uses dark bronze, a cyan inner light and a small lower rune bar. */
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn{
+ position:relative;isolation:isolate;min-width:0;
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]{
+ background:linear-gradient(180deg,#24383d 0%,#152a30 54%,#101a22 100%)!important;
+ color:#c6fbff!important;border:3px solid transparent!important;
+ border-image:var(--tower-buy) 18 53 / 5px 10px stretch!important;
+ text-shadow:0 0 5px #43d9e88c!important;
+ box-shadow:inset 0 0 0 1px #4b9da6,inset 0 -3px 6px #217e8b45!important;
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn[aria-pressed="true"]::after{
+ content:"";position:absolute;left:19%;right:19%;bottom:1px;height:2px;border-radius:1px;
+ background:linear-gradient(90deg,transparent,#66eaf2,transparent);
+ box-shadow:0 0 4px #53d7e4;pointer-events:none;
+}
+html.tower-ready .wrap.hud3>.cabinet .hud3-speed .btn:not([aria-pressed="true"]):hover{
+ color:#ffe5b5;filter:brightness(1.12);
+}
+/* Let the gate stand inside the shared button, not in a second square frame. */
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom{
+ position:relative;isolation:isolate;grid-template-columns:clamp(42px,20%,58px) minmax(0,1fr) auto!important;
+ padding:0 8px 0 3px!important;gap:4px;overflow:hidden;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(ellipse at 11% 55%,#f477233c,transparent 35%),linear-gradient(90deg,#1a464b30,transparent 55%);
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades{
+ position:relative;z-index:1;width:100%!important;height:48px!important;max-height:100%;min-width:0;
+ background:url('assets/ui/infernal-tower/hades-gate-v80a.webp') center/contain no-repeat!important;
+ filter:drop-shadow(0 0 3px #ef732b55);align-self:center;justify-self:center;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-copy,
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-arrow{position:relative;z-index:1}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-copy{
+ text-align:center;min-width:0;justify-self:stretch;align-self:center;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-copy strong{
+ font-size:clamp(14px,1.22vw,20px)!important;white-space:normal;
+}
+html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.vault-copy small{
+ color:#ddc18d;font-size:9px!important;
+}
+@media(max-height:899px),(max-width:1200px){
+ html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]{min-height:32px!important;gap:4px}
+ html.tower-ready .wrap>.cabinet #btns>.btn[data-act="buy"]>.tower-soul{width:22px!important;height:24px!important;flex-basis:22px}
+ html.tower-ready.tower-gate-ready .wrap>.cabinet #hadesRoom>.tower-hades{height:38px!important}
+}
