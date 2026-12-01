@@ -1,0 +1,44 @@
+/* V7.81A – original approved artwork, actual game controls, no simulation changes. */
+.wrap.v81-ready #battleViewport{position:relative}
+.wrap.v81-ready:not(.v81-footer)>header{display:none!important}
+#battleHud81{box-sizing:border-box;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;z-index:6;pointer-events:none;min-width:0}
+#battleHud81[data-mode="overlay"]{position:absolute;top:5px;left:7px;right:7px}
+#battleHud81[data-mode="band"]{position:relative;flex:0 0 auto;flex-wrap:wrap;justify-content:center;padding:3px;gap:3px}
+#battleHud81[data-mode="footer"]{position:relative;width:100%;align-items:center;justify-content:space-between}
+#battleHud81>.v81-tools,#battleHud81>.v81-speed{box-sizing:border-box;position:relative!important;display:grid!important;flex:none!important;align-items:center;justify-items:stretch;margin:0!important;padding:5px!important;gap:3px!important;min-width:0!important;max-width:49%;width:clamp(220px,28vw,350px)!important;height:auto!important;aspect-ratio:300/54;zoom:1!important;border:1px solid #c78b47;border-radius:5px;background:linear-gradient(135deg,#4a3027,#17131c 35%,#161421 70%,#463024);box-shadow:inset 0 0 0 1px #3c2620,0 2px 5px #0009;pointer-events:none}
+#battleHud81>.v81-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+#battleHud81>.v81-speed{grid-template-columns:1fr repeat(4,minmax(0,1fr));aspect-ratio:300/69}
+#battleHud81 .v81-tools>button,#battleHud81 .v81-speed>button{box-sizing:border-box;display:block!important;position:relative!important;inset:auto!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;margin:0!important;padding:1px!important;font:700 clamp(8px,1vw,13px)/1 Georgia,serif!important;letter-spacing:0!important;white-space:normal!important;color:#ffe0ac!important;border:1px solid #bf8c4f!important;border-radius:4px!important;background:linear-gradient(#402d36,#211b25)!important;box-shadow:none!important;cursor:pointer;pointer-events:auto;touch-action:manipulation;overflow:hidden}
+#battleHud81 .v81-tools>button:disabled{cursor:default;opacity:.55}
+#battleHud81 #speedBtn{display:none!important}
+#battleHud81 .v81-tools>[data-v81-slot="1"]{order:1}#battleHud81 .v81-tools>[data-v81-slot="2"]{order:2}#battleHud81 .v81-tools>[data-v81-slot="3"]{order:3}#battleHud81 .v81-tools>[data-v81-slot="4"]{order:4}#battleHud81 .v81-tools>[data-v81-slot="5"]{order:5}#battleHud81 .v81-tools>[data-v81-slot="6"]{order:6}
+#battleHud81 .v81-speed .hud3-speed-icon{display:grid;place-items:center;background:#1b1924;border:0;color:#6ce8f0}
+#battleHud81 .v81-speed>button[aria-pressed="true"]{color:#fff0c4!important;border-color:#6ef7ff!important;background:#174451!important;box-shadow:inset 0 0 7px #22d9e9,0 0 7px #22d9e9!important}
+/* Art is enabled only after each local WebP loads. Text controls are the fallback. */
+#battleHud81.v81-toolbar-art>.v81-tools,#battleHud81.v81-speed-art>.v81-speed{display:block!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important}
+#battleHud81.v81-toolbar-art>.v81-tools{background-image:url("assets/ui/battle-toolbar-v81.webp")!important}
+#battleHud81.v81-speed-art>.v81-speed{background-image:url("assets/ui/battle-speed-v81.webp")!important}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]{position:absolute!important;top:15%!important;left:var(--v81-x)!important;width:13.5%!important;height:71%!important;color:transparent!important;font-size:0!important;background:transparent!important;border:1px solid transparent!important;border-radius:5px!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important}
+#battleHud81 [data-v81-slot="1"]{--v81-x:7.4%}#battleHud81 [data-v81-slot="2"]{--v81-x:22.4%}#battleHud81 [data-v81-slot="3"]{--v81-x:37.3%}#battleHud81 [data-v81-slot="4"]{--v81-x:52.2%}#battleHud81 [data-v81-slot="5"]{--v81-x:67.1%}#battleHud81 [data-v81-slot="6"]{--v81-x:82.1%}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:disabled{background:#100d19a0!important;filter:saturate(.3)}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:not(:disabled):hover,#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:focus-visible{background:#37e7e01a!important;border-color:#e9cf93!important;box-shadow:inset 0 0 5px #80edf9aa!important}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot][aria-pressed="false"]::after{content:"";display:block;position:absolute;left:12%;top:46%;width:76%;height:2px;background:#f4be81;transform:rotate(-38deg);box-shadow:0 0 3px #160b07}
+#battleHud81.v81-speed-art .v81-speed-icon{display:none!important}
+#battleHud81.v81-speed-art .v81-speed>button{position:absolute!important;top:41%!important;left:var(--v81-sx)!important;width:14.1%!important;height:34%!important;padding:0!important;background:transparent!important;border:1px solid transparent!important;border-radius:4px!important;color:#ffe0aa!important;font:700 clamp(11px,1.6vw,19px)/1 Georgia,serif!important;text-shadow:0 1px 2px #000!important;box-shadow:none!important}
+#battleHud81 [data-hud3-speed="1"]{--v81-sx:30.0%}#battleHud81 [data-hud3-speed="2"]{--v81-sx:46.3%}#battleHud81 [data-hud3-speed="3"]{--v81-sx:62.3%}#battleHud81 [data-hud3-speed="4"]{--v81-sx:77.8%}
+#battleHud81.v81-speed-art .v81-speed>button[aria-pressed="true"]{background:#0b667c77!important;border-color:#8ffcff!important;box-shadow:inset 0 0 8px #18d5ed,0 0 5px #31edff,0 0 10px #15deee99!important;color:#fff2c8!important}
+#battleHud81 button:focus-visible{outline:2px solid #fff2bf!important;outline-offset:1px}
+#battleHud81[data-mode="band"]>.v81-tools,#battleHud81[data-mode="band"]>.v81-speed{width:min(100%,350px)!important;max-width:100%!important}
+#battleHud81[data-mode="footer"]>.v81-tools,#battleHud81[data-mode="footer"]>.v81-speed{width:min(46%,300px)!important;max-height:10dvh}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:clamp(140px,11vw,210px)!important}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{width:100%!important;height:76px!important;display:grid;place-items:center}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand .official-logo{height:100%!important;width:100%!important;max-height:76px!important;object-fit:contain}
+@media(max-width:600px) and (orientation:portrait){
+ .wrap.hud-small.v81-ready:not(.v81-footer){grid-template-rows:minmax(0,auto) minmax(85px,1fr) 34px minmax(0,32dvh) 14px!important;grid-template-areas:"status" "field" "tabs" "pane" "save"!important}
+ #battleHud81 .v81-speed>button{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){#battleHud81 *{transition:none!important}}
+
+.wrap.v81-footer>header .title{width:100%!important;flex:1 1 auto!important;min-width:0}
+#battleHud81[data-mode="footer"]>.v81-tools,#battleHud81[data-mode="footer"]>.v81-speed{max-height:none;width:min(47%,280px)!important}
+@media(max-height:420px) and (orientation:landscape){#battleHud81[data-mode="footer"]>.v81-tools{width:min(48%,215px)!important}#battleHud81[data-mode="footer"]>.v81-speed{width:min(48%,170px)!important}}

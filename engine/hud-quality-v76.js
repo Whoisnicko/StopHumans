@@ -47,6 +47,63 @@
  }
  if(typeof renderChips==='function'){const prevChips=renderChips;renderChips=function(){const out=prevChips.apply(this,arguments);syncMonsters();return out;};}
 
+ /* ---------- V7.81: move live controls, not cloned buttons ---------- */
+ const field=q('#battleViewport'), lane=q('#lane');
+ const bar=document.createElement('div');bar.id='battleHud81';bar.setAttribute('aria-label','Battlefield controls');
+ const slots=[
+  ['#tutorialOpen','Guide'],['#tutorialExamples','Animated examples'],['#runePracticeBtn','Grimoire'],
+  ['#musBtn','Music'],['#sfxBtn','Sound effects'],['[data-front="home"]','Main menu']
+ ];
+ const controls=tools&&slots.map(([sel,label])=>[tools.querySelector(sel),label]);
+ const legacy=tools&&tools.querySelector('#speedBtn');
+ const v81Ready=!!(field&&lane&&tools&&legacy&&controls.every(([el])=>el));
+ let narrow=matchMedia('(max-width: 600px) and (orientation: portrait)');
+ const artwork=[
+  ['assets/ui/battle-toolbar-v81.webp','v81-toolbar-art'],
+  ['assets/ui/battle-speed-v81.webp','v81-speed-art']
+ ];
+ function updateAudio81(){
+  if(!v81Ready)return;
+  for(const [el,label] of controls.slice(3,5)){
+   const on=el.classList.contains('on');
+   el.setAttribute('aria-pressed',String(on));el.title=label+': '+(on?'on':'off');
+   el.setAttribute('aria-label',label+': '+(on?'on':'off'));
+  }
+ }
+ function mount81(){
+  if(!v81Ready)return;
+  // The compact portrait band is in flow; desktop floats above the canvas.
+  // On short landscape screens keep the full-width toolbar in its old header.
+  const short=wrap.classList.contains('hud-small')&&!narrow.matches&&innerHeight<650;
+  const parent=short?q('header .title'):narrow.matches?lane:field;
+  if(!parent)return;
+  const mode=short?'footer':narrow.matches?'band':'overlay';
+  if(bar.parentNode!==parent||bar.dataset.mode!==mode){
+   bar.dataset.mode=mode;
+   parent.insertBefore(bar,mode==='band'?field:null);
+  }
+  if(wrap.classList.contains('v81-footer')!==short)wrap.classList.toggle('v81-footer',short);
+  if(!wrap.classList.contains('v81-ready'))wrap.classList.add('v81-ready');
+ }
+ if(v81Ready){
+  controls.forEach(([el,label],i)=>{
+   el.dataset.v81Slot=String(i+1);
+   el.setAttribute('aria-label',label);
+   if(!el.title)el.title=label;
+  });
+  legacy.hidden=true;legacy.setAttribute('aria-hidden','true');legacy.tabIndex=-1;
+  tools.classList.add('v81-tools');tools.setAttribute('role','group');tools.setAttribute('aria-label','Battle commands');
+  speed.classList.add('v81-speed');
+  bar.append(tools,speed);
+  for(const [src,cls] of artwork){
+   const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>bar.classList.remove(cls);img.src=src;
+  }
+  const audioObserver=new MutationObserver(updateAudio81);
+  for(const [el] of controls.slice(3,5))audioObserver.observe(el,{attributes:true,attributeFilter:['class']});
+  updateAudio81();
+  narrow.addEventListener('change',mount81);
+ }
+
  /* ---------- relocation ---------- */
  const homes=new Map();
  function move(el,parent,before=null){if(!homes.has(el))homes.set(el,{parent:el.parentNode,next:el.nextSibling});parent.insertBefore(el,before);}
@@ -55,7 +112,7 @@
  function active(){return wrap.classList.contains('hud3');}
  function place(){
   const want=desktop.matches&&!wrap.classList.contains('hud-small');
-  if(want===placed)return;
+  if(want===placed){mount81();return;}
   placed=want;
   if(want){
    top.insertBefore(reserve,chips.nextSibling);
@@ -64,8 +121,8 @@
    table.insertBefore(build,table.firstChild);
    move(upgrades,build);move(armyGuide,build);
    move(payGuide,caption.parentNode,caption.nextSibling);
-   btns.parentNode.insertBefore(speed,btns.nextSibling);
-   if(brandGroup&&tools){top.insertBefore(brand,top.firstChild);move(brandGroup,brand);move(tools,brand);}
+   if(!v81Ready)btns.parentNode.insertBefore(speed,btns.nextSibling);
+   if(brandGroup&&tools){top.insertBefore(brand,top.firstChild);move(brandGroup,brand);if(!v81Ready)move(tools,brand);}
    if(cabinet)cabinet.appendChild(monsters);
    if(saveLine)move(saveLine,build);
    wrap.classList.add('hud3');syncMonsters();
@@ -73,9 +130,9 @@
    wrap.classList.remove('hud3');
    wrap.style.removeProperty('--hud3-player');
    restore();
-   reserve.remove();speed.remove();build.remove();brand.remove();monsters.remove();
+   reserve.remove();if(!v81Ready)speed.remove();build.remove();brand.remove();monsters.remove();
   }
-  syncSpeed();
+  mount81();syncSpeed();
   if(typeof resize==='function'){try{resize();if(typeof S!=='undefined'&&S&&typeof renderFrame==='function')renderFrame();}catch(e){}}
  }
 
@@ -165,7 +222,7 @@
   };
  }
 
- /* ---------- battle speed ×1–×4 under DEFEND! ---------- */
+ /* ---------- battle speed ×1–×4: preserve the original simulation state ---------- */
  function syncSpeed(){const v=typeof S!=='undefined'&&S?S.speed:1;for(const b of speed.querySelectorAll('[data-hud3-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.hud3Speed===v));}
  speed.addEventListener('click',ev=>{const b=ev.target.closest('[data-hud3-speed]');if(!b||typeof S==='undefined'||!S)return;S.speed=+b.dataset.hud3Speed;renderUI();});
 
@@ -176,5 +233,5 @@
  desktop.addEventListener('change',place);
  window.addEventListener('resize',place);
  new MutationObserver(place).observe(wrap,{attributes:true,attributeFilter:['class']});
- place();phase();
+ place();mount81();phase();syncSpeed();
 })();
