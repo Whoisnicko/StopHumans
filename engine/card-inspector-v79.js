@@ -97,7 +97,14 @@
   dialog.addEventListener('close',()=>{if(dialog.open)return;heroClearKeys();last=performance.now();const back=returnFocus?.isConnected?returnFocus:title;owner=null;entry=null;returnFocus=null;back?.focus();});
   // Window capture precedes the game's document-level hero, spell, Escape and undo handlers.
   window.addEventListener('keydown',e=>{
-   if(!dialog.open)return;e.stopImmediatePropagation();
+   if(!dialog.open){
+    if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&['Enter',' '].includes(e.key)){
+     const card=e.target.closest?.('#hand [data-cardi]');
+     if(card||e.target===title){e.preventDefault();e.stopImmediatePropagation();open(card?Number(card.dataset.cardi):0,card||title);}
+    }
+    return;
+   }
+   e.stopImmediatePropagation();
    if(e.key==='Escape'){e.preventDefault();close();}
    else if(e.key==='ArrowLeft'){e.preventDefault();choose(selected-1);}
    else if(e.key==='ArrowRight'){e.preventDefault();choose(selected+1);}
@@ -112,6 +119,7 @@
   hand.addEventListener('pointerout',e=>{if(hoverCard&&!hoverCard.contains(e.relatedTarget))hideHover();});
   hand.addEventListener('focusin',e=>{const c=e.target.closest('[data-cardi]');if(c)showHover(c);});
   hand.addEventListener('focusout',hideHover);
+  new MutationObserver(()=>{if(hoverCard&&!hoverCard.isConnected)hideHover();}).observe(hand,{childList:true});
   window.addEventListener('resize',hideHover);window.addEventListener('scroll',hideHover,true);
   window.infernalCardInspector=Object.freeze({open,isOpen:()=>dialog.open});
   root.classList.add('interior-ready');
