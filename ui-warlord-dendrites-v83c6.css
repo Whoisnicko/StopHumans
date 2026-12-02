@@ -1,7 +1,0 @@
-/* V7.83C.6: cabinet-wide dendrites behind the real controls and frame. */
-.bloodfrost-dendrites-v83c6{display:none!important}
-html.warlord-frozen-v83a.v83c5-machine.v83c6-frost .wrap>.cabinet{position:relative!important;isolation:isolate}
-html.warlord-frozen-v83a.v83c5-machine.v83c6-frost .wrap>.cabinet>.bloodfrost-dendrites-v83c6{
- display:block!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;min-width:0!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;pointer-events:none!important;z-index:-1!important;transform:none!important;
-}
-html.warlord-frozen-v83a.v83c5-machine.v83c4-machine.v83c6-frost.infernal-ready .wrap>.cabinet>.summon-machine>.bloodfrost-fx-v83c5{display:none!important}
