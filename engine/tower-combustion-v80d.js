@@ -15,7 +15,7 @@
  const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
  function reduced(){return !!(motion?.matches||root.classList.contains('reduce-motion')||document.body.classList.contains('reduce-motion'));}
  function blocked(){
-  return document.hidden||!root.classList.contains('tower-ready')||wrap.inert||['front','ov','ov2'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden;})||!!window.infernalCardInspector?.isOpen();
+  return document.hidden||root.classList.contains('warlord-frozen-v83a')||!root.classList.contains('tower-ready')||wrap.inert||['front','ov','ov2'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden;})||!!window.infernalCardInspector?.isOpen();
  }
  function bounds(){
   const r=cabinet.getBoundingClientRect();
