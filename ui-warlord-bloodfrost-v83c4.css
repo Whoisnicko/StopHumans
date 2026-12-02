@@ -1,0 +1,24 @@
+/* V7.83C.4 — independent approved art assets; no gameplay or layout changes. */
+.bloodfrost-deck-v83c4{display:none!important}
+html.v83c4-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.bloodfrost-deck-v83c4{
+ display:block!important;position:absolute!important;inset:0!important;grid-area:auto!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+ pointer-events:none!important;z-index:10!important;transform:none!important;zoom:1!important;
+}
+/* Existing canvas still calculates its approved padding and responds to geometry. Hide its art only. */
+html.v83c4-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.cd-ornament-layer{visibility:hidden!important}
+html.v83c4-deck.warlord-frozen-v83a.v83c2-ready:not(.v83c-previous) .wrap .frozen-trim-v83a[data-kind="deck"],
+html.v83c4-deck.warlord-frozen-v83a:not(.v83c-previous) .wrap .frozen-trim-v83a[data-kind="deck"]{display:none!important}
+html.v83c4-machine.hudq.warlord-frozen-v83a.infernal-ready:not(.v83c-previous) .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet>.summon-machine,
+html.v83c4-machine.warlord-frozen-v83a.infernal-ready:not(.v83c-previous) .wrap>.cabinet>.summon-machine{
+ background:#0b1b28 url('assets/ui/frozen/bloodfrost-gacha-bg-v83c4.webp?release=783c4') center/100% 100% no-repeat!important;
+}
+html.v83c4-machine.warlord-frozen-v83a.infernal-ready:not(.v83c-previous) .wrap>.cabinet>.summon-machine::before{
+ /* Remove only the old forest background outside the cabinet; retain the original raster and live overlays. */
+ -webkit-mask:url('assets/ui/frozen/bloodfrost-gacha-mask-v83c4.svg?release=783c4') center/100% 100% no-repeat!important;
+ mask:url('assets/ui/frozen/bloodfrost-gacha-mask-v83c4.svg?release=783c4') center/100% 100% no-repeat!important;
+ filter:saturate(.86) contrast(1.03)!important;
+}
+html.v83c4-machine.warlord-frozen-v83a.v83c2-ready:not(.v83c-previous).infernal-ready .wrap .frozen-trim-v83a[data-kind="machine"],
+html.v83c4-machine.warlord-frozen-v83a:not(.v83c-previous).infernal-ready .wrap .frozen-trim-v83a[data-kind="machine"]{display:none!important}
