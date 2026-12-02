@@ -1,0 +1,38 @@
+/* C.9 — clean original metal art in every Warlord frame; only ambient frost currents. */
+.frost-current-v83c9{display:none!important}
+html.v83c9-clean.warlord-frozen-v83a .wrap .frozen-trim-v83a,
+html.v83c9-clean.warlord-frozen-v83a .wrap.hud3.v82-field .frozen-trim-v83a[data-kind="plaque"],
+html.v83c9-clean.warlord-frozen-v83a.v83c4-deck .wrap.hud3 .command-dock>.table>.bloodfrost-deck-v83c4,
+html.v83c9-clean.warlord-frozen-v83a.v83c5-deck .wrap.hud3 .command-dock>.table>.bloodfrost-deck-v83c5{display:none!important;background:none!important}
+html.v83c9-clean.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.cd-ornament-layer,
+html.v83c9-clean.warlord-frozen-v83a.v83c4-deck .wrap.hud3 .command-dock>.table>.cd-ornament-layer{visibility:visible!important;filter:none!important}
+/* Remove baked ice from top images without removing layout classes. */
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top.v83b3-top #battleHud81.v82-toolbar-art>.v81-tools,
+html.v83c9-clean.v83c9-clean.v83c9-clean.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f #battleHud81.v82-toolbar-art>.v81-tools{background-image:url('assets/ui/battle-toolbar-v82b.webp?release=782m1')!important}
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top.v83b3-top .v82-crown.v82-reserve-art>.hud3-reserve::before,
+html.v83c9-clean.v83c9-clean.v83c9-clean.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-reserve-art>.hud3-reserve::before{background-image:url('assets/ui/reserve-plaque-v82d.webp?release=782m1')!important}
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top.v83b3-top .v82-crown.v82-wave-crimson>#waveDetails::before,
+html.v83c9-clean.v83c9-clean.v83c9-clean.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-wave-crimson>#waveDetails::before{background-image:url('assets/ui/wave-crimson-v82d.webp?release=782m1')!important}
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v82l.v82l-flames.v83b-top.v83b2-top.v83b3-top .game-brand::before,
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v83b-top.v83b2-top.v83b3-top .game-brand::before,
+html.v83c9-clean.v83c9-clean.v83c9-clean.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v82l.v82l-flames .game-brand::before{background:url('assets/ui/logo-plaque-v82c.webp?release=782m1') center/100% 100% no-repeat!important;mask-image:none!important;-webkit-mask-image:none!important}
+html.v83c9-clean.v83c9-clean.v83c9-clean.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-wave-crimson>#waveDetails::after{display:none!important;content:none!important;background:none!important}
+html.v83c9-clean.warlord-frozen-v83a #ov2>.panel.merge-confirm.merge-art{background:linear-gradient(150deg,#1b2c39,#0d1722)!important}
+/* Canvas is inside isolated parent stacking context, above its background, below content. */
+html.v83c9-clean.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet,
+html.v83c9-clean.warlord-frozen-v83a .wrap>.cabinet{position:relative!important;isolation:isolate;background:radial-gradient(ellipse at 50% 45%,#102d46,#07121e 82%)!important}
+html.v83c9-clean.hudq.warlord-frozen-v83a.infernal-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet>.summon-machine,
+html.v83c9-clean.warlord-frozen-v83a.infernal-ready .wrap>.cabinet>.summon-machine{background:transparent!important}
+html.v83c9-clean.v83c9-mask-ready.warlord-frozen-v83a.infernal-ready .wrap>.cabinet>.summon-machine::before{mask:url('assets/ui/frozen/bloodfrost-gacha-mask-v83c4.svg?release=783c4') center/100% 100% no-repeat!important;-webkit-mask:url('assets/ui/frozen/bloodfrost-gacha-mask-v83c4.svg?release=783c4') center/100% 100% no-repeat!important;filter:saturate(.86) contrast(1.03)!important}
+@media(min-width:1100px) and (min-height:650px){html.v83c9-clean.hudq.warlord-frozen-v83a.infernal-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g:not(.hud-small)>.cabinet>.summon-machine{width:92%!important;max-width:92%!important;margin-inline:auto!important;align-self:center!important;justify-self:center!important}}
+html.v83c9-clean.warlord-frozen-v83a .wrap.hud3 .command-dock>.table{isolation:isolate;position:relative!important}
+html.v83c9-clean.warlord-frozen-v83a .wrap>.cabinet>.frost-current-v83c9:not([hidden]),
+html.v83c9-clean.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.frost-current-v83c9:not([hidden]){display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;grid-area:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;z-index:-1!important;transform:none!important;zoom:1!important}
+html.v83c9-clean.hudq.warlord-frozen-v83a.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>:is(.hud3-build,.hand-col,.hud-class-status),
+html.v83c9-clean.hudq.warlord-frozen-v83a.command-deck-ornate .wrap.hud3 .table>:is(.hud3-build,.hand-col,.hud-class-status){background:linear-gradient(150deg,#0a1a2a25,#07131f39)!important}
+/* Slow reflected light on the top art only; no filters on interactive ancestors. */
+html.v83c9-clean.warlord-frozen-v83a .wrap :is(.v82-crown>.hud3-reserve,.v82-crown>#waveDetails,.game-brand)::before{animation:frost-current-reflection 7.8s ease-in-out infinite alternate}
+html.v83c9-clean.warlord-frozen-v83a .wrap .v82-crown>#waveDetails::before{animation-delay:-2.6s}
+@keyframes frost-current-reflection{from{filter:drop-shadow(0 0 2px #0d8fff35)}to{filter:drop-shadow(0 0 8px #49c9ff90)}}
+@media(prefers-reduced-motion:reduce){html.v83c9-clean.warlord-frozen-v83a .wrap :is(.v82-crown>.hud3-reserve,.v82-crown>#waveDetails,.game-brand)::before{animation:none!important}}
+html.v83c9-clean.warlord-frozen-v83a.reduce-motion .wrap :is(.v82-crown>.hud3-reserve,.v82-crown>#waveDetails,.game-brand)::before,html.v83c9-clean.warlord-frozen-v83a body.reduce-motion .wrap :is(.v82-crown>.hud3-reserve,.v82-crown>#waveDetails,.game-brand)::before{animation:none!important}
