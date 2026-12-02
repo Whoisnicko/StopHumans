@@ -1143,12 +1143,12 @@ function askMergeConfirm(target, src){
   const total = target.pile + src.pile, fuse = total >= S.mods.mergeN, name = `${NAMES[target.type]} ${'★'.repeat(target.lvl)}`;
   S.pendingMerge = { target, src };
   const o = $('#ov2');
-  o.innerHTML = `<div class="panel confirm"><h2>${fuse ? 'Merge?' : 'Stack?'}</h2>
+  o.innerHTML = `<div class="panel confirm merge-confirm" role="dialog" aria-modal="true" aria-labelledby="mergeConfirmTitle"><h2 id="mergeConfirmTitle">${fuse ? 'Merge?' : 'Stack?'}</h2><div class="merge-content">
     <div class="cm-row">${img(USPR[src.type])}<span class="cm-plus">+</span>${img(USPR[target.type])}<span class="cm-plus">→</span>${fuse ? `<span class="cm-res">${img(USPR[target.type])}<b>${'★'.repeat(target.lvl + 1)}</b></span>` : `<span class="cm-res"><b>${total}/${S.mods.mergeN}</b></span>`}</div>
     <p>${fuse ? `Your ${total} <b>${name}</b> merge into <b>${NAMES[target.type]} ${'★'.repeat(target.lvl + 1)}</b>.` : `Stack <b>${total} ${name}</b> (${total}/${S.mods.mergeN}). Add ${S.mods.mergeN - total} more to merge.`}</p>
     <p>Combined training: +${trainingPercent({train:mergeTraining(target,src)})}% HP / ATK.</p>
     ${infusionMergeHTML(target,src)}
-    <label class="cm-ask"><input type="checkbox" id="noAsk"> Do not ask again</label>
+    <label class="cm-ask"><input type="checkbox" id="noAsk"> Do not ask again</label></div>
     <div class="btns"><button class="go" data-act="mergeYes">${fuse ? 'Merge' : 'Stack'}</button><button class="btn" data-act="mergeNo">Cancel</button></div></div>`;
   const noAsk=o.querySelector('#noAsk');
   noAsk.addEventListener('change',()=>setMergeConfirmation(!noAsk.checked));

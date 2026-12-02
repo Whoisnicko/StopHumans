@@ -1,0 +1,39 @@
+/* V7.82N — bounded merge/stack dialog. Independent of the global HUD zoom. */
+#ov2:not([hidden]):has(>.merge-confirm){
+ position:fixed!important;inset:0!important;box-sizing:border-box!important;
+ display:grid!important;grid-template: minmax(0,1fr) / minmax(0,1fr)!important;
+ place-items:center!important;overflow:hidden!important;overscroll-behavior:contain;
+ padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important;
+}
+#ov2>.panel.merge-confirm{
+ zoom:1!important;transform:none!important;box-sizing:border-box!important;
+ width:min(100%,clamp(350px,30vw,500px))!important;max-width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;max-height:min(100%,580px)!important;
+ display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
+ gap:12px!important;padding:clamp(12px,2vw,22px)!important;overflow:hidden!important;
+}
+#ov2>.merge-confirm h2{margin:0!important;font:700 clamp(21px,1.7vw,29px)/1.15 Georgia,serif!important;text-align:center}
+#ov2>.merge-confirm>.merge-content{
+ display:grid;align-content:start;gap:10px;min-height:0;min-width:0;overflow:auto;
+ overscroll-behavior:contain;scroll-padding:6px;padding:3px 5px 5px;
+}
+#ov2>.merge-confirm .cm-row{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(4px,1vw,12px);min-width:0}
+#ov2>.merge-confirm .cm-row img{display:block;flex:0 1 auto;width:clamp(34px,5vw,64px)!important;height:auto!important;aspect-ratio:1;max-width:100%!important;max-height:64px!important;object-fit:contain!important}
+#ov2>.merge-confirm .cm-res{min-width:0;flex:0 1 auto;text-align:center;font-size:13px}
+#ov2>.merge-confirm .cm-plus{flex:none;font-size:18px}
+#ov2>.merge-confirm p{font-size:clamp(13px,1vw,16px)!important;line-height:1.4!important;margin:0!important;overflow-wrap:anywhere}
+#ov2>.merge-confirm .infusion-merge{min-inline-size:0;max-width:100%;margin:0!important;padding:8px;font-size:13px;overflow-wrap:anywhere}
+#ov2>.merge-confirm .infusion-merge label,#ov2>.merge-confirm .cm-ask{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:1.35}
+#ov2>.merge-confirm input:is([type=checkbox],[type=radio]){flex:none;width:17px;height:17px;accent-color:#39bfc5}
+#ov2>.merge-confirm>.btns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0!important;min-width:0}
+#ov2>.merge-confirm>.btns>button{width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 8px!important;white-space:normal;font-size:15px!important;text-align:center;justify-self:stretch!important}
+@media(max-height:400px){
+ #ov2>.panel.merge-confirm{gap:7px!important;padding:10px!important}
+ #ov2>.merge-confirm>.merge-content{gap:6px}
+ #ov2>.merge-confirm .cm-row img{max-height:42px!important}
+ #ov2>.merge-confirm h2{font-size:21px!important}
+}
+@media(max-height:220px){
+ #ov2>.panel.merge-confirm{display:block!important;overflow-y:auto!important}
+ #ov2>.merge-confirm>.merge-content{overflow:visible;margin:8px 0}
+}
