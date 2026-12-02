@@ -1,0 +1,37 @@
+/* V7.84B — approved raster art in original HUD background slots, not on metal or controls. */
+html.warlord-frost-v84b{
+ --frost-artifacts:url('assets/ui/effects/frost-artifacts-v84b.svg');
+ --frost-hand:url('assets/ui/effects/frost-hand-v84b.svg');
+ --frost-hero:url('assets/ui/effects/frost-hero-v84b.svg');
+ --frost-gacha:url('assets/ui/effects/frost-gacha-v84b.svg');
+}
+html.hudq.warlord-frost-v84b.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build{
+ --frost-panel:var(--frost-artifacts);--frost-fallback:url('assets/ui/effects/frost-artifacts-v84b.webp');
+}
+html.hudq.warlord-frost-v84b.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{
+ --frost-panel:var(--frost-hand);--frost-fallback:url('assets/ui/effects/frost-hand-v84b.webp');
+}
+html.hudq.warlord-frost-v84b.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud-class-status{
+ --frost-panel:var(--frost-hero);--frost-fallback:url('assets/ui/effects/frost-hero-v84b.webp');
+}
+html.hudq.warlord-frost-v84b.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>:is(.hud3-build,.hand-col,.hud-class-status){
+ background-color:#091b27!important;background-image:var(--frost-panel),var(--frost-fallback)!important;
+ background-size:cover,cover!important;background-position:center bottom,center bottom!important;background-repeat:no-repeat,no-repeat!important;
+}
+html.hudq.warlord-frost-v84b .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet{
+ background-color:#101c29!important;background-image:radial-gradient(ellipse at 50% 40%,#12354b,#0c1521 82%)!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+}
+html.hudq.warlord-frost-v84b.infernal-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet>.summon-machine{
+ background-color:#0a1c29!important;background-image:var(--frost-gacha),url('assets/ui/effects/frost-gacha-v84b.webp')!important;
+ background-size:cover,cover!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important;
+}
+/* Only original frame's opaque foliage is cut out; no replacement frame, lever, title or dimensions. */
+html.hudq.warlord-frost-v84b.v84b-mask-ready.infernal-ready .wrap>.cabinet>.summon-machine::before{
+ mask:url('assets/ui/effects/gacha-background-mask-v84b.svg') center/100% 100% no-repeat!important;
+ -webkit-mask:url('assets/ui/effects/gacha-background-mask-v84b.svg') center/100% 100% no-repeat!important;
+}
+@media(prefers-reduced-motion:reduce){
+ html.warlord-frost-v84b{--frost-artifacts:none;--frost-hand:none;--frost-hero:none;--frost-gacha:none}
+}
+html.warlord-frost-v84b.reduce-motion,html.warlord-frost-v84b:has(body.reduce-motion){--frost-artifacts:none;--frost-hand:none;--frost-hero:none;--frost-gacha:none}
