@@ -1,0 +1,40 @@
+/* V7.82K: the regional painting is partitioned once, never repeated behind the HUD. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown{
+ isolation:isolate;background:linear-gradient(180deg,#10181d,#172329)!important;
+ border-bottom:0!important;box-shadow:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown>.v82k-terrain{
+ display:none;position:absolute!important;inset:0 auto auto 0;max-width:none!important;max-height:none!important;
+ z-index:-2;pointer-events:none!important;image-rendering:pixelated;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown.v82k-continuous>.v82k-terrain{display:block!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown.v82k-continuous::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#0a11193d 0%,#0a11191a 62%,transparent 100%);
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k #battleViewport{
+ align-items:flex-start!important;justify-content:center!important;flex-direction:row!important;
+}
+/* High-resolution original wordmark on the existing cyan-flame frame edges.
+   Keep the old plaque as a complete fallback if the original image fails. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo>.hud-top{
+ height:calc(var(--f-logo-w,200px) / 2.7 + 8px)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .hud3-brand>.hud-brand-group{
+ height:calc(var(--f-logo-w,200px) / 2.7)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .hud3-brand>.hud-brand-group .game-brand{
+ position:relative!important;isolation:isolate;display:flex!important;align-items:center;justify-content:center;
+ aspect-ratio:2.7!important;background:radial-gradient(ellipse at 50% 50%,#14232c,#0b1119 78%)!important;
+ border:3px solid #8e6740!important;border-image:url("assets/ui/frame-bronze-v19.svg") 12 stretch!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .game-brand::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url("assets/ui/logo-plaque-v82c.webp") center/100% 100% no-repeat;
+ mask-image:linear-gradient(90deg,#000 0%,#000 12%,transparent 19%,transparent 81%,#000 88%,#000 100%);
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .game-brand .official-logo{
+ display:block!important;position:relative!important;opacity:1!important;visibility:visible!important;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;image-rendering:auto!important;filter:none!important;margin:0!important;z-index:1;
+}

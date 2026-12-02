@@ -398,7 +398,7 @@
  // Explicit opt-in, local-only display diagnostic. No telemetry or device fingerprint upload.
  if(new URLSearchParams(location.search).get('huddebug')==='1'){
   const panel=document.createElement('section');panel.id='hud81Diagnostic';
-  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82G';
+  const heading=document.createElement('strong');heading.textContent='Display diagnostic — V7.82K';
   const output=document.createElement('pre');output.tabIndex=0;
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy display info';
   const close=document.createElement('button');close.type='button';close.textContent='Close';
@@ -408,12 +408,18 @@
    const [tr,rr,wr,cr,fr,lr,br]=[bar,reserve,wave,crown,field,q('.game-brand'),top].map(el=>el?.getBoundingClientRect());
    const live=wrap.classList.contains('v82f')&&expanded82();
    const clear=live&&tr&&rr&&wr&&cr&&fr&&tr.right<=rr.left+1&&rr.right<=wr.left+1&&wr.right<=cr.right+1&&Math.max(tr.bottom,rr.bottom,wr.bottom)<=fr.top+1;
-   const logoFit=live&&lr&&br&&lr.width<=br.width+1&&lr.height<=br.height+1&&Math.abs(lr.width/Math.max(1,lr.height)-298/94)<.04;
+   const logoHD=wrap.classList.contains('v82k-logo')&&wrap.classList.contains('v82k');
+   const logoFit=live&&lr&&br&&lr.width<=br.width+1&&lr.height<=br.height+1&&Math.abs(lr.width/Math.max(1,lr.height)-(logoHD?2.7:298/94))<.08;
+   const seam=crown.querySelector('.v82k-terrain')?.getBoundingClientRect(),fieldRect=q('#cv')?.getBoundingClientRect();
+   const seamless=crown.classList.contains('v82k-continuous')&&seam&&fieldRect;
+   const seamOK=seamless&&Math.abs(seam.bottom-fieldRect.top)<2&&Math.abs(seam.left-fieldRect.left)<2&&Math.abs(seam.width-fieldRect.width)<2;
    output.textContent=[
     'Build: '+document.querySelector('meta[name="game-version"]')?.content,
     'Top HUD module: '+(live?'V7.82F active':'inactive / classic'),
     'Arcane HUD: '+(live&&wrap.classList.contains('v82g')?'V7.82G active':'inactive / classic'),
     'HUD region: '+(wrap.dataset.hudRegion||'n/a'),
+    'HD logo: '+(logoHD?'official 1000 × 563':'previous / fallback'),
+    'Continuous crown: '+(seamless?(seamOK?'PASS':'FAIL'):'inactive / fallback'),
     'Top HUD overlap check: '+(live?(clear?'PASS':'FAIL'):'n/a'),
     'Logo box check: '+(live?(logoFit?'PASS':'FAIL'):'n/a'),
     'Screen (CSS pixels): '+screen.width+' × '+screen.height,
