@@ -6,6 +6,7 @@
  const finish=new URLSearchParams(location.search).get('hudfinish')!=='classic';
  if(finish){
   wrap.classList.add('v82l');
+  if(new URLSearchParams(location.search).get('hudtype')!=='classic')wrap.classList.add('v82m');
   const flames=new Image();
   flames.onload=()=>{if(flames.naturalWidth===810&&flames.naturalHeight===300)wrap.classList.add('v82l-flames');};
   flames.src='assets/ui/effects/logo-flames-v82l.svg';

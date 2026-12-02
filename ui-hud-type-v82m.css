@@ -1,0 +1,85 @@
+/* V7.82M — optical text alignment. Existing art, layout tracks, controls and
+   game state are untouched. Scope: expanded HUD with the L finish enabled. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card:is([data-cardi],.buy){
+ container-type:inline-size;
+}
+/* Compact card atlas: the 160x160 tile's title is above the art window,
+   and the category plate is above the bottom bronze bevel. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .cn{
+ inset:9% 17% auto!important;height:10.5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box;margin:0!important;padding:0!important;text-align:center!important;
+ font:700 clamp(8px,calc(12px * var(--ui-scale,1)),24px)/1.05 Georgia,serif!important;
+ font-size:clamp(8px,8.1cqw,26px)!important;
+ white-space:nowrap!important;overflow:hidden!important;letter-spacing:0!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .cd{
+ inset:84.5% 16% auto!important;height:8.5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box;margin:0!important;padding:0!important;text-align:center!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .ty{
+ font:700 clamp(7px,calc(10px * var(--ui-scale,1)),19px)/1.05 system-ui,sans-serif!important;
+ font-size:clamp(6px,5.9cqw,19px)!important;letter-spacing:.035em!important;white-space:nowrap!important;
+ margin:0!important;padding:0!important;text-align:center!important;
+}
+/* Keep the AIM / PREPARATION label inside the illustration and away from its bevel. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .tag{
+ right:15%!important;bottom:37%!important;padding:1px 3px!important;
+ font-size:clamp(6px,4.3cqw,12px)!important;line-height:1.05!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy :is(.bt,.bc){
+ left:15%!important;right:15%!important;bottom:auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;box-sizing:border-box;padding:0!important;margin:0!important;
+ font:700 clamp(7px,calc(9px * var(--ui-scale,1)),16px)/1.1 system-ui,sans-serif!important;
+ font-size:clamp(7px,8.2cqw,16px)!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy .bt{top:73%!important;height:12%!important}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy .bc{top:85%!important;height:9%!important}
+/* Left-aligned information groups retain a shared left edge, while their
+   text is centered vertically. Counters stay on the opposite end. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown .hud3-reserve-copy{
+ top:30%!important;bottom:14%!important;gap:2px!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown #banner .wave-heading>span:not(.wave-emblem){
+ gap:2px;justify-content:center;align-items:flex-start;line-height:1;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown #banner .wave-detail-label{
+ display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding-block:4px!important;line-height:1.1!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3.v82-field.v82l.v82m .owned-upgrades.owned-upgrades .bs-count{
+ padding-inline:clamp(14px,7%,24px)!important;align-items:center!important;line-height:1.15!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand-h{
+ box-sizing:border-box;padding-inline:clamp(15px,1.2vw,25px)!important;align-items:center!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #handTitle{
+ min-width:0!important;align-items:center!important;line-height:1.15!important;gap:7px!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #handTitle small{
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #deckLink{
+ line-height:1.15!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud>div:not([class]){min-width:0;align-self:center}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud #heroHudName{
+ line-height:1.15!important;margin:0 0 2px!important;overflow-wrap:normal;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud #heroHudStatus{line-height:1.25!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud>#heroDeploy{
+ text-align:center!important;line-height:1.15!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #magicHud .magic-mana-label{align-items:center;line-height:1.15}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #magicHud #magicCast{align-items:center;text-align:center;line-height:1.15}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet .hud3-monsters{
+ padding-inline:12px!important;align-items:center!important;
+}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet>.summon-caption{
+ text-align:center!important;line-height:1.2!important;padding-inline:10px!important;
+}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet #hadesRoom .vault-copy{
+ align-self:center;min-width:0;text-align:center;line-height:1.15;
+}
