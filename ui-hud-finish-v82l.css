@@ -1,0 +1,32 @@
+/* V7.82L: final typography and reserve fit, preserving the approved K map and J effects. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown .hud3-reserve-copy{
+ left:7%!important;top:32%!important;bottom:16%!important;width:41%!important;max-width:41%!important;
+ text-align:left;align-items:flex-start!important;justify-content:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown .hud3-reserve-view{
+ right:6.5%!important;top:28%!important;height:61%!important;max-width:44%!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading>span:not(.wave-emblem){
+ display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading strong,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading strong i{
+ font:700 var(--f-wave-title,16px)/1.1 Georgia,serif!important;color:#ffebc6!important;
+ font-variant-numeric:tabular-nums!important;letter-spacing:0!important;opacity:1!important;vertical-align:baseline!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-detail-label{align-self:center;text-align:center}
+/* New scalable flame ribbons. Old raster plaque remains the fallback until loaded. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v82l.v82l-flames .game-brand::before{
+ background:url("assets/ui/effects/logo-flames-v82l.svg") center/100% 100% no-repeat!important;
+ mask-image:none!important;
+}
+/* Align the live artifact/hand captions inside the frame, not on the bronze corners. */
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3.v82-field.v82l .owned-upgrades.owned-upgrades .bs-count{
+ padding-inline:clamp(12px,1vw,21px)!important;align-items:center;box-sizing:border-box;
+ font-variant-numeric:tabular-nums;line-height:1.2;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .command-dock .hand-h{
+ padding-inline:clamp(12px,1vw,20px)!important;align-items:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l #heroHud #heroHudName{line-height:1.15!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .cabinet .hud3-monsters-label{align-self:center;line-height:1.15}

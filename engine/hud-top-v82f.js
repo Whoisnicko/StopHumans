@@ -3,11 +3,18 @@
  const wrap=document.querySelector('.wrap');if(!wrap||!wrap.classList.contains('v82-fit')||new URLSearchParams(location.search).get('hudtop')==='classic')return;
  const lane=wrap.querySelector('#lane'),top=wrap.querySelector('.hud-top');if(!lane||!top)return;
  wrap.classList.add('v82f');let queued=false;
+ const finish=new URLSearchParams(location.search).get('hudfinish')!=='classic';
+ if(finish){
+  wrap.classList.add('v82l');
+  const flames=new Image();
+  flames.onload=()=>{if(flames.naturalWidth===810&&flames.naturalHeight===300)wrap.classList.add('v82l-flames');};
+  flames.src='assets/ui/effects/logo-flames-v82l.svg';
+ }
  function layout(){
   queued=false;if(!wrap.matches('.hud3.v82-field'))return;
   const crown=lane.querySelector('.v82-crown');if(!crown)return;
   const w=crown.clientWidth, h=wrap.clientHeight;if(w<100||h<100)return;
-  const gap=10, pad=20, widths=[430,350,570], total=widths.reduce((a,b)=>a+b,0);
+  const gap=10, pad=20, widths=finish?[430,390,570]:[430,350,570], total=widths.reduce((a,b)=>a+b,0);
   const naturalH=Math.max(widths[0]*248/1575,widths[1]*242/1057,widths[2]*190/877);
   const s=Math.max(.05,Math.floor(1000*Math.min((w-pad-gap*2-2)/total,(h*.134-13)/naturalH,2.15))/1000);
   const px=n=>Math.floor(n*100)/100+'px';let changed=false;
