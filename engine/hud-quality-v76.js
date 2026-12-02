@@ -126,7 +126,8 @@
  function art82(src,w,h,ready){
   const im=new Image();
   im.onload=()=>{if(im.naturalWidth===w&&im.naturalHeight===h)ready(im);};
-  im.src='assets/ui/'+src;
+  im.onerror=()=>{console.warn('[HUD artwork] Unable to load '+src);};
+  im.src='assets/ui/'+src+'?release=782m1';
  }
  if(remaster82&&v81Ready){
   art82('battle-toolbar-v82b.webp',1575,248,()=>bar.classList.add('v82-toolbar-art','v81-toolbar-art'));
@@ -194,7 +195,7 @@
   tools.insertBefore(cycle,controls[5][0]);
   bar.append(tools);
   for(const [src,cls] of artwork){
-   const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>{if(!bar.classList.contains('v82-toolbar-art'))bar.classList.remove(cls);};img.src=src;
+   const img=new Image();img.onload=()=>bar.classList.add(cls);img.onerror=()=>{if(!bar.classList.contains('v82-toolbar-art'))bar.classList.remove(cls);};img.src=src+'?release=782m1';
   }
   const audioObserver=new MutationObserver(updateAudio81);
   for(const [el] of controls.slice(3,5))audioObserver.observe(el,{attributes:true,attributeFilter:['class']});

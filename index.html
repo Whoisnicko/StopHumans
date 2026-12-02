@@ -297,11 +297,1095 @@ img,.cell img,.foe img,.card .art img,.roster img,.pay img,.cm-row img{image-ren
 :root{--bg:#111523;--panel:#1d2237;--panel-2:#292c48;--line:#454767;--gold:#e7bc73;--cream:#f6ecd3;--muted:#a5abc5;--red:#f37a87;--soul:#64e7ea;--w:#91ae82;--a:#c49aff;--m:#ff784b;--leaf:#8bd4a7;--steel:#a4d7ef;--m2:#d18bff;--veil:#101426ed;--f-display:monospace;--f-body:system-ui,sans-serif}
 body{background:radial-gradient(ellipse at top,#2b2847,#111523 65%);background-attachment:fixed}.wrap{max-width:1200px;padding-top:22px;gap:14px}h1{font-family:monospace;font-size:30px;letter-spacing:-1px;text-shadow:3px 3px #494635}header{border-bottom:2px solid #46415e}.title:after{content:'STOP THE INVASION';font:9px monospace;letter-spacing:1px;color:var(--muted);width:100%}.lane:before{display:none}.lane{border:3px solid #78718a;border-radius:0;box-shadow:0 0 0 3px #121423,0 0 0 4px #b8a185,0 12px 30px #0006}.banner{font-family:monospace;top:8px;background:#151829dd}.banner b{color:#ffad91}.box,.cabinet,.panel{background:#1d2237;border:2px solid #565271;border-radius:0;box-shadow:inset 0 0 0 3px #141727,4px 4px 0 #090d19}.box h3,.rn,.cn,.hand-h{font-family:monospace!important}.btn,.go,.snd,.link{border-radius:0!important;font-family:monospace!important}.btn,.go{border:2px solid #7b728e!important;box-shadow:3px 3px #0c1122;background:#353650;color:var(--cream)}.btn:hover,.go:hover{filter:brightness(1.2);transform:translateY(-1px)}.btn.spin{background:#5a4070}.btn.fight{background:#24565d;color:#c6fff6}.cell{border-radius:0;border:2px solid #5c5775;background:#171b2b;box-shadow:inset 0 0 0 3px #272d42}.cell.held{border-color:#6ae5e6}.cell img{object-fit:contain;image-rendering:pixelated;filter:none}.card{width:144px;min-height:225px;background:#1a2034;border-radius:0;box-shadow:3px 4px #0c1020}.card .art{height:94px;background:#141a2a;border-radius:0}.card .art img{object-fit:contain;filter:none;image-rendering:pixelated}.card .cd{font-size:11px}.card .cn{font-size:12px}.table{background:#141b2b;border-color:#3a415e}.medal,.relic-opt .medal{border-radius:0;background:#161b2d;border:2px solid var(--gold);box-shadow:3px 3px #101324}.medal img{border-radius:0;object-fit:contain;image-rendering:pixelated}.foe{border-radius:0;background:#151a2c}.foe img{image-rendering:pixelated;filter:none}.foe .fn{color:var(--cream)}.intel{order:0}.chip{border:1px solid #484c69;font-family:monospace}.save-line{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.save-line b{color:var(--soul)}
 #front{position:fixed;inset:0;z-index:1000;background:radial-gradient(ellipse at 25% 20%,#30352f,#101522 75%);overflow:auto;padding:32px 20px;display:grid;place-items:center}#front:before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0002 3px 4px);opacity:.2}.front-view{position:relative;width:min(900px,100%)}.menu-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:42px;align-items:center}.eyebrow{font:11px monospace;letter-spacing:3px;color:#76dcce}.brand{font:bold clamp(42px,6vw,72px)/.95 monospace;color:#f4e6c8;text-shadow:4px 4px #494635,8px 8px #161729;margin:18px 0}.brand em{font-style:normal;color:#85ded6}.hero-copy{color:#b0b3c8;line-height:1.7;font-size:14px;max-width:380px}.hero-cast{display:flex;align-items:end;height:160px}.hero-cast img{image-rendering:pixelated;width:25%;animation:none}.hero-cast img:nth-child(2){animation-delay:.6s}.hero-cast img:nth-child(3){animation-delay:1.2s}.hero-cast img:nth-child(4){animation-delay:1.8s}.menu-card{background:#20243a;border:2px solid #8b8064;box-shadow:6px 6px #0c1020;padding:25px}.menu-card label{display:block;color:#d6ccba;font:12px monospace;margin:10px 0}.menu-card input[type=text]{width:100%;box-sizing:border-box;background:#12182a;color:#f8ecd2;border:2px solid #4b506f;padding:13px;font:16px monospace}.menu-actions{display:grid;gap:10px;margin-top:20px}.menu-actions button{padding:14px;text-align:left;font-size:14px}.primary{background:#315f64!important;border-color:#86d6c9!important;color:#e8fff8!important}.menu-small{font-size:11px;color:#a9b0c8;line-height:1.6}.front-footer{margin-top:28px;display:flex;gap:16px;justify-content:space-between;font:10px monospace;color:#9195ac}.front-view h2{font:24px monospace;color:#f4e4c6}.setting-row{display:flex!important;justify-content:space-between;align-items:center;gap:24px;padding:14px 0;border-bottom:1px solid #383e59}.setting-row input[type=range]{width:45%}.setting-row select{background:#141a2c;color:#f6e7c8;padding:8px}.front-view table{width:100%;border-collapse:collapse;font:13px monospace;margin:18px 0}.front-view th,.front-view td{text-align:left;padding:12px 8px;border-bottom:1px solid #3c415e}.front-view td:nth-child(3){color:#77ddd6}.front-view button:disabled{opacity:.4;cursor:not-allowed}.front-view .button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.front-view .button-row button{padding:12px}#nameError{color:#ff9b9b;min-height:16px;font-size:12px}#continueInfo{min-height:32px}.reduce-motion *{animation:none!important;transition:none!important}@keyframes monsterHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media(max-width:700px){#front{padding:22px 14px;place-items:start center}.menu-layout{grid-template-columns:1fr;gap:16px}.hero-cast{height:95px;max-width:270px}.brand{font-size:44px}.hero-copy{font-size:12px;margin:8px 0}.menu-card{padding:18px}.eyebrow{font-size:9px}.front-footer{flex-wrap:wrap}.wrap{padding:16px 10px}.card{min-height:220px}.banner{max-width:75%;font-size:9px}.save-line{flex-wrap:wrap}}
-</style><link rel="stylesheet" href="ui-v16.css"><link rel="stylesheet" href="ui-v17.css"><link rel="stylesheet" href="ui-v18.css"><link rel="stylesheet" href="ui-menu-v19.css"><link rel="stylesheet" href="ui-battle-v19.css"><link rel="stylesheet" href="ui-shop-v19.css"><link rel="stylesheet" href="ui-premium-v19.css"><link rel="stylesheet" href="ui-hades-v19.css?v=19a13"><link rel="stylesheet" href="ui-tactical-v20.css?v=21a2p1"><link rel="stylesheet" href="ui-grimoire-v21.css?v=21a8"><link rel="stylesheet" href="ui-sandbox-v21.css?v=21a3"><link rel="stylesheet" href="ui-magic-v21.css?v=21a3p1"><link rel="stylesheet" href="ui-heroes-v22.css?v=22a5p1"><link rel="stylesheet" href="ui-infusions-v22.css?v=22a7"><link rel="stylesheet" href="ui-command-v22.css?v=22a7p2"><link rel="stylesheet" href="ui-dark-gate-v22.css?v=22a7p4"><link rel="stylesheet" href="ui-compact-v22.css?v=22a7p5"><link rel="stylesheet" href="ui-playtest-v22.css?v=22a7p6"><link rel="stylesheet" href="ui-layout-v22.css?v=22a7p7"><link rel="stylesheet" href="ui-polish-v22.css?v=22a7p8"><link rel="stylesheet" href="ui-reference-v22.css?v=22a7p9"><link rel="stylesheet" href="ui-overhaul-v22.css?v=22a7p76c"><link rel="stylesheet" href="ui-tutorial-v22.css?v=22a7p13"><link rel="stylesheet" href="ui-journey-v22.css?v=22a7p15"><link rel="stylesheet" href="ui-responsive-v22.css?v=22a7p16"><link rel="stylesheet" href="ui-sanctum-v22.css?v=22a7p18"><link rel="stylesheet" href="ui-academy-v22.css?v=22a7p21"><link rel="stylesheet" href="ui-codex-v22.css?v=22a7p23"><style id="visual-clarity-v22a7p25">/* Remove legacy bitmap frame overlay only from playable dock cards; preserve layout and modern borders. */
+</style><link rel="stylesheet" href="ui-v16.css?release=782m1"><link rel="stylesheet" href="ui-v17.css?release=782m1"><link rel="stylesheet" href="ui-v18.css?release=782m1"><link rel="stylesheet" href="ui-menu-v19.css?release=782m1"><link rel="stylesheet" href="ui-battle-v19.css?release=782m1"><link rel="stylesheet" href="ui-shop-v19.css?release=782m1"><link rel="stylesheet" href="ui-premium-v19.css?release=782m1"><link rel="stylesheet" href="ui-hades-v19.css?v=19a13&release=782m1"><link rel="stylesheet" href="ui-tactical-v20.css?v=21a2p1&release=782m1"><link rel="stylesheet" href="ui-grimoire-v21.css?v=21a8&release=782m1"><link rel="stylesheet" href="ui-sandbox-v21.css?v=21a3&release=782m1"><link rel="stylesheet" href="ui-magic-v21.css?v=21a3p1&release=782m1"><link rel="stylesheet" href="ui-heroes-v22.css?v=22a5p1&release=782m1"><link rel="stylesheet" href="ui-infusions-v22.css?v=22a7&release=782m1"><link rel="stylesheet" href="ui-command-v22.css?v=22a7p2&release=782m1"><link rel="stylesheet" href="ui-dark-gate-v22.css?v=22a7p4&release=782m1"><link rel="stylesheet" href="ui-compact-v22.css?v=22a7p5&release=782m1"><link rel="stylesheet" href="ui-playtest-v22.css?v=22a7p6&release=782m1"><link rel="stylesheet" href="ui-layout-v22.css?v=22a7p7&release=782m1"><link rel="stylesheet" href="ui-polish-v22.css?v=22a7p8&release=782m1"><link rel="stylesheet" href="ui-reference-v22.css?v=22a7p9&release=782m1"><link rel="stylesheet" href="ui-overhaul-v22.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-tutorial-v22.css?v=22a7p13&release=782m1"><link rel="stylesheet" href="ui-journey-v22.css?v=22a7p15&release=782m1"><link rel="stylesheet" href="ui-responsive-v22.css?v=22a7p16&release=782m1"><link rel="stylesheet" href="ui-sanctum-v22.css?v=22a7p18&release=782m1"><link rel="stylesheet" href="ui-academy-v22.css?v=22a7p21&release=782m1"><link rel="stylesheet" href="ui-codex-v22.css?v=22a7p23&release=782m1"><style id="visual-clarity-v22a7p25">/* Remove legacy bitmap frame overlay only from playable dock cards; preserve layout and modern borders. */
 .wrap .command-dock .hand .card[data-cardi]::before{display:none}
-</style><style>#sandboxPanel #sbBossQuick{position:sticky;top:0;z-index:4;background:#1a202b;padding:3px 0}#sandboxPanel #sbBossQuick button{color:#f1d7a3;border-color:#a68b59;font-weight:700}#sandboxPanel #sbLoaded{color:#b6e2ce;font-size:11px;text-align:right}#sandboxPanel #sbPerf{display:inline-block;flex:0 0 118px;text-align:right;font:700 11px/1.2 monospace;color:#9ee6bb;font-variant-numeric:tabular-nums;white-space:nowrap}#sandboxPanel #sbDamageMode{font:700 10px/1.2 monospace;color:#ffbf85;white-space:nowrap}#sandboxPanel #sbDamageMode[data-immune=true]{color:#9ee6bb}#sandboxPanel.academy-active #sbLoaded,#sandboxPanel.academy-active #sbPerf,#sandboxPanel.academy-active #sbDamageMode{display:none}</style><meta name="game-version" content="v22-alpha.7.82M"><style>#homeView .gate-build-version{display:inline-block;background:#10151f;border:1px solid #a68b59;border-radius:3px;padding:4px 7px;color:#f9ddb0;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap}#homeView.art-ready .gate-footer{z-index:5}</style><link rel="stylesheet" href="ui-sandbox-launchpad-v37.css?v=22a7p74c"><link rel="stylesheet" href="ui-regional-rewards-v45.css?v=22a7p45"><link rel="stylesheet" href="ui-campaign-map-v46.css?v=22a7p46"><link rel="stylesheet" href="ui-difficulty-v47.css?v=22a7p47"><link rel="stylesheet" href="ui-mastery-v48.css?v=22a7p48"><link rel="stylesheet" href="ui-art-motion-v50.css?v=22a7p50"><link rel="stylesheet" href="ui-art-motion-v51.css?v=22a7p51"><link rel="stylesheet" href="ui-art-integration-v53.css?v=22a7p53"><link rel="stylesheet" href="ui-combat-art-v54.css?v=22a7p54"><link rel="stylesheet" href="ui-outcome-art-v55.css?v=22a7p55"><link rel="stylesheet" href="ui-original-art-v58.css?v=22a7p76c"><link rel="stylesheet" href="ui-pixel-hud-v59.css?v=22a7p76c"><link rel="stylesheet" href="ui-front-rebuild-v61.css?v=22a7p61"><link rel="stylesheet" href="ui-gothic-scenarios-v62.css?v=22a7p76c"><link rel="stylesheet" href="ui-home-refinement-v63.css?v=22a7p63"><link rel="stylesheet" href="ui-campaign-fidelity-v64.css?v=22a7p76c"><link rel="stylesheet" href="ui-campaign-toolbar-v65.css?v=22a7p65"><link rel="stylesheet" href="ui-fidelity-v66.css?v=22a7p76c"><link rel="stylesheet" href="ui-campaign-fidelity-v67.css?v=22a7p67"><link rel="stylesheet" href="ui-audio-v68.css?v=22a7p68"><link rel="stylesheet" href="ui-hud-preview-v71.css?v=22a7p71b">
-<link rel="stylesheet" href="ui-deck-builder-v75c.css?v=22a7p75c"><link rel="stylesheet" href="ui-soul-merchant-v75d.css?v=22a7p75d"><link rel="stylesheet" href="ui-currency-v75e1b.css?v=22a7p75e1b"><link rel="stylesheet" href="ui-tactical-hud-v75e1c.css?v=22a7p75e1c"><link rel="stylesheet" href="ui-ember-exchange-v75e2.css?v=22a7p75e2"><link rel="stylesheet" href="ui-soul-lever-v75e2a.css?v=22a7p75e2a">
-<link rel="stylesheet" href="ui-hud-quality-v76.css?v=22a7p77d"><script>/* HUD Quality; ?hud=classic restores the previous presentation for comparison. */if(!/[?&]hud=classic(&|$)/.test(location.search))document.documentElement.classList.add("hudq");</script><link rel="stylesheet" href="ui-infernal-engine-v77.css?v=4"><script defer src="engine/infernal-engine-v77.js?v=2"></script><link rel="stylesheet" href="ui-command-deck-v78.css?v=5"><script defer src="engine/command-deck-v78.js?v=22a7p82d"></script><link rel="stylesheet" href="ui-interior-v79.css?v=3"><script defer src="engine/card-inspector-v79.js?v=4"></script><link rel="stylesheet" href="ui-compact-art-v79b.css?v=6"><script defer src="engine/compact-art-v79b.js?v=22a7p81d"></script><link rel="stylesheet" href="ui-infernal-tower-v80.css?v=4"><link rel="stylesheet" href="ui-tower-combustion-v80d.css?v=1"><script defer src="engine/tower-combustion-v80d.js?v=2"></script><script defer src="engine/infernal-tower-v80.js?v=5"></script><link rel="stylesheet" href="ui-battlefield-v81.css?v=9"><link rel="stylesheet" href="ui-top-hud-v82f.css?v=22a7p82f"><link rel="stylesheet" href="ui-arcane-effects-v82j.css?v=1"><link rel="stylesheet" href="ui-crown-v82k.css?v=1"><link rel="stylesheet" href="ui-hud-finish-v82l.css?v=1"><link rel="stylesheet" href="ui-hud-type-v82m.css?v=1"></head>
+</style><style>#sandboxPanel #sbBossQuick{position:sticky;top:0;z-index:4;background:#1a202b;padding:3px 0}#sandboxPanel #sbBossQuick button{color:#f1d7a3;border-color:#a68b59;font-weight:700}#sandboxPanel #sbLoaded{color:#b6e2ce;font-size:11px;text-align:right}#sandboxPanel #sbPerf{display:inline-block;flex:0 0 118px;text-align:right;font:700 11px/1.2 monospace;color:#9ee6bb;font-variant-numeric:tabular-nums;white-space:nowrap}#sandboxPanel #sbDamageMode{font:700 10px/1.2 monospace;color:#ffbf85;white-space:nowrap}#sandboxPanel #sbDamageMode[data-immune=true]{color:#9ee6bb}#sandboxPanel.academy-active #sbLoaded,#sandboxPanel.academy-active #sbPerf,#sandboxPanel.academy-active #sbDamageMode{display:none}</style><meta name="game-version" content="v22-alpha.7.82M.1"><style>#homeView .gate-build-version{display:inline-block;background:#10151f;border:1px solid #a68b59;border-radius:3px;padding:4px 7px;color:#f9ddb0;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap}#homeView.art-ready .gate-footer{z-index:5}</style><link rel="stylesheet" href="ui-sandbox-launchpad-v37.css?v=22a7p74c&release=782m1"><link rel="stylesheet" href="ui-regional-rewards-v45.css?v=22a7p45&release=782m1"><link rel="stylesheet" href="ui-campaign-map-v46.css?v=22a7p46&release=782m1"><link rel="stylesheet" href="ui-difficulty-v47.css?v=22a7p47&release=782m1"><link rel="stylesheet" href="ui-mastery-v48.css?v=22a7p48&release=782m1"><link rel="stylesheet" href="ui-art-motion-v50.css?v=22a7p50&release=782m1"><link rel="stylesheet" href="ui-art-motion-v51.css?v=22a7p51&release=782m1"><link rel="stylesheet" href="ui-art-integration-v53.css?v=22a7p53&release=782m1"><link rel="stylesheet" href="ui-combat-art-v54.css?v=22a7p54&release=782m1"><link rel="stylesheet" href="ui-outcome-art-v55.css?v=22a7p55&release=782m1"><link rel="stylesheet" href="ui-original-art-v58.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-pixel-hud-v59.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-front-rebuild-v61.css?v=22a7p61&release=782m1"><link rel="stylesheet" href="ui-gothic-scenarios-v62.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-home-refinement-v63.css?v=22a7p63&release=782m1"><link rel="stylesheet" href="ui-campaign-fidelity-v64.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-campaign-toolbar-v65.css?v=22a7p65&release=782m1"><link rel="stylesheet" href="ui-fidelity-v66.css?v=22a7p76c&release=782m1"><link rel="stylesheet" href="ui-campaign-fidelity-v67.css?v=22a7p67&release=782m1"><link rel="stylesheet" href="ui-audio-v68.css?v=22a7p68&release=782m1"><link rel="stylesheet" href="ui-hud-preview-v71.css?v=22a7p71b&release=782m1">
+<link rel="stylesheet" href="ui-deck-builder-v75c.css?v=22a7p75c&release=782m1"><link rel="stylesheet" href="ui-soul-merchant-v75d.css?v=22a7p75d&release=782m1"><link rel="stylesheet" href="ui-currency-v75e1b.css?v=22a7p75e1b&release=782m1"><link rel="stylesheet" href="ui-tactical-hud-v75e1c.css?v=22a7p75e1c&release=782m1"><link rel="stylesheet" href="ui-ember-exchange-v75e2.css?v=22a7p75e2&release=782m1"><link rel="stylesheet" href="ui-soul-lever-v75e2a.css?v=22a7p75e2a&release=782m1">
+<link rel="stylesheet" href="ui-hud-quality-v76.css?v=22a7p77d&release=782m1"><script>/* HUD Quality; ?hud=classic restores the previous presentation for comparison. */if(!/[?&]hud=classic(&|$)/.test(location.search))document.documentElement.classList.add("hudq");</script><link rel="stylesheet" href="ui-infernal-engine-v77.css?v=4&release=782m1"><script defer src="engine/infernal-engine-v77.js?v=2&release=782m1"></script><link rel="stylesheet" href="ui-command-deck-v78.css?v=5&release=782m1"><script defer src="engine/command-deck-v78.js?v=22a7p82d&release=782m1"></script><link rel="stylesheet" href="ui-interior-v79.css?v=3&release=782m1"><script defer src="engine/card-inspector-v79.js?v=4&release=782m1"></script><link rel="stylesheet" href="ui-compact-art-v79b.css?v=6&release=782m1"><script defer src="engine/compact-art-v79b.js?v=22a7p81d&release=782m1"></script><link rel="stylesheet" href="ui-infernal-tower-v80.css?v=4&release=782m1"><link rel="stylesheet" href="ui-tower-combustion-v80d.css?v=1&release=782m1"><script defer src="engine/tower-combustion-v80d.js?v=2&release=782m1"></script><script defer src="engine/infernal-tower-v80.js?v=5&release=782m1"></script><style data-hud-source="ui-battlefield-v81.css">
+/* V7.81B: unified seven-control bar; original battlefield and simulation stay unchanged. */
+.wrap.v81-ready #battleViewport{position:relative}
+.wrap.v81-ready:not(.v81-footer)>header{display:none!important}
+#battleHud81{box-sizing:border-box;display:flex;justify-content:flex-start;align-items:flex-start;gap:0;z-index:6;pointer-events:none;min-width:0}
+#battleHud81[data-mode="overlay"]{position:absolute;top:5px;left:7px;right:7px}
+#battleHud81[data-mode="band"]{position:relative;flex:0 0 auto;justify-content:center;padding:3px;gap:3px}
+#battleHud81[data-mode="footer"]{position:relative;width:100%;align-items:center;justify-content:center}
+#battleHud81>.v81-tools{box-sizing:border-box;position:relative!important;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));flex:none!important;align-items:center;justify-items:stretch;margin:0!important;padding:5px!important;gap:3px!important;min-width:0!important;max-width:100%;width:clamp(280px,33vw,403px)!important;height:auto!important;aspect-ratio:345/54;zoom:1!important;border:1px solid #c78b47;border-radius:5px;background:linear-gradient(135deg,#4a3027,#17131c 35%,#161421 70%,#463024);box-shadow:inset 0 0 0 1px #3c2620,0 2px 5px #0009;pointer-events:none}
+#battleHud81 .v81-tools>button{box-sizing:border-box;display:block!important;position:relative!important;inset:auto!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;margin:0!important;padding:1px!important;font:700 clamp(8px,1vw,13px)/1 Georgia,serif!important;letter-spacing:0!important;white-space:normal!important;color:#ffe0ac!important;border:1px solid #bf8c4f!important;border-radius:4px!important;background:linear-gradient(#402d36,#211b25)!important;box-shadow:none!important;cursor:pointer;pointer-events:auto;touch-action:manipulation;overflow:hidden}
+#battleHud81 .v81-tools>button:disabled{cursor:default;opacity:.55}
+#battleHud81 #speedBtn{display:none!important}
+#battleHud81 [data-v81-slot="1"]{order:1;--v81-x:6.43%}
+#battleHud81 [data-v81-slot="2"]{order:2;--v81-x:19.48%}
+#battleHud81 [data-v81-slot="3"]{order:3;--v81-x:32.43%}
+#battleHud81 [data-v81-slot="4"]{order:4;--v81-x:45.39%}
+#battleHud81 [data-v81-slot="5"]{order:5;--v81-x:58.35%}
+#battleHud81 [data-v81-slot="6"]{order:6;--v81-x:71.39%}
+#battleHud81 [data-v81-slot="7"]{order:7;--v81-x:84.43%}
+#battleHud81.v81-toolbar-art>.v81-tools{display:block!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url("assets/ui/battle-toolbar-v81b.webp?release=782m1") center/100% 100% no-repeat transparent!important}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]{position:absolute!important;top:15%!important;left:var(--v81-x)!important;width:11.74%!important;height:71%!important;color:transparent!important;font-size:0!important;background:transparent!important;border:1px solid transparent!important;border-radius:5px!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:disabled{background:#100d19a0!important;filter:saturate(.3)}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:not(:disabled):hover,#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot]:focus-visible{background:#37e7e01a!important;border-color:#e9cf93!important;box-shadow:inset 0 0 5px #80edf9aa!important}
+#battleHud81.v81-toolbar-art .v81-tools>button[data-v81-slot][aria-pressed="false"]::after{content:"";display:block;position:absolute;left:12%;top:46%;width:76%;height:2px;background:#f4be81;transform:rotate(-38deg);box-shadow:0 0 3px #160b07}
+#battleHud81 .v81-tools>.v81-cycle,#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]{color:#fff0bd!important;font:700 clamp(10px,1.05vw,15px)/1 Georgia,serif!important;white-space:nowrap!important;text-shadow:0 1px 2px #000!important;display:grid!important;place-items:center!important;padding:0!important}
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]{background:#10323d80!important;border-color:#55c6d0!important;box-shadow:inset 0 0 5px #1ad3e966!important}
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:not([data-speed="1"]){border-color:#83f7ff!important;background:#0f51616e!important;box-shadow:inset 0 0 7px #22d9e9,0 0 5px #22d9e9aa!important}
+#battleHud81 .v81-cycle::before,#battleHud81 .v81-cycle::after{content:none!important;display:none!important}
+#battleHud81 button:focus-visible{outline:2px solid #fff2bf!important;outline-offset:1px}
+#battleHud81[data-mode="band"]>.v81-tools{width:min(100%,403px)!important;max-width:100%!important}
+#battleHud81[data-mode="footer"]>.v81-tools{width:min(100%,350px)!important;max-width:100%!important}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:clamp(140px,11vw,210px)!important}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{width:100%!important;height:76px!important;display:grid;place-items:center}
+.wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand .official-logo{height:100%!important;width:100%!important;max-height:76px!important;object-fit:contain}
+.wrap.v81-footer>header .title{width:100%!important;flex:1 1 auto!important;min-width:0}
+@media(max-width:600px) and (orientation:portrait){
+ .wrap.hud-small.v81-ready:not(.v81-footer){grid-template-rows:minmax(0,auto) minmax(85px,1fr) 34px minmax(0,32dvh) 14px!important;grid-template-areas:"status" "field" "tabs" "pane" "save"!important}
+}
+@media(max-height:420px) and (orientation:landscape){#battleHud81[data-mode="footer"]>.v81-tools{width:min(100%,240px)!important}}
+@media(prefers-reduced-motion:reduce){#battleHud81 *{transition:none!important}}
+
+/* V7.81C — single scale per UI island; canvas is never zoomed.
+   Full logical canvas remains available to drawImage() and forwarded drag events. */
+html.hudq .wrap.hud3 #battleViewport{
+ zoom:1!important;min-width:0;min-height:0;overflow:hidden;
+ align-items:center!important;justify-content:center!important;
+}
+html.hudq .wrap.hud3 #cv{
+ flex:none!important;max-width:none!important;max-height:none!important;
+ margin:0!important;zoom:1!important;
+ clip-path:inset(0 0 var(--hud3-reserve-clip,19.254658385%) 0);
+ /* A negative margin makes flex centering refer to the visible field, not the source bench. */
+ margin-bottom:calc(-1 * var(--hud3-hidden-bench-height,0px))!important;
+}
+html.hudq .wrap.hud3>.hud-top{
+ zoom:1!important;min-width:0;min-height:0!important;max-height:none!important;
+ height:auto!important;overflow:visible!important;position:relative;z-index:8;
+ gap:clamp(6px,0.65vw,14px)!important;padding:5px 9px!important;
+}
+html.hudq .wrap.hud3>.hud-top>*{zoom:var(--ui-scale,1)!important;min-width:0}
+html.hudq .wrap.hud3>.hud-top>.hud3-brand{flex:0 0 auto}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{
+ width:clamp(115px,9vw,190px)!important;
+}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{
+ height:clamp(54px,6.5vh,76px)!important;
+}
+html.hudq .wrap.hud3 .hud3-reserve{gap:8px;padding:0 9px;flex:0 0 auto;max-width:100%}
+html.hudq .wrap.hud3 .hud3-reserve-copy{width:110px}
+html.hudq .wrap.hud3 .hud3-reserve-view{
+ height:clamp(48px,6vh,66px)!important;width:auto!important;max-width:none;
+}
+html.hudq .wrap.hud3>.hud-top>#waveDetails{flex:0 1 660px;min-width:0;max-width:660px}
+html.hudq .wrap.hud3 #waveDetails>summary{min-width:0;padding:5px 8px}
+html.hudq .wrap.hud3 #banner{gap:10px}
+html.hudq .wrap.hud3 #banner .wave-heading strong{font-size:clamp(18px,1.25vw,25px)}
+html.hudq .wrap.hud3 #banner .wave-count b{font-size:clamp(20px,1.4vw,27px)}
+html.hudq .wrap.hud3 #waveDetails[open]{z-index:12}
+html.hudq .wrap.hud3 #waveDetails[open] #waveBox{max-height:min(60vh,480px)}
+/* Keep ornate command-deck geometry unzoomed; scale content inside its real tracks. */
+html.hudq .wrap.hud3 .command-dock>.table{height:auto!important;max-height:none!important}
+html.hudq .wrap.hud3 .table>.hand-col{zoom:1!important}
+html.hudq .wrap.hud3 .table>.hud-class-status,html.hudq .wrap.hud3 .hud3-build{zoom:1!important}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud,
+html.hudq .wrap.hud3 .table>.hud-class-status>#magicHud{zoom:var(--ui-scale,1)}
+html.hudq .wrap.hud3 .hud3-build>.owned-upgrades,
+html.hudq .wrap.hud3 .hud3-build>.hud3-build-title{zoom:var(--ui-scale,1)}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]{
+ max-width:calc(190px * var(--ui-scale,1))!important;
+ max-height:calc(190px * var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{
+ width:calc(403px * var(--ui-scale,1))!important;max-width:100%!important;
+}
+html.hudq .wrap.hud3 #battleHud81 .v81-cycle[data-v81-slot]{
+ font-size:calc(13px * var(--ui-scale,1))!important;
+}
+@media(max-width:1450px){
+ html.hudq .wrap.hud3 .hud3-reserve-copy{width:auto}
+ html.hudq .wrap.hud3 .hud3-reserve-copy span{display:none}
+ html.hudq .wrap.hud3 .hud3-reserve-view{height:50px!important}
+ html.hudq .wrap.hud3 #banner{gap:6px}
+}
+@media(max-width:1279px){
+ html.hudq .wrap.hud3 .hud3-reserve-copy{display:none}
+ html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,350px)!important}
+}
+
+/* V7.81D — viewport-proportional UI, single zoom per island, no battlefield distortion. */
+html.hudq .wrap.hud3{--hud3-left:clamp(228px,15.6vw,calc(290px * var(--ui-scale,1)))}
+html.hudq .wrap.hud3>.hud-top{padding:calc(5px * var(--ui-scale,1)) calc(9px * var(--ui-scale,1))!important}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:160px!important}
+html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{height:70px!important}
+html.hudq .wrap.hud3 .hud3-reserve-view{height:60px!important}
+html.hudq .wrap.hud3>.hud-top>#waveDetails{flex:0 1 640px;max-width:640px}
+html.hudq .wrap.hud3 #banner .wave-heading strong{font-size:23px}
+html.hudq .wrap.hud3 #banner .wave-count b{font-size:25px}
+html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{
+ width:calc(440px * var(--ui-scale,1))!important;max-width:100%!important;
+}
+/* One gold/bronze socket like the other six controls; cyan reserved for hover. */
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot],
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:not([data-speed="1"]){
+ color:#ffe4ae!important;border:1px solid #ba8245!important;border-radius:3px!important;
+ background:linear-gradient(145deg,#39272b 0%,#211923 48%,#15141d 100%)!important;
+ box-shadow:inset 0 0 0 1px #603b28,inset 0 -2px 0 #9d663b,inset 0 2px 0 #d4a260!important;
+ text-shadow:0 1px 1px #000,0 0 4px #e7a04f44!important;
+}
+#battleHud81.v81-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:hover{
+ border-color:#f4cc91!important;filter:brightness(1.15);
+}
+html.hudq .wrap.hud3 #battleHud81 .v81-cycle[data-v81-slot]{font-size:calc(17px * var(--ui-scale,1))!important}
+/* The deck's ornament canvas retains its actual grid coordinates; only contents grow. */
+html.hudq .wrap.hud3 .table>.hand-col>.hand-h{
+ zoom:1!important;flex-basis:calc(21px * var(--ui-scale,1))!important;
+ min-height:calc(21px * var(--ui-scale,1))!important;
+ font-size:calc(12px * var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 .table>.hand-col>.hand-h small{font-size:calc(10px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]{
+ height:calc(100% - 8px)!important;
+ max-width:calc(205px * var(--ui-scale,1))!important;
+ max-height:calc(205px * var(--ui-scale,1))!important;
+}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .cn{font-size:calc(13px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .ty{font-size:calc(10px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi] .tag{font-size:calc(8px * var(--ui-scale,1))!important}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy{
+ max-height:calc(165px * var(--ui-scale,1))!important;
+ max-width:calc(116px * var(--ui-scale,1))!important;
+}
+html.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy :is(.bt,.bc){font-size:calc(9px * var(--ui-scale,1))!important}
+html.hudq .wrap.hud3 .hud3-build>.owned-upgrades{zoom:1!important}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-stage{
+ width:min(100%,var(--bs-width,170px),calc(280px * var(--ui-scale,1)))!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-count{
+ font-size:calc(12px * var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud,
+html.hudq .wrap.hud3 .table>.hud-class-status>#magicHud{zoom:var(--ui-scale,1)}
+html.hudq .wrap.hud3 .table>.hud-class-status{justify-content:safe center!important}
+@media(max-width:1450px){
+ html.hudq .wrap.hud3 .hud3-reserve-view{height:50px!important}
+ html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group{width:125px!important}
+ html.hudq .wrap.hud3.v81-ready .hud3-brand>.hud-brand-group .game-brand{height:58px!important}
+ html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,380px)!important}
+}
+@media(max-width:1279px){
+ html.hudq .wrap.hud3 #battleHud81[data-mode="overlay"]>.v81-tools{width:min(100%,350px)!important}
+}
+#hud81Diagnostic{
+ position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;
+ width:min(440px,94vw);max-height:90dvh;overflow:auto;padding:16px;background:#171822;color:#ffe4ae;
+ border:2px solid #b58a51;box-shadow:0 8px 32px #000c;border-radius:5px;font:14px/1.5 system-ui,sans-serif;
+}
+#hud81Diagnostic pre{white-space:pre-wrap;user-select:text;font:13px/1.6 monospace}
+#hud81Diagnostic button{margin:4px 8px 0 0;padding:8px 12px;background:#302733;color:#ffe4ae;border:1px solid #b58a51;cursor:pointer}
+
+/* V7.82A — the top-right grid cell joins the battlefield. No simulation geometry changes.
+   A protected, region-matched decorative strip carries the real live controls. */
+.v82-crown{display:none}
+html.hudq .wrap.hud3.v82-field{
+ grid-template-areas:"top field" "machine field" "machine player"!important;
+}
+html.hudq .wrap.hud3.v82-field>.hud-top{
+ grid-area:top!important;justify-content:center;align-items:center;
+ min-width:0!important;overflow:hidden!important;padding:4px!important;
+ background:linear-gradient(145deg,#322632,#17141c 70%)!important;
+ border:1px solid #947048!important;
+}
+html.hudq .wrap.hud3.v82-field>.hud-top>:not(.hud3-brand){display:none!important}
+html.hudq .wrap.hud3.v82-field>.hud-top>.hud3-brand{max-width:100%;flex:none}
+html.hudq .wrap.hud3.v82-field .hud3-brand>.hud-brand-group{
+ width:135px!important;max-width:100%!important;
+}
+html.hudq .wrap.hud3.v82-field .hud3-brand>.hud-brand-group .game-brand{
+ height:56px!important;
+}
+html.hudq .wrap.hud3.v82-field>.lane{
+ grid-area:field!important;display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto auto minmax(0,1fr)!important;
+ overflow:hidden;min-height:0;min-width:0;
+}
+html.hudq .wrap.hud3.v82-field>.lane>#sandboxPanel{grid-column:1;grid-row:1}
+html.hudq .wrap.hud3.v82-field>.lane>#battleViewport{
+ grid-column:1;grid-row:3;align-self:stretch!important;
+ align-items:flex-start!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown{
+ --v82-scale:1;--v82-backdrop:url("assets/battlefield-full-v19.webp");
+ position:relative;z-index:7;grid-column:1;grid-row:2;box-sizing:border-box;
+ display:grid!important;grid-template-columns:calc(440px * var(--v82-scale)) calc(265px * var(--v82-scale)) minmax(0,1fr);
+ align-items:center;gap:calc(8px * var(--v82-scale));min-width:0;
+ padding:calc(13px * var(--v82-scale)) 8px calc(5px * var(--v82-scale));
+ background:linear-gradient(180deg,#10181eaa,#111a2055),var(--v82-backdrop) center top/100% auto no-repeat,#172821;
+ border-bottom:1px solid #a57c4944;overflow:visible;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="forest"]{--v82-backdrop:url("assets/battlefield-forest-v39.webp?v=22a7p39")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="frozen"]{--v82-backdrop:url("assets/battlefield-frozen-v38.webp?v=22a7p38")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="ashen"]{--v82-backdrop:url("assets/battlefield-ashen-v43.webp?v=22a7p43")}
+html.hudq .wrap.hud3.v82-field .v82-crown[data-region="cathedral"]{--v82-backdrop:url("assets/battlefield-cathedral-v44.webp?v=22a7p44")}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"]{
+ position:relative!important;inset:auto!important;justify-content:flex-start;
+ width:100%;min-width:0;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"]>.v81-tools{
+ width:100%!important;max-width:100%!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81[data-mode="integrated"] .v81-cycle[data-v81-slot]{
+ font-size:calc(17px * var(--v82-scale))!important;
+}
+/* Actual approved bronze frame, live content and new transparent chain ornament.
+   A solid metal border and dark background remain if an asset cannot load. */
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails{
+ zoom:var(--v82-scale)!important;box-sizing:border-box;
+ position:relative;align-self:center;min-width:0;max-width:100%;
+ margin:0!important;isolation:isolate;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails>summary{
+ border:5px solid #bb8a50!important;
+ border-image:url("assets/ui/frame-bronze-v19.svg") 12 stretch!important;
+ background:linear-gradient(155deg,#352634,#191a23 55%,#121b24)!important;
+ box-shadow:0 3px 6px #000a,inset 0 0 0 1px #302019!important;
+ border-radius:0!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve::before,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails::before{
+ content:"";position:absolute;top:-15px;left:0;right:0;height:16px;
+ background:url("assets/ui/hanging-chain-v82.svg") 12% top/13px 16px no-repeat,
+ url("assets/ui/hanging-chain-v82.svg") 88% top/13px 16px no-repeat;
+ pointer-events:none;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve::after,
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails::after{
+ content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;
+ transform:translateX(-50%) rotate(45deg);border:1px solid #eac079;
+ background:linear-gradient(135deg,#b9ffff,#15b5c8 45%,#134452);
+ box-shadow:0 0 3px #001015;pointer-events:none;z-index:2;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>.hud3-reserve{
+ width:265px;display:flex;gap:6px;align-items:center;justify-content:space-between;
+ padding:3px 5px!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy{display:flex!important;flex:0 0 96px;width:96px;gap:2px}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy b{font-size:13px}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-copy span{display:block!important;font:600 9px/1.2 system-ui,sans-serif}
+html.hudq .wrap.hud3.v82-field .v82-crown .hud3-reserve-view{
+ height:48px!important;width:auto!important;max-width:100%;flex:none;
+ aspect-ratio:192/73;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails{
+ display:block!important;justify-self:end;width:100%;max-width:610px;
+ padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails[hidden]{display:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails[open]{z-index:12}
+html.hudq .wrap.hud3.v82-field .v82-crown>#waveDetails>summary{
+ display:flex!important;min-height:58px;align-items:center;padding:3px 7px!important;cursor:pointer;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner{gap:7px;justify-content:space-between}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-heading small{display:block!important;font-size:9px;letter-spacing:.06em}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-heading strong{font-size:19px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-emblem{display:none}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-count b{font-size:23px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-count small{display:block!important;font-size:8px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-types{
+ display:flex!important;min-width:0;flex:1 1 0;max-height:34px;overflow:hidden;gap:3px;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type{gap:2px;padding:1px 3px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type img{width:23px;height:23px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-type b{font-size:11px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-progress{flex:0 1 55px;min-width:20px}
+html.hudq .wrap.hud3.v82-field .v82-crown #banner .wave-detail-label{display:inline-block!important;font-size:10px;padding:3px 5px}
+html.hudq .wrap.hud3.v82-field .v82-crown #waveDetails[open] #waveBox{
+ top:calc(100% + 6px);right:0;width:min(520px,100%);max-height:calc(42dvh / var(--v82-scale));z-index:30;
+}
+/* The compact/mobile HUD is untouched; at desktop widths the crown uses its own measured scale. */
+
+/* V7.82B — high-resolution source art remaster. Live text and interaction layers stay separate. */
+#battleHud81.v82-toolbar-art>.v81-tools{
+ background:url("assets/ui/battle-toolbar-v82b.webp?release=782m1") center/100% 100% no-repeat transparent!important;
+ aspect-ratio:1575/248!important;
+}
+#battleHud81.v82-toolbar-art [data-v81-slot="1"]{--v82-x:7.5%;--v82-w:12.7%}
+#battleHud81.v82-toolbar-art [data-v81-slot="2"]{--v82-x:21.5%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="3"]{--v82-x:34%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="4"]{--v82-x:46.4%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="5"]{--v82-x:58.9%;--v82-w:11.7%}
+#battleHud81.v82-toolbar-art [data-v81-slot="6"]{--v82-x:72%;--v82-w:11.2%}
+#battleHud81.v82-toolbar-art [data-v81-slot="7"]{--v82-x:84.5%;--v82-w:10.5%}
+#battleHud81.v82-toolbar-art .v81-tools>button[data-v81-slot]{
+ left:var(--v82-x)!important;width:var(--v82-w)!important;top:17%!important;height:67%!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot],
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:not([data-speed="1"]){
+ color:transparent!important;font-size:0!important;background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]::after{
+ content:"×" attr(data-speed)!important;display:block!important;position:absolute;left:0;right:0;bottom:3%;height:auto;
+ transform:none!important;background:none!important;box-shadow:none!important;
+ color:#ffe0a1;font:700 clamp(8px,0.85vw,14px)/1 Georgia,serif;text-shadow:0 1px 2px #000;
+}
+html.hudq .wrap.hud3.v82-field #battleHud81.v82-toolbar-art .v81-cycle[data-v81-slot]::after{
+ font-size:calc(12px * var(--v82-scale))!important;
+}
+#battleHud81.v82-toolbar-art .v81-tools>.v81-cycle[data-v81-slot]:hover{
+ border-color:#e9bd75!important;background:#d5a95b15!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve{
+ border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+ padding:4px 12px!important;gap:3px;min-height:58px;isolation:isolate;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ inset:-15px 0 -5px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/reserve-plaque-v82b.webp?release=782m1") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art>.hud3-reserve::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy{
+ flex:0 1 100px;width:auto;min-width:0;padding-left:4px;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy b{
+ font-size:14px;text-shadow:0 1px 2px #000;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-copy span{font-size:9px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-reserve-art .hud3-reserve-view{
+ border:0!important;border-radius:0!important;background:transparent!important;height:48px!important;max-width:100%;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails::before{
+ inset:-15px 0 -5px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/wave-plaque-v82b.webp?release=782m1") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art>#waveDetails>summary{
+ min-height:58px;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+ padding:5px 4.5% 5px 13%!important;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner{
+ gap:6px;justify-content:flex-start;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-heading strong{font-size:18px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-count b{font-size:24px}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-count{padding:0 4px;border-left:1px solid #87613e77}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-types{flex:0 1 auto;max-width:100%;overflow:hidden}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #banner .wave-detail-label{
+ margin-left:auto;border-color:#bd935f;background:#1c1821;color:#ffe0a9;
+}
+html.hudq .wrap.hud3.v82-field .v82-crown.v82-wave-art #waveDetails:focus-within>summary{outline:1px solid #f0cb8c;outline-offset:-3px}
+
+/* V7.82C: approved Arcane mockup + Crimson Invasion. The DOM remains the only source of live stats. */
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown{
+ grid-template-columns:calc(440px * var(--v82-scale)) calc(330px * var(--v82-scale)) minmax(0,1fr);
+ padding-top:calc(15px * var(--v82-scale));padding-bottom:calc(8px * var(--v82-scale));
+ gap:calc(10px * var(--v82-scale));
+ background-image:linear-gradient(180deg,#0c131b99,#111a2022),var(--v82-backdrop);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art>.hud-top{
+ background:#17151f!important;border:0!important;padding:2px!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .hud3-brand>.hud-brand-group{
+ width:clamp(145px,calc(202px * var(--ui-scale,1)),100%)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .hud3-brand>.hud-brand-group .game-brand{
+ width:100%!important;height:auto!important;aspect-ratio:298/94;
+ background:url("assets/ui/logo-plaque-v82c.webp?release=782m1") center/contain no-repeat;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .game-brand .official-logo{opacity:0!important;position:absolute;pointer-events:none}
+html.hudq .wrap.hud3.v82-field.v82-polish.v82-logo-art .game-brand>span{visibility:hidden}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown>.hud3-reserve{
+ width:330px;gap:7px!important;padding:5px 15px!important;min-height:67px;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy{flex:1 1 auto;min-width:0;max-width:150px}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy b{font:700 17px/1.1 Georgia,serif;letter-spacing:.025em}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-copy span{font:600 11px/1.15 Georgia,serif}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown .hud3-reserve-view{height:55px!important}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-reserve-art>.hud3-reserve::after{
+ display:block!important;content:""!important;bottom:-6px;width:8px;height:8px;
+ background:linear-gradient(135deg,#f4dcff,#b14dfa 50%,#4b1e83);
+ box-shadow:0 0 8px #c34cf9aa,0 0 15px #b34ad977;z-index:1;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ filter:drop-shadow(0 0 4px #6827a433);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails::before{
+ content:""!important;display:block!important;inset:-19px 0 -12px!important;height:auto!important;z-index:-1;
+ background:url("assets/ui/wave-crimson-v82c.webp?release=782m1") center/100% 100% no-repeat!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails::after{display:none!important;content:none!important}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson>#waveDetails>summary{
+ border:0!important;border-image:none!important;box-shadow:none!important;background:none!important;
+ min-height:67px;padding:7px 4.5% 5px 15.5%!important;box-sizing:border-box;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner{
+ gap:7px;justify-content:flex-start;align-items:center;color:#ffebc6;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading strong{
+ font:700 19px/1.1 Georgia,serif;text-shadow:0 1px 2px #140505;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading small{
+ font:700 10px/1.1 Georgia,serif;letter-spacing:.015em;color:#ffd9a0;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count{
+ padding:0 5px;border-left:1px solid #d5a16499;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count b{font-size:27px;color:#fff0c9}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-count small{font:700 8px/1.1 Georgia,serif;text-align:center;white-space:normal}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-types{
+ flex:0 1 auto;min-width:0;overflow:hidden;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-type{
+ background:linear-gradient(#2a2525,#181418);border-color:#a18150;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-detail-label{
+ margin-left:auto;background:linear-gradient(#302526,#161318);border-color:#c69c5e;color:#ffe1ab;
+ box-shadow:inset 0 0 0 1px #5d3925;font:700 11px/1.15 Georgia,serif;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #waveDetails>summary:is(:hover,:focus-visible) .wave-detail-label{
+ border-color:#ffdc8b;box-shadow:0 0 7px #e2a75966;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hud-class-status,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish .table>.hand-col{
+ background:radial-gradient(ellipse at 0% 100%,#38234766,transparent 45%),radial-gradient(ellipse at 100% 100%,#17343c66,transparent 43%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),linear-gradient(155deg,#171e28,#10131a 73%)!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hud-class-status,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .table>.hand-col{
+ background-image:url("assets/ui/arcane-veins-v82c.webp?release=782m1"),url("assets/ui/arcane-veins-v82c.webp?release=782m1"),radial-gradient(ellipse at 0% 100%,#45285788,transparent 43%),radial-gradient(ellipse at 100% 100%,#163a4366,transparent 43%),linear-gradient(155deg,#191e28,#11141c 73%)!important;
+ background-repeat:no-repeat!important;background-position:left bottom,right bottom,center,center,center!important;
+ background-size:auto 68%,auto 68%,100% 100%,100% 100%,100% 100%!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::before,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::after{
+ content:""!important;display:block!important;position:absolute!important;width:clamp(30px,calc(52px * var(--ui-scale,1)),85px);aspect-ratio:63/54;
+ bottom:auto;top:0;left:0;right:auto;pointer-events:none!important;z-index:10;
+ background:url("assets/ui/arcane-corner-v82c.webp?release=782m1") center/contain no-repeat!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-polish.v82-arcane-art .command-dock>.table::after{
+ left:auto;right:0;transform:scaleX(-1);
+}
+html.hudq .wrap.hud3.v82-field.v82-polish>.cabinet{
+ background:radial-gradient(ellipse at 12% 37%,#3c254044,transparent 35%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 7px),linear-gradient(155deg,#22202a,#14151d 85%)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock .hand-h{
+ flex-basis:calc(23px * var(--ui-scale,1))!important;min-height:calc(23px * var(--ui-scale,1))!important;
+ background:linear-gradient(90deg,#2e2530,#151b23 70%)!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-polish .command-dock #handTitle{
+ font:700 calc(12px * var(--ui-scale,1))/1.15 Georgia,serif!important;color:#ffe0a7!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-polish .command-dock #handTitle small{
+ font:500 calc(10px * var(--ui-scale,1))/1.15 system-ui,sans-serif!important;color:#d5d1c8;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock #deckLink{font:600 calc(11px * var(--ui-scale,1))/1.1 Georgia,serif!important;color:#eed4a0}
+html.hudq .wrap.hud3.v82-field.v82-polish .command-dock :is(.hero-skill,.magic-spell,#heroDeploy,#magicCast):not(:disabled):is(:hover,:focus-visible){
+ filter:brightness(1.15);outline:1px solid #f6c97a;outline-offset:-2px;
+}
+html.hudq .wrap.hud3.v82-field.v82-polish .cabinet :is(.btn,#hadesRoom):not(:disabled):is(:hover,:focus-visible){
+ filter:brightness(1.12);outline:1px solid #edc17e;outline-offset:-2px;
+}
+@media(max-width:1450px){
+ html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner .wave-heading strong{font-size:17px}
+ html.hudq .wrap.hud3.v82-field.v82-polish .v82-crown.v82-wave-crimson #banner{gap:4px}
+}
+
+/* V7.82D — beta HUD quality pass. Only the expanded presentation is changed. */
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown{
+ grid-template-columns:calc(var(--v82-toolbar-w,440px)*var(--v82-scale)) calc(var(--v82-reserve-w,350px)*var(--v82-scale)) calc(var(--v82-wave-w,550px)*var(--v82-scale));
+ justify-content:space-between;align-items:center;gap:calc(12px*var(--v82-scale));
+ padding:4px 8px!important;
+ background-image:linear-gradient(180deg,#0c131b88,#111a2011),var(--v82-backdrop);
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown>*{min-width:0}
+html.hudq .wrap.hud3.v82-field.v82-beta #battleHud81[data-mode="integrated"]>.v81-tools{aspect-ratio:1575/248!important}
+html.hudq .wrap.hud3.v82-field.v82-beta #battleHud81.v82-toolbar-art .v81-cycle[data-v81-slot]::after{font-size:calc(14px*var(--v82-scale))!important;bottom:2%}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-logo-art>.hud-top{
+ height:calc(76px*var(--v82-top-scale,1))!important;min-height:0!important;max-height:none!important;
+ padding:2px 4px!important;background:radial-gradient(ellipse,#26202c,#12151d 80%)!important;
+ box-shadow:inset 0 0 0 1px #694e34!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-logo-art>.hud-top>.hud3-brand{
+ zoom:1!important;width:100%!important;max-width:100%!important;min-width:0;align-items:center;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-logo-art .hud3-brand>.hud-brand-group{
+ width:min(100%,calc(236px*var(--v82-top-scale,1)))!important;flex:none!important;gap:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-logo-art .hud3-brand>.hud-brand-group .game-brand{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;
+ aspect-ratio:298/94;background-size:contain!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-reserve-art>.hud3-reserve{
+ width:var(--v82-reserve-w,350px)!important;height:auto!important;min-height:0!important;aspect-ratio:1057/242;
+ padding:24px 17px 9px!important;gap:7px!important;box-sizing:border-box;justify-content:space-between;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ inset:0!important;height:auto!important;filter:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-reserve-art.v82-reserve-clean>.hud3-reserve::before{
+ background-image:url("assets/ui/reserve-plaque-v82d.webp?release=782m1")!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-reserve-art>.hud3-reserve::after{bottom:4px;width:9px;height:9px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown .hud3-reserve-copy{
+ flex:1 1 0!important;min-width:0;max-width:none;padding:0 0 0 3px;gap:1px;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown .hud3-reserve-copy b{
+ font:700 17px/1.05 Georgia,serif;letter-spacing:.035em;text-shadow:0 1px 2px #000;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown .hud3-reserve-copy span{
+ font:600 11px/1.15 system-ui,sans-serif;letter-spacing:0;color:#f3e4c8;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-reserve-art .hud3-reserve-view{
+ height:45px!important;width:auto!important;aspect-ratio:192/73!important;flex:0 0 auto;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson>#waveDetails{
+ width:var(--v82-wave-w,550px)!important;max-width:none!important;height:auto!important;min-height:0!important;
+ aspect-ratio:877/190;align-self:center;justify-self:end;outline:none!important;border:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson>#waveDetails::before{
+ inset:0!important;height:auto!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-clean>#waveDetails::before{
+ background-image:url("assets/ui/wave-crimson-v82d.webp?release=782m1")!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson>#waveDetails>summary{
+ position:absolute!important;top:35%;bottom:19%;left:15%;right:4%;height:auto!important;
+ min-height:0!important;margin:0!important;padding:0!important;border:0!important;outline:none!important;
+ align-items:center;overflow:visible;box-shadow:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #waveDetails:focus-within>summary{outline:none!important}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #waveDetails>summary:focus-visible{
+ outline:2px solid #f5ca82!important;outline-offset:3px;border-radius:4px;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner{
+ position:relative;display:grid!important;grid-template-columns:max-content max-content minmax(0,1fr) max-content;
+ gap:7px;align-items:center;justify-content:stretch;min-width:0;width:100%;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-heading strong{font:700 19px/1.08 Georgia,serif;white-space:nowrap}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-heading strong i{font-size:13px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-heading small{font:700 10px/1.1 system-ui,sans-serif;letter-spacing:.02em}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-count b{font:700 26px/.98 Georgia,serif}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-count small{font:600 9px/1.15 system-ui,sans-serif;max-width:72px;text-align:center}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-types{
+ min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ gap:3px;justify-content:flex-start;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-type{flex:0 0 auto;padding:2px 4px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-type img{width:25px;height:25px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-type b{font:700 12px/1 system-ui,sans-serif}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-detail-label{
+ margin-left:0;padding:5px 6px;font:700 11px/1.1 Georgia,serif;white-space:nowrap;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown.v82-wave-crimson #banner .wave-progress{
+ position:absolute;left:0;right:0;bottom:-5px;width:auto;height:3px;min-width:0;
+ opacity:.85;pointer-events:none;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-reserve-art>.hud3-reserve{padding:19px 14px 8px!important;gap:4px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-reserve-art .hud3-reserve-view{height:38px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"] .hud3-reserve-copy b{font-size:15px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"] .hud3-reserve-copy span{font-size:10px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner{gap:4px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-heading strong{font-size:16px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-heading small{font-size:9px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-count b{font-size:23px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-count small{font-size:8px;max-width:58px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-detail-label{font-size:10px;padding:4px}
+html.hudq .wrap.hud3.v82-field.v82-beta .v82-crown[data-density="compact"].v82-wave-crimson #banner .wave-type img{width:21px;height:21px}
+/* Keep the width-limited non-playable strip visibly distinct, not fake terrain. */
+html.hudq .wrap.hud3.v82-field.v82-beta #battleViewport{
+ background:linear-gradient(0deg,#151923,#20212a 16px,#111820 32px)!important;
+ box-shadow:inset 0 -1px #927049,inset 0 -3px #2c2427;
+ align-items:center!important;
+}
+/* Resolution-independent decorative layer: vector curves, no enlarged screenshot fragments. */
+html.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-vector-art .table>.hud3-build,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-vector-art .table>.hud-class-status,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-vector-art .table>.hand-col{
+ background-image:url("assets/ui/arcane-halo-v82d.svg?release=782m1"),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),radial-gradient(ellipse at 50% 45%,#1c2630,#11151e 78%)!important;
+ background-repeat:no-repeat,repeat,no-repeat!important;background-position:center bottom,center,center!important;
+ background-size:100% 100%,auto,100% 100%!important;
+}
+html.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-vector-art .command-dock>.table::before,
+html.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-vector-art .command-dock>.table::after{
+ background:url("assets/ui/arcane-corner-v82d.svg?release=782m1") center/contain no-repeat!important;
+ width:clamp(30px,calc(46px*var(--ui-scale,1)),82px);aspect-ratio:1!important;
+}
+/* Text is scaled once: deck headings/cards use physical CSS pixels; hero content uses its existing zoom. */
+html.hudq .wrap.hud3.v82-field.v82-beta .command-dock .hand-h{
+ flex-basis:calc(26px*var(--ui-scale,1))!important;min-height:calc(26px*var(--ui-scale,1))!important;
+ align-items:center;gap:8px;padding:3px 6px!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta .command-dock #handTitle{
+ font:700 calc(14px*var(--ui-scale,1))/1.1 Georgia,serif!important;white-space:nowrap;min-width:0;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta .command-dock #handTitle small{
+ font:500 calc(11px*var(--ui-scale,1))/1.15 system-ui,sans-serif!important;color:#d9d4cc;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .command-dock #deckLink{
+ font:600 calc(12px*var(--ui-scale,1))/1.1 Georgia,serif!important;flex:none;white-space:nowrap;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta .command-dock .hand .card[data-cardi] .cn{
+ font-size:clamp(11px,calc(14px*var(--ui-scale,1)),29px)!important;line-height:1.05!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta .command-dock .hand .card[data-cardi] .ty{font-size:calc(11px*var(--ui-scale,1))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta #heroHud #heroHudName{font:700 20px/1.1 Georgia,serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta #heroHud #heroHudStatus{font:500 12px/1.25 system-ui,sans-serif!important;color:#eadcc5}
+html.hudq .wrap.hud3.v82-field.v82-beta #heroHud :is(.hero-life,.hero-rage){font:700 12px/1.1 system-ui,sans-serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta #heroHud>#heroDeploy{font:700 14px/1.1 Georgia,serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta .cabinet .hud3-monsters-label{letter-spacing:.05em}
+html.hudq .wrap.hud3.v82-field.v82-beta .cabinet #result{line-height:1.3}
+html.hudq .wrap.hud3.v82-field.v82-beta .cabinet :is(button,[role="button"]):focus-visible,
+html.hudq .wrap.hud3.v82-field.v82-beta .command-dock :is(button,[role="button"]):focus-visible{
+ outline:2px solid #f3cd8a!important;outline-offset:-2px;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta .cabinet button:not(:disabled):active,
+html.hudq .wrap.hud3.v82-field.v82-beta .command-dock button:not(:disabled):active{filter:brightness(.92)}
+@media(max-width:1450px){
+ html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta .command-dock #handTitle small{display:none!important}
+ html.hudq .wrap.hud3.v82-field.v82-beta #heroHud #heroHudName{font-size:17px!important}
+ html.hudq .wrap.hud3.v82-field.v82-beta #heroHud #heroHudStatus{font-size:10px!important}
+}
+
+/* V7.82E: all three top grid tracks are physical CSS px, not zoomed logical px.
+   Art, hit regions and text share the same box. The crown reserves its real height. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown{
+ --v82-row-h:130px;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ grid-template-columns:minmax(0,var(--v82-toolbar-w,410px)) minmax(0,var(--v82-reserve-w,350px)) minmax(0,var(--v82-wave-w,550px))!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ height:var(--v82-row-h)!important;min-height:var(--v82-row-h)!important;max-height:none!important;
+ padding:5px 10px!important;gap:10px!important;align-items:center!important;justify-content:space-between!important;
+ /* Avoid a second copy of the terrain above the real map. */
+ background:radial-gradient(ellipse at 50% 100%,#28323966,transparent 70%),linear-gradient(180deg,#10151d,#1b2428 75%,#11171d)!important;
+ border-bottom:1px solid #8d714b!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>#battleHud81,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>.hud3-reserve,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>#waveDetails{
+ zoom:1!important;box-sizing:border-box!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;align-self:center!important;justify-self:stretch!important;transform:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit #battleHud81[data-mode="integrated"]>.v81-tools{
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1575/248!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit #battleHud81:not(.v82-toolbar-art) .v81-tools>button{
+ font-size:max(8px,calc(12px * var(--v82-scale)))!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>.hud3-reserve{
+ height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1057/242!important;
+ padding:calc(21px * var(--v82-scale)) calc(15px * var(--v82-scale)) calc(9px * var(--v82-scale))!important;
+ gap:calc(6px * var(--v82-scale))!important;overflow:hidden!important;display:flex!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown .hud3-reserve-copy{
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;padding:0!important;gap:calc(2px * var(--v82-scale))!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown .hud3-reserve-copy b{
+ font:700 calc(17px * var(--v82-scale))/1.05 Georgia,serif!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown .hud3-reserve-copy span{
+ font:600 calc(11px * var(--v82-scale))/1.13 system-ui,sans-serif!important;overflow-wrap:normal;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown .hud3-reserve-view{
+ height:calc(43px * var(--v82-scale))!important;width:calc(43px * 192 / 73 * var(--v82-scale))!important;
+ max-width:48%!important;flex:0 0 auto!important;aspect-ratio:192/73!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown.v82-reserve-art>.hud3-reserve::after{
+ bottom:calc(4px * var(--v82-scale));width:calc(8px * var(--v82-scale));height:calc(8px * var(--v82-scale));
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>#waveDetails{
+ height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:877/190!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown>#waveDetails>summary{
+ position:absolute!important;top:34%;bottom:19%;left:15%;right:4%;height:auto!important;min-height:0!important;
+ padding:0!important;margin:0!important;box-sizing:border-box!important;align-items:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner{
+ display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,.78fr) minmax(0,1fr) max-content!important;
+ align-items:center!important;gap:calc(5px * var(--v82-scale))!important;width:100%!important;min-width:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-heading{min-width:0!important;display:block!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-heading strong{
+ font:700 calc(17px * var(--v82-scale))/1.12 Georgia,serif!important;white-space:nowrap!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-heading strong i{font-size:calc(12px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-heading small{
+ font:700 calc(9px * var(--v82-scale))/1.13 system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-count{
+ min-width:0!important;padding:0 calc(3px * var(--v82-scale))!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-count b{font:700 calc(25px * var(--v82-scale))/1 Georgia,serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-count small{
+ font:600 calc(9px * var(--v82-scale))/1.12 system-ui,sans-serif!important;max-width:100%!important;white-space:normal!important;text-align:center;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-types{
+ min-width:0!important;max-width:100%!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;
+ gap:calc(3px * var(--v82-scale))!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-type{
+ padding:calc(2px * var(--v82-scale)) calc(3px * var(--v82-scale))!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-type img{
+ width:calc(23px * var(--v82-scale))!important;height:calc(23px * var(--v82-scale))!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-type b{font:700 calc(11px * var(--v82-scale))/1 system-ui,sans-serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-detail-label{
+ font:700 calc(10px * var(--v82-scale))/1.1 Georgia,serif!important;padding:calc(5px * var(--v82-scale)) calc(6px * var(--v82-scale))!important;
+ margin:0!important;white-space:nowrap;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #banner .wave-progress{position:absolute;left:0;right:0;bottom:calc(-4px * var(--v82-scale));height:calc(3px * var(--v82-scale))}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown[data-density="compact"] #banner .wave-heading strong{font-size:calc(16px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown[data-density="compact"] .hud3-reserve-copy b{font-size:calc(15px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown[data-density="compact"] .hud3-reserve-copy span{font-size:calc(10px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown[data-density="compact"] .hud3-reserve-view{height:calc(38px * var(--v82-scale))!important;width:calc(38px * 192 / 73 * var(--v82-scale))!important}
+/* Keep missing-art fallback inside the same footprint. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown:not(.v82-reserve-art)>.hud3-reserve{padding:calc(6px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown:not(.v82-reserve-art)>.hud3-reserve::before,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown:not(.v82-wave-crimson)>#waveDetails::before,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown:not(.v82-wave-crimson)>#waveDetails::after{display:none!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown:not(.v82-wave-crimson)>#waveDetails>summary{inset:0!important;padding:calc(5px * var(--v82-scale))!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .v82-crown #waveDetails[open] #waveBox{
+ top:calc(100% + 5px)!important;right:0!important;max-height:42dvh!important;
+ width:min(520px,75vw)!important;z-index:30;
+}
+/* Logo uses the real left column, with an independent height cap and native aspect ratio. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit>.hud-top{
+ box-sizing:border-box!important;height:calc(var(--v82-logo-h,76px) + 8px)!important;
+ min-height:0!important;max-height:none!important;padding:4px 6px!important;overflow:hidden!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit>.hud-top>.hud3-brand{
+ zoom:1!important;box-sizing:border-box;width:100%!important;max-width:100%!important;height:100%!important;min-width:0;
+ display:grid!important;place-items:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .hud3-brand>.hud-brand-group{
+ width:min(100%,calc(var(--v82-logo-h,76px) * 298 / 94))!important;max-width:100%!important;
+ height:auto!important;min-height:0!important;display:block!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit .hud3-brand>.hud-brand-group .game-brand{
+ display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:var(--v82-logo-h,76px)!important;aspect-ratio:298/94!important;
+ margin:0!important;flex:none!important;background-size:contain!important;background-position:center!important;overflow:hidden!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit:not(.v82-logo-art) .game-brand .official-logo{
+ width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;
+}
+
+</style><style data-hud-source="ui-top-hud-v82f.css">
+/* V7.82F: independent top HUD, one coordinate system in physical CSS pixels. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown{
+ display:grid!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ grid-template-columns:var(--f-tools, 30%) var(--f-reserve, 26%) var(--f-wave, 38%)!important;
+ grid-template-rows:minmax(0,1fr)!important;height:var(--f-row,100px)!important;min-height:var(--f-row,100px)!important;
+ max-height:var(--f-row,100px)!important;align-items:center!important;justify-content:space-between!important;
+ gap:var(--f-gap,10px)!important;padding:6px 10px!important;overflow:visible!important;
+ background:linear-gradient(180deg,#10181c,#1c292a 85%,#121b20)!important;
+ border:0!important;border-bottom:1px solid #856543!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown>:is(#battleHud81,.hud3-reserve,#waveDetails){
+ box-sizing:border-box!important;position:relative!important;inset:auto!important;zoom:1!important;transform:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ align-self:center!important;justify-self:stretch!important;margin:0!important;padding:0!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f #battleHud81[data-mode="integrated"]>.v81-tools{
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1575/248!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f #battleHud81.v82-toolbar-art .v81-cycle[data-v81-slot]::after{font-size:var(--f-speed,12px)!important;bottom:2%!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown>.hud3-reserve{
+ display:block!important;aspect-ratio:1057/242!important;overflow:hidden!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ inset:0!important;height:100%!important;width:100%!important;background-size:contain!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown .hud3-reserve-copy{
+ display:flex!important;position:absolute!important;left:6%!important;top:30%!important;bottom:13%!important;width:46%!important;max-width:46%!important;
+ flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;min-width:0!important;gap:1px!important;padding:0!important;margin:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown .hud3-reserve-copy b{font:700 var(--f-res-title,14px)/1 Georgia,serif!important;white-space:nowrap!important;letter-spacing:0!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown .hud3-reserve-copy span{font:600 var(--f-res-text,10px)/1.13 system-ui,sans-serif!important;white-space:normal!important;letter-spacing:0!important;overflow-wrap:normal!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown .hud3-reserve-view{
+ position:absolute!important;right:6%!important;top:31%!important;width:auto!important;height:54%!important;max-width:41%!important;max-height:none!important;
+ aspect-ratio:192/73!important;margin:0!important;transform:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-reserve-art>.hud3-reserve::after{bottom:2%!important;width:var(--f-gem,7px)!important;height:var(--f-gem,7px)!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown>#waveDetails{
+ aspect-ratio:877/190!important;overflow:visible!important;border:0!important;outline:0!important;background:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown.v82-wave-crimson>#waveDetails::before{inset:0!important;height:100%!important;width:100%!important;background-size:contain!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown>#waveDetails>summary{
+ box-sizing:border-box!important;position:absolute!important;top:34%!important;bottom:20%!important;left:15.5%!important;right:4%!important;
+ width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;align-items:center!important;overflow:visible!important;
+ padding:0!important;margin:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner{
+ display:grid!important;grid-template-columns: max-content max-content minmax(0,1fr) max-content!important;
+ gap:var(--f-text-gap,4px)!important;align-items:center!important;width:100%!important;min-width:0!important;margin:0!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-heading{display:block!important;min-width:0!important;white-space:nowrap!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-heading strong{font:700 var(--f-wave-title,16px)/1.1 Georgia,serif!important;white-space:nowrap!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-heading strong i{font-size:var(--f-wave-sub,11px)!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-heading small{font:700 var(--f-wave-small,9px)/1.1 system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-count{padding:0 var(--f-text-gap,4px)!important;min-width:0!important;max-width:none!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-count b{font:700 var(--f-wave-count,24px)/1 Georgia,serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-count small{font:600 var(--f-wave-small,9px)/1.1 system-ui,sans-serif!important;white-space:nowrap!important;max-width:none!important;letter-spacing:0!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-types{display:flex!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;gap:2px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-type{padding:2px!important;flex:none!important;gap:2px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-type img{width:var(--f-enemy,20px)!important;height:var(--f-enemy,20px)!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-type b{font:700 var(--f-wave-sub,11px)/1 system-ui,sans-serif!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-detail-label{font:700 var(--f-details,10px)/1 Georgia,serif!important;white-space:nowrap!important;padding:4px!important;margin:0!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown #banner .wave-progress{position:absolute!important;left:0!important;right:0!important;bottom:-3px!important;height:2px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown:not(.v82-reserve-art)>.hud3-reserve{background:#171923!important;border:1px solid #b68b55!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .v82-crown:not(.v82-wave-crimson)>#waveDetails>summary{inset:4px!important;background:#311919!important;padding:3px!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f>.hud-top{
+ box-sizing:border-box!important;min-height:0!important;max-height:none!important;height:var(--f-logo-box,70px)!important;
+ padding:4px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f>.hud-top>.hud3-brand{
+ display:flex!important;align-items:center!important;justify-content:center!important;zoom:1!important;width:100%!important;height:100%!important;max-width:100%!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .hud3-brand>.hud-brand-group{
+ display:block!important;zoom:1!important;width:var(--f-logo-w,200px)!important;max-width:100%!important;height:var(--f-logo-h,63px)!important;min-height:0!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f .hud3-brand>.hud-brand-group .game-brand{
+ display:block!important;position:relative!important;zoom:1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:298/94!important;margin:0!important;flex:none!important;background-size:contain!important;background-position:center!important;overflow:hidden!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f:not(.v82-logo-art) .game-brand .official-logo{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+
+</style><style data-hud-source="ui-arcane-effects-v82j.css">
+/* V7.82J — long-form arcane streams and Soul Gacha atmosphere. Backgrounds only. */
+html.hudq .wrap.hud3.v82-field.v82-fit.v82f.v82g{
+ --arc-plasma-l:url("assets/ui/effects/arcane-stream-left-v82j.webp");
+ --arc-plasma-r:url("assets/ui/effects/arcane-stream-right-v82j.webp");
+ --arc-gacha:url("assets/ui/effects/arcane-gacha-v82j.webp");
+ --arc-region:#162b24;
+ --arc-rail:rgba(8,19,22,.53);
+}
+/* Large logical viewports benefit even when device pixel ratio is 1. */
+@media (min-resolution:1.5dppx), (min-height:1350px), (min-width:3000px){
+ html.hudq .wrap.hud3.v82-field.v82-fit.v82f.v82g{
+  --arc-plasma-l:url("assets/ui/effects/arcane-stream-left-v82j@2x.webp");
+  --arc-plasma-r:url("assets/ui/effects/arcane-stream-right-v82j@2x.webp");
+  --arc-gacha:url("assets/ui/effects/arcane-gacha-v82j@2x.webp");
+ }
+}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="forest"]{--arc-region:#182b24;--arc-rail:rgba(9,20,17,.58)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="frozen"]{--arc-region:#203642;--arc-rail:rgba(12,26,41,.55)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="ashen"]{--arc-region:#3b2523;--arc-rail:rgba(36,15,15,.60)}
+html.hudq .wrap.hud3.v82-field.v82g[data-hud-region="cathedral"]{--arc-region:#30283f;--arc-rail:rgba(24,16,35,.60)}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .v82-crown{
+ background-color:var(--arc-region)!important;
+ background-image:radial-gradient(ellipse at 48% 0%,#a33dca33,transparent 35%),linear-gradient(180deg,var(--arc-rail) 0%,var(--arc-rail) 38%,#101a20dd 100%),var(--v82-backdrop,none)!important;
+ background-size:100% 100%,100% 100%,100% auto!important;
+ background-position:center,center,center top!important;
+ background-repeat:no-repeat!important;
+ box-shadow:inset 0 1px #ba976333,inset 0 -2px #53bac126!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet{
+ background-color:#15151e!important;
+ background-image:radial-gradient(ellipse at 15% 42%,#42224c55,transparent 42%),radial-gradient(ellipse at 85% 42%,#183a4944,transparent 42%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 7px),linear-gradient(150deg,#201e28,#12161e 80%)!important;
+ background-position:center,center,center,center!important;
+ background-size:100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,repeat,no-repeat!important;
+}
+/* Each plate scales against its actual box, never stretches the plasma on both axes.
+   Transparent textures and fallbacks keep the middle readable and preserve clicks. */
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col,
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud-class-status{
+ --arc-size:auto 100%;
+ background-color:#141922!important;
+ background-image:var(--arc-plasma-l),var(--arc-plasma-r),radial-gradient(ellipse at 50% 38%,#16303b40,transparent 70%),radial-gradient(ellipse at 0% 100%,#45236566,transparent 42%),radial-gradient(ellipse at 100% 100%,#45236566,transparent 42%),repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),linear-gradient(155deg,#18202a,#11131d 80%)!important;
+ background-position:left bottom,right bottom,center,center,center,center,center!important;
+ background-size:var(--arc-size),var(--arc-size),100% 100%,100% 100%,100% 100%,auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat!important;
+}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{--arc-size:auto 105%}
+html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hud3-build{--arc-size:auto 100%}
+@media(max-width:1450px){
+ html.hudq.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>.hand-col{--arc-size:auto 100%}
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock .hand-h{
+ background:linear-gradient(90deg,#31253a,#18262d 45%,#201b29)!important;
+ box-shadow:inset 0 -1px #ae845b88!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #handTitle,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .command-dock #deckLink{text-shadow:0 1px 2px #0b0b11!important;}
+/* No animation, filters, layout changes or pointer overlays. */
+
+/* Separate vertical effect directly on the machine background, behind frame::before,
+   live reels, wallet, lever and existing tower FX. No extra DOM or pointer layers. */
+html.hudq.infernal-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet>.summon-machine{
+ background-color:#13151d!important;
+ background-image:var(--arc-gacha),radial-gradient(ellipse at 50% 48%,#20212a,#11131b 76%)!important;
+ background-position:center center,center!important;
+ background-size:100% auto,100% 100%!important;
+ background-repeat:no-repeat,no-repeat!important;
+}
+
+</style><style data-hud-source="ui-crown-v82k.css">
+/* V7.82K: the regional painting is partitioned once, never repeated behind the HUD. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown{
+ isolation:isolate;background:linear-gradient(180deg,#10181d,#172329)!important;
+ border-bottom:0!important;box-shadow:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown>.v82k-terrain{
+ display:none;position:absolute!important;inset:0 auto auto 0;max-width:none!important;max-height:none!important;
+ z-index:-2;pointer-events:none!important;image-rendering:pixelated;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown.v82k-continuous>.v82k-terrain{display:block!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k .v82-crown.v82k-continuous::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#0a11193d 0%,#0a11191a 62%,transparent 100%);
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k #battleViewport{
+ align-items:flex-start!important;justify-content:center!important;flex-direction:row!important;
+}
+/* High-resolution original wordmark on the existing cyan-flame frame edges.
+   Keep the old plaque as a complete fallback if the original image fails. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo>.hud-top{
+ height:calc(var(--f-logo-w,200px) / 2.7 + 8px)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .hud3-brand>.hud-brand-group{
+ height:calc(var(--f-logo-w,200px) / 2.7)!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .hud3-brand>.hud-brand-group .game-brand{
+ position:relative!important;isolation:isolate;display:flex!important;align-items:center;justify-content:center;
+ aspect-ratio:2.7!important;background:radial-gradient(ellipse at 50% 50%,#14232c,#0b1119 78%)!important;
+ border:3px solid #8e6740!important;border-image:url("assets/ui/frame-bronze-v19.svg") 12 stretch!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .game-brand::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url("assets/ui/logo-plaque-v82c.webp?release=782m1") center/100% 100% no-repeat;
+ mask-image:linear-gradient(90deg,#000 0%,#000 12%,transparent 19%,transparent 81%,#000 88%,#000 100%);
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo .game-brand .official-logo{
+ display:block!important;position:relative!important;opacity:1!important;visibility:visible!important;
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;image-rendering:auto!important;filter:none!important;margin:0!important;z-index:1;
+}
+
+</style><style data-hud-source="ui-hud-finish-v82l.css">
+/* V7.82L: final typography and reserve fit, preserving the approved K map and J effects. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown .hud3-reserve-copy{
+ left:7%!important;top:32%!important;bottom:16%!important;width:41%!important;max-width:41%!important;
+ text-align:left;align-items:flex-start!important;justify-content:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown .hud3-reserve-view{
+ right:6.5%!important;top:28%!important;height:61%!important;max-width:44%!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading>span:not(.wave-emblem){
+ display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading strong,
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-heading strong i{
+ font:700 var(--f-wave-title,16px)/1.1 Georgia,serif!important;color:#ffebc6!important;
+ font-variant-numeric:tabular-nums!important;letter-spacing:0!important;opacity:1!important;vertical-align:baseline!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .v82-crown #banner .wave-detail-label{align-self:center;text-align:center}
+/* New scalable flame ribbons. Old raster plaque remains the fallback until loaded. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v82l.v82l-flames .game-brand::before{
+ background:url("assets/ui/effects/logo-flames-v82l.svg") center/100% 100% no-repeat!important;
+ mask-image:none!important;
+}
+/* Align the live artifact/hand captions inside the frame, not on the bronze corners. */
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3.v82-field.v82l .owned-upgrades.owned-upgrades .bs-count{
+ padding-inline:clamp(12px,1vw,21px)!important;align-items:center;box-sizing:border-box;
+ font-variant-numeric:tabular-nums;line-height:1.2;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .command-dock .hand-h{
+ padding-inline:clamp(12px,1vw,20px)!important;align-items:center!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l #heroHud #heroHudName{line-height:1.15!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l .cabinet .hud3-monsters-label{align-self:center;line-height:1.15}
+
+</style><style data-hud-source="ui-hud-type-v82m.css">
+/* V7.82M — optical text alignment. Existing art, layout tracks, controls and
+   game state are untouched. Scope: expanded HUD with the L finish enabled. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card:is([data-cardi],.buy){
+ container-type:inline-size;
+}
+/* Compact card atlas: the 160x160 tile's title is above the art window,
+   and the category plate is above the bottom bronze bevel. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .cn{
+ inset:9% 17% auto!important;height:10.5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box;margin:0!important;padding:0!important;text-align:center!important;
+ font:700 clamp(8px,calc(12px * var(--ui-scale,1)),24px)/1.05 Georgia,serif!important;
+ font-size:clamp(8px,8.1cqw,26px)!important;
+ white-space:nowrap!important;overflow:hidden!important;letter-spacing:0!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .cd{
+ inset:84.5% 16% auto!important;height:8.5%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box;margin:0!important;padding:0!important;text-align:center!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .ty{
+ font:700 clamp(7px,calc(10px * var(--ui-scale,1)),19px)/1.05 system-ui,sans-serif!important;
+ font-size:clamp(6px,5.9cqw,19px)!important;letter-spacing:.035em!important;white-space:nowrap!important;
+ margin:0!important;padding:0!important;text-align:center!important;
+}
+/* Keep the AIM / PREPARATION label inside the illustration and away from its bevel. */
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card[data-cardi] .tag{
+ right:15%!important;bottom:37%!important;padding:1px 3px!important;
+ font-size:clamp(6px,4.3cqw,12px)!important;line-height:1.05!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy :is(.bt,.bc){
+ left:15%!important;right:15%!important;bottom:auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;box-sizing:border-box;padding:0!important;margin:0!important;
+ font:700 clamp(7px,calc(9px * var(--ui-scale,1)),16px)/1.1 system-ui,sans-serif!important;
+ font-size:clamp(7px,8.2cqw,16px)!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy .bt{top:73%!important;height:12%!important}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand .card.buy .bc{top:85%!important;height:9%!important}
+/* Left-aligned information groups retain a shared left edge, while their
+   text is centered vertically. Counters stay on the opposite end. */
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown .hud3-reserve-copy{
+ top:30%!important;bottom:14%!important;gap:2px!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown #banner .wave-heading>span:not(.wave-emblem){
+ gap:2px;justify-content:center;align-items:flex-start;line-height:1;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .v82-crown #banner .wave-detail-label{
+ display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding-block:4px!important;line-height:1.1!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3.v82-field.v82l.v82m .owned-upgrades.owned-upgrades .bs-count{
+ padding-inline:clamp(14px,7%,24px)!important;align-items:center!important;line-height:1.15!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock .hand-h{
+ box-sizing:border-box;padding-inline:clamp(15px,1.2vw,25px)!important;align-items:center!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #handTitle{
+ min-width:0!important;align-items:center!important;line-height:1.15!important;gap:7px!important;
+}
+html.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #handTitle small{
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #deckLink{
+ line-height:1.15!important;flex:none!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud>div:not([class]){min-width:0;align-self:center}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud #heroHudName{
+ line-height:1.15!important;margin:0 0 2px!important;overflow-wrap:normal;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud #heroHudStatus{line-height:1.25!important}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #heroHud>#heroDeploy{
+ text-align:center!important;line-height:1.15!important;
+}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #magicHud .magic-mana-label{align-items:center;line-height:1.15}
+html.hudq .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m #magicHud #magicCast{align-items:center;text-align:center;line-height:1.15}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet .hud3-monsters{
+ padding-inline:12px!important;align-items:center!important;
+}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet>.summon-caption{
+ text-align:center!important;line-height:1.2!important;padding-inline:10px!important;
+}
+html.hudq.tower-ready .wrap.hud3.v82-field.v82l.v82m>.cabinet #hadesRoom .vault-copy{
+ align-self:center;min-width:0;text-align:center;line-height:1.15;
+}
+
+</style></head>
 <body>
 <div class="art-loading" id="artLoading" role="status"><b>STOP HUMANS!</b><span>Awakening the Valley of Souls…</span></div>
 <div class="version-stamp" data-build-version aria-hidden="true"></div><div class="wrap"><nav class="hud-pane-nav" aria-label="Combat panels" hidden><button type="button" data-hud-pane="altar" aria-pressed="true">Altar</button><button type="button" data-hud-pane="cards" aria-pressed="false">Cards</button><button type="button" data-hud-pane="intel" aria-pressed="false">Intel</button></nav><div class="hud-top" aria-label="Command status"><div class="hud-brand-group"><h1 class="game-brand" aria-label="Stop Humans!"><img src="assets/ui/stop-humans-official.webp" width="1000" height="563" alt="" class="official-logo" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Stop Humans!</span></h1></div><div class="chips" id="chips" aria-label="Battle status"></div><div class="souls-mobile-wallet" aria-label="Souls balance"><span data-soul-art>◆</span><span>Souls</span><b data-soul-balance>0</b></div><div class="hud-class-status"><div id="hudHeroClass" class="hud-hero-class" aria-label="Selected hero"></div>    <section id="heroHud" class="hero-run-hud" hidden aria-label="Warlord status"><span class="hero-run-symbol" aria-hidden="true">⚔</span><div><b id="heroHudName">The Warlord</b><small id="heroPower">Wave 1 · 18 basic damage · 24 Descent damage</small><small id="heroHudStatus">On the throne · deploy once per wave</small></div><div class="hero-life"><span id="heroHpText">300 / 300 HP</span><div class="hero-hp-track"><div id="heroHpFill"></div></div></div><button type="button" id="heroDeploy" class="btn hero-action" aria-keyshortcuts="Q" disabled><span>Summon Warrior</span><kbd>Q</kbd></button><div class="hero-rage"><span id="heroRageText">20 / 100 RAGE</span><div class="hero-rage-track"><div id="heroRageFill"></div></div></div><div class="hero-skills" aria-label="Warlord abilities"><button type="button" class="btn hero-skill" id="heroSkill-cleave" title="Front arc · 36 physical damage" disabled><kbd>E</kbd><span><b>Executioner's Cleave</b><small id="heroSkillCost-cleave"></small></span><span id="heroSkillState-cleave" class="hero-skill-state">Unavailable</span></button><button type="button" class="btn hero-skill" id="heroSkill-storm" title="4 pulses of 10 damage · 2s" disabled><kbd>R</kbd><span><b>Bloodstorm</b><small id="heroSkillCost-storm"></small></span><span id="heroSkillState-storm" class="hero-skill-state">Unavailable</span></button><button type="button" class="btn hero-skill" id="heroSkill-charge" title="100px dash · briefly invulnerable" disabled><kbd>Space</kbd><span><b>Shadow Charge</b><small id="heroSkillCost-charge"></small></span><span id="heroSkillState-charge" class="hero-skill-state">Unavailable</span></button><button type="button" class="btn hero-skill" id="heroSkill-cry" title="+25% damage · +20% attack rate · 6s" disabled><kbd>F</kbd><span><b>War Cry</b><small id="heroSkillCost-cry"></small></span><span id="heroSkillState-cry" class="hero-skill-state">Unavailable</span></button><button type="button" class="btn hero-skill" id="heroSkill-skin" hidden disabled><kbd>G</kbd><span><b>Iron Skin</b><small id="heroSkillCost-skin"></small></span><span id="heroSkillState-skin" class="hero-skill-state">Unavailable</span></button></div><div id="heroRetaliation" class="hero-retaliation" hidden role="status"></div><div id="heroLab" class="hero-lab" hidden><b>WARLORD LAB</b><button type="button" class="btn" id="heroLabRage">Infinite rage: OFF</button><button type="button" class="btn" id="heroLabCd">No cooldown: OFF</button><button type="button" class="btn" id="heroLabRefill">Refill rage / cooldowns</button></div></section>
@@ -388,5 +1472,5 @@ body{background:radial-gradient(ellipse at top,#2b2847,#111523 65%);background-a
  <div class="front-view menu-card" id="talentView" hidden><div class="eyebrow">MARTIAL LEGACY</div><h2 id="talentTitle">Path of the Warlord</h2><p id="talentIntro" class="menu-small"></p><p id="talentWallet"></p><div id="talentTree" class="talent-tree"></div><p id="talentStatus" role="status"></p><div id="talentSelectActions" hidden><p id="talentSelected"></p><button type="button" class="btn" id="talentNone">Base Warlord</button><button type="button" class="btn primary" id="talentProceed">Continue with doctrine →</button></div><p class="menu-small">Learned talents survive defeat. Your chosen rank applies from the next campaign; existing runs keep their build.</p><button class="btn" data-front="back">← Back</button></div><div class="front-view menu-card" id="confirmView" hidden><h2>Start a new run?</h2><p>Selected hero: <b id="confirmHeroName">The Sorcerer</b>.</p><p>A new run replaces your current save. Export it from Settings first.</p><div class="button-row"><button class="btn" data-front="back">Keep my save</button><button class="btn primary" data-front="confirm">Yes, new game</button></div></div>
 </section>
 
-<script src="engine/original-ui-art.js?v=22a7p76c"></script><script>document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=document.querySelector('meta[name="game-version"]').content;});</script><script src="engine/warlord-talents.js?v=22a7p37"></script><script src="engine/martial-skills.js?v=22a7p49"></script><script src="engine/heroes.js?v=22a7p76c"></script><script src="engine/characters.js"></script><script src="engine/baked-art.js?v=22a7p76c"></script><script src="engine/guardian-art-v72.js?v=22a7p75b6"></script>
-<script src="engine/assets.js?v=22a7p75b6"></script><script src="engine/combat-fx.js?v=22a7p74b"></script><script src="engine/tactical-ui.js?v=22a7p75b2"></script><script src="engine/advanced-motion.js?v=22a7p51"></script><script src="engine/regional-vfx.js?v=22a7p57"></script><script src="engine/champion-motion.js?v=22a7p57"></script><script src="engine/renderer.js?v=22a7p82c"></script><script src="engine/hades.js?v=19a13"></script><script src="engine/soul-merchant-v75d.js?v=22a7p75e1b"></script><script src="engine/shop.js?v=22a7p79g"></script><script src="engine/prep-undo.js?v=22a7p75d"></script><script src="engine/runes.js?v=22a3"></script><script src="engine/spell-knowledge.js?v=22a7p6"></script><script src="engine/grimoire-data.js?v=22a6"></script><script src="engine/rune-practice.js?v=22a7p55"></script><script src="engine/sandbox-director-v74c.js?v=22a7p75"></script><script src="engine/sandbox.js?v=22a7p75c"></script><script src="engine/magic.js?v=22a7p52"></script><script src="engine/spell-mastery.js?v=22a6"></script><script src="engine/spell-effects.js?v=22a7p49"></script><script src="engine/infusions.js?v=22a7p17"></script><script src="engine/tutorial-demos.js?v=22a7p13"></script><script src="engine/tutorial.js?v=22a7p59"></script><script src="engine/journey.js?v=22a7p76e"></script><script src="engine/campaign-save.js?v=22a7p75e2"></script><script src="engine/sanctum.js?v=22a7p75e2"></script><script src="engine/academy.js?v=22a7p37"></script><script src="engine/codex.js?v=22a7p75b2"></script><script src="engine/synergies.js?v=22a7p25"></script><script src="engine/biomes-bosses.js?v=22a7p74b"></script><script src="engine/regional-rewards.js?v=22a7p45"></script><script src="engine/campaign-map.js?v=22a7p61"></script><script src="engine/ui-art.js?v=22a7p79b"></script><script src="engine/combat-ui-art.js?v=22a7p80"></script><script src="engine/outcome-art.js?v=22a7p55"></script><script src="engine/front-rebuild.js?v=22a7p76c"></script><script src="engine/pixel-hud.js?v=22a7p59"></script><script src="engine/audio-data.js?v=22a7p70"></script><script src="engine/audio-runtime.js?v=22a7p70"></script><script src="engine/guardian-ascension.js?v=22a7p74b"></script><script src="engine/deck-builder-v75c.js?v=22a7p75c"></script><script src="engine/currency-ui-v75e1b.js?v=22a7p75e1c"></script><script src="engine/ember-exchange-v75e2.js?v=22a7p75e2"></script><script src="engine/soul-lever-art-v75e2a.js?v=22a7p75e2a"></script><script src="engine/soul-lever-v75e2a.js?v=22a7p75e2a"></script><script src="engine/game.js?v=22a7p81d"></script><script src="engine/hud-quality-v76.js?v=22a7p82k"></script><script src="engine/hud-top-v82f.js?v=22a7p82m"></script><script src="engine/hud-crown-v82k.js?v=1"></script></body></html>
+<script src="engine/original-ui-art.js?v=22a7p76c&release=782m1"></script><script>document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=document.querySelector('meta[name="game-version"]').content;});</script><script src="engine/warlord-talents.js?v=22a7p37&release=782m1"></script><script src="engine/martial-skills.js?v=22a7p49&release=782m1"></script><script src="engine/heroes.js?v=22a7p76c&release=782m1"></script><script src="engine/characters.js?release=782m1"></script><script src="engine/baked-art.js?v=22a7p76c&release=782m1"></script><script src="engine/guardian-art-v72.js?v=22a7p75b6&release=782m1"></script>
+<script src="engine/assets.js?v=22a7p75b6&release=782m1"></script><script src="engine/combat-fx.js?v=22a7p74b&release=782m1"></script><script src="engine/tactical-ui.js?v=22a7p75b2&release=782m1"></script><script src="engine/advanced-motion.js?v=22a7p51&release=782m1"></script><script src="engine/regional-vfx.js?v=22a7p57&release=782m1"></script><script src="engine/champion-motion.js?v=22a7p57&release=782m1"></script><script src="engine/renderer.js?v=22a7p82c&release=782m1"></script><script src="engine/hades.js?v=19a13&release=782m1"></script><script src="engine/soul-merchant-v75d.js?v=22a7p75e1b&release=782m1"></script><script src="engine/shop.js?v=22a7p79g&release=782m1"></script><script src="engine/prep-undo.js?v=22a7p75d&release=782m1"></script><script src="engine/runes.js?v=22a3&release=782m1"></script><script src="engine/spell-knowledge.js?v=22a7p6&release=782m1"></script><script src="engine/grimoire-data.js?v=22a6&release=782m1"></script><script src="engine/rune-practice.js?v=22a7p55&release=782m1"></script><script src="engine/sandbox-director-v74c.js?v=22a7p75&release=782m1"></script><script src="engine/sandbox.js?v=22a7p75c&release=782m1"></script><script src="engine/magic.js?v=22a7p52&release=782m1"></script><script src="engine/spell-mastery.js?v=22a6&release=782m1"></script><script src="engine/spell-effects.js?v=22a7p49&release=782m1"></script><script src="engine/infusions.js?v=22a7p17&release=782m1"></script><script src="engine/tutorial-demos.js?v=22a7p13&release=782m1"></script><script src="engine/tutorial.js?v=22a7p59&release=782m1"></script><script src="engine/journey.js?v=22a7p76e&release=782m1"></script><script src="engine/campaign-save.js?v=22a7p75e2&release=782m1"></script><script src="engine/sanctum.js?v=22a7p75e2&release=782m1"></script><script src="engine/academy.js?v=22a7p37&release=782m1"></script><script src="engine/codex.js?v=22a7p75b2&release=782m1"></script><script src="engine/synergies.js?v=22a7p25&release=782m1"></script><script src="engine/biomes-bosses.js?v=22a7p74b&release=782m1"></script><script src="engine/regional-rewards.js?v=22a7p45&release=782m1"></script><script src="engine/campaign-map.js?v=22a7p61&release=782m1"></script><script src="engine/ui-art.js?v=22a7p79b&release=782m1"></script><script src="engine/combat-ui-art.js?v=22a7p80&release=782m1"></script><script src="engine/outcome-art.js?v=22a7p55&release=782m1"></script><script src="engine/front-rebuild.js?v=22a7p76c&release=782m1"></script><script src="engine/pixel-hud.js?v=22a7p59&release=782m1"></script><script src="engine/audio-data.js?v=22a7p70&release=782m1"></script><script src="engine/audio-runtime.js?v=22a7p70&release=782m1"></script><script src="engine/guardian-ascension.js?v=22a7p74b&release=782m1"></script><script src="engine/deck-builder-v75c.js?v=22a7p75c&release=782m1"></script><script src="engine/currency-ui-v75e1b.js?v=22a7p75e1c&release=782m1"></script><script src="engine/ember-exchange-v75e2.js?v=22a7p75e2&release=782m1"></script><script src="engine/soul-lever-art-v75e2a.js?v=22a7p75e2a&release=782m1"></script><script src="engine/soul-lever-v75e2a.js?v=22a7p75e2a&release=782m1"></script><script src="engine/game.js?v=22a7p81d&release=782m1"></script><script src="engine/hud-quality-v76.js?v=22a7p82k&release=782m1"></script><script src="engine/hud-top-v82f.js?v=22a7p82m&release=782m1"></script><script src="engine/hud-crown-v82k.js?v=1&release=782m1"></script></body></html>
