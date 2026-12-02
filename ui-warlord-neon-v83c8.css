@@ -1,0 +1,34 @@
+/* V7.83C.7: cabinet-wide dendrites behind the real controls and frame. */
+.bloodfrost-dendrites-v83c7{display:none!important}
+html.warlord-frozen-v83a.v83c5-machine.v83c7-frost .wrap>.cabinet{position:relative!important;isolation:isolate}
+html.warlord-frozen-v83a.v83c5-machine.v83c7-frost .wrap>.cabinet>.bloodfrost-dendrites-v83c7{
+ display:block!important;position:absolute!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;min-width:0!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;pointer-events:none!important;z-index:-1!important;transform:none!important;
+}
+html.warlord-frozen-v83a.v83c5-machine.v83c4-machine.v83c7-frost.infernal-ready .wrap>.cabinet>.summon-machine>.bloodfrost-fx-v83c5{display:none!important}
+
+/* The new canvas is above the table background but below all content and existing frame. */
+.bloodfrost-dock-v83c7{display:none!important}
+html.warlord-frozen-v83a.v83c7-dock-frost .wrap.hud3 .command-dock>.table{isolation:isolate}
+html.warlord-frozen-v83a.v83c7-dock-frost .wrap.hud3 .command-dock>.table>.bloodfrost-dock-v83c7{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;grid-area:auto!important;border:0!important;box-shadow:none!important;background:none!important;pointer-events:none!important;z-index:-1!important;transform:none!important}
+html.hudq.warlord-frozen-v83a.v83c7-dock-frost.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>:is(.hud3-build,.hand-col,.hud-class-status),
+html.hudq.warlord-frozen-v83a.v83c7-dock-frost.command-deck-ornate .wrap.hud3 .table>:is(.hud3-build,.hand-col,.hud-class-status){background:linear-gradient(150deg,#15273850,#09131f68)!important}
+
+/* C.8 — no added ice on lower frame or Gacha. Original metal atlas remains visible.
+   Top HUD remains the previously approved treatment. */
+html.v83c8-clean.warlord-frozen-v83a .wrap .frozen-trim-v83a[data-kind="deck"],
+html.v83c8-clean.warlord-frozen-v83a .wrap .frozen-trim-v83a[data-kind="machine"],
+html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-deck-v83c4,
+html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-deck-v83c5,
+html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-fx-v83c5{display:none!important}
+html.v83c8-clean.v83c4-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.cd-ornament-layer{
+ visibility:visible!important;filter:none!important;
+}
+/* Replace the big static shard illustration; the only ice is procedural frost. */
+html.v83c8-clean.hudq.warlord-frozen-v83a.v83c5-machine.v83c4-machine .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g>.cabinet,
+html.v83c8-clean.warlord-frozen-v83a.v83c5-machine.v83c4-machine .wrap>.cabinet{
+ background:radial-gradient(ellipse at 48% 45%,#0b2c45,#07121d 78%)!important;
+}
+html.v83c8-clean.hudq.warlord-frozen-v83a.v83c7-dock-frost.command-deck-ornate .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82g .table>:is(.hud3-build,.hand-col,.hud-class-status),
+html.v83c8-clean.hudq.warlord-frozen-v83a.v83c7-dock-frost.command-deck-ornate .wrap.hud3 .table>:is(.hud3-build,.hand-col,.hud-class-status){
+ background:linear-gradient(150deg,#0a1a2a25,#07131f39)!important;
+}
