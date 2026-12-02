@@ -258,11 +258,12 @@
   const lane=q('.lane'),view=q('#battleViewport');if(!lane||!view)return;
   // Work in physical CSS pixels, not nested zoomed HUD coordinates.
   const style=getComputedStyle(wrap),px=v=>parseFloat(v)||0;
-  const ui=px(getComputedStyle(root).getPropertyValue('--ui-scale'))||1;
+  const rootStyle=getComputedStyle(root),ui=px(rootStyle.getPropertyValue('--ui-scale'))||1;
+  const boost=Math.max(1,Math.min(1.10,px(rootStyle.getPropertyValue('--hud84-scale'))||1));
   const main=Math.max(0,wrap.clientHeight-top.getBoundingClientRect().height
    -px(style.paddingTop)-px(style.paddingBottom)-2*px(style.rowGap));
   if(main<1||view.clientWidth<1)return;
-  const minP=Math.round(Math.min(210*ui,main*.33));
+  const minP=Math.round(Math.min(210*ui/boost,main*.33));
   // Keep the command deck compact; never make it a second battlefield.
   const maxP=Math.max(minP,Math.round(main*.34));
   const chrome=Math.max(0,lane.getBoundingClientRect().height-view.getBoundingClientRect().height);
@@ -272,7 +273,8 @@
   // In expanded layout, the battlefield also occupies the logo row.
   // Keep the approved deck bounds, and account for the crown in field chrome.
   const full=expanded82()?main+top.getBoundingClientRect().height+px(style.rowGap):main;
-  const want=Math.round(Math.max(minP,Math.min(maxP,full-fieldH)));
+  const baseWant=Math.max(minP,Math.min(maxP,full-fieldH));
+  const want=Math.round(Math.min(maxP,baseWant*boost));
   const now=parseFloat(wrap.style.getPropertyValue('--hud3-player'))||0;
   if(Math.abs(now-want)>2)wrap.style.setProperty('--hud3-player',want+'px');
  }

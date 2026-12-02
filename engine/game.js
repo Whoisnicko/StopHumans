@@ -1480,14 +1480,21 @@ let savedWorldWidth=null;
 const oldWorldW=worldW;worldW=function(){return savedWorldWidth||oldWorldW();};
 /* Fit the existing logical battlefield to the visible stage, without changing saved coordinates. */
 const compactLayout=()=>matchMedia('(min-width:1100px) and (min-height:650px)').matches;
+// V7.84C: presentation only; the legacy world-width measurement remains unscaled.
+const hud84Requested=(()=>{const v=new URLSearchParams(location.search).get('hudscale');return v!==null&&v.trim()!==''&&Number.isFinite(+v)?Math.max(1,Math.min(1.10,+v)):1.08;})();
 function fitBattlefield(availableW,availableH,logicalW){const k=Math.min(availableW/logicalW,availableH/LOGIC_H);return {scale:k,w:logicalW*k,h:LOGIC_H*k};}
 resize=function(){
  const dpr=Math.min(2,window.devicePixelRatio||1),stage=$('#battleViewport'),compact=compactLayout();
  // V7.81C: HUD scale is a presentation value, independent of canvas fit and DPR.
  const geometryScale=compact?Math.max(1,Math.min(2.5,window.innerWidth/1920,window.innerHeight/1000)):1;
- const uiScale=compact&&document.documentElement.classList.contains('hudq')
+ const baseUiScale=compact&&document.documentElement.classList.contains('hudq')
   ?Math.max(1,Math.min(2.5,window.innerWidth/1720,window.innerHeight/960)):geometryScale;
- const root=document.documentElement,uiValue=String(uiScale);if(root.style.getPropertyValue('--ui-scale')!==uiValue)root.style.setProperty('--ui-scale',uiValue);
+ const root=document.documentElement;
+ const canEnlarge=compact&&root.classList.contains('hudq')&&document.querySelector('.wrap').classList.contains('hud3')&&window.innerWidth>=1600&&window.innerHeight>=740;
+ const uiScale=Math.min(2.5,baseUiScale*(canEnlarge?hud84Requested:1));
+ const uiValue=String(uiScale),factor=String(uiScale/baseUiScale);
+ if(root.style.getPropertyValue('--ui-scale')!==uiValue)root.style.setProperty('--ui-scale',uiValue);
+ if(root.style.getPropertyValue('--hud84-scale')!==factor)root.style.setProperty('--hud84-scale',factor);
  const w=stage.clientWidth;if(w<1)return;
  const targetH=window.innerWidth>=1100?Math.min(600,Math.max(460,window.innerHeight*.68)):Math.min(460,Math.max(280,window.innerHeight*.55));
  // New campaigns keep the previous wide-field sizing estimate; existing saves keep their exact logical width.
