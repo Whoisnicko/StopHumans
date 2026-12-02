@@ -1,0 +1,78 @@
+/* V7.84D: presentation only. Keep V7.84C layout, class backgrounds and input states. */
+html.ui-highlight-v84d {
+ --hud84d-title:#e1caff;
+ --hud84d-title-secondary:#d2c0f9;
+ --hud84d-glow:#b36aff99;
+ --hud84d-halo:#7746ff66;
+ --hud84d-edge:#b899e7;
+ --hud84d-ink:#f3eadf;
+}
+html.ui-highlight-v84d[data-hud84-hero="warlord"] {
+ --hud84d-title:#c9f8ff;
+ --hud84d-title-secondary:#aee4fb;
+ --hud84d-glow:#44d4ff99;
+ --hud84d-halo:#167cdd66;
+ --hud84d-edge:#83cce6;
+}
+/* 1.25 times the original texture contribution at each gradient stop.
+   C: 54%, 64%, 75%; D: 67.5%, 80%, 93.75%. No new texture or opacity on content. */
+html.ui-highlight-v84d.warlord-frost-v84b[data-frost-tone="balanced"]:not([data-frost84-boost="off"]) {
+ --frost-wash:radial-gradient(ellipse at 50% 43%,rgba(6,18,28,.325) 0%,rgba(6,18,28,.20) 53%,rgba(6,18,28,.0625) 100%);
+}
+/* Section headings and labels: bright core, small static aura, dark text edge. */
+html.ui-highlight-v84d.hudq.interior-ready .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m .command-dock #handTitle,
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3.v82-field.v82l.v82m .owned-upgrades.owned-upgrades .bs-count,
+html.ui-highlight-v84d.hudq .wrap.hud3 .command-dock :is(.hud3-build-title,.hud-hero-class,#heroHudName),
+html.ui-highlight-v84d.hudq .wrap.hud3 #magicHud .magic-mana-label b {
+ color:var(--hud84d-title)!important;
+ text-shadow:0 1px 1px #000,0 0 4px var(--hud84d-glow),0 0 8px var(--hud84d-halo)!important;
+}
+html.ui-highlight-v84d.hudq.interior-ready .wrap.hud3.v82-field .command-dock #handTitle small {
+ color:#dfebf1!important;text-shadow:0 1px 2px #000!important;
+}
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-count b {
+ color:#fff3d6!important;text-shadow:0 1px 2px #000!important;
+}
+/* Only card artwork and labels. Never filter the whole card, override state opacity,
+   change its frame, or make spent cards resemble ready cards. */
+html.ui-highlight-v84d.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used) .art {
+ filter:brightness(1.12) contrast(1.08) saturate(1.06);
+}
+html.ui-highlight-v84d.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used) .cn {
+ color:var(--hud84d-title)!important;
+ text-shadow:0 1px 1px #000,0 0 3px var(--hud84d-glow)!important;
+}
+html.ui-highlight-v84d.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used) .ty {
+ color:var(--hud84d-title-secondary)!important;text-shadow:0 1px 1px #000!important;
+}
+/* Preserve the rarity/type frames and the existing hover and keyboard focus states. */
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .artifact-thumb::after,
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .bs-relic-art img,
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready .wrap.hud3 #artifactShelf .artifact-owned>span:not(.artifact-empty) img {
+ filter:brightness(1.16) contrast(1.08) saturate(1.06);
+}
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty):not(:hover):not(:focus-visible) {
+ box-shadow:inset 0 0 0 1px #392b23,0 0 3px var(--hud84d-halo);
+}
+/* Warlord art is a button background. Boost only genuinely available buttons,
+   leave disabled, hidden, focus and active-state rendering to the existing engine. */
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready .wrap.hud3 #heroHud .hero-skill:not([hidden]):not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+ filter:brightness(1.15) contrast(1.08);
+}
+html.ui-highlight-v84d.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud .magic-spell.ready:not(:disabled):not([aria-disabled="true"]) svg {
+ filter:brightness(1.16) contrast(1.08);
+}
+/* Do not recolor HP / rage / mana numbers: their existing semantic colors remain. */
+html.ui-highlight-v84d.hudq .wrap.hud3 #heroHud :is(#heroPower,#heroHudStatus),
+html.ui-highlight-v84d.hudq .wrap.hud3 #magicHud .magic-message {
+ color:var(--hud84d-ink)!important;text-shadow:0 1px 2px #000!important;
+}
+/* The real contextual tooltip is mounted outside .wrap. Keep it non-interactive. */
+html.ui-highlight-v84d #infernalHudTip {
+ background:#101620!important;color:#f3eee7!important;border-color:var(--hud84d-edge)!important;
+ box-shadow:0 5px 18px #000c,0 0 7px var(--hud84d-halo)!important;
+}
+html.ui-highlight-v84d #infernalHudTip strong {
+ color:var(--hud84d-title)!important;text-shadow:0 1px 1px #000,0 0 4px var(--hud84d-glow)!important;
+}
+html.ui-highlight-v84d #infernalHudTip small {color:#d3eef7!important}
