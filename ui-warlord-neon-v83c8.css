@@ -17,9 +17,9 @@ html.hudq.warlord-frozen-v83a.v83c7-dock-frost.command-deck-ornate .wrap.hud3 .t
    Top HUD remains the previously approved treatment. */
 html.v83c8-clean.warlord-frozen-v83a .wrap .frozen-trim-v83a[data-kind="deck"],
 html.v83c8-clean.warlord-frozen-v83a .wrap .frozen-trim-v83a[data-kind="machine"],
-html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-deck-v83c4,
-html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-deck-v83c5,
-html.v83c8-clean.warlord-frozen-v83a .wrap .bloodfrost-fx-v83c5{display:none!important}
+html.v83c8-clean.v83c4-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.bloodfrost-deck-v83c4,
+html.v83c8-clean.v83c5-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.bloodfrost-deck-v83c5,
+html.v83c8-clean.v83c5-machine.v83c4-machine.infernal-ready.warlord-frozen-v83a .wrap>.cabinet>.summon-machine>.bloodfrost-fx-v83c5{display:none!important}
 html.v83c8-clean.v83c4-deck.warlord-frozen-v83a .wrap.hud3 .command-dock>.table>.cd-ornament-layer{
  visibility:visible!important;filter:none!important;
 }
