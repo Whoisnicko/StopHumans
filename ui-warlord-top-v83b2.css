@@ -1,0 +1,33 @@
+/* V7.83B.2 — integrated Bloodfrost top artwork; no tiled trims or new controls. */
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top #battleHud81.v82-toolbar-art>.v81-tools{
+ background-image:url("assets/ui/frozen/toolbar-bloodfrost-v83b2.webp")!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top .v82-crown.v82-reserve-art>.hud3-reserve::before{
+ background-image:url("assets/ui/frozen/reserve-bloodfrost-v83b2.webp")!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top .v82-crown.v82-wave-crimson>#waveDetails::before{
+ background-image:url("assets/ui/frozen/invasion-bloodfrost-v83b2.webp")!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top .v82-crown.v82-wave-crimson>#waveDetails::after,
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top .v82-crown.v82-reserve-art>.hud3-reserve::after{
+ display:none!important;content:none!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v82l.v82l-flames.v83b-top.v83b2-top .game-brand::before,
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v83b-top.v83b2-top .game-brand::before{
+ background:url("assets/ui/frozen/logo-bloodfrost-v83b2.webp") center/100% 100% no-repeat!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82k.v82k-logo.v83b-top.v83b2-top .hud3-brand>.hud-brand-group .game-brand{
+ border-image:none!important;border-color:#354a59!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v83b-top.v83b2-top .frozen-trim-v83a:is([data-kind="logo"],[data-kind="plaque"]){
+ display:none!important;background:none!important;
+}
+/* The reserve gains width in the existing top-row budget; use its real live slots. */
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v82m.v83b-top.v83b2-top .v82-crown .hud3-reserve-copy{
+ left:7%!important;top:32%!important;bottom:14%!important;width:43%!important;max-width:43%!important;gap:2px!important;
+}
+html.hudq.warlord-frozen-v83a .wrap.hud3.v82-field.v82-beta.v82-fit.v82f.v82l.v83b-top.v83b2-top .v82-crown .hud3-reserve-view{
+ right:6.5%!important;top:27%!important;height:62%!important;max-width:46%!important;
+}
+/* The new art retains original text/button hit regions; all painting stays noninteractive. */
