@@ -1,0 +1,16 @@
+/* V7.82P — blend approved sanctuary ornament with the existing arcane panel.
+   One-time alpha extraction of original artwork; no new geometry, no extra draw loop.
+   Only activate after successfully decoding the transparent board. */
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art.sanctuary-integrated-v82p .wrap.hud3 .owned-upgrades.owned-upgrades .bs-stage{
+ background:var(--sanctuary-integrated-art) center/100% 100% no-repeat!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art.sanctuary-integrated-v82p .wrap.hud3 .owned-upgrades.owned-upgrades .bs-stage::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50.71% 51.98%,#0b111b90 0%,#0b252c44 29%,#0a283326 45%,transparent 70%);
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art.sanctuary-integrated-v82p .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot.bs-relic{
+ background:radial-gradient(circle,#0c1119 0 70%,transparent 95%)!important;
+}
+html.hudq.interior-ready.compact-art-ready.build-sanctuary.build-sanctuary-art.sanctuary-integrated-v82p .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot.bs-empty:not(.bs-relic){
+ background:radial-gradient(ellipse at 50% 45%,#242c35,#151a23 65%,#11141c)!important;
+}

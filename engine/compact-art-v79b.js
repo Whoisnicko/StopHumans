@@ -45,8 +45,47 @@
     new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class']});
    }
    window.addEventListener('resize',schedule);
+   // V7.82P: remove only the baked dark backdrop from the approved 280x227 board.
+   // Coordinates, sockets, tooltip targets and source artwork remain unchanged.
+   function sanctuaryAlpha(data,w,h){
+    const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+    const sockets=[[76,35],[208,35],[35,115],[247,115],[76,194],[208,194]];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const k=(y*w+x)*4,r=data[k],g=data[k+1],b=data[k+2];
+     const high=Math.max(r,g,b),low=Math.min(r,g,b);
+     // Preserve the bronze and cyan detail, fading only low-contrast background.
+     const detail=Math.max(smooth(27,64,high),smooth(11,32,high-low));
+     // Preserve the solid socket wells and the center of the relic housing.
+     let keep=1-smooth(43,47,Math.hypot(x-142,y-118));
+     for(const [sx,sy] of sockets){
+      const dx=Math.abs(x-sx),dy=Math.abs(y-sy);
+      const d=Math.max(dx,dy,(dx+dy+7)*.5);
+      keep=Math.max(keep,1-smooth(24,28,d));
+     }
+     const edge=smooth(0,3,Math.min(x,y,w-1-x,h-1-y));
+     data[k+3]=Math.round(data[k+3]*Math.max(keep,detail*edge));
+    }
+    return data;
+   }
+   function integrateSanctuary(frame){
+    if(p.get('artifactblend')==='classic')return;
+    try{
+     const canvas=document.createElement('canvas');canvas.width=280;canvas.height=227;
+     const cx=canvas.getContext('2d',{willReadFrequently:true});if(!cx)return;
+     cx.drawImage(frame,0,0);
+     const pixels=cx.getImageData(0,0,280,227);
+     sanctuaryAlpha(pixels.data,280,227);cx.putImageData(pixels,0,0);
+     const url=canvas.toDataURL('image/png'),test=new Image();
+     test.onload=()=>{
+      if(test.naturalWidth!==280||test.naturalHeight!==227)return;
+      root.style.setProperty('--sanctuary-integrated-art','url("'+url+'")');
+      root.classList.add('sanctuary-integrated-v82p');
+     };
+     test.src=url;
+    }catch(e){console.warn('[Sanctuary] Transparent artwork unavailable; original retained.',e);}
+   }
    const frame=new Image();
-   frame.onload=()=>{if(frame.naturalWidth===280&&frame.naturalHeight===227){root.classList.add('build-sanctuary-art');schedule();}};
+   frame.onload=()=>{if(frame.naturalWidth===280&&frame.naturalHeight===227){root.classList.add('build-sanctuary-art');integrateSanctuary(frame);schedule();}};
    frame.onerror=()=>{/* Keep the radial CSS fallback, not the old flat grid. */};
    frame.src='assets/ui/command-deck/sanctuary-frame-v79d.webp';
    schedule();
