@@ -1,0 +1,76 @@
+/* V7.82O — Soul Fusion art polish. Reuse approved V7.82J arcane textures.
+   V7.82N remains the geometry authority. All rules scoped to merge-art. */
+#ov2>.panel.merge-confirm.merge-art{
+ --fusion-left:url("assets/ui/effects/arcane-stream-left-v82j.webp");
+ --fusion-right:url("assets/ui/effects/arcane-stream-right-v82j.webp");
+ border:3px double #c59450!important;border-image:none!important;border-radius:10px!important;
+ background:linear-gradient(180deg,#12172255,#14131d44 55%,#13142033),
+ var(--fusion-left),var(--fusion-right),radial-gradient(ellipse at 50% 0%,#304052,#161c28 40%,#15131f 85%)!important;
+ background-size:100% 100%,auto 100%,auto 100%,100% 100%!important;
+ background-position:center,left bottom,right bottom,center!important;
+ background-repeat:no-repeat!important;
+ box-shadow:0 18px 65px #000c,inset 0 0 0 2px #3b2921,inset 0 0 0 5px #161b25,inset 0 0 28px #070a12!important;
+}
+@media(min-resolution:1.5dppx),(min-width:2560px){
+ #ov2>.panel.merge-confirm.merge-art{--fusion-left:url("assets/ui/effects/arcane-stream-left-v82j@2x.webp");--fusion-right:url("assets/ui/effects/arcane-stream-right-v82j@2x.webp")}
+}
+#ov2>.merge-art h2{
+ display:grid;gap:4px;justify-items:center;padding:2px 0 10px!important;
+ border-bottom:1px solid #a582475e;color:#ffe0a3!important;text-shadow:0 2px 3px #000;
+}
+#ov2>.merge-art h2 small{font:700 10px/1.3 system-ui,sans-serif;letter-spacing:.24em;color:#82e1df}
+#ov2>.merge-art>.merge-content{gap:12px!important}
+#ov2>.merge-art .cm-row{
+ padding:10px 4px!important;border:1px solid #9a774d66;border-radius:7px;
+ background:radial-gradient(ellipse at 50% 45%,#243c4d9c,#0b111bd9 75%);
+}
+#ov2>.merge-art .cm-unit{
+ display:grid;place-items:center;flex:0 1 auto;min-width:0;
+ width:clamp(42px,6vw,76px);aspect-ratio:1;box-sizing:border-box;padding:5px;
+ background:radial-gradient(ellipse,#293c45,#131823 75%);
+ border:2px solid #ae824c;border-radius:7px;box-shadow:inset 0 0 0 2px #30271f,inset 0 0 12px #090d14,0 2px 7px #0008;
+}
+#ov2>.merge-art .cm-row .cm-unit img{
+ width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;
+ background:transparent!important;border:0!important;border-radius:0!important;object-fit:contain!important;filter:drop-shadow(0 2px 3px #0008);
+}
+#ov2>.merge-art .cm-plus{font:700 18px/1 Georgia,serif;color:#d2ae73;text-shadow:0 1px 2px #000}
+#ov2>.merge-art .cm-arrow{color:#69e3e6;font-size:23px; text-shadow:0 0 8px #36c6d0}
+#ov2>.merge-art .cm-res{
+ display:grid;align-content:center;justify-items:center;gap:4px;flex:0 1 94px;min-width:0;padding:4px;
+}
+#ov2>.merge-art .cm-res small{font:700 9px/1 system-ui,sans-serif;letter-spacing:.12em;color:#a7c2cd}
+#ov2>.merge-art .cm-res b{font:700 clamp(17px,2vw,25px)/1 Georgia,serif;color:#ffdc91;text-shadow:0 1px 3px #000}
+#ov2>.merge-art .cm-progress{display:flex;gap:3px;width:100%;max-width:74px;height:7px}
+#ov2>.merge-art .cm-progress i{flex:1;min-width:0;border:1px solid #957447;border-radius:2px;background:#141824}
+#ov2>.merge-art .cm-progress i.filled{background:linear-gradient(#baffef,#26bfc9 55%,#17717b);box-shadow:0 0 5px #3dcbd966}
+#ov2>.merge-art .cm-evolved{width:clamp(38px,5vw,64px);border-color:#c5a060;box-shadow:inset 0 0 9px #2bb6c155,0 0 10px #3ac7d033}
+#ov2>.merge-art .cm-description{color:#e2d8c8!important;text-align:center;padding:0 3px}
+#ov2>.merge-art .cm-training{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;
+ padding:9px 10px;border:1px solid #659aa64d;border-radius:5px;background:#111b25e8;
+ font-size:13px!important;color:#c5d7db!important;
+}
+#ov2>.merge-art .cm-training b{color:#83e6dc!important;font-size:13px;white-space:nowrap}
+#ov2>.merge-art .cm-ask{padding:5px 2px;color:#e1d7c8}
+#ov2>.merge-art .infusion-merge{border-color:#946aad!important;background:#201b2de8;border-radius:5px}
+#ov2>.merge-art>.btns{padding-top:10px;border-top:1px solid #a582475e}
+#ov2>.merge-art>.btns>button{
+ border:2px solid #a77d48!important;border-radius:5px!important;
+ box-shadow:inset 0 0 0 1px #332c25,0 3px 6px #0007!important;font-family:Georgia,serif!important;
+ font-weight:700!important;color:#ffe2ac!important;text-shadow:0 1px 2px #000;
+}
+#ov2>.merge-art>.btns>[data-act="mergeYes"]{background:linear-gradient(180deg,#28585d,#123e43 55%,#10242e)!important;border-color:#c5a05b!important;box-shadow:inset 0 0 0 1px #387b80,inset 0 0 14px #22c2c333,0 3px 6px #0007!important}
+#ov2>.merge-art>.btns>[data-act="mergeNo"]{background:linear-gradient(#302d38,#1b1e29)!important}
+#ov2>.merge-art>.btns>button:hover{filter:brightness(1.18)}
+#ov2>.merge-art :is(button,input):focus-visible{outline:2px solid #84e7ea!important;outline-offset:2px!important}
+@media(max-width:380px),(max-height:400px){
+ #ov2>.merge-art h2{padding-bottom:5px!important}
+ #ov2>.merge-art>.merge-content{gap:7px!important}
+ #ov2>.merge-art .cm-row{padding:5px 2px!important;gap:4px!important}
+ #ov2>.merge-art .cm-unit{width:42px;padding:3px}
+ #ov2>.merge-art .cm-evolved{width:38px}
+ #ov2>.merge-art .cm-res{flex-basis:64px}
+ #ov2>.merge-art .cm-training{padding:5px}
+ #ov2>.merge-art>.btns{padding-top:5px}
+}

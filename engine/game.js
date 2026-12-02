@@ -1143,10 +1143,11 @@ function askMergeConfirm(target, src){
   const total = target.pile + src.pile, fuse = total >= S.mods.mergeN, name = `${NAMES[target.type]} ${'★'.repeat(target.lvl)}`;
   S.pendingMerge = { target, src };
   const o = $('#ov2');
-  o.innerHTML = `<div class="panel confirm merge-confirm" role="dialog" aria-modal="true" aria-labelledby="mergeConfirmTitle"><h2 id="mergeConfirmTitle">${fuse ? 'Merge?' : 'Stack?'}</h2><div class="merge-content">
-    <div class="cm-row">${img(USPR[src.type])}<span class="cm-plus">+</span>${img(USPR[target.type])}<span class="cm-plus">→</span>${fuse ? `<span class="cm-res">${img(USPR[target.type])}<b>${'★'.repeat(target.lvl + 1)}</b></span>` : `<span class="cm-res"><b>${total}/${S.mods.mergeN}</b></span>`}</div>
-    <p>${fuse ? `Your ${total} <b>${name}</b> merge into <b>${NAMES[target.type]} ${'★'.repeat(target.lvl + 1)}</b>.` : `Stack <b>${total} ${name}</b> (${total}/${S.mods.mergeN}). Add ${S.mods.mergeN - total} more to merge.`}</p>
-    <p>Combined training: +${trainingPercent({train:mergeTraining(target,src)})}% HP / ATK.</p>
+  const progress = Array.from({length:S.mods.mergeN},(_,i)=>`<i class="${i<total?'filled':''}"></i>`).join('');
+  o.innerHTML = `<div class="panel confirm merge-confirm merge-art" role="dialog" aria-modal="true" aria-labelledby="mergeConfirmTitle"><h2 id="mergeConfirmTitle"><small>SOUL FUSION</small>${fuse ? 'Merge?' : 'Stack?'}</h2><div class="merge-content">
+    <div class="cm-row"><span class="cm-unit">${img(USPR[src.type])}</span><span class="cm-plus" aria-hidden="true">+</span><span class="cm-unit">${img(USPR[target.type])}</span><span class="cm-plus cm-arrow" aria-hidden="true">→</span><span class="cm-res">${fuse ? `<span class="cm-unit cm-evolved">${img(USPR[target.type])}</span><b>${'★'.repeat(target.lvl + 1)}</b>` : `<small>STACK</small><b>${total}/${S.mods.mergeN}</b><span class="cm-progress" aria-hidden="true">${progress}</span>`}</span></div>
+    <p class="cm-description">${fuse ? `Your ${total} <b>${name}</b> merge into <b>${NAMES[target.type]} ${'★'.repeat(target.lvl + 1)}</b>.` : `Stack <b>${total} ${name}</b> (${total}/${S.mods.mergeN}). Add ${S.mods.mergeN - total} more to merge.`}</p>
+    <p class="cm-training"><span>Combined training</span><b>+${trainingPercent({train:mergeTraining(target,src)})}% HP / ATK</b></p>
     ${infusionMergeHTML(target,src)}
     <label class="cm-ask"><input type="checkbox" id="noAsk"> Do not ask again</label></div>
     <div class="btns"><button class="go" data-act="mergeYes">${fuse ? 'Merge' : 'Stack'}</button><button class="btn" data-act="mergeNo">Cancel</button></div></div>`;
