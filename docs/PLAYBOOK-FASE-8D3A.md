@@ -1,0 +1,5 @@
+# STOP HUMANS V8D.3A — Acceptance Playbook
+Production stable: https://stophumans.pages.dev/?v=8d23
+Preview: https://preview-infernal-engine.stophumans.pages.dev/?v=8d3a
+GitHub: https://github.com/Whoisnicko/StopHumans
+Export production profile and save first; preview has separate localStorage by origin. Test fresh profile: Cleave and Q only, R/F/Space locked. Complete first three Normal waves (105 XP, level 2), buy Bloodstorm or Shadow Charge for 1 SP, equip and start new campaign. Confirm current campaign remains immutable. Check all five branches, independent entrances, pending nodes unpurchasable, prerequisites and Respec confirmation/refund. Import backup of previous version and confirm original abilities, XP, Armory, Forge, and save preserved. Check Juggernaut existing effects, HUD fit, keyboard/mouse, Summoner, Sandbox, Academy. Test reload and backup import after respec. Automated: node tests/test_warlord_tree_8d3a.cjs plus previous suites. Promote main only after playtest acceptance. No real browser QA yet.

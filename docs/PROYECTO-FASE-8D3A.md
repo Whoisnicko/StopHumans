@@ -1,0 +1,8 @@
+# STOP HUMANS V8D.3A — Skill Tree Foundation
+Stable: V8D.2.3 (e1cc34f), accepted 5/5. Candidate: 5e9c849. Preview only until migration accepted.
+24 nodes: 19 combat skills in five branches and five independent entrances. Seven playable nodes: Cleave, Standard Deployment, Bloodstorm (2/1), Shadow Charge (2/1), War Cry (3/1), Dread Pulse (3/2), Soul Rend (4/1, requires Bloodstorm). Seventeen pending nodes cannot be purchased or equipped. 42 total SP vs 19 earned cap. Dread Bastion: Hardened Armor, Provoke, Whirlwind Counter, Thorn Armor, Iron Skin, Infernal Fortress. Juggernaut retains legacy effects until the defense mechanics release; no duplicate active effects. Q original deployment intact.
+Training tree v1: revisioned allocations, legacy grants, four slots, entrance; respec refunds new purchases only, protects legacy paid unlocks and historical XP. Old and pre-Mastery profiles preserve original kit. New profiles start Cleave only plus Q. Save snapshot v5 carries slots, passive list and entrance; existing v1–v4 runs remain unchanged. XP, Forge, Armory support v5. Summoner, Sandbox unchanged. New v5 rankings isolated in skills bucket. Locked slots suppress casts and consume their assigned keys. Conflicting budget merges reject rather than silently lose data.
+QA: previous 310 checks plus 49 tree checks and 6 integration assertions, 365 passed using actual JS sources with mocked DOM/storage. Fixed reversed revision selection before release. Real browser validation pending. Cloudflare runtime not independently verified.
+Production stable: https://stophumans.pages.dev/?v=8d23
+Preview: https://preview-infernal-engine.stophumans.pages.dev/?v=8d3a
+GitHub: https://github.com/Whoisnicko/StopHumans
