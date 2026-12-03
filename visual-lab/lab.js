@@ -3,7 +3,7 @@
 'use strict';
 (function(){
 const el=id=>document.getElementById(id);
-const ids=['region','actor','tier','pose','effect','quality','compare','speed','size','frame'];
+const ids=['region','actor','tier','pose','effect','quality','compare','speed','size','zoom','layout','frame'];
 const ui=Object.fromEntries(ids.map(id=>[id,el(id)]));
 const a=el('a'),b=el('b'),status=el('status');
 const guardianNames=['Zombie','Wraith','Dragon','Necromancer','Banshee','Wolf','Skeleton'];
@@ -61,6 +61,8 @@ function bossScene(){
 }
 function paint(canvas,legacy,clean,force){
  ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,1100,500);
+ const z=Math.max(1,Math.min(4,Number(ui.zoom.value)||1));
+ ctx.setTransform(z,0,0,z,550*(1-z),250*(1-z));
  const bg=scene();ctx.imageSmoothingEnabled=false;
  if(bg)ctx.drawImage(bg,0,0,1100,500);else{ctx.fillStyle='#352c39';ctx.fillRect(0,0,1100,500);ctx.fillStyle='#504454';ctx.fillRect(0,210,1100,100);}
  if(!clean){regionalAmbient(1100);feelDraw('ground');bossDrawWarnings(1100);bossWindupAccents(1100);vfxProjectileLights(fxScene());}
@@ -69,10 +71,11 @@ function paint(canvas,legacy,clean,force){
  ctx.save();ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(530,250+h*.48,h*.34,Math.max(3,h*.1),0,0,Math.PI*2);ctx.fill();ctx.restore();
  const label=drawNative(d,level,legacy,force,530,250,h,{frame:f,flash:pose==='hit',gray:pose==='down',rot:pose==='down'?Math.PI/2:0});
  if(!clean){for(const shot of fxScene())vfxShotBody(shot,time);feelDraw('front');if(bossId){const d=BOSS_DATA[bossId],q=(time-fxStart-d.windup)/.5;if(q>=0&&q<1){ctx.save();ctx.translate(570,250);bossPixelRelease({id:d.id,r:d.radius},q,1-q);ctx.restore();}}}
+ ctx.setTransform(1,0,0,1,0,0);
  return label;
 }
 function render(){
- if(!ready)return;const start=performance.now();syncPrefs();bossScene();const mode=ui.compare.value;
+ if(!ready)return;el('views').dataset.layout=ui.layout.value;el('sizeLabel').textContent=ui.size.value+' px';const start=performance.now();syncPrefs();bossScene();const mode=ui.compare.value;
  const labelA=paint(a,false,false,false),labelB=paint(b,mode==='legacy',mode==='clean',mode==='fallback');
  el('sourceA').textContent=labelA;el('sourceB').textContent=labelB+(mode==='clean'?' · sin VFX':'');
  ui.frame.value=String(frame);el('frameLabel').textContent=String(frame);
@@ -85,12 +88,13 @@ function pause(){playing=false;el('play').textContent='Reproducir';}
 el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pausar':'Reproducir';};
 el('step').onclick=()=>{pause();const next=(frame+1)%4;advance(.09);frame=next;render();};
 ui.frame.oninput=()=>{pause();frame=Number(ui.frame.value);render();};
+ui.size.oninput=()=>render();
 el('trigger').onclick=()=>{syncPrefs();trigger();playing=true;el('play').textContent='Pausar';};
 el('reset').onclick=()=>{pause();time=0;frame=0;fxStart=-100;shotKind='';bossId='';feelSync(null);feelSync(S);render();};
 for(const id of ids.filter(x=>x!=='frame'))ui[id].onchange=()=>{syncPrefs();if(id==='effect'){shotKind='';bossId='';feelEvents=[];fxStart=-100;}render();};
 function download(blob,name){const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
-el('capture').onclick=()=>{const c=inkCanvas(2200,500),g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,1100,0);c.toBlob(blob=>{if(blob)download(blob,'stophumans-vis1-ab.png');else status.textContent='No se pudo exportar PNG.';},'image/png');};
-el('report').onclick=()=>download(new Blob([JSON.stringify({version:'VIS.1',base:'V8D.1',selection:Object.fromEntries(ids.map(id=>[id,ui[id].value])),sources:[el('sourceA').textContent,el('sourceB').textContent],background:!!scene(),fps:fps||null,cpuRenderMs:cost,viewport:[innerWidth,innerHeight],devicePixelRatio,renderCount},null,2)],{type:'application/json'}),'stophumans-vis1-diagnostic.json');
+el('capture').onclick=()=>{const stacked=ui.layout.value==='vertical'||matchMedia('(max-width:800px)').matches;const c=inkCanvas(stacked?1100:2200,stacked?1000:500),g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,stacked?0:1100,stacked?500:0);c.toBlob(blob=>{if(blob)download(blob,'stophumans-vis1b-ab.png');else status.textContent='No se pudo exportar PNG.';},'image/png');};
+el('report').onclick=()=>download(new Blob([JSON.stringify({version:'VIS.1B',base:'V8D.1',selection:Object.fromEntries(ids.map(id=>[id,ui[id].value])),sources:[el('sourceA').textContent,el('sourceB').textContent],background:!!scene(),fps:fps||null,cpuRenderMs:cost,viewport:[innerWidth,innerHeight],devicePixelRatio,renderCount},null,2)],{type:'application/json'}),'stophumans-vis1b-diagnostic.json');
 window.addEventListener('error',e=>{status.className='error';status.textContent='Error del laboratorio: '+e.message;pause();});
 async function boot(){try{await buildHybridArt();ready=true;syncPrefs();for(const id of buttons)el(id).disabled=false;status.textContent='Motor de arte cargado · sin iniciar partida. Los recursos ausentes usan fallback.';render();requestAnimationFrame(loop);}catch(e){status.className='error';status.textContent='No se pudo inicializar el motor de arte: '+e.message;for(const id of buttons)el(id).disabled=true;ready=false;}}
 boot();

@@ -18,3 +18,8 @@ Open http://localhost:8000/visual-lab.html (Python installed). Or use the branch
 3. Select each impact, projectile and boss effect; trigger and change quality. Off suppresses decorative effects; boss warning remains readable. Reduced respects OS setting.
 4. Capture PNG and JSON. Inspect source labels, missing assets, console errors, FPS and CPU render A+B (not gameplay FPS). Repeat at desktop viewport sizes and narrow viewport.
 5. No game saves or gameplay rules changed. Native game tests and actual browser validation pending; no production changes.
+
+## VIS.1B — Zoom & layout
+- Default: vertical A/B, subject size 110 px, synchronized 2× camera. Horizontal comparison remains selectable; camera 1× and size 46 px restore reference scale.
+- Real canvas transform, not CSS enlargement alone. PNG export reflects camera and layout. Higher zoom may crop effects; use 1× to inspect full scene.
+- Visual Lab only. No changes to gameplay, assets, engine or production branch. Browser acceptance pending.
