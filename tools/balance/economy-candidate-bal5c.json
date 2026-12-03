@@ -1,0 +1,69 @@
+{
+  "version": "bal5c.1",
+  "status": "provisional-offline-only",
+  "base": "J",
+  "evidence": {
+    "run": 47215818297,
+    "paths": 456,
+    "waves": 2270,
+    "errors": 0,
+    "summary": "docs/balance/bal5c-sensitivity-summary.json"
+  },
+  "economy": {
+    "overflowSouls": 1,
+    "referenceOverflowSouls": 3,
+    "artifactVisits": 2,
+    "artifactOffers": 3,
+    "artifactPurchasesPerVisit": 1,
+    "artifactPrices": {
+      "bloodfang": 8,
+      "boneplate": 8,
+      "hourglass": 10,
+      "lens": 9,
+      "altarstone": 10,
+      "spincharm": 14
+    },
+    "safeRouteSouls": 3,
+    "safeRouteHeal": 2,
+    "spinPrice": {
+      "base": 4,
+      "increment": 2
+    },
+    "slotPrice": {
+      "base": 10,
+      "increment": 6
+    },
+    "cardRedrawPrice": {
+      "base": 5,
+      "increment": 3
+    },
+    "scrollPrices": {
+      "frost": 18,
+      "harvest": 24
+    },
+    "mergeThreshold": 3,
+    "necromancyThreshold": 2
+  },
+  "simulationPolicy": {
+    "spend": true,
+    "reserveSouls": 8,
+    "description": "Player-model only, not automated purchases in gameplay",
+    "compareReference": true
+  },
+  "acceptance": {
+    "production": false,
+    "needsArtifactMarginal": true,
+    "needsMerchantAndScrolls": true,
+    "needsProgression": true,
+    "needsMultiRegion": true,
+    "needsRuntimeParity": true,
+    "needsCapacityBugRegression": true,
+    "needsTimeoutReview": true
+  },
+  "recommendations": [
+    "Keep J provisional; no global Warlord buff from this sample",
+    "Teach merge/stack and retreat positioning",
+    "Do not increase prices until legal spending opportunities and scroll purchases are modeled",
+    "Retain 3-Soul reference for comparative validation; 1-Soul treatment may penalize novice mistakes"
+  ]
+}
