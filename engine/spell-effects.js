@@ -20,9 +20,9 @@ function spellAdvance(dt){
 }
 function spellBurnAdvance(dt){
  const burns=S.arcaneBurns||[];if(!burns.length)return;
- for(const foe of S.enemies){if(foe.hp<=0)continue;const active=burns.filter(b=>b.left>0&&Math.hypot(foe.x-b.x,foe.y-b.y)<=b.r).sort((a,b)=>b.dps-a.dps);
- if(active.length){const b=active[0],amount=b.dps*Math.min(dt,b.left);if(amount>0){damage(foe,amount,{quiet:true,pierce:true});masteryCredit('fire',b.token);}}}
- for(const b of burns)b.left-=dt;S.arcaneBurns=burns.filter(b=>b.left>0);
+ const grouped=new Map();for(const foe of S.enemies){if(foe.hp<=0)continue;const active=burns.filter(b=>b.left>0&&Math.hypot(foe.x-b.x,foe.y-b.y)<=b.r).sort((a,b)=>b.dps-a.dps);
+ if(active.length){const b=active[0],amount=b.dps*Math.min(dt,b.left);if(amount>0){if(labPlan){const a=grouped.get(b.token)||[];a.push({e:foe,d:amount,quiet:true,o:{quiet:true,pierce:true}});grouped.set(b.token,a);}else damage(foe,amount,{quiet:true,pierce:true});masteryCredit('fire',b.token);}}}
+ if(labPlan)for(const [token,entries] of grouped)labBatch('fire',entries,'fire:'+token);for(const b of burns)b.left-=dt;S.arcaneBurns=burns.filter(b=>b.left>0);
 }
 function spellEvent(kind,x,y,duration,extra={}){
  // Cap only this module's transient effects; never remove other combat effects.
@@ -80,7 +80,7 @@ function spellExecute(id,target){
  if(id==='fire'){
   const dmg=masteryFireDamage(d,S.wave);
   const targets=S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<=d.r);
-  targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
+  if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
   spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r});
   burst(target.x,target.y,'m',24,140);burst(target.x,target.y,'gold',15,110);S.shake=Math.max(S.shake,3);
@@ -96,7 +96,7 @@ function spellExecute(id,target){
   const chain=spellChain(target.entity,d);
   // Freeze endpoints before damage; no repeated targets or distance from original instead of last.
   const points=chain.map(e=>({x:e.x,y:e.y}));
-  const power=masteryLightningDamage(d,S.wave);chain.forEach((e,i)=>{hitEnemy(e,power[i],'soul',{pierce:true,kb:0,directAbility:true});burst(e.x,e.y,'soul',8,80);});
+  const power=masteryLightningDamage(d,S.wave);if(labPlan){labBatch('lightning',chain.map((e,i)=>({e,d:power[i],c:'soul',o:{pierce:true,kb:0,directAbility:true}})));for(const e of chain)burst(e.x,e.y,'soul',8,80);}else chain.forEach((e,i)=>{hitEnemy(e,power[i],'soul',{pierce:true,kb:0,directAbility:true});burst(e.x,e.y,'soul',8,80);});
   if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points});}
   sfx('arcaneLightning');return chain.length+' enemies struck · '+power.slice(0,chain.length).join(' / ')+' damage.';
  }

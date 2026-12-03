@@ -94,7 +94,7 @@ function heroAdvanceKnockback(e,dt,width){
 function heroLand(){
  if(S.hero.status!=='descending')return false;
  const h=S.hero,d=talentHeroStats(h),pos=heroLandingPoint();h.status='active';h.descentProgress=1;h.x=pos.x;h.y=pos.y;h.cd=d.attackInterval*.5;
- const targets=heroImpactTargets(h),hits=targets.length;for(const e of targets){hitEnemy(e,d.descentDamage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,d.descentKnockback);}
+ const targets=heroImpactTargets(h),hits=targets.length;if(labPlan){labBatch('descent',targets.map(e=>({e,d:d.descentDamage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of targets)heroImpactPush(e,h,d.descentKnockback);}else for(const e of targets){hitEnemy(e,d.descentDamage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,d.descentKnockback);}
  S.fx.push({k:'heroLanding',x:h.x,y:h.y,r:d.descentRadius,t:.62,T:.62});burst(h.x,h.y,'gold',18,145);burst(h.x,h.y,'steel',14,110);feelImpact(h.x,h.y,'altar',null,d.descentRadius,true);S.shake=Math.max(S.shake||0,4);sfx('heroLand');
  floatText(h.x,h.y-42,hits?'Descent · '+hits+' hit':'Descent of the Warlord','gold',12);heroRender();persist();return true;
 }
@@ -114,9 +114,10 @@ function heroAdvance(dt){
  if(busy==='storm')return;
  let target=null,best=Infinity;
  for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
- if(target&&h.cd<=0){h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);const wasAlive=target.hp>0;hitEnemy(target,d.damage,'steel',{kb:0});martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');}
+ if(target&&h.cd<=0){h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);const wasAlive=target.hp>0;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');}
 }
 function heroDamageTarget(u,amount){
+ if(labPlan&&heroIsTarget(u))amount*=labPlan.incomingHero;
  if(!heroIsTarget(u))return spellDamageAlly(u,amount*synergyFactor(u,'damageTaken'));
  if(!heroActive()||!Number.isFinite(amount)||amount<=0||sandboxGod()||martialInvulnerable())return 0;
  const incoming=typeof armoryDamageTaken==='function'?armoryDamageTaken(u,amount):amount;
@@ -209,10 +210,12 @@ function heroRender(){
 
 /* Original procedural armor, cape and blade. All shapes render without remote assets. */
 function heroDraw(h,t,air=0,descending=false,drawContext=ctx,preview=false){
- const ctx=drawContext,d=preview?{maxHp:300}:talentHeroStats(h),p=preview?{still:true,walk:0,swing:0,lean:0,forward:0,cape:0,branch:null}:championHeroPose(h,t,descending),still=p.still,walk=p.walk,sw=p.swing,z=still?0:air;
+ const ctx=drawContext,d=preview?{maxHp:300}:talentHeroStats(h),p=preview?{still:true,walk:0,swing:0,lean:0,forward:0,cape:0,branch:null}:championHeroPose(h,t,descending),still=p.still,walk=p.walk,sw=p.swing,z=descending&&!feelReduced()?Math.max(0,air):still?0:air;
  ctx.save();ctx.translate(Math.round(h.x),Math.round(h.y));ctx.fillStyle='#0a1017';ctx.globalAlpha=descending?.25:.55;ctx.beginPath();ctx.ellipse(0,17,Math.max(9,19-z*.11),5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.strokeStyle=p.branch||'#e4b675';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,14,20,7,0,0,Math.PI*2);ctx.stroke();
- ctx.translate(0,-z);ctx.save();ctx.scale(h.facing||1,1);ctx.translate(p.forward,-Math.abs(walk)*2);ctx.rotate(p.lean);
+ ctx.translate(0,-z);ctx.save();ctx.scale(h.facing||1,1);
+ const r3=typeof WINTER_REGENT!=='undefined'&&WINTER_REGENT.body(h,t,descending,ctx,preview,descending?feelReduced():still);
+ if(!r3){ctx.translate(p.forward,-Math.abs(walk)*2);ctx.rotate(p.lean);
  const poly=(points,fill,stroke='#181922',width=1)=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}};
  const rect=(x,y,w,z,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,z);};
  const tail=p.cape;
@@ -230,8 +233,8 @@ function heroDraw(h,t,air=0,descending=false,drawContext=ctx,preview=false){
  rect(-6,-17,4,2,'#ff7a58');rect(2,-17,4,2,'#ff7a58');rect(-1,-25,2,7,'#c6a46f');
  poly([[-8,-25],[-13,-31],[-14,-19],[-10,-18]],'#897d6a');poly([[8,-25],[13,-31],[14,-19],[10,-18]],'#897d6a');
  ctx.save();ctx.translate(16,3);ctx.rotate(descending?.28:-.65+sw*2.1);
- poly([[-4,-32],[0,-39],[4,-32],[5,3],[-5,3]],'#a6b1bd','#161e28');poly([[0,-37],[3,-31],[3,1],[0,1]],'#f1e7cc',null);poly([[-8,2],[-5,0],[5,0],[8,2],[7,6],[-7,6]],'#c7a269');rect(-2,6,4,10,'#4e3330');rect(-4,15,8,3,'#b39465');ctx.restore();ctx.restore();
- if(!descending&&!preview){ctx.fillStyle='#15191f';ctx.fillRect(-22,-39,44,5);ctx.fillStyle='#cf624d';ctx.fillRect(-21,-38,42*Math.max(0,h.hp/d.maxHp),3);ctx.font='700 9px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#f3d6a2';ctx.fillText('WARLORD',0,-41);}
+ poly([[-4,-32],[0,-39],[4,-32],[5,3],[-5,3]],'#a6b1bd','#161e28');poly([[0,-37],[3,-31],[3,1],[0,1]],'#f1e7cc',null);poly([[-8,2],[-5,0],[5,0],[8,2],[7,6],[-7,6]],'#c7a269');rect(-2,6,4,10,'#4e3330');rect(-4,15,8,3,'#b39465');ctx.restore();}ctx.restore();
+ if(!descending&&!preview){ctx.fillStyle='#15191f';ctx.fillRect(-22,r3?-48:-39,44,5);ctx.fillStyle='#cf624d';ctx.fillRect(-21,r3?-47:-38,42*Math.max(0,h.hp/d.maxHp),3);ctx.font='700 9px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#f3d6a2';ctx.fillText('WARLORD',0,r3?-50:-41);}
  ctx.restore();
 }
 function heroDrawAim(){

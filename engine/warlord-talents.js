@@ -42,7 +42,7 @@ function talentHeroStats(h){
  if(talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
  if(talentHas(h,'juggernaut',1))d.maxHp=Math.round(d.maxHp*1.2);
  d.maxHp=Math.round(d.maxHp*classHealthFactor(h?.wave));d.damage=classDamage(d.damage,h?.wave);d.descentDamage=classDamage(d.descentDamage,h?.wave);
- return typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d;
+ return balHeroStats(typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d,h);
 }
 function talentSkill(id,h=S?.hero){
  const d={...MARTIAL_SKILLS[id]};

@@ -26,7 +26,8 @@ function sfx(name){
   const now = AU.ctx.currentTime, gap = { hit:.05, arrow:.06, fire:.12, enemyHit:.07, claw:.06, bite:.06, orb:.05, orbHit:.05, fireLaunch:.1, boom:.1, clank:.07, clash:.07, bolt:.08, grunt:.08, zap:.15, raise:.2, wail:1.5, arcaneBlock:.10, arcaneBreak:.15, arcaneSoul:.08 }[name] || AUDIO69.gap[name] || AUDIO68.gap[name] || .035;
   if (AU.last[name]!==undefined && now - AU.last[name] < gap) return;
   AU.last[name] = now;
-  const variant=audio69Pick(name),[pitch,level,length]=AUDIO69.variants[variant];
+  if(typeof AUDIO4!=='undefined'&&AUDIO4.play(name,AU,audio68Track))return;
+  const variant=(typeof AUDIO4!=='undefined'?AUDIO4.originalVariant(name):null)??audio69Pick(name),[pitch,level,length]=AUDIO69.variants[variant];
   const tone=(f,d,type='square',v=.2,w=0,dest,f2)=>audio69RawTone(f*pitch,d*length,type,v*level,w,dest,f2?f2*pitch:f2);
   const noise=(d,v=.2,f=1200,w=0,dest,type='lowpass')=>audio69RawNoise(d*length,v*level,f*pitch,w,dest,type);
   if(Object.hasOwn(AUDIO69.newCues,name)){audio69Recipe(AUDIO69.newCues[name],tone,noise);return;}
@@ -364,13 +365,13 @@ const bonesDmg = (wave=S.wave) => 18 + 7 * wave, quakeDmg = (wave=S.wave) => 8 +
 const CARDS = {
   rugido:  { n:'Dragon Roar', ic:'≫', t:'sup', d:()=>'Your monsters attack twice as fast for 5 s.', play(){ S.buff.haste = 5; bigMsg('ROAR!'); } },
   manos:   { n:'Earth Hands',ic:'✋', t:'ctl', aim:75, d:()=>'Humans in the area are rooted for 3 s.', play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 75 + e.r) e.root = 3; }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:75, c:'leaf', t:.5, T:.5 }); } },
-  huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
+  huesos:  { n:'Bone Rain',  ic:'✹', t:'atk', aim:60, d:(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`, play(p){ if(labPlan?.integrated)labCardBatch('bones',S.enemies.filter(e=>e.hp>0&&dist(e,p)<=60+e.r).map(e=>({e,d:bonesDmg(),quiet:true,o:{pierce:true}})));else S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); } },
   festin:  { n:'Feast',            ic:'❦', t:'sup', d:()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.', play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); } },
   aullido: { n:'Howl',           sp:'lobo', t:'sum', aim:20, d:()=>'Summon a Wolf for this map without using an army slot. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.', play(p){ return summonWerewolf(p); } },
   ofrenda: { n:'Offering',           ic:'⌂', t:'sup', d:()=>'The Altar restores 2 segments.', play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 2);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); } },
   niebla:  { n:'Mist',            ic:'≈', t:'ctl', d:()=>'Humans move 60% slower for 6 s.', play(){ S.buff.slow = 6; bigMsg('MIST'); } },
-  temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
-  eclipse: { n:'Eclipse',           ic:'◐', t:'atk', d:()=>'All humans lose 30% of current HP.', play(){ S.enemies.forEach(e => damage(e, Math.ceil(e.hp * .3), { pierce:true })); bigMsg('ECLIPSE'); } },
+  temblor: { n:'Earthquake',           ic:'⌁', t:'atk', d:(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`, play(){ if(labPlan?.integrated)labCardBatch('quake',S.enemies.filter(e=>e.hp>0).map(e=>({e,d:quakeDmg(),quiet:true,o:{pierce:true}})));else S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); } },
+  eclipse: { n:'Eclipse',           ic:'◐', t:'atk', d:()=>'All humans lose 30% of current HP.', play(){ if(labPlan?.integrated)labCardBatch('eclipse',S.enemies.filter(e=>e.hp>0).map(e=>({e,d:Math.ceil(e.hp*.3),quiet:true,o:{pierce:true}})));else S.enemies.forEach(e => damage(e, Math.ceil(e.hp * .3), { pierce:true })); bigMsg('ECLIPSE'); } },
   murcielagos:{ n:'Bats',    ic:'⋀', t:'atk', aim:65, d:(wave)=>`Deal ${batDps(wave)} damage per second in an area for 5 s.`, play(p){ S.zones.push({ x:p.x, y:p.y, r:65, dps:batDps(), t:5 }); } },
   cripta:  { n:'Expanded Crypt',   ic:'▣', t:'sup', prep:true, d:()=>'Preparation: +1 field capacity for the rest of the run.', play(){ S.maxUnits++; bigMsg(`+1 SLOT · ${S.maxUnits}`); sfx('fusion'); setResult('Expanded Crypt', `Field capacity: ${S.maxUnits}.`); renderUI(); } },
   cosecha: { n:'Harvest',           sp:'alma', t:'sup', d:()=>'Gain 1 soul for each human on the field.', play(){ const g = S.enemies.length; S.gold += g; floatText(worldW() / 2, 60, `+${g} souls`, 'soul'); sfx('coin'); } },
@@ -439,8 +440,9 @@ let S, colors = {};
 
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
   const progression=sandbox?progressionNeutral():progressionSnapshot(campaignProfileInit(),heroClassId(heroId),false,2,build);
+  balContext={balanceVersion:!sandbox&&maxWaves===5?'J-6B':null,sandbox,biomeId:region,wave:1,campaign:{maxWaves,difficulty},progression,balanceLevel:1,hero:{classId:heroId}};labPlan=null;
   S = {
-    guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
+    balanceVersion:balContext.balanceVersion,balanceLevel:1,balArtifactWaves:{},guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
     wave:1, wallHp:ALTAR_SEGMENTS, wallMax:ALTAR_SEGMENTS, altarSegments:1, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
@@ -448,8 +450,8 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
     bench:[null, null, null], sel:null, nextQueue:[], seenKinds:new Set(), maxUnits:8, slotBuys:0,
     mods:{ archSpd:1, warHp:1, mageDmg:1, splash:1, coin:1, coinBonus:0, mergeN:3, wallRegen:0 }, offer:[], endOffer:[], result:'', resultSub:'',
   };
-  S.progression=progression;
-  if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:1,emberEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
+  balContext=null;S.progression=progression;
+  if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:maxWaves===5?2:1,emberEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
   setResult('Choose your relic', '');
   renderUI();
   showOv(`<h2>Defend ${biomeDef(S).name}</h2>
@@ -464,7 +466,7 @@ function startRun(i){
   S.phase = 'prep';
   genTerrain();
   drawHand();
-  S.nextQueue = rollWave(S.wave,biomeId(S),campaignDifficulty(S));
+  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);
   if(sandboxActive())sandboxInitialize();
   setResult('Prepare your defense', `You have ${S.spinsLeft} spins before wave 1.`);
   hideOv(); renderUI(); tip('spin'); sfx('horn');
@@ -489,7 +491,7 @@ function stats(type, lvl, u, state=S){
   if(artifactOwned("boneplate",state)) hp*=1.25;
   if(artifactOwned("hourglass",state) && !b.support) cd/=1.2;
   if(artifactOwned("lens",state) && b.ranged) range*=1.15;
-  return guardianForgeStats(guardianBalanceStats(infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u)),type,state);
+  return balGuardian(guardianForgeStats(guardianBalanceStats(infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u)),type,state),type,lvl,u,state);
 }
 const size = u => u.type === 'L' ? 36+(u.lvl-1)*8 : u.type === 'K' ? Math.round(32 * [1, 1.3, 1.6][(u.nl || 1) - 1]) : u.type === 'M' ? 40 + (u.lvl - 1) * 9 : 34 + (u.lvl - 1) * 9;
 const radius = u => heroIsTarget(u)?HERO_CLASSES.warlord.radius:Math.min(size(u), 34 + u.lvl * 6) / 2 - 2;
@@ -592,8 +594,8 @@ function summon(type){
   const u = makeUnit(type, 1);
   if (fieldCount() < S.maxUnits && placeNew(u)) {if(typeof animMark==='function')animMark(u,'summon');sfx('summon');return `+1 ${NAMES[type]}`;}
   if (toBench(u)) { if(typeof animMark==='function')animMark(u,'summon');sfx('summon');setTimeout(() => tip('bench'), 300); return `+1 ${NAMES[type]} to reserve`; }
-  S.gold += 3;
-  return `No space: ${NAMES[type]} left 3 souls behind`;
+  const overflow=BAL6.overflow(S);S.gold += overflow;
+  return `No space: ${NAMES[type]} left ${overflow} souls behind`;
 }
 const mergeable = (a, b) => a && b && a !== b && a.type === b.type && a.lvl === b.lvl && a.lvl < 3 && !a.temp && !b.temp && a.type !== 'L';
 /* Fusión manual: soltar un monstruo sobre otro igual los apila; al juntar 3 (o 2 con Necromancy) se fusionan. */
@@ -617,6 +619,7 @@ function reconcileNecromancyStacks(){
  return promoted;
 }
 function doMerge(target, src, chosenInfusion){
+  if(!BAL6.mergeAllowed(S,target,src)){setResult('Field full','Stack in reserve or buy a field slot first.');return false;}
   const keptInfusion=infusionMergeChoice(target,src,chosenInfusion);
   prepUndoRecord('Merge / stack '+NAMES[target.type]);
   const total = target.pile + src.pile, train = mergeTraining(target,src);
@@ -633,7 +636,7 @@ function doMerge(target, src, chosenInfusion){
   removeUnit(target);
   if (bi >= 0) S.bench[bi] = nu; else S.units.push(nu);
   if (bi < 0) fieldUnits().forEach(o => { if (o !== nu && Math.hypot(o.x - nu.x, o.y - nu.y) < radius(o) + radius(nu) + 2) { const p = findFree(o, o.x, o.y, null); if (p) { o.x = p.x; o.y = p.y; } } });
-  if (leftover > 0) { const lu = makeUnit(target.type, target.lvl); lu.pile = leftover; lu.train=train; refreshHp(lu); if (!(fieldCount() + leftover <= S.maxUnits && placeNew(lu)) && !toBench(lu)) S.gold += 3; }
+  if (leftover > 0) { const lu = makeUnit(target.type, target.lvl); lu.pile = leftover; lu.train=train; refreshHp(lu); if (!(fieldCount() + leftover <= S.maxUnits && placeNew(lu)) && !toBench(lu)) S.gold += BAL6.overflow(S); }
   S.sel = nu;
   if(typeof animMark==='function')animMark(nu,'fusion');
   S.fx.push({ k:'fusion', x:nu.x, y:nu.y, t:0.9, T:0.9 });
@@ -787,7 +790,7 @@ function startFight(){
   if (S.drag) { cancelDrag(); }
   prepUndoClear();
   fieldNormalizeArmy();
-  S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
+  balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
   S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
   ascensionReset();
   const W = waveInfo(S.wave);
@@ -823,7 +826,7 @@ function update(dt){
     tip('k_' + q.kind);
     S.spawnT = typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7);
   }
-  for (const z of S.zones) { z.t -= dt; S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
+  for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
 
   heroAdvance(dt);ashAdvance(Wd);catAdvance();relicAdvance();
@@ -1013,10 +1016,10 @@ function damage(e, d, o = {}){
 /* Altar segments: each human that reaches the Altar is destroyed and breaks segments. */
 const ALTAR_SEGMENTS=10;
 function altarBreachHits(e){return e.boss?3:e.kind==='ant'?2:1;}
-function altarBreach(e){if(e.hp<=0||e.breached)return;e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
+function altarBreach(e){if(e.hp<=0||e.breached)return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
 function hitAltar(d){ if(sandboxGod())return;S.wallHp -= Math.round(d);relicCheckHalo();feelNumber(WALL_X+14,30,d,'altar');feelImpact(WALL_X-8,WORLD_H*.42,'altar'); S.fx.push({ k:'altar', t:0.2, T:0.2 }); S.shake = Math.max(S.shake, 4); burst(WALL_X - 8, rnd(30, WORLD_H - 30), 'soul', 8, 90); sfx('altar'); tip('wall'); }
 function zap(e, d, from){
-  hitEnemy(e, d, 'soul', { pierce:true, kb:40 });
+  hitEnemy(e, labPlan?d*labPlan.altar*(e.boss?.65:1):d, 'soul', { pierce:true, kb:40 });
   const x1 = from ? from.x : WALL_X - 8, y1 = from ? from.y : clamp(e.y, 12, WORLD_H - 12);
   S.fx.push({ k:'zap', x1, y1, x2:e.x, y2:e.y, t:.28, T:.28 });
   S.fx.push({ k:'altarGlow', t:.3, T:.3 });
@@ -1058,7 +1061,7 @@ function landShot(s){
 }
 
 function endWave(){
-  heroResetWave();magicResetWave();
+  labPlan=null;delete S.balLedger;heroResetWave();magicResetWave();
   if(sandboxActive()){sandboxResetBattle('Wave completed. Ready to repeat.');return;}
   S.units = S.units.filter(u => !u.temp);
   // Los caídos se levantan y todos vuelven a su puesto con la vida completa.
@@ -1087,7 +1090,7 @@ function endWave(){
   reconcileNecromancyStacks();
   genTerrain();
   drawHand();
-  S.nextQueue = rollWave(S.wave,biomeId(S),campaignDifficulty(S));
+  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);
   setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}${emberNote}${xpNote}`);
   if (done % 2 === 0) {
     S.phase = 'reward';
@@ -1129,7 +1132,7 @@ function dropPlan(u){
     return { kind:'bad', msg:'That reserve slot is occupied.' };
   }
   const st = canStand(u, u.x, u.y);
-  if (!st.ok && st.why === 'ocupado' && mergeable(st.hit, u)) return { kind:'merge', target:st.hit };
+  if (!st.ok && st.why === 'ocupado' && mergeable(st.hit, u)) return BAL6.mergeAllowed(S,st.hit,u)?{kind:'merge',target:st.hit}:{kind:'bad',msg:'Field full. Stack in reserve or buy a slot.'};
   if (!st.ok) return { kind:'bad', msg:{ fuera:'Place monsters inside your zone.', ocupado:'That spot is occupied. Monsters cannot overlap.' }[st.why] };
   if (from === 'bench' && fieldCount() + u.pile > S.maxUnits) return { kind:'bad', msg:`Field is full (${S.maxUnits}). Buy a slot or play Expanded Crypt.` };
   return { kind:'place' };
@@ -1424,7 +1427,7 @@ function restore(v){
  const s=JSON.parse(JSON.stringify(v.state));if(!s.altarSegments){const m=Number.isFinite(s.wallMax)&&s.wallMax>0?s.wallMax:80,h=Number.isFinite(s.wallHp)?s.wallHp:m,nm=Math.max(1,Math.round(m/8));s.wallMax=nm;s.wallHp=Math.max(0,Math.min(nm,Math.ceil(Math.max(0,h)/m*nm)));if(s.mods&&s.mods.wallRegen)s.mods.wallRegen=Math.max(1,Math.round(s.mods.wallRegen/8));s.altarSegments=1;}s.biomeId=s.campaign?.maxWaves===5?biomeId(s):'valley';
  s.ashPatches=biomeId(s)==='ashen'&&s.phase==='fight'&&Array.isArray(s.ashPatches)?s.ashPatches.filter(p=>p&&[p.x,p.y,p.r,p.until].every(Number.isFinite)&&p.r>0&&p.r<=65&&p.until>s.fightT&&p.until<=s.fightT+5).slice(0,8):[];s.ashGroundNext=Number.isFinite(s.ashGroundNext)&&s.ashGroundNext>s.fightT?s.ashGroundNext:Math.floor(s.fightT||0)+1;
  s.catCorpses=biomeId(s)==='cathedral'&&s.phase==='fight'&&Array.isArray(s.catCorpses)?s.catCorpses.filter(c=>c&&KIND[c.kind]&&!KIND[c.kind].boss&&c.kind!=='divineHierophant'&&[c.x,c.y,c.maxHp,c.dmg,c.sp,c.r,c.until].every(Number.isFinite)&&c.maxHp>0&&c.until>s.fightT&&c.until<=s.fightT+8).slice(0,60):[];s.catTollNext=Number.isFinite(s.catTollNext)&&s.catTollNext>s.fightT?s.catTollNext:(Math.floor((s.fightT||0)/20)+1)*20;
- s.hero=heroNormalize(s,v.worldWidth);heroCancelAim(false);heroClearKeys();
+ balContext=s;try{s.hero=heroNormalize(s,v.worldWidth);}finally{balContext=null;}s.balArtifactWaves=s.balArtifactWaves||{};heroCancelAim(false);heroClearKeys();
  s.artifacts=Array.isArray(s.artifacts)?[...new Set(s.artifacts.filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id)))]:[];
  for(const u of [...s.units,...s.bench.filter(Boolean)])if(!BASE[u.type]||!Number.isFinite(u.x)||!Number.isFinite(u.hp))throw Error('Invalid unit');
  for(const u of [...s.units,...s.bench.filter(Boolean)])infusionNormalize(u);
@@ -1448,7 +1451,7 @@ function restore(v){
  s.offer=s.offer.map(o=>{const legacyNames={"Ectoplasma":"Ectoplasm","Carne dura":"Tough Flesh","Fuego antiguo":"Ancient Fire","Cosecha de almas":"Soul Harvest","Luna llena":"Full Moon","Garras firmes":"Steady Claws","Altar reforzado":"Fortified Altar","Necromancia":"Necromancy","Rugido del dragón":"Dragon Roar","Manos de la tierra":"Earth Hands","Lluvia de huesos":"Bone Rain","Festín":"Feast","Aullido":"Howl","Ofrenda":"Offering","Niebla":"Mist","Temblor":"Earthquake","Murciélagos":"Bats","Cripta ampliada":"Expanded Crypt","Cosecha":"Harvest","Lago maldito":"Cursed Lake","Colina":"Hill","Pantano":"Swamp","Bendición":"Blessing","Carta para esta partida":"Card for this run","Carta":"Card"};o={...o,n:legacyNames[o.n]||o.n,kind:legacyNames[o.kind]||o.kind};let b=BLESS.find(b=>b.n===o.n);if(o.kind==='Blessing'&&b)return {...b,kind:o.kind};let id=Object.keys(CARDS).find(id=>CARDS[id].n===o.n);if(!id && ['Cursed Lake','Hill','Swamp'].includes(o.n))id='cripta';if(!id)throw Error('Invalid reward');return {n:CARDS[id].n,ic:CARDS[id].ic,d:CARDS[id].d(s.wave),kind:o.kind,a:()=>S.deck.push(id)};});
  if(v.profileState)campaignImportProfile(v.profileState);
  savedWorldWidth=Number.isFinite(v.worldWidth)&&v.worldWidth>=420?v.worldWidth:null;
- S=s;knowledgeFromSave(v,true);talentFromSave(v,true);sessionRunId=v.runId;runName=String(v.name||'Anonymous').slice(0,20);hideOv();$('#ov2').hidden=true;closeFront();renderUI();
+ S=s;labPlan=null;if(S.phase==='fight')balBegin(S,true);knowledgeFromSave(v,true);talentFromSave(v,true);sessionRunId=v.runId;runName=String(v.name||'Anonymous').slice(0,20);hideOv();$('#ov2').hidden=true;closeFront();renderUI();
  // Keep the original logical battlefield width across displays; pointer mapping uses the same scale.
  resize();
  if(reconcileNecromancyStacks())renderUI();
