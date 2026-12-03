@@ -1,10 +1,10 @@
 /* Phase 8C — guardian progression. Only campaign-start snapshots activate bonuses. */
 function guardianForgeBonus(state,family,stat){
- if(!state||state.sandbox||state.progression?.version!==2)return 0;
+ if(!state||state.sandbox||![2,3].includes(state.progression?.version))return 0;
  const id='guardian.'+family+'.'+stat,d=PROGRESSION_CATALOG[id],rank=state.progression.ranks?.[id];
  return d&&Number.isInteger(rank)&&rank>0&&rank<=d.values.length?d.values[rank-1]:0;
 }
-function guardianForgeActive(state){return !!state&&!state.sandbox&&state.progression?.version===2&&Object.keys(state.progression.ranks||{}).some(id=>PROGRESSION_CATALOG[id]?.family&&state.progression.ranks[id]>0);}
+function guardianForgeActive(state){return !!state&&!state.sandbox&&[2,3].includes(state.progression?.version)&&Object.keys(state.progression.ranks||{}).some(id=>PROGRESSION_CATALOG[id]?.family&&state.progression.ranks[id]>0);}
 function guardianForgeStats(st,family,state){
  const hp=guardianForgeBonus(state,family,'hp'),damage=guardianForgeBonus(state,family,'damage'),reach=PROGRESSION_CATALOG['guardian.'+family+'.reach']?.stat==='range'?guardianForgeBonus(state,family,'reach'):0;
  if(!hp&&!damage&&!reach)return st;

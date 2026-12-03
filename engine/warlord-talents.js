@@ -42,16 +42,16 @@ function talentHeroStats(h){
  if(talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
  if(talentHas(h,'juggernaut',1))d.maxHp=Math.round(d.maxHp*1.2);
  d.maxHp=Math.round(d.maxHp*classHealthFactor(h?.wave));d.damage=classDamage(d.damage,h?.wave);d.descentDamage=classDamage(d.descentDamage,h?.wave);
- return d;
+ return typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d;
 }
 function talentSkill(id,h=S?.hero){
  const d={...MARTIAL_SKILLS[id]};
  if(id==='cleave'&&talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
  if(id==='storm'&&talentHas(h,'berserker',3))d.damage*=1.4;
- if(id==='cry'&&talentHas(h,'juggernaut',1))return {...JUGGERNAUT_RULES.taunt,key:'F',code:'KeyF'};
+ if(id==='cry'&&talentHas(h,'juggernaut',1)){const taunt={...JUGGERNAUT_RULES.taunt,key:'F',code:'KeyF'};return typeof armorySkillStats==='function'?armorySkillStats(taunt,id,h):taunt;}
  if(Number.isFinite(d.damage))d.damage=classDamage(d.damage,h?.wave);
  if(id==='cry'){if(talentHas(h,'commander',1))d.radius*=1.3;if(talentHas(h,'commander',2))d.duration+=2;if(talentHas(h,'commander',3)){d.damageBonus+=.1;d.speedBonus+=.1;}}
- return d;
+ return typeof armorySkillStats==='function'?armorySkillStats(d,id,h):d;
 }
 function talentBuy(id){
  if(!menuOpen||talentMode==='sandbox'||!Object.hasOwn(TALENT_BRANCHES,id))return false;

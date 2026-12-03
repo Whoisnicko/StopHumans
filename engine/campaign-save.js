@@ -13,14 +13,15 @@ const PROGRESSION_CATALOG=(()=>{
  }
  for(const [id,slot,price,stat,value] of [['ironblade','weapon',12,'basicDamage',.05],['frostguard','armor',12,'maxHp',.06],['pursuit','ring',16,'moveSpeed',.05],['commander','aura',16,'warCryRadius',.05]])
   add('warlord.'+id,{kind:'equipment',hero:'warlord',slot,setId:null,stat,prices:[price],values:[value]});
+ for(const [id,name,slot,setId,stat,value] of [["bastionblade","Bastion Blade","weapon","bastion","basicDamage",0.15],["dreadplate","Dread Plate","armor","bastion","maxHp",0.4],["ironseal","Iron Seal","ring","bastion","reduction",0.1],["frostblade","Frostblade","weapon","frost","basicDamage",0.2],["frozenplate","Frozen Plate","armor","frost","maxHp",0.3],["winterseal","Winter Seal","ring","frost","warCryRadius",0.3],["bloodfang","Bloodfang","weapon","blood","basicDamage",0.3],["crimsonplate","Crimson Plate","armor","blood","maxHp",0.2],["bloodseal","Blood Seal","ring","blood","attackRate",0.25],["soulcleaver","Soul Cleaver","weapon","soul","specialDamage",0.3],["obsidianplate","Obsidian Plate","armor","soul","maxHp",0.2],["soulseal","Soul Seal","ring","soul","offensiveRadius",0.25],["hellfireblade","Hellfire Blade","weapon","infernal","rageGain",0.4],["infernalplate","Infernal Plate","armor","infernal","maxHp",0.25],["flameseal","Flame Seal","ring","infernal","startRage",20],["guardiansoath","Guardian's Oath","aura",null,"reduction",0.1],["undyingwill","Undying Will","aura",null,"maxHp",0.2],["bloodlust","Bloodlust","aura",null,"basicDamage",0.2],["eternalflame","Eternal Flame","aura",null,"rageGain",0.25],["souldominion","Soul Dominion","aura",null,"cooldownReduction",0.15]])add('warlord.'+id,{kind:'equipment',hero:'warlord',armory:true,name,slot,setId,stat,prices:[slot==='aura'?12:10],values:[value]});
  for(const [id,stat,values] of [['reservoir','maxMana',[5,10,15]],['flow','manaRegen',[.2,.4,.6]],['potency','directSpellDamage',[.02,.04,.06]]])
   add('summoner.'+id,{kind:'rank',hero:'sorcerer',stat,prices:[6,12,18],values});
  return Object.freeze(entries);
 })();
 function progressionReceipt(raw){
  if(typeof raw!=='string')return null;
- const m=/^(p1|p2):([A-Za-z0-9.]+):([1-3])$/.exec(raw);if(!m||!Object.hasOwn(PROGRESSION_CATALOG,m[2]))return null;
- const level=Number(m[3]),d=PROGRESSION_CATALOG[m[2]];if(m[1]==='p2'&&!d.family)return null;
+ const m=/^(p1|p2|p3):([A-Za-z0-9.]+):([1-3])$/.exec(raw);if(!m||!Object.hasOwn(PROGRESSION_CATALOG,m[2]))return null;
+ const level=Number(m[3]),d=PROGRESSION_CATALOG[m[2]];if(m[1]==='p2'&&!d.family||m[1]==='p3'&&!d.armory||m[1]!=='p3'&&d.armory)return null;
  const prices=m[1]==='p1'&&d.family?[6,12,18]:d.prices;
  return level<=prices.length?{id:m[2],level,cost:prices[level-1]}:null;
 }
@@ -58,7 +59,7 @@ function progressionPlanBuy(profile,id,expectedLevel){
  const p=progressionNormalize(profile.progression),d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null,rank=progressionRanks(p.receipts)[id]||0;
  if(!d||!Number.isInteger(expectedLevel)||expectedLevel!==rank+1||expectedLevel>d.prices.length)return {ok:false,reason:'Unknown, stale or maximum upgrade.'};
  const cost=d.prices[expectedLevel-1];if(emberBalance(profile)<cost)return {ok:false,reason:'Not enough Embers.'};
- return {ok:true,cost,next:{...profile,progression:progressionNormalize({...p,receipts:[...p.receipts,(d.family?'p2:':'p1:')+id+':'+expectedLevel]})}};
+ return {ok:true,cost,next:{...profile,progression:progressionNormalize({...p,receipts:[...p.receipts,(d.armory?'p3:':d.family?'p2:':'p1:')+id+':'+expectedLevel]})}};
 }
 function progressionPlanEquip(profile,slot,id){
  const p=progressionNormalize(profile.progression);if(!PROGRESSION_SLOTS.includes(slot))throw Error('Invalid slot');
@@ -69,11 +70,11 @@ function progressionNeutral(){return {version:1,ranks:{},equipment:{},skills:nul
 function progressionSnapshot(profile,heroId,sandbox=false){
  if(sandbox)return progressionNeutral();
  const p=progressionNormalize(profile.progression),ranks=progressionRanks(p.receipts);
- return progressionSnapshotNormalize({version:2,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
+ return progressionSnapshotNormalize({version:3,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
 }
 function progressionSnapshotNormalize(raw,heroId){
  if(raw===undefined||raw===null)return progressionNeutral();
- if(![1,2].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
+ if(![1,2,3].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
  const ranks={};for(const [id,level] of Object.entries(raw.ranks)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!d||d.kind!=='rank'||(d.hero&&d.hero!==heroId)||!Number.isInteger(level)||level<1||level>d.prices.length)throw Error('Invalid campaign upgrade');ranks[id]=level;}
  if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid campaign equipment');
  const equipment={};for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(heroId!=='warlord'||!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot)throw Error('Invalid campaign equipment');equipment[slot]=id;}
@@ -202,7 +203,7 @@ function mergeMastery(a,b){const x=normalizeMastery(a),y=normalizeMastery(b);ret
 function difficultyUnlocked(profile,region,id){return Object.hasOwn(DIFFICULTIES,id)&&DIFFICULTIES[id].rank<=1+(normalizeMastery(profile)[region]||0);}
 function masteryGrant(state=S){if(!state||state.sandbox||state.phase!=='win'||state.campaign?.maxWaves!==5||state.wave!==6)return false;const p=campaignProfileInit(),region=biomeId(state),rank=DIFFICULTIES[campaignDifficulty(state)].rank,mastery=normalizeMastery(p);if(!difficultyUnlocked(p,region,campaignDifficulty(state)))return false;if(mastery[region]>=rank)return true;return campaignProfileCommit({...p,mastery:{...mastery,[region]:rank}});}
 function scoreDifficulty(r){return r?.maxWaves===5?difficultyId(r.difficulty):'normal';}
-function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r)+'|'+(r.forge===true?'forge':'classic');}
+function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r)+'|'+(r.armory===true?'armory':r.forge===true?'forge':'classic');}
 
 /* Regional challenges: one optional seal per region; older runs cannot prove completion. */
 const REGIONAL_CHALLENGES=Object.freeze({

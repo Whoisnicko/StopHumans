@@ -14,10 +14,10 @@ const MARTIAL_SKILLS=Object.freeze({
 });
 const martialClamp=(v,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):min;
 function martialDirection(x,y,facing=1){const n=Math.hypot(x,y);return Number.isFinite(n)&&n>.0001?{x:x/n,y:y/n}:{x:facing===-1?-1:1,y:0};}
-function martialNew(){return {rage:MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
+function martialNew(h=null){return {rage:typeof armoryStartRage==='function'?armoryStartRage(h):MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
 function martialNormalize(raw,facing=1,h=null){
- const m=martialNew();if(!raw||typeof raw!=='object')return m;
- m.rage=Number.isFinite(raw.rage)?martialClamp(raw.rage,0,MARTIAL_RULES.maxRage):MARTIAL_RULES.startRage;
+ const m=martialNew(h);if(!raw||typeof raw!=='object')return m;
+ m.rage=Number.isFinite(raw.rage)?martialClamp(raw.rage,0,typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage):m.rage;
  for(const id of Object.keys(MARTIAL_SKILLS))m.cooldowns[id]=martialClamp(raw.cooldowns?.[id],0,talentSkill(id,h).cd);
  m.direction=martialDirection(raw.direction?.x,raw.direction?.y,facing);
  if(talentHas(h,'juggernaut',2)){const d=JUGGERNAUT_RULES.retaliation;m.retaliationChance=Number.isFinite(raw.retaliationChance)?martialClamp(raw.retaliationChance,d.chance,d.maxChance):d.chance;m.retaliationCd=martialClamp(raw.retaliationCd,0,d.cd);}
@@ -33,7 +33,7 @@ function martialNormalize(raw,facing=1,h=null){
  return m;
 }
 function martialLab(){return S?.sandbox&&heroClass(S).id==='warlord'?(S.martialLab ||= {infinite:false,noCooldown:false}):null;}
-function martialGain(amount){if(!heroActive()||!Number.isFinite(amount)||amount<=0)return;const m=S.hero.martial;m.rage=Math.min(MARTIAL_RULES.maxRage,m.rage+amount);}
+function martialGain(amount,scale=true){if(!heroActive()||!Number.isFinite(amount)||amount<=0)return;const h=S.hero,m=h.martial,cap=typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage;const gain=scale&&typeof armoryBonus==='function'?1+armoryBonus(h,'rageGain'):1;m.rage=Math.min(cap,m.rage+amount*gain);}
 function martialMovement(){
  const dx=Number(heroKeys.has('KeyD')||heroKeys.has('ArrowRight'))-Number(heroKeys.has('KeyA')||heroKeys.has('ArrowLeft')),dy=Number(heroKeys.has('KeyS')||heroKeys.has('ArrowDown'))-Number(heroKeys.has('KeyW')||heroKeys.has('ArrowUp'));
  return {dx,dy,len:Math.hypot(dx,dy)};
@@ -128,9 +128,9 @@ function martialLabAction(id){
  heroRender();
 }
 function martialRender(h){
- const m=h.martial,lab=martialLab(),el=id=>document.getElementById(id);
- el('heroRageText').textContent=lab?.infinite?'∞ RAGE':Math.floor(m.rage)+' / 100 RAGE';
- el('heroRageFill').style.width=(lab?.infinite?100:m.rage)+'%';
+ const m=h.martial,lab=martialLab(),el=id=>document.getElementById(id),maxRage=typeof armoryMaxRage==='function'?armoryMaxRage(h):100;
+ el('heroRageText').textContent=lab?.infinite?'∞ RAGE':Math.floor(m.rage)+' / '+maxRage+' RAGE';
+ el('heroRageFill').style.width=(lab?.infinite?100:m.rage/maxRage*100)+'%';
  for(const [id,base] of Object.entries(MARTIAL_SKILLS)){
   const b=el('heroSkill-'+id),v=talentSkill(id,h),state=martialAvailability(id);
   b.hidden=id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
