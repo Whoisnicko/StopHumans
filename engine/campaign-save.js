@@ -71,8 +71,88 @@ function skillSlotsNormalize(raw,owned=SKILL_COMMON){
  if(!Array.isArray(raw)||raw.length!==3||new Set(raw).size!==3||raw.some(id=>!SKILL_COMMON.includes(id)||!owned.includes(id)))throw Error('Invalid skill loadout');
  return raw.slice();
 }
+/* V8D.3A — tree catalog, independent entrances, immutable campaign builds. Pending nodes cannot be purchased. */
+const TREE_BRANCHES=Object.freeze([['warfare','Warfare'],['dominion','Dominion'],['command','Command'],['mobility','Mobility'],['defense','Dread Bastion'],['entrance','Infernal Entrances']]);
+const TREE_NODES=Object.freeze(Object.fromEntries([
+ ['cleave',"Executioner's Cleave",'warfare','active',1,0,[],true,'Initial frontal attack.'],
+ ['storm','Bloodstorm','warfare','active',2,1,[],true,'Four damage pulses around the Warlord.'],
+ ['rend','Soul Rend','warfare','active',4,1,['storm'],true,'Focused frontal attack; bonus against bosses.'],
+ ['reaper',"Reaper’s Judgment",'warfare','active',10,3,['rend'],false,'Execute weakened common enemies; bonus damage to bosses.'],
+ ['pulse','Dread Pulse','dominion','active',3,2,[],true,'Radial damage and knockback.'],
+ ['chains','Soul Chains','dominion','active',6,2,['pulse'],false,'Root nearby enemies.'],
+ ['collapse','Grave Collapse','dominion','active',12,3,['chains'],false,'Pull enemies together and damage them.'],
+ ['cry','War Cry','command','active',3,1,[],true,'Buff nearby guardians; legacy Juggernaut converts it to taunt.'],
+ ['pact','Blood Pact','command','active',6,2,['cry'],false,'Guardians recover health on kills.'],
+ ['legion','Infernal Legion','command','active',14,4,['pact'],false,'Temporary guardian power boost.'],
+ ['charge','Shadow Charge','mobility','mobility',2,1,[],true,'Quick evasive dash.'],
+ ['mounted','Mounted Charge','mobility','mobility',5,2,['charge'],false,'Mouse-directed mounted attack.'],
+ ['descent','Infernal Descent','mobility','active',7,3,['mounted'],false,'Targeted leap and area impact.'],
+ ['hardened','Hardened Armor','defense','passive',2,1,[],false,'10% damage reduction.'],
+ ['provoke','Provoke','defense','active',3,1,['hardened'],false,'Taunt nearby enemies.'],
+ ['whirlwind','Whirlwind Counter','defense','passive',5,2,['hardened'],false,'Chance to counter in a 360-degree area on hit.'],
+ ['thorn','Thorn Armor','defense','passive',7,2,['whirlwind'],false,'Reactive area damage on hit.'],
+ ['iron','Iron Skin','defense','active',8,2,['provoke'],false,'Stationary defense; reactive passives remain active.'],
+ ['fortress','Infernal Fortress','defense','passive',12,3,['iron','thorn'],false,'Improved Iron Skin and defensive passives.'],
+ ['standard','Standard Deployment','entrance','entrance',1,0,[],true,'Existing Q deployment; unchanged in foundation.'],
+ ['meteor','Meteor Arrival','entrance','entrance',3,1,[],false,'Explosive landing.'],
+ ['shadowarrival','Shadow Arrival','entrance','entrance',4,1,[],false,'Immobilizing arrival.'],
+ ['royal','Royal Arrival','entrance','entrance',6,2,[],false,'Protect nearby guardians.'],
+ ['dreadarrival','Dread Arrival','entrance','entrance',8,2,[],false,'Terrify nearby common enemies.']
+].map(([id,name,branch,kind,level,cost,requires,ready,desc])=>[id,Object.freeze({id,name,branch,kind,level,cost,requires:Object.freeze(requires),ready,desc})])));
+const TREE_BASE=Object.freeze(['cleave',null,null,null]);
+function treeGrants(t,legacy=t.tree?.legacy===true){return ['cleave','standard',...(legacy?['storm','cry','charge']:[]),...t.unlocked];}
+function treeOwned(t){return [...new Set([...treeGrants(t),...t.tree.learned])];}
+function treeSpent(t){return skillSpent(t.unlocked)+t.tree.learned.reduce((sum,id)=>sum+TREE_NODES[id].cost,0);}
+function treePoints(t){return Math.max(0,skillLevel(skillXp(t.receipts))-1-treeSpent(t));}
+function treeSlotsNormalize(raw,owned=null){
+ if(!Array.isArray(raw)||raw.length!==4||new Set(raw.filter(id=>id!==null)).size!==raw.filter(id=>id!==null).length)throw Error('Invalid tree loadout');
+ if(raw.some((id,i)=>id!==null&&(!Object.hasOwn(TREE_NODES,id)||!TREE_NODES[id].ready||TREE_NODES[id].kind!==(i===3?'mobility':'active')||(owned&&!owned.includes(id)))))throw Error('Invalid tree slot');
+ return raw.slice();
+}
+function treeNormalize(raw,t,legacyDefault=false){
+ const legacy=raw===undefined?legacyDefault:raw?.legacy===true;
+ if(raw!==undefined&&(!raw||raw.version!==1||typeof raw.legacy!=='boolean'||!Number.isSafeInteger(raw.revision)||raw.revision<0||!Array.isArray(raw.learned)||raw.learned.some(id=>!Object.hasOwn(TREE_NODES,id)||!TREE_NODES[id].ready||TREE_NODES[id].cost===0)))throw Error('Invalid skill tree');
+ const grants=treeGrants(t,legacy),learned=[...new Set(raw?.learned||[])].filter(id=>!grants.includes(id)).sort(),owned=[...grants,...learned],level=skillLevel(skillXp(t.receipts));
+ if(learned.some(id=>TREE_NODES[id].level>level||TREE_NODES[id].requires.some(req=>!owned.includes(req))))throw Error('Tree prerequisites not met');
+ const paid=learned.reduce((sum,id)=>sum+TREE_NODES[id].cost,0);
+ if(paid>Math.max(0,level-1-skillSpent(t.unlocked)))throw Error('Unfunded tree skills');
+ const slots=treeSlotsNormalize(raw?.slots||(legacy?[...t.slots,'charge']:TREE_BASE),owned);
+ const entrance=raw?.entrance??'standard';if(!owned.includes(entrance)||TREE_NODES[entrance]?.kind!=='entrance'||!TREE_NODES[entrance].ready)throw Error('Invalid entrance');
+ return {version:1,legacy,revision:raw?.revision??0,learned,slots,entrance};
+}
+function treeMerge(x,y,t){
+ const a=x.tree,b=y.tree;
+ // XP receipts and historical unlocks merge, but allocations are one revisioned build.
+ // Never union allocations: doing so could resurrect a respec or overspend points.
+ const chosen=b.revision>a.revision||b.revision===a.revision&&b.legacy&&!a.legacy?a:b;
+ return treeNormalize({...chosen,legacy:a.legacy||b.legacy},t);
+}
+function treeCanLearn(t,id){
+ const d=Object.hasOwn(TREE_NODES,id)?TREE_NODES[id]:null,owned=treeOwned(t);
+ if(!d||owned.includes(id))return {ok:false,reason:'Already learned or unknown skill.'};
+ if(!d.ready)return {ok:false,reason:'Coming in a later phase — no points can be spent.'};
+ if(skillLevel(skillXp(t.receipts))<d.level)return {ok:false,reason:'Requires level '+d.level+'.'};
+ if(d.requires.some(req=>!owned.includes(req)))return {ok:false,reason:'Learn the prerequisite first.'};
+ if(treePoints(t)<d.cost)return {ok:false,reason:'Not enough skill points.'};
+ return {ok:true};
+}
+function treePlan(profile,change){
+ const p=progressionNormalize(profile.progression),t=p.training,a=t.tree;
+ const next=treeNormalize({...a,...change,revision:a.revision+1},t);
+ return {...profile,progression:progressionNormalize({...p,training:{...t,tree:next}})};
+}
+function treePlanLearn(profile,id){const t=progressionNormalize(profile.progression).training,check=treeCanLearn(t,id);return check.ok?{ok:true,next:treePlan(profile,{learned:[...t.tree.learned,id]})}:check;}
+function treePlanSlot(profile,i,id){
+ const t=progressionNormalize(profile.progression).training,slots=t.tree.slots.slice();
+ if(!Number.isInteger(i)||i<0||i>3)throw Error('Invalid slot');
+ if(id!==null){const j=slots.indexOf(id);if(j>=0&&j!==i)slots[j]=slots[i];}slots[i]=id;
+ return treePlan(profile,{slots});
+}
+function treePlanEntrance(profile,id){return treePlan(profile,{entrance:id});}
+function treeDefaultSlots(t){const own=treeOwned(t);return ['cleave',own.includes('storm')?'storm':null,own.includes('cry')?'cry':null,own.includes('charge')?'charge':null];}
+function treePlanRespec(profile){const t=progressionNormalize(profile.progression).training,grants=treeGrants(t);return treePlan(profile,{learned:[],slots:['cleave',grants.includes('storm')?'storm':null,grants.includes('cry')?'cry':null,grants.includes('charge')?'charge':null],entrance:'standard'});}
 function skillTrainingNormalize(raw){
- if(raw===undefined)return {receipts:[],unlocked:[],legacyUnlocked:[],revision:0,slots:SKILL_DEFAULT.slice()};
+ if(raw===undefined){const t={receipts:[],unlocked:[],legacyUnlocked:[],revision:0,slots:SKILL_DEFAULT.slice()};return {...t,tree:treeNormalize(undefined,t,false)};}
  if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<0||!Array.isArray(raw.unlocked)||raw.unlocked.some(id=>!Object.hasOwn(SKILL_LEARN,id)))throw Error('Invalid training');
  const receipts=skillReceipts(raw.receipts),unlocked=[...new Set(raw.unlocked)].sort(),best=receipts.reduce((n,r)=>Math.max(n,skillReceipt(r).wave),0);
  // Migration grants protection only to skills already learned with historical XP. Never mint points.
@@ -83,11 +163,12 @@ function skillTrainingNormalize(raw){
  if(legacySpent>Math.floor(skillXp(historical)/100)||legacyUnlocked.some(id=>oldBest<SKILL_LEARN[id].minWave))throw Error('Unfunded historical skill');
  const t={receipts,unlocked,legacyUnlocked,revision:raw.revision,slots:skillSlotsNormalize(raw.slots,[...SKILL_DEFAULT,...unlocked])};
  if(skillSpent(unlocked)>Math.max(earned,legacySpent)||unlocked.some(id=>best<SKILL_LEARN[id].minWave))throw Error('Unfunded or locked skill');
- return t;
+ return {...t,tree:treeNormalize(raw.tree,t,raw.tree===undefined)};
 }
 function skillTrainingMerge(a,b){
  const x=skillTrainingNormalize(a),y=skillTrainingNormalize(b),chosen=y.revision>x.revision?y:x;
- return skillTrainingNormalize({receipts:skillReceipts(x.receipts,y.receipts),unlocked:[...new Set([...x.unlocked,...y.unlocked])],legacyUnlocked:[...new Set([...x.legacyUnlocked,...y.legacyUnlocked])],revision:chosen.revision,slots:chosen.slots});
+ const t={receipts:skillReceipts(x.receipts,y.receipts),unlocked:[...new Set([...x.unlocked,...y.unlocked])],legacyUnlocked:[...new Set([...x.legacyUnlocked,...y.legacyUnlocked])],revision:chosen.revision,slots:chosen.slots};
+ return skillTrainingNormalize({...t,tree:treeMerge(x,y,t)});
 }
 function skillPlanLearn(profile,id){
  const p=progressionNormalize(profile.progression),t=p.training,d=SKILL_LEARN[id];if(!Object.hasOwn(SKILL_LEARN,id)||t.unlocked.includes(id))return {ok:false,reason:'Already learned or unknown skill.'};
@@ -97,12 +178,12 @@ function skillPlanLearn(profile,id){
 }
 function skillPlanSlots(profile,slots){const p=progressionNormalize(profile.progression),t=p.training;return {...profile,progression:progressionNormalize({...p,training:{...t,revision:t.revision+1,slots}})};}
 function skillSlots(h){return h?.skillSlots||SKILL_DEFAULT;}
-function skillForSlot(h,id){const i=SKILL_DEFAULT.indexOf(id);return i<0?id:skillSlots(h)[i];}
+function skillForSlot(h,id){if(h?.skillTreeMode){const i=['cleave','storm','cry','charge'].indexOf(id);return i<0?id:h.skillSlots[i];}const i=SKILL_DEFAULT.indexOf(id);return i<0?id:skillSlots(h)[i];}
 function skillForCode(h,code){const id={KeyE:'cleave',KeyR:'storm',KeyF:'cry',Space:'charge',KeyG:'skin'}[code];return id?skillForSlot(h,id):null;}
-function skillEquipped(h,id){return id==='charge'||id==='skin'||skillSlots(h).includes(id);}
-function skillEnhanced(state){return !!state&&!state.sandbox&&state.hero?.classId==='warlord'&&state.progression?.version===4&&Array.isArray(state.progression.skills)&&state.progression.skills.some(id=>Object.hasOwn(SKILL_LEARN,id));}
+function skillEquipped(h,id){return typeof id==='string'&&(id==='skin'||(!h?.skillTreeMode&&id==='charge')||skillSlots(h).includes(id));}
+function skillEnhanced(state){return !!state&&!state.sandbox&&state.hero?.classId==='warlord'&&(state.progression?.version===5||state.progression?.version===4&&Array.isArray(state.progression.skills)&&state.progression.skills.some(id=>Object.hasOwn(SKILL_LEARN,id)));}
 function skillSync(state,cleared=state?.wave-1){
- if(!state||state.sandbox||state.hero?.classId!=='warlord'||state.progression?.version!==4||!emberEligible(state))return {ok:true,delta:0};
+ if(!state||state.sandbox||state.hero?.classId!=='warlord'||![4,5].includes(state.progression?.version)||!emberEligible(state))return {ok:true,delta:0};
  const limit=state.campaign.maxWaves,diff=campaignDifficulty(state),n=Math.max(0,Math.min(limit,Number.isInteger(cleared)?cleared:0));
  if(!n)return {ok:true,delta:0};
  try{const p=campaignProfileInit(),pr=progressionNormalize(p.progression),t=pr.training,known=new Set(t.receipts.map(r=>skillReceipt(r).key));
@@ -134,17 +215,18 @@ function progressionPlanEquip(profile,slot,id){
  return {...profile,progression:progressionNormalize({...p,loadout:{revision:p.loadout.revision+1,equipment,skills:null}})};
 }
 function progressionNeutral(){return {version:1,ranks:{},equipment:{},skills:null};}
-function progressionSnapshot(profile,heroId,sandbox=false){
+function progressionSnapshot(profile,heroId,sandbox=false,treeMode=false){
  if(sandbox)return progressionNeutral();
  const p=progressionNormalize(profile.progression),ranks=progressionRanks(p.receipts);
- return progressionSnapshotNormalize({version:heroId==='warlord'?4:3,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:heroId==='warlord'?p.training.slots:null},heroId);
+ return progressionSnapshotNormalize({version:heroId==='warlord'?(treeMode?5:4):3,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:heroId==='warlord'?(treeMode?p.training.tree.slots:p.training.slots):null,...(heroId==='warlord'&&treeMode?{passives:treeOwned(p.training).filter(id=>TREE_NODES[id].kind==='passive'),entrance:p.training.tree.entrance}:{})},heroId);
 }
 function progressionSnapshotNormalize(raw,heroId){
  if(raw===undefined||raw===null)return progressionNeutral();
- if(![1,2,3,4].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||(raw.version===4?heroId!=='warlord'||!Array.isArray(raw.skills):raw.skills!==null))throw Error('Invalid campaign progression');
+ if(![1,2,3,4,5].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||([4,5].includes(raw.version)?heroId!=='warlord'||!Array.isArray(raw.skills):raw.skills!==null))throw Error('Invalid campaign progression');
  const ranks={};for(const [id,level] of Object.entries(raw.ranks)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!d||d.kind!=='rank'||(d.hero&&d.hero!==heroId)||!Number.isInteger(level)||level<1||level>d.prices.length)throw Error('Invalid campaign upgrade');ranks[id]=level;}
  if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid campaign equipment');
  const equipment={};for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(heroId!=='warlord'||!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot)throw Error('Invalid campaign equipment');equipment[slot]=id;}
+ if(raw.version===5){if(!Array.isArray(raw.passives)||new Set(raw.passives).size!==raw.passives.length||raw.passives.some(id=>!Object.hasOwn(TREE_NODES,id)||!TREE_NODES[id].ready||TREE_NODES[id].kind!=='passive')||!Object.hasOwn(TREE_NODES,raw.entrance)||TREE_NODES[raw.entrance].kind!=='entrance'||!TREE_NODES[raw.entrance].ready)throw Error('Invalid tree snapshot');return {version:5,ranks,equipment,skills:treeSlotsNormalize(raw.skills),passives:raw.passives.slice(),entrance:raw.entrance};}
  return {version:raw.version,ranks,equipment,skills:raw.version===4?skillSlotsNormalize(raw.skills):null};
 }
 /* Exclusive browser session prevents concurrent profile writers in this runtime.

@@ -64,3 +64,19 @@ html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidde
 }
 /* Only suppress scrolling after measurement confirms the entire panel fits. */
 html.hudq .wrap.hud3 .table>.hud-class-status[data-warlord-fit="yes"]{overflow-y:hidden!important;justify-content:safe center!important}
+
+/* V8D.3A tree layout: branches are data-driven, pending nodes stay visibly sealed. */
+#skillMasteryView{width:min(1120px,96vw)}
+#skillMasteryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px;align-items:start}
+#skillMasteryGrid .tree-branch{min-width:0;background:#161b26;border:1px solid #655a4c;padding:8px}
+.tree-branch h3{margin:0 0 9px;text-align:center;color:#e1c494;font:700 15px Georgia,serif}
+.tree-branch-nodes{display:grid;gap:8px}
+.tree-branch-nodes .skill-mastery-card{position:relative}
+#skillMasteryEntrances{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}
+#skillMasteryView .skill-mastery-card{min-width:0;display:flex;flex-direction:column;gap:5px;text-align:left}
+#skillMasteryView .skill-mastery-card[data-tree-state="owned"]{border-color:#b99760}
+#skillMasteryView .skill-mastery-card[data-tree-state="pending"]{border-color:#555969;color:#bfc2cc;background:#181c25}
+.tree-kind,.tree-pending{font:700 9px/1.3 system-ui,sans-serif;letter-spacing:.04em;color:#c5bcae}
+#heroHud .hero-skill[data-tree-locked="true"]{background:#141923!important;opacity:.68!important}
+#heroHud .hero-skill[data-tree-locked="true"]::after{content:'🔒';position:absolute;inset:0;display:grid;place-items:center;font:16px system-ui;pointer-events:none}
+#heroHud .hero-skill[data-tree-locked="true"]{position:relative}

@@ -15,6 +15,7 @@ function classDamage(value,w){return Math.round(value*classDamageFactor(w));}
 function heroNew(id,build=null,wave=1,progression=null){
  const d=HERO_CLASSES[heroClassId(id)],h={version:4,classId:d.id,status:'throne',wave:classWave(wave),build:talentBuild(build)};if(d.id!=='warlord')h.build=talentBuild(null);
  if(d.id==='warlord'&&progression?.version===4&&typeof skillSlotsNormalize==='function')h.skillSlots=skillSlotsNormalize(progression.skills);
+ if(d.id==='warlord'&&progression?.version===5){h.skillTreeMode=true;h.skillSlots=treeSlotsNormalize(progression.skills);h.skillPassives=progression.passives.slice();h.skillEntrance=progression.entrance;}
  if(d.id==='warlord'&&typeof armoryBonuses==='function')h.armoryBonuses=armoryBonuses(armoryEquipment(progression));
  if(d.id==='warlord')Object.assign(h,{hp:talentHeroStats(h).maxHp,maxHp:talentHeroStats(h).maxHp,x:0,y:0,cd:0,flash:0,lunge:0,facing:1,moving:false,down:false,descentProgress:0,descentTarget:null,martial:martialNew(h)});
  return h;
@@ -175,7 +176,7 @@ function heroXpHudRender(state){
  if(!visible)return;
  const training=campaignProfileInit().progression?.training;
  if(!heroXpCached||heroXpTraining!==training){heroXpTraining=training;heroXpCached=skillLevelProgress(skillXp(training?.receipts||[]));}
- const p=heroXpCached,eligible=state.progression?.version===4,failed=typeof campaignProfileIssue!=='undefined'&&campaignProfileIssue;
+ const p=heroXpCached,eligible=[4,5].includes(state.progression?.version),failed=typeof campaignProfileIssue!=='undefined'&&campaignProfileIssue;
  heroSetText('heroLvlText',failed?'LVL —':'LVL '+p.level);
  heroSetText('heroXpText',failed?'XP unavailable':p.max?'MAX LEVEL':p.current+' / '+p.required+' XP');
  const width=(failed?0:p.percent)+'%';if(fill.style.width!==width)fill.style.width=width;

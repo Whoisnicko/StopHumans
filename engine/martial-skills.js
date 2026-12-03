@@ -143,7 +143,7 @@ function martialRender(h){
  el('heroRageFill').style.width=(lab?.infinite?100:m.rage/maxRage*100)+'%';
  for(const slot of ['cleave','storm','charge','cry','skin']){
   const id=typeof skillForSlot==='function'?skillForSlot(h,slot):slot;
-  const b=el('heroSkill-'+slot),v=talentSkill(id,h),state=martialAvailability(id);
+  const b=el('heroSkill-'+slot);if(id===null){b.hidden=false;b.disabled=true;b.dataset.treeLocked='true';b.querySelector?.('b')?.replaceChildren('Locked');el('heroSkillState-'+slot).textContent='Locked';el('heroSkillCost-'+slot).textContent='Learn in Skill Mastery';b.title='Empty skill slot · learn and equip a skill in the Eternal Sanctum';b.setAttribute('aria-label',b.querySelector('kbd').textContent+' · Empty skill slot');continue;}delete b.dataset.treeLocked;b.removeAttribute('aria-label');const v=talentSkill(id,h),state=martialAvailability(id);
   b.hidden=id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
   el('heroSkillState-'+slot).textContent=id==='skin'&&martialSkinActive(h)?m.skinLeft.toFixed(1)+'s active':state;
   el('heroSkillCost-'+slot).textContent=v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
