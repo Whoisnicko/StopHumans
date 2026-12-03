@@ -1,6 +1,6 @@
 'use strict';
 const C=require('./core.cjs'),H=require('./hero-candidate.cjs');
-const MODELS={I:{guardianHP:1.12,guardianDamage:1.08,enemyDamage:.88,bossHP:.85,altar:.65,incomingHero:.8,siegeSeconds:3.5,spellBoss:1.6,skillBudget:.65,retaliation:.45},J:{guardianHP:1.22,guardianDamage:1.18,enemyDamage:.82,bossHP:.75,altar:.8,incomingHero:.75,siegeSeconds:4.5,spellBoss:2,skillBudget:.72,retaliation:.35}};
+const MODELS={I:{guardianHP:1.12,guardianDamage:1.08,enemyDamage:.88,bossHP:.85,altar:.65,incomingHero:.8,siegeSeconds:3.5,spellBoss:1.6,skillBudget:.65,retaliation:.45},J:{guardianHP:1.22,guardianDamage:1.18,enemyDamage:.82,bossHP:.75,altar:.8,incomingHero:.75,siegeSeconds:4.5,spellBoss:2,skillBudget:.72,retaliation:.35},K:{guardianHP:1.22,guardianDamage:1.18,enemyDamage:.82,bossHP:.75,altar:.8,incomingHero:.75,siegeSeconds:4.5,spellBoss:2,skillBudget:.72,retaliation:.35}};
 function createIntegrated(read){
  const base=H.createBalance(read),config=JSON.parse(read('tools/balance/config-v1.json'));
  function instrument(path,s){s=base.instrument(path,s);if(path!=='engine/game.js')return s;
@@ -14,7 +14,7 @@ function createIntegrated(read){
  const skills=o.skills||['cleave'],offensive=skills.filter(x=>['cleave','storm','rend','pulse','retaliation'].includes(x)).length;
  const f=1/(1+(1-m.skillBudget)*Math.max(0,offensive-1)),gear=Object.values(o.equipment||{}).filter(Boolean).length,advanced=1/(1+.09*gear);
  const scales={...p.scales};for(const k of ['cleave','storm','rend','pulse','retaliation'])scales[k]*=f*advanced;scales.retaliation*=m.retaliation;scales.basic*=advanced;scales.descent*=advanced;
- return {...p,id,integrated:true,...m,scales,offensiveFactor:f*advanced,gearCount:gear,wave,hp:p.hp,cardScale:.7+Math.min(1,(wave-1)/4)*.3};
+ return {...p,id,integrated:true,...m,scales,offensiveFactor:f*advanced,gearCount:gear,wave,hp:p.hp*(id==='K'&&wave<=2?1.12:1),incomingHero:id==='K'&&wave<=2?.60:m.incomingHero,hpBonusSoft:id==='K'?.70:null,cardScale:.7+Math.min(1,(wave-1)/4)*.3};
  }
  function enemy(p,e){return {...e,hp:e.hp*(e.boss?p.bossHP:1),dmg:e.dmg*p.enemyDamage};}
  function guardian(p,type,lvl,d,u){const rank=[1,.96,.84][lvl-1]||1,training=1+.5*(u?.train||0),trainSoft=(1+.35*(u?.train||0))/training;return {...d,hp:Math.max(1,Math.round(d.hp*p.guardianHP*rank*trainSoft)),dmg:Math.max(0,Math.round(d.dmg*p.guardianDamage*rank*trainSoft))};}
