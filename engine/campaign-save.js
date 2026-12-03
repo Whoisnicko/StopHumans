@@ -1,5 +1,101 @@
 /* Campaign schema and permanent deck receipts. Route economy is versioned; legacy runs retain their original rewards. */
 const CAMPAIGN_SAVE_VERSION=18;
+/* Phase 8B — data-driven permanent progression foundation. No combat effects yet.
+   Catalog v1 prices are historical receipt prices; use a new catalog version for future changes. */
+const PROGRESSION_SCHEMA=1;
+const PROGRESSION_SLOTS=Object.freeze(['weapon','armor','ring','aura']);
+const PROGRESSION_CATALOG=(()=>{
+ const entries={};
+ const add=(id,def)=>entries[id]=Object.freeze({...def,prices:Object.freeze(def.prices.slice()),values:Object.freeze(def.values.slice())});
+ for(const family of ['W','A','M','N','B','L','K']){
+  add('guardian.'+family+'.hp',{kind:'rank',family,stat:'hp',prices:[6,12,18],values:[.03,.06,.09]});
+  if(!['N','B'].includes(family))add('guardian.'+family+'.damage',{kind:'rank',family,stat:'damage',prices:[6,12,18],values:[.02,.04,.06]});
+  add('guardian.'+family+'.reach',{kind:'rank',family,stat:['W','L','K'].includes(family)?'patrol':'range',prices:[6,12,18],values:[.03,.06,.09]});
+ }
+ for(const [id,slot,price,stat,value] of [['ironblade','weapon',12,'basicDamage',.05],['frostguard','armor',12,'maxHp',.06],['pursuit','ring',16,'moveSpeed',.05],['commander','aura',16,'warCryRadius',.05]])
+  add('warlord.'+id,{kind:'equipment',hero:'warlord',slot,setId:null,stat,prices:[price],values:[value]});
+ for(const [id,stat,values] of [['reservoir','maxMana',[5,10,15]],['flow','manaRegen',[.2,.4,.6]],['potency','directSpellDamage',[.02,.04,.06]]])
+  add('summoner.'+id,{kind:'rank',hero:'sorcerer',stat,prices:[6,12,18],values});
+ return Object.freeze(entries);
+})();
+function progressionReceipt(raw){
+ if(typeof raw!=='string')return null;
+ const m=/^p1:([A-Za-z0-9.]+):([1-3])$/.exec(raw);if(!m||!Object.hasOwn(PROGRESSION_CATALOG,m[1]))return null;
+ const level=Number(m[2]),d=PROGRESSION_CATALOG[m[1]];
+ return level<=d.prices.length?{id:m[1],level,cost:d.prices[level-1]}:null;
+}
+function progressionReceipts(a,b=[]){
+ const all=new Set();
+ for(const list of [a,b]){if(list===undefined)continue;if(!Array.isArray(list))throw Error('Invalid progression ledger');for(const raw of list){if(!progressionReceipt(raw))throw Error('Unknown progression receipt');all.add(raw);}}
+ const receipts=[...all].sort(),ranks={};
+ for(const raw of receipts){const r=progressionReceipt(raw);if((ranks[r.id]||0)+1!==r.level)throw Error('Missing progression level');ranks[r.id]=r.level;}
+ return receipts;
+}
+function progressionRanks(receipts){const out={};for(const raw of progressionReceipts(receipts)){const r=progressionReceipt(raw);out[r.id]=r.level;}return out;}
+function progressionSpent(receipts){return progressionReceipts(receipts).reduce((n,raw)=>n+progressionReceipt(raw).cost,0);}
+function progressionLoadout(raw,ranks){
+ if(raw===undefined)return {revision:0,equipment:{},skills:null};
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Number.isSafeInteger(raw.revision)||raw.revision<0)throw Error('Invalid loadout revision');
+ const equipment={};if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid equipment');
+ for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot||ranks[id]!==1)throw Error('Unowned or invalid equipment');equipment[slot]=id;}
+ // null preserves the original martial skills. Future skill registry/selection is reserved.
+ if(raw.skills!==null&&raw.skills!==undefined)throw Error('Skill loadout not available yet');
+ return {revision:raw.revision,equipment:Object.fromEntries(PROGRESSION_SLOTS.filter(s=>equipment[s]).map(s=>[s,equipment[s]])),skills:null};
+}
+function progressionNormalize(raw){
+ if(raw===undefined)return {version:PROGRESSION_SCHEMA,receipts:[],loadout:progressionLoadout(undefined,{})};
+ if(!raw||raw.version!==PROGRESSION_SCHEMA)throw Error('Unsupported progression schema');
+ const receipts=progressionReceipts(raw.receipts),ranks=progressionRanks(receipts);
+ return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(raw.loadout,ranks)};
+}
+function progressionMerge(a,b){
+ const x=progressionNormalize(a),y=progressionNormalize(b),receipts=progressionReceipts(x.receipts,y.receipts);
+ // Keep current selection on equal revision (including divergent imports); never discard purchases.
+ const chosen=y.loadout.revision>x.loadout.revision?y.loadout:x.loadout;
+ return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(chosen,progressionRanks(receipts))};
+}
+function progressionPlanBuy(profile,id,expectedLevel){
+ const p=progressionNormalize(profile.progression),d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null,rank=progressionRanks(p.receipts)[id]||0;
+ if(!d||!Number.isInteger(expectedLevel)||expectedLevel!==rank+1||expectedLevel>d.prices.length)return {ok:false,reason:'Unknown, stale or maximum upgrade.'};
+ const cost=d.prices[expectedLevel-1];if(emberBalance(profile)<cost)return {ok:false,reason:'Not enough Embers.'};
+ return {ok:true,cost,next:{...profile,progression:progressionNormalize({...p,receipts:[...p.receipts,'p1:'+id+':'+expectedLevel]})}};
+}
+function progressionPlanEquip(profile,slot,id){
+ const p=progressionNormalize(profile.progression);if(!PROGRESSION_SLOTS.includes(slot))throw Error('Invalid slot');
+ const equipment={...p.loadout.equipment};if(id===null)delete equipment[slot];else equipment[slot]=id;
+ return {...profile,progression:progressionNormalize({...p,loadout:{revision:p.loadout.revision+1,equipment,skills:null}})};
+}
+function progressionNeutral(){return {version:1,ranks:{},equipment:{},skills:null};}
+function progressionSnapshot(profile,heroId,sandbox=false){
+ if(sandbox)return progressionNeutral();
+ const p=progressionNormalize(profile.progression),ranks=progressionRanks(p.receipts);
+ return progressionSnapshotNormalize({version:1,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
+}
+function progressionSnapshotNormalize(raw,heroId){
+ if(raw===undefined||raw===null)return progressionNeutral();
+ if(raw.version!==1||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
+ const ranks={};for(const [id,level] of Object.entries(raw.ranks)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!d||d.kind!=='rank'||(d.hero&&d.hero!==heroId)||!Number.isInteger(level)||level<1||level>d.prices.length)throw Error('Invalid campaign upgrade');ranks[id]=level;}
+ if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid campaign equipment');
+ const equipment={};for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(heroId!=='warlord'||!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot)throw Error('Invalid campaign equipment');equipment[slot]=id;}
+ return {version:1,ranks,equipment,skills:null};
+}
+/* Exclusive browser session prevents concurrent profile writers in this runtime.
+   An older already-open runtime cannot participate: close older tabs before migration.
+   Pure unit tests do not start a browser session. */
+let progressionSessionMode='unmanaged';
+function progressionCanWrite(){return progressionSessionMode==='unmanaged'||progressionSessionMode==='held';}
+function progressionStartSession(locks=typeof navigator==='undefined'?null:navigator.locks){
+ progressionSessionMode='pending';
+ if(!locks?.request){progressionSessionMode='blocked';return Promise.resolve(false);}
+ return new Promise(resolve=>{
+  try{Promise.resolve(locks.request('stophumans-profile-writer-v1',{mode:'exclusive',ifAvailable:true},lock=>{
+   if(!lock){progressionSessionMode='blocked';resolve(false);return;}
+   progressionSessionMode='held';resolve(true);
+   return new Promise(()=>{}); // released automatically when this document is destroyed
+  })).catch(()=>{progressionSessionMode='blocked';resolve(false);});}catch(e){progressionSessionMode='blocked';resolve(false);}
+ });
+}
+
 /* Ember rewards, derived from unique receipts instead of a mutable earned balance.
    Exchange spending uses a separate transaction ledger in this same profile. */
 const EMBER_REWARDS=Object.freeze({wave:1,boss:5,challenge:3,veteran:3,nightmare:6,first:5});
@@ -40,13 +136,14 @@ function emberMergePurchases(a,b=[]){
  return receipts;
 }
 function emberEarned(profile){return emberMergeReceipts(profile.emberReceipts).reduce((n,x)=>n+emberReceipt(x).amount,0);}
-function emberSpent(profile){return emberMergePurchases(profile.emberPurchases).reduce((n,x)=>n+emberPurchaseReceipt(x).cost,0);}
+function emberSpent(profile){return emberMergePurchases(profile.emberPurchases).reduce((n,x)=>n+emberPurchaseReceipt(x).cost,0)+progressionSpent(progressionNormalize(profile.progression).receipts);}
 function emberValidateProfile(p){
  if(emberSpent(p)>emberEarned(p))throw Error('Conflicting Ember purchases exceed earned balance');
  return p;
 }
 function emberOwnedCount(p,id){return p.baseDeck.filter(x=>x===id).length+p.claims.filter(r=>r.cardId===id).length+emberMergePurchases(p.emberPurchases).filter(raw=>emberPurchaseReceipt(raw).cardId===id).length;}
 function emberBuyCard(id){
+ if(!progressionCanWrite())return {ok:false,reason:'Profile open in another tab.'};
  if(!menuOpen||frontCurrent!=='emberExchangeView'||sandboxActive())return {ok:false,reason:'Exchange is available only in Eternal Sanctum.'};
  if(!Object.hasOwn(EMBER_EXCHANGE_V1,id)||!campaignCardId(id))return {ok:false,reason:'Unknown card.'};
  try{
@@ -161,7 +258,7 @@ const CampaignSave=(()=>{
    challenge:maxWaves===5&&m.id===id?challengeRunNormalize(m.challenge):null,claimedWaveRewards:Array.isArray(m.claimedWaveRewards)?[...new Set(m.claimedWaveRewards.filter(x=>Number.isInteger(x)&&x>=1&&x<maxWaves))]:[],legacyTerminal:legacyTerminal||m.legacyTerminal===true};
  }
  function valid(v){const s=v?.state;return !!(object(v)&&[14,15,16,17,18].includes(v.version)&&object(s)&&!s.sandbox&&(['prep','fight','reward','win','over'].includes(s.phase)||(v.version>=16&&s.phase==='journey'&&s.wave>=2&&s.wave<=10))&&Number.isInteger(s.wave)&&s.wave>=1&&s.wave<=11&&(v.version<18||([5,10].includes(s.campaign?.maxWaves)&&(s.phase==='win'?s.wave===s.campaign.maxWaves+1:s.wave<=s.campaign.maxWaves)))&&['units','enemies','ter','bench','held','wins','seenKinds','shots','hand','deck','offer','grid','queue','nextQueue','fx','floats','parts','zones'].every(k=>Array.isArray(s[k]))&&s.bench.length===3&&s.grid.length===9&&Number.isFinite(s.gold)&&Number.isFinite(s.wallHp)&&Number.isFinite(s.maxUnits)&&(v.version===14||(validId(v.runId)&&s.campaign?.version===1&&s.campaign.id===v.runId)));}
- function decode(v){if(!valid(v))throw Error('Incompatible campaign');const id=runId(v);return {...v,version:CAMPAIGN_SAVE_VERSION,runId:id,state:{...v.state,runId:id,campaign:metadata(id,{...v.state.campaign,maxWaves:v.version<18?10:v.state.campaign.maxWaves,routeEconomy:v.version<17?0:v.state.campaign.routeEconomy},v.version===14&&terminal(v.state.phase))}};}
+ function decode(v){if(!valid(v))throw Error('Incompatible campaign');const id=runId(v);return {...v,version:CAMPAIGN_SAVE_VERSION,runId:id,state:{...v.state,progression:progressionSnapshotNormalize(v.state.progression,v.state.hero?.classId),runId:id,campaign:metadata(id,{...v.state.campaign,maxWaves:v.version<18?10:v.state.campaign.maxWaves,routeEconomy:v.version<17?0:v.state.campaign.routeEconomy},v.version===14&&terminal(v.state.phase))}};}
  return Object.freeze({metadata,valid,decode,validId,terminal});
 })();
 /* Keep legacy spell and talent stores authoritative. This store owns the starting
@@ -170,10 +267,10 @@ let campaignProfile=null,campaignProfileIssue=false;
 function campaignCardId(id){return typeof id==='string'&&Object.hasOwn(CARDS,id);}
 function normalizeRegionalRewards(v){const ids=['valley','forest','frozen','ashen','cathedral'];const set=new Set(Array.isArray(v.regionalRewards)?v.regionalRewards.filter(id=>ids.includes(id)):[]);if(v.forestUnlocked||v.frozenUnlocked||v.ashenUnlocked||v.cathedralUnlocked)set.add('valley');if(v.frozenUnlocked||v.ashenUnlocked||v.cathedralUnlocked)set.add('forest');if(v.ashenUnlocked||v.cathedralUnlocked)set.add('frozen');if(v.cathedralUnlocked)set.add('ashen');return ids.filter(id=>set.has(id));}
 function campaignProfileNormalize(v){
- if(!v||v.version!==1||!Array.isArray(v.baseDeck)||!Array.isArray(v.claims))throw Error('Invalid permanent profile');
+ if(!v||![1,2].includes(v.version)||!Array.isArray(v.baseDeck)||!Array.isArray(v.claims))throw Error('Invalid permanent profile');
  const baseDeck=v.baseDeck.filter(campaignCardId);if(!baseDeck.length)throw Error('Empty starting deck');
  const claims=new Map();for(const r of v.claims){if(!CampaignSave.validId(r?.runId)||!campaignCardId(r?.cardId))throw Error('Invalid reward receipt');if(!claims.has(r.runId))claims.set(r.runId,{runId:r.runId,cardId:r.cardId});}
- return emberValidateProfile({version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),emberPurchases:emberMergePurchases(v.emberPurchases),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)});
+ return emberValidateProfile({version:2,progression:progressionNormalize(v.progression),baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),emberPurchases:emberMergePurchases(v.emberPurchases),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)});
 }
 function campaignProfileDisk(){const raw=localStorage.getItem(CAMPAIGN_PROFILE_KEY);return raw===null?null:campaignProfileNormalize(JSON.parse(raw));}
 function campaignProfileMerge(a,b){
@@ -182,17 +279,18 @@ function campaignProfileMerge(a,b){
  const baseDeck=a.baseDeck.slice(),counts=new Map(),seen=new Map();for(const id of baseDeck)counts.set(id,(counts.get(id)||0)+1);
  for(const id of b.baseDeck){const n=(seen.get(id)||0)+1;seen.set(id,n);if(n>(counts.get(id)||0))baseDeck.push(id);}
  const claims=new Map(a.claims.map(r=>[r.runId,r]));for(const r of b.claims)if(!claims.has(r.runId))claims.set(r.runId,r);
- return emberValidateProfile({version:1,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(a.emberReceipts,b.emberReceipts),emberPurchases:emberMergePurchases(a.emberPurchases,b.emberPurchases),forestUnlocked:a.forestUnlocked===true||b.forestUnlocked===true||a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,frozenUnlocked:a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,ashenUnlocked:a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,cathedralUnlocked:a.cathedralUnlocked===true||b.cathedralUnlocked===true,regionalRewards:[...new Set([...normalizeRegionalRewards(a),...normalizeRegionalRewards(b)])],mastery:mergeMastery(a,b),regionalSeals:[...new Set([...normalizeRegionalSeals(a),...normalizeRegionalSeals(b)])]});
+ return emberValidateProfile({version:2,progression:progressionMerge(a.progression,b.progression),baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(a.emberReceipts,b.emberReceipts),emberPurchases:emberMergePurchases(a.emberPurchases,b.emberPurchases),forestUnlocked:a.forestUnlocked===true||b.forestUnlocked===true||a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,frozenUnlocked:a.frozenUnlocked===true||b.frozenUnlocked===true||a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,ashenUnlocked:a.ashenUnlocked===true||b.ashenUnlocked===true||a.cathedralUnlocked===true||b.cathedralUnlocked===true,cathedralUnlocked:a.cathedralUnlocked===true||b.cathedralUnlocked===true,regionalRewards:[...new Set([...normalizeRegionalRewards(a),...normalizeRegionalRewards(b)])],mastery:mergeMastery(a,b),regionalSeals:[...new Set([...normalizeRegionalSeals(a),...normalizeRegionalSeals(b)])]});
 }
 function campaignProfileApply(p){campaignProfile=p;META.deck=[...p.baseDeck,...p.claims.map(r=>r.cardId),...emberMergePurchases(p.emberPurchases).map(raw=>emberPurchaseReceipt(raw).cardId)];}
 function campaignProfileInit(){
  if(campaignProfile)return campaignProfile;
- const fallback={version:1,baseDeck:META.deck.slice(),claims:[],emberReceipts:[],emberPurchases:[],forestUnlocked:false,frozenUnlocked:false,ashenUnlocked:false,cathedralUnlocked:false,regionalRewards:[],regionalSeals:[],mastery:{valley:0,forest:0,frozen:0,ashen:0,cathedral:0}};
- try{const p=campaignProfileDisk();if(p)campaignProfileApply(p);else{localStorage.setItem(CAMPAIGN_PROFILE_KEY,JSON.stringify(fallback));campaignProfileApply(fallback);}campaignProfileIssue=false;}
+ const fallback={version:2,progression:progressionNormalize(undefined),baseDeck:META.deck.slice(),claims:[],emberReceipts:[],emberPurchases:[],forestUnlocked:false,frozenUnlocked:false,ashenUnlocked:false,cathedralUnlocked:false,regionalRewards:[],regionalSeals:[],mastery:{valley:0,forest:0,frozen:0,ashen:0,cathedral:0}};
+ try{const p=campaignProfileDisk();if(p)campaignProfileApply(p);else{if(!progressionCanWrite())throw Error('Profile session unavailable');localStorage.setItem(CAMPAIGN_PROFILE_KEY,JSON.stringify(fallback));campaignProfileApply(fallback);}campaignProfileIssue=false;}
  catch(e){campaignProfileIssue=true;campaignProfileApply(fallback);}
  return campaignProfile;
 }
 function campaignProfileCommit(next){
+ if(!progressionCanWrite())return false;
  try{const disk=campaignProfileDisk();const merged=campaignProfileMerge(disk||campaignProfileInit(),next);localStorage.setItem(CAMPAIGN_PROFILE_KEY,JSON.stringify(merged));campaignProfileApply(merged);campaignProfileIssue=false;return true;}
  catch(e){campaignProfileIssue=true;return false;}
 }

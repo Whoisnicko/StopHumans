@@ -447,6 +447,7 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
     bench:[null, null, null], sel:null, nextQueue:[], seenKinds:new Set(), maxUnits:8, slotBuys:0,
     mods:{ archSpd:1, warHp:1, mageDmg:1, splash:1, coin:1, coinBonus:0, mergeN:3, wallRegen:0 }, offer:[], endOffer:[], result:'', resultSub:'',
   };
+  S.progression=sandbox?progressionNeutral():progressionSnapshot(campaignProfileInit(),heroClass(S).id);
   if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:1,emberEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
   setResult('Choose your relic', '');
   renderUI();
@@ -1542,9 +1543,11 @@ savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
 initHeroControls();talentInitUI();
-knowledgeInit();talentInit();campaignProfileInit();
-
-artReady.then(buildHybridArt).then(()=>{
+progressionStartSession().then(ok=>{
+ if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
+ knowledgeInit();talentInit();campaignProfileInit();
+ return artReady.then(buildHybridArt).then(()=>true);
+}).then(ok=>{if(!ok)return;
  readColors(); resize(); renderPay(); renderSnd();
  document.querySelector('#artLoading').remove();showHome();requestAnimationFrame(loop);
 }).catch(error=>{console.error(error);document.querySelector('#artLoading').innerHTML='<b>Could not prepare the game.</b><span>Try opening the game again.</span>';});

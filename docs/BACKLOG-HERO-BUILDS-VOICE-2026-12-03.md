@@ -1,0 +1,14 @@
+# Backlog ampliado — Warlord builds y Summoner casting (2026-12-03)
+Ideas del usuario, a implementar después de 8B, sin aprobar números ni arte.
+## Warlord Armory
+- 5 armas (espadas), 5 armaduras, 5 anillos, 5 auras. Cinco sets de tres piezas como objetivo; arma + armadura + anillo del mismo set activa bonificación. Aura independiente, nunca requisito del set.
+- Tres arquetipos: Constitución/defensa, daño/ataque, regeneración de Rage y ataques especiales. Distribución de cinco sets entre tres arquetipos, nombres, stats, costos, bonus parciales, límites y sinergias por definir. No asumir cinco arquetipos ni bonus de dos piezas.
+- Aprender habilidades en Armory o árbol de habilidades; elegir build antes de campaña. Conservar las cuatro habilidades actuales durante migración; decidir si se adquieren nuevas, cómo se desbloquean y cuántas equipar, sin cobrar otra vez por habilidades existentes sin aprobación.
+- Despliegue del Warlord: separar entrada/intro del daño de impacto; caída explosiva como habilidad comprable o desbloqueable; mantener despliegue actual hasta definir reglas y compatibilidad.
+- Mounted Charge: caballo, carga dirigida con mouse, gran daño al primer objetivo alcanzado, posible impacto/área a definir. Movimiento, colisión, daño, cooldown, Rage, cancelación y límites pendientes. Arte y sonido final diferidos.
+## Summoner
+- Tres métodos alternativos: dibujo de runas (conservar), clic sobre hechizo y apuntar/confirmar, voz opcional. Prioridad funcional clic en campaña sin saltar desbloqueos, mana, cooldown, targeting ni recuperación; no mezclar con privilegios sandbox.
+- Voz futura: Vosk Dual Flexible de Vade Retro (referido oralmente BOSC/Battle Retro), reconocimiento local contextual + libre; push-to-talk (Espacio sugerido, verificar conflictos, permitir remap); perfil de micrófono guardado, negaciones/comandos ambiguos no activan, sin micrófono no bloquear clic/dibujo. Una intención válida selecciona hechizo; apuntado/confirmación conservan reglas; no abrir micro continuamente. Auditar modelo e idioma, latencia, carga y permisos antes de integrar; no copiar binarios sin verificar licencia y compatibilidad. No grabación por defecto.
+- Hechizos nuevos: Healing, Glacial (freeze global ~2s, boss immunity/balance por definir), Time Slow (ralentización del tiempo, distinguir del slow de conjuración existente), Meteor Shower. Definir si Fire/Ice son alias de Fire/Frost existentes; inglés y español a decidir. No crear hechizos duplicados. Costos, alcance, cooldown, objetivo y efecto pendientes.
+## Orden Mechanics First
+8B motor compartido sin nuevos poderes activos. 8D equipos y base de sets, fase separada para 5 sets/auras y habilidades; 8E click-to-cast después de base de maná (subfase prioritaria); nuevos spells y voice casting en subfases de combate/Summoner, QA de permisos y rendimiento. Arte, VFX, sonidos y cinemáticas definitivos en bloques finales.
