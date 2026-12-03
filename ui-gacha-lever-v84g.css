@@ -1,0 +1,8 @@
+/* V7.84G — remove the static duplicate lever shaft from frame and pivot only.
+   Original pseudo-element dimensions, mask, filters and animation are untouched. */
+html.infernal-ready.lever-clean-v84g .wrap>.cabinet>.summon-machine::before {
+ background-image:url('assets/ui/infernal-engine/frame-clean-v84g.svg')!important;
+}
+html.infernal-ready.lever-clean-v84g .wrap>.cabinet #summonLever::before {
+ background-image:url('assets/ui/infernal-engine/pivot-clean-v84g.svg')!important;
+}
