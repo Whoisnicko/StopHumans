@@ -2,8 +2,8 @@
 // BAL.2A. Real update(dt) and combat modules, isolated single-wave fixtures.
 // Source transformations are explicit and fail closed if upstream anchors drift.
 const SOURCES=['engine/warlord-talents.js','engine/martial-skills.js','engine/heroes.js','engine/spell-knowledge.js','engine/magic.js','engine/spell-mastery.js','engine/spell-effects.js','engine/infusions.js','engine/campaign-save.js','engine/synergies.js','engine/biomes-bosses.js','engine/regional-rewards.js','engine/guardian-ascension.js','engine/guardian-forge-v8c.js','engine/warlord-armory-v8d.js','engine/shop.js','engine/game.js'];
-function buildRunner(read){
- const texts=SOURCES.map(read);let g=texts.pop();
+function buildRunner(read,balance=null){
+ const texts=SOURCES.map(p=>balance?balance.instrument(p,read(p)):read(p));let g=texts.pop();
  const boundary=g.indexOf('/* ================= Puntero ================= */');if(boundary<0)throw Error('game source boundary missing');g=g.slice(0,boundary);
  const replace=(a,b)=>{if(!g.includes(a)||g.indexOf(a)!==g.lastIndexOf(a))throw Error('Instrumentation anchor missing/ambiguous: '+a);g=g.replace(a,b);};
  // Cosmetic random draws still use a deterministic combat stream; queue and spawn lanes are separate.
@@ -27,14 +27,16 @@ function sandboxActive(){return false;}function sandboxGod(){return false;}funct
 function worldW(){return 800;}function setResult(a,b){S.result=a;S.resultSub=b;}function persist(){return true;}function renderUI(){}function renderHand(){}function renderPrepUndo(){}function showOv(){}function hideOv(){}
 function prepUndoClear(){}function prepUndoRecord(){}function tutorialSignal(){}function feelNumber(){}function feelImpact(){}function feelSoul(){}function tacticalClearEnemy(){}function tacticalHide(){}function floatText(){}
 function deckRunSnapshot(){return START_DECK.slice();}
-let labEnemyHealing=()=>{},labSpawn=()=>{},labZoneDamage=(...a)=>damage(...a);
+let labBatch,labPlan=null;let labEnemyHealing=()=>{},labSpawn=()=>{},labZoneDamage=(...a)=>damage(...a);
 `;
  const runner=`
 function labRun(options){
- const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=[]}=options;
+ const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=[],candidate=null,level=1,spellTier=1}=options;
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(wave)||wave<1||wave>(mode==='classic'?10:5)||!Object.hasOwn(BIOME_DATA,region)||!Object.hasOwn(DIFFICULTIES,difficulty)||mode==='classic'&&(region!=='valley'||difficulty!=='normal')||!['regional','classic'].includes(mode)||!['warlord','sorcerer'].includes(hero)||!['novice','reference','optimized'].includes(policy))throw Error('Invalid fixture');
  if(typeof army!=='boolean'||typeof heroEnabled!=='boolean'||!Array.isArray(cards)||cards.length>3||cards.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].prep)||!Array.isArray(artifacts)||new Set(artifacts).size!==artifacts.length||artifacts.some(id=>!Object.hasOwn(SHOP_ARTIFACTS,id)))throw Error('Invalid fixture items');
  if(!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>300||!Number.isFinite(width)||width<420||width>1600)throw Error('Invalid time/width');
+ const plan=candidate?(balance?balance.plan(candidate,{mode,region,wave,hero,level,build}):(()=>{throw Error('Candidate adapter required');})()):null;
+ if(!Number.isInteger(spellTier)||spellTier<1||spellTier>3)throw Error('Spell tier');
  const streams={queue:labRng(seed^0xA341316C),setup:labRng(seed^0xC8013EA4),spawn:labRng(seed^0xAD90777D),combat:labRng(seed^0x7E95761E)};
  random=streams.queue;labSpawnRandom=streams.spawn;
  const q=rollWave(wave,region,difficulty),vitality=q.reduce((a,e)=>a+e.hp,0);
@@ -48,7 +50,7 @@ function labRun(options){
  deck:cards.length?cards.slice():START_DECK.slice(),exhaustedHowl:[],artifacts:artifacts.slice(),hand:cards.map((id,di)=>({id,di,used:false})),aim:null,aimP:null,buff:{haste:0,slow:0},ter:new Map(),bench:[null,null,null],sel:null,seenKinds:new Set(),maxUnits:8,slotBuys:0,
  mods:{archSpd:1,warHp:1,mageDmg:1,splash:1,coin:1,coinBonus:0,mergeN:3,wallRegen:0},offer:[],endOffer:[],result:'',resultSub:''};
  menuOpen=false;worldW=()=>width;heroRender=noop;magicRender=noop;tip=noop;bigMsg=noop;floatText=noop;knowledgeLoaded=true;
- spellKnowledge=knowledgeNormalize({version:KNOWLEDGE_VERSION,learned:chosenSpells,mastery:{}});
+ spellKnowledge=knowledgeNormalize({version:KNOWLEDGE_VERSION,learned:chosenSpells,mastery:Object.fromEntries(chosenSpells.map(id=>[id,{xp:spellTier===3?20:spellTier===2?8:0,tier:spellTier}]))});
  // Freeze permanent rewards in this isolated fixture. No profile write and no persistent XP credit.
  masteryCredit=()=>false;
  const fixed=roster|| (wave===1?[['W',1],['A',1],['M',1],['W',1]]:wave<=3?[['W',2],['A',1],['M',1],['B',1],['N',1],['W',1]]:wave<=5?[['W',2],['W',2],['A',2],['M',2],['B',1],['N',1]]:[['W',3],['W',2],['A',3],['M',3],['B',2],['N',2]]);
@@ -59,6 +61,18 @@ function labRun(options){
  let source='unknown',activity='',tempIds=new WeakSet(),downIds=new WeakSet();
  const withSource=(s,fn,a='')=>{const old=source,oldA=activity;source=s;activity=a;try{return fn();}finally{source=old;activity=oldA;}};
  labEnemyHealing=n=>{m.enemyHealing+=n;};labSpawn=()=>{m.spawned++;};labZoneDamage=(...a)=>withSource('card',()=>damage(...a));
+ labPlan=plan;
+ const candidateStats={casts:0,raw:0,limited:0,maxViolation:0};
+ const ledger=new Map(),ids=new WeakMap();let serial=0,enemySerial=0;
+ labBatch=function(id,entries,token=null){
+  if(!plan){for(const a of entries){if(a.quiet)damage(a.e,a.d,a.o);else hitEnemy(a.e,a.d,a.c,a.o);}return;}
+  const key=token===null?'single:'+ ++serial:token;let cast=ledger.get(key);if(!cast){cast=balance.newCast(id,plan);ledger.set(key,cast);candidateStats.casts++;}
+  const targets=entries.filter(a=>a.e.hp>0).map(a=>{if(!ids.has(a.e))ids.set(a.e,String(++enemySerial));return {...a,id:ids.get(a.e)};});
+  const result=balance.allocate(plan,id,cast,targets);ledger.set(key,result.cast);candidateStats.raw+=result.spent;candidateStats.limited+=result.limited;candidateStats.maxViolation=Math.max(candidateStats.maxViolation,result.violation);
+  for(let i=0;i<targets.length;i++){const a=targets[i],raw=result.hits[i].raw;if(raw<=0||(!a.o?.pierce&&a.e.armor&&raw<1))continue;if(a.quiet)damage(a.e,raw,a.o);else hitEnemy(a.e,raw,a.c,a.o);}
+  if(token===null)ledger.delete(key);
+ }
+ const stats0=talentHeroStats;talentHeroStats=h=>{const d=stats0(h);if(plan&&hero==='warlord')d.maxHp=Math.round(plan.hp*d.maxHp/(300*classHealthFactor(wave)));return d;};
  const d0=damage;damage=function(e,d,o={}){const before=Math.max(0,e.hp),shield=e.catShield||0,r=d0(e,d,o),lost=Math.max(0,before-Math.max(0,e.hp));const src=o.source?.type?'guardian':source;m.damage[src]+=lost;m.enemyShieldAbsorbed+=Math.max(0,shield-(e.catShield||0));if(before>0&&e.hp<=0&&e.boss)m.bossKills++;if(lost){m.hits[src]=(m.hits[src]||0)+1;if(src==='warlord'){if(activity==='descent')m.heroDescentHits++;else if(activity==='basic')m.heroBasicHits++;else m.heroSkillHits++;}}return r;};
  const hero0=heroAdvance;heroAdvance=dt=>withSource('warlord',()=>hero0(dt),'basic');
  const land0=heroLand;heroLand=()=>withSource('warlord',()=>land0(),'descent');
@@ -112,12 +126,12 @@ function labRun(options){
  const round=v=>typeof v==='number'?Math.round(v*1e6)/1e6:v;
  const totalDamage=Object.values(m.damage).reduce((n,v)=>n+v,0),remainingHP=S.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0)+S.queue.reduce((n,e)=>n+e.hp,0);
  const residual=vitality+m.enemyHealing+m.revivedHP-totalDamage-m.breachedHP-remainingHP;
- return {seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,width,build,skills:hero==='warlord'?chosenSkills:null,spells:hero==='sorcerer'?chosenSpells:null,artifacts:artifacts.slice(),cards:cards.slice(),terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,heroInitialVitalityShare:round((m.damage.warlord+m.damage.sorcerer)/vitality),cleanWin:terminal==='win'&&m.breaches===0,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
+ return {...(plan?{candidate,level,spellTier,plan,candidateStats}:spellTier!==1?{spellTier}:{}),seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,width,build,skills:hero==='warlord'?chosenSkills:null,spells:hero==='sorcerer'?chosenSpells:null,artifacts:artifacts.slice(),cards:cards.slice(),terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,heroInitialVitalityShare:round((m.damage.warlord+m.damage.sorcerer)/vitality),cleanWin:terminal==='win'&&m.breaches===0,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
 }
 return labRun;
 `;
- const factory=new Function(prefix+texts.join('\n')+'\n'+g+'\n'+runner);
+ const factory=new Function('balance',prefix+texts.join('\n')+'\n'+g+'\n'+runner);
  // Each experiment creates a fresh lexical universe; no cross-run mutable state.
- return options=>factory()(options);
+ return options=>factory(balance)(options);
 }
 module.exports={SOURCES,buildRunner};
