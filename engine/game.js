@@ -438,7 +438,7 @@ function bigMsg(text){ const d = document.createElement('div'); d.className = 'b
 let S, colors = {};
 
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
-  const progression=sandbox?progressionNeutral():progressionSnapshot(campaignProfileInit(),heroClassId(heroId),false,true);
+  const progression=sandbox?progressionNeutral():progressionSnapshot(campaignProfileInit(),heroClassId(heroId),false,2,build);
   S = {
     guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
     wave:1, wallHp:ALTAR_SEGMENTS, wallMax:ALTAR_SEGMENTS, altarSegments:1, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,

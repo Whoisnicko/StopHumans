@@ -15,6 +15,7 @@ function classDamage(value,w){return Math.round(value*classDamageFactor(w));}
 function heroNew(id,build=null,wave=1,progression=null){
  const d=HERO_CLASSES[heroClassId(id)],h={version:4,classId:d.id,status:'throne',wave:classWave(wave),build:talentBuild(build)};if(d.id!=='warlord')h.build=talentBuild(null);
  if(d.id==='warlord'&&progression?.version===4&&typeof skillSlotsNormalize==='function')h.skillSlots=skillSlotsNormalize(progression.skills);
+ if(d.id==='warlord'&&progression?.version===6){h.mouseCombat=true;h.skillTreeMode=true;h.skillSlots=combatForBuild(progression.skills,h.build);h.skillPassives=combatPassives(h.skillSlots);h.skillEntrance=progression.entrance;h.moveTarget=null;}
  if(d.id==='warlord'&&progression?.version===5){h.skillTreeMode=true;h.skillSlots=treeSlotsNormalize(progression.skills);h.skillPassives=progression.passives.slice();h.skillEntrance=progression.entrance;}
  if(d.id==='warlord'&&typeof armoryBonuses==='function')h.armoryBonuses=armoryBonuses(armoryEquipment(progression));
  if(d.id==='warlord')Object.assign(h,{hp:talentHeroStats(h).maxHp,maxHp:talentHeroStats(h).maxHp,x:0,y:0,cd:0,flash:0,lunge:0,facing:1,moving:false,down:false,descentProgress:0,descentTarget:null,martial:martialNew(h)});
@@ -39,6 +40,9 @@ function heroRefs(state){return heroClass(state).id==='warlord'&&state.hero?[sta
 function heroIsTarget(u){return !!S?.hero&&u===S.hero&&heroClass(S).id==='warlord';}
 const heroKeys=new Set(),heroMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
 function heroClearKeys(){heroKeys.clear();}
+function heroStopMove(h=typeof S==='undefined'?null:S?.hero){if(h?.mouseCombat){h.moveTarget=null;h.moving=false;frostClearMotion(h);}}
+function heroMoveOrder(p){if(!heroActive()||!S.hero.mouseCombat||!heroCanControl()||!heroValidLanding(p))return false;S.hero.moveTarget=heroClampLanding(p);return !!S.hero.moveTarget;}
+function heroMoveStep(h,dt,speed){const p=h.moveTarget;if(!p)return false;const dx=p.x-h.x,dy=p.y-h.y,len=Math.hypot(dx,dy);if(len<=.5){heroStopMove(h);return false;}const step=Math.min(len,Math.max(0,speed*dt));h.martial.direction=martialDirection(dx,dy,h.facing);const moved=martialMove(h,dx/len*step,dy/len*step);if(step>=len||!moved)heroStopMove(h);return moved;}
 function heroCanControl(){
  return !!S&&heroClass(S).id==='warlord'&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&S.aim===null&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;
 }
@@ -101,10 +105,12 @@ function heroAdvance(dt){
  if(!heroActive()){heroClearKeys();return;}
  const h=S.hero,d=talentHeroStats(h);h.flash=Math.max(0,h.flash-dt);h.lunge=Math.max(0,h.lunge-dt);h.cd=Math.max(0,h.cd-dt*catAttackRate(h));h.moving=false;
  if(frostFrozen(h)){frostClearMotion(h);return;}
- if(!heroCanControl())heroClearKeys();
+ if(!heroCanControl()){heroClearKeys();heroStopMove(h);}
  const busy=martialAdvance(h,dt);if(busy==='charge'){frostClearMotion(h);return;}
+ if(h.mouseCombat){if(heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h)))return;}else{
  const {dx,dy,len}=martialMovement();
  if(len){h.martial.direction=martialDirection(dx,dy,h.facing);const factor=biomeWalkFactor(h),v=frostWalkVector(h,dx/len*d.moveSpeed*dt*factor,dy/len*d.moveSpeed*dt*factor,dt);martialMove(h,v.dx,v.dy);}else if(biomeId(S)==='frozen'&&Number.isFinite(h.iceVX)){const v=frostWalkVector(h,0,0,dt);martialMove(h,v.dx,v.dy);}
+ }
  if(busy==='storm')return;
  let target=null,best=Infinity;
  for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
@@ -115,7 +121,7 @@ function heroDamageTarget(u,amount){
  if(!heroActive()||!Number.isFinite(amount)||amount<=0||sandboxGod()||martialInvulnerable())return 0;
  const incoming=typeof armoryDamageTaken==='function'?armoryDamageTaken(u,amount):amount;
  const dealt=Math.min(u.hp,incoming*(martialSkinActive(u)?1-JUGGERNAUT_RULES.skin.reduction:1));martialGain(dealt*MARTIAL_RULES.damageRage);u.hp-=dealt;
- if(u.hp<=0){u.hp=0;u.status='fallen';u.down=true;u.martial.storm=null;u.martial.charge=null;u.martial.skinLeft=0;heroClearKeys();burst(u.x,u.y,'gold',18,110);S.fx.push({k:'ring',x:u.x,y:u.y,r:35,c:'red',t:.6,T:.6});floatText(u.x,u.y-22,'Warlord fallen','red',12);sfx('death');heroRender();persist();}
+ if(u.hp<=0){u.hp=0;u.status='fallen';u.down=true;u.martial.storm=null;u.martial.charge=null;u.martial.skinLeft=0;heroStopMove(u);heroClearKeys();burst(u.x,u.y,'gold',18,110);S.fx.push({k:'ring',x:u.x,y:u.y,r:35,c:'red',t:.6,T:.6});floatText(u.x,u.y-22,'Warlord fallen','red',12);sfx('death');heroRender();persist();}
  if(u.hp>0&&dealt>0)martialRetaliate(u);
  return dealt;
 }
@@ -125,26 +131,27 @@ function initHeroControls(){
  document.addEventListener('keydown',e=>{
   if(heroAimActive()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();heroCancelAim();return;}
   if(!heroCanControl()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return;
-  if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
-  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||S.hero.skillTreeMode&&['KeyE','KeyR','KeyF','Space'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
-  if(heroActive()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();heroKeys.add(e.code);}
+  if(e.code==='KeyQ'&&(!S.hero.mouseCombat||S.hero.status==='throne'||S.hero.status==='descending')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
+  if(heroActive()&&S.hero.mouseCombat&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();heroStopMove();return;}
+  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||(S.hero.mouseCombat?COMBAT_KEYS.includes(e.code):S.hero.skillTreeMode&&['KeyE','KeyR','KeyF','Space'].includes(e.code))){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
+  if(heroActive()&&!S.hero.mouseCombat&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive())return;e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===2&&heroActive()&&S.hero.mouseCombat&&heroCanControl()){e.preventDefault();e.stopImmediatePropagation();heroMoveOrder(point(e));}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
  },true);
- cv.addEventListener('contextmenu',e=>{if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
+ cv.addEventListener('contextmenu',e=>{if(heroActive()&&S.hero.mouseCombat){e.preventDefault();return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
  cv.addEventListener('pointerleave',()=>{heroAimPoint=null;});
  cv.addEventListener('pointercancel',()=>heroCancelAim());
  document.addEventListener('pointerdown',e=>{if(e.button!==2)heroSuppressContext=false;if(heroAimActive()&&e.target!==cv&&!e.target.closest?.('#heroDeploy'))heroCancelAim();},true);
- window.addEventListener('blur',()=>{heroClearKeys();heroCancelAim();});document.addEventListener('visibilitychange',()=>{heroClearKeys();heroCancelAim();});
+ window.addEventListener('blur',()=>{heroClearKeys();heroStopMove();heroCancelAim();});document.addEventListener('visibilitychange',()=>{heroClearKeys();heroStopMove();heroCancelAim();});
  window.addEventListener('resize',()=>heroCancelAim());
- document.addEventListener('focusin',e=>{if(e.target.closest?.('input,select,textarea,[contenteditable],dialog')){heroClearKeys();heroCancelAim();}});
+ document.addEventListener('focusin',e=>{if(e.target.closest?.('input,select,textarea,[contenteditable],dialog')){heroClearKeys();heroStopMove();heroCancelAim();}});
 }
 
 let heroChoiceMode='campaign',heroPending='sorcerer';
@@ -176,7 +183,7 @@ function heroXpHudRender(state){
  if(!visible)return;
  const training=campaignProfileInit().progression?.training;
  if(!heroXpCached||heroXpTraining!==training){heroXpTraining=training;heroXpCached=skillLevelProgress(skillXp(training?.receipts||[]));}
- const p=heroXpCached,eligible=[4,5].includes(state.progression?.version),failed=typeof campaignProfileIssue!=='undefined'&&campaignProfileIssue;
+ const p=heroXpCached,eligible=[4,5,6].includes(state.progression?.version),failed=typeof campaignProfileIssue!=='undefined'&&campaignProfileIssue;
  heroSetText('heroLvlText',failed?'LVL —':'LVL '+p.level);
  heroSetText('heroXpText',failed?'XP unavailable':p.max?'MAX LEVEL':p.current+' / '+p.required+' XP');
  const width=(failed?0:p.percent)+'%';if(fill.style.width!==width)fill.style.width=width;
@@ -192,7 +199,8 @@ function heroRender(){
  heroSetText('heroHudName',heroClass(S).name+(S.hero.build?.rank?' · '+TALENT_BRANCHES[S.hero.build.branch].name+' '+S.hero.build.rank:''));heroSetText('heroPower','Wave '+S.hero.wave+' · '+talentHeroStats(S.hero).damage+' basic damage · '+talentHeroStats(S.hero).descentDamage+' Descent damage');
  heroXpHudRender(S);
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
- heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?'Deployed · WASD / arrows · automatic attacks':h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
+ panel.dataset.mouseCombat=h.mouseCombat?'true':'false';
+ heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(h.mouseCombat?'Right click to move · S stop · auto attack':'Deployed · WASD / arrows · automatic attacks'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
  heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
  {const fill=document.getElementById('heroHpFill'),w=(100*h.hp/d.maxHp)+'%';if(fill.style.width!==w)fill.style.width=w;}
  {const off=!heroCanControl()||h.status!=='throne';if(button.disabled!==off)button.disabled=off;}const label=h.status==='fallen'?'Warrior Fallen':h.status==='active'?'Warrior Summoned':h.status==='descending'?'Summoning Warrior…':heroAimActive()?'Cancel Summon':'Summon Warrior';const action='<span>'+label+'</span>'+(h.status==='throne'?'<kbd>Q</kbd>':'');if(button.innerHTML!==action)button.innerHTML=action;if(button.title!==label)button.title=label;martialRender(h);

@@ -80,3 +80,16 @@ html.hudq .wrap.hud3 .table>.hud-class-status[data-warlord-fit="yes"]{overflow-y
 #heroHud .hero-skill[data-tree-locked="true"]{background:#141923!important;opacity:.68!important}
 #heroHud .hero-skill[data-tree-locked="true"]::after{content:'🔒';position:absolute;inset:0;display:grid;place-items:center;font:16px system-ui;pointer-events:none}
 #heroHud .hero-skill[data-tree-locked="true"]{position:relative}
+
+/* Five equally sized combat slots, independent of their assigned abilities. */
+#heroHud[data-mouse-combat="true"] .hero-skills{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-passive="true"]{opacity:.9!important;border-color:#80b7aa!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="cleave"]{--skill-art:url("assets/ui/command-deck/skill-cleave.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="storm"]{--skill-art:url("assets/ui/command-deck/skill-storm.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="charge"]{--skill-art:url("assets/ui/command-deck/skill-charge.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="cry"]{--skill-art:url("assets/ui/command-deck/skill-cry.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="skin"]{--skill-art:url("assets/ui/command-deck/skill-skin.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-combat-skill="rend"]{--skill-art:url("assets/ui/command-deck/skill-cleave.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill:is([data-combat-skill="pulse"],[data-combat-skill="retaliation"]){--skill-art:url("assets/ui/command-deck/skill-storm.svg")!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-tree-locked="true"]{--skill-art:none!important}
+#heroHud[data-mouse-combat="true"] .hero-skill[data-passive="true"]::after{content:'P';position:absolute;top:1px;left:2px;font:700 9px system-ui;color:#b9ebd7;background:#172a28;padding:1px 3px;pointer-events:none}

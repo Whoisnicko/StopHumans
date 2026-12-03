@@ -22,8 +22,8 @@ function martialNormalize(raw,facing=1,h=null){
  m.rage=Number.isFinite(raw.rage)?martialClamp(raw.rage,0,typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage):m.rage;
  for(const id of Object.keys(MARTIAL_SKILLS))m.cooldowns[id]=martialClamp(raw.cooldowns?.[id],0,talentSkill(id,h).cd);
  m.direction=martialDirection(raw.direction?.x,raw.direction?.y,facing);
- if(talentHas(h,'juggernaut',2)){const d=JUGGERNAUT_RULES.retaliation;m.retaliationChance=Number.isFinite(raw.retaliationChance)?martialClamp(raw.retaliationChance,d.chance,d.maxChance):d.chance;m.retaliationCd=martialClamp(raw.retaliationCd,0,d.cd);}
- if(talentHas(h,'juggernaut',3))m.skinLeft=martialClamp(raw.skinLeft,0,JUGGERNAUT_RULES.skin.duration);
+ if(talentHas(h,'juggernaut',2)&&(!h?.mouseCombat||skillEquipped(h,'retaliation'))){const d=JUGGERNAUT_RULES.retaliation;m.retaliationChance=Number.isFinite(raw.retaliationChance)?martialClamp(raw.retaliationChance,d.chance,d.maxChance):d.chance;m.retaliationCd=martialClamp(raw.retaliationCd,0,d.cd);}
+ if(talentHas(h,'juggernaut',3)&&(!h?.mouseCombat||skillEquipped(h,'skin')))m.skinLeft=martialClamp(raw.skinLeft,0,JUGGERNAUT_RULES.skin.duration);
  const storm=raw.storm,charge=raw.charge;
  if(storm&&Number.isFinite(storm.left)&&storm.left>0&&Number.isFinite(storm.pulses)){
   const left=martialClamp(storm.left,0,MARTIAL_SKILLS.storm.duration),pulses=Math.floor(martialClamp(storm.pulses,1,MARTIAL_SKILLS.storm.pulses));
@@ -37,6 +37,7 @@ function martialNormalize(raw,facing=1,h=null){
 function martialLab(){return S?.sandbox&&heroClass(S).id==='warlord'?(S.martialLab ||= {infinite:false,noCooldown:false}):null;}
 function martialGain(amount,scale=true){if(!heroActive()||!Number.isFinite(amount)||amount<=0)return;const h=S.hero,m=h.martial,cap=typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage;const gain=scale&&typeof armoryBonus==='function'?1+armoryBonus(h,'rageGain'):1;m.rage=Math.min(cap,m.rage+amount*gain);}
 function martialMovement(){
+ if(S?.hero?.mouseCombat){const h=S.hero,p=h.moveTarget,dx=p?p.x-h.x:0,dy=p?p.y-h.y:0;return {dx,dy,len:Math.hypot(dx,dy)};}
  const dx=Number(heroKeys.has('KeyD')||heroKeys.has('ArrowRight'))-Number(heroKeys.has('KeyA')||heroKeys.has('ArrowLeft')),dy=Number(heroKeys.has('KeyS')||heroKeys.has('ArrowDown'))-Number(heroKeys.has('KeyW')||heroKeys.has('ArrowUp'));
  return {dx,dy,len:Math.hypot(dx,dy)};
 }
@@ -47,10 +48,10 @@ function martialRendTarget(h,dir){return martialCleaveTargets(h,dir,'rend').sort
 function martialGuardBuff(u){return !!S&&heroClass(S).id==='warlord'&&!talentHas(S.hero,'juggernaut',1)&&S.phase==='fight'&&!u.down&&u.hp>0&&Number.isFinite(u.warCryUntil)&&u.warCryUntil>S.fightT;}
 function martialResetWave(){if(S){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)])delete u.warCryUntil;for(const e of S.enemies||[])delete e.heroTauntUntil;}}
 function martialInvulnerable(){return heroActive()&&!!S.hero.martial.charge;}
-function martialSkinActive(h=S?.hero){return talentHas(h,'juggernaut',3)&&(h.martial?.skinLeft||0)>0;}
+function martialSkinActive(h=S?.hero){return talentHas(h,'juggernaut',3)&&(!h?.mouseCombat||skillEquipped(h,'skin'))&&(h.martial?.skinLeft||0)>0;}
 function martialTaunted(e){return heroActive()&&talentHas(S.hero,'juggernaut',1)&&e.hp>0&&Number.isFinite(e.heroTauntUntil)&&e.heroTauntUntil>S.fightT;}
 function martialRetaliate(h,random=Math.random){
- if(!heroActive()||!talentHas(h,'juggernaut',2)||h.hp<=0)return false;
+ if(!heroActive()||!talentHas(h,'juggernaut',2)||h.mouseCombat&&!skillEquipped(h,'retaliation')||h.hp<=0)return false;
  const d=JUGGERNAUT_RULES.retaliation,m=h.martial;
  if(m.retaliationCd>1e-7)return false;
  if(random()*100>=m.retaliationChance){m.retaliationChance=Math.min(d.maxChance,m.retaliationChance+d.increment);return false;}
@@ -96,7 +97,7 @@ function martialCast(id){
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
  }else if(id==='charge'){
-  m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
+  if(h.mouseCombat)heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
  }else if(id==='skin'){
   m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});sfx('heroSkin');
  }else if(id==='cry'&&talentHas(h,'juggernaut',1)){
@@ -141,16 +142,19 @@ function martialRender(h){
  const m=h.martial,lab=martialLab(),el=id=>document.getElementById(id),maxRage=typeof armoryMaxRage==='function'?armoryMaxRage(h):100;
  el('heroRageText').textContent=lab?.infinite?'∞ RAGE':Math.floor(m.rage)+' / '+maxRage+' RAGE';
  el('heroRageFill').style.width=(lab?.infinite?100:m.rage/maxRage*100)+'%';
- for(const slot of ['cleave','storm','charge','cry','skin']){
+ for(const [i,slot] of ['cleave','storm','charge','cry','skin'].entries()){
   const id=typeof skillForSlot==='function'?skillForSlot(h,slot):slot;
-  const b=el('heroSkill-'+slot);if(id===null){b.hidden=false;b.disabled=true;b.dataset.treeLocked='true';b.querySelector?.('b')?.replaceChildren('Locked');el('heroSkillState-'+slot).textContent='Locked';el('heroSkillCost-'+slot).textContent='Learn in Skill Mastery';b.title='Empty skill slot · learn and equip a skill in the Eternal Sanctum';b.setAttribute('aria-label',b.querySelector('kbd').textContent+' · Empty skill slot');continue;}delete b.dataset.treeLocked;b.removeAttribute('aria-label');const v=talentSkill(id,h),state=martialAvailability(id);
-  b.hidden=id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
+  const b=el('heroSkill-'+slot),key=h.mouseCombat?COMBAT_LABELS[i]:({cleave:'E',storm:'R',charge:'Space',cry:'F',skin:'G'}[slot]);b.querySelector('kbd').textContent=key;
+  if(h.mouseCombat){b.dataset.combatSkill=id||'';b.hidden=false;}else delete b.dataset.combatSkill;
+  if(id==='retaliation'&&h.mouseCombat){delete b.dataset.treeLocked;b.dataset.passive='true';b.disabled=true;b.title='Retaliation · automatic counter on received hits · '+m.retaliationChance+'% chance';b.querySelector('b').textContent='Retaliation';el('heroSkillState-'+slot).textContent='Passive';el('heroSkillCost-'+slot).textContent=m.retaliationChance+'% chance';b.setAttribute('aria-label',key+' · Retaliation passive');continue;}delete b.dataset.passive;
+  if(id===null){b.hidden=false;b.disabled=true;b.dataset.treeLocked='true';b.querySelector?.('b')?.replaceChildren('Locked');el('heroSkillState-'+slot).textContent='Locked';el('heroSkillCost-'+slot).textContent='Learn in Skill Mastery';b.title='Empty skill slot · learn and equip a skill in the Eternal Sanctum';b.setAttribute('aria-label',b.querySelector('kbd').textContent+' · Empty skill slot');continue;}delete b.dataset.treeLocked;b.removeAttribute('aria-label');const v=talentSkill(id,h),state=martialAvailability(id);
+  b.hidden=!h.mouseCombat&&id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
   el('heroSkillState-'+slot).textContent=id==='skin'&&martialSkinActive(h)?m.skinLeft.toFixed(1)+'s active':state;
   el('heroSkillCost-'+slot).textContent=v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
   b.querySelector?.('b')?.replaceChildren(v.name);
   b.title=id==='rend'?'Single frontal target · '+v.damage+' damage · +30% against bosses':id==='pulse'?'Radial pulse · '+v.damage+' damage · knockback':id==='cleave'?'Front arc · '+v.damage+' physical damage':id==='storm'?v.pulses+' pulses of '+v.damage+' damage · '+v.duration+'s':id==='charge'?v.distance+'px dash · '+v.duration.toFixed(2)+'s immunity':id==='skin'?'60% damage reduction · 5s':talentHas(h,'juggernaut',1)?'Taunt radius 130 · 4s · bosses 2s':'+'+Math.round(v.damageBonus*100)+'% damage · +'+Math.round(v.speedBonus*100)+'% attack rate · '+v.duration+'s';
  }
- const passive=el('heroRetaliation');passive.hidden=!talentHas(h,'juggernaut',2);passive.textContent='RETALIATION · '+classDamage(JUGGERNAUT_RULES.retaliation.damage,h.wave)+' damage · '+m.retaliationChance+'%'+(m.retaliationCd>0?' · '+m.retaliationCd.toFixed(2)+'s recovery':' · Next eligible hit');
+ const passive=el('heroRetaliation');passive.hidden=!!h.mouseCombat||!talentHas(h,'juggernaut',2);passive.textContent='RETALIATION · '+classDamage(JUGGERNAUT_RULES.retaliation.damage,h.wave)+' damage · '+m.retaliationChance+'%'+(m.retaliationCd>0?' · '+m.retaliationCd.toFixed(2)+'s recovery':' · Next eligible hit');
  el('heroLab').hidden=!lab;el('heroLabRage').textContent='Infinite rage: '+(lab?.infinite?'ON':'OFF');el('heroLabCd').textContent='No cooldown: '+(lab?.noCooldown?'ON':'OFF');
 }
 function martialInit(){
