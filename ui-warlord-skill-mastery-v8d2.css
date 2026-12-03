@@ -9,3 +9,58 @@
 #heroXpText{flex:0 0 auto;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums}
 @media(max-height:899px){#heroHud .hero-xp-hud{margin-top:2px;gap:4px;font-size:10px}#heroLvlText{padding:2px 4px}#heroXpText{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#heroXpFill{transition:none}}
+
+/* V8D.2.3: campaign-only compact Warlord; do not touch the deck or field dimensions. */
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])){
+ grid-template-columns:30px minmax(36px,1fr) minmax(66px,1fr) minmax(78px,1.2fr)!important;
+ grid-template-areas:"sym info info info" "life life rage deploy" "skills skills skills skills" "extra extra extra extra"!important;
+ gap:3px 6px!important;align-items:center;zoom:var(--warlord-fit-zoom,var(--ui-scale,1))!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>.hero-run-symbol{
+ width:30px!important;height:30px!important;min-width:30px!important;display:flex!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>div:not([class]){
+ grid-area:info;grid-column:2/-1;gap:1px;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) #heroHudName{
+ font-size:clamp(13px,1.05vw,18px)!important;line-height:1.1!important;margin:0!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) #heroHudStatus{
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:10px!important;line-height:1.1!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) #heroPower{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;
+}
+html.hudq .wrap.hud3 #heroHud:has(#heroXpHud:not([hidden])) .hero-xp-hud{margin-top:1px;gap:4px;font-size:10px}
+html.hudq .wrap.hud3 #heroHud:has(#heroXpHud:not([hidden])) .hero-xp-body{flex-wrap:nowrap;gap:4px}
+html.hudq .wrap.hud3 #heroHud:has(#heroXpHud:not([hidden])) #heroLvlText{padding:1px 4px}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) :is(.hero-life,.hero-rage){
+ min-width:0!important;max-width:none!important;gap:1px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) :is(.hero-hp-track,.hero-rage-track){margin-top:1px;height:7px!important}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>#heroDeploy{
+ grid-area:deploy;min-height:26px!important;padding:2px 3px!important;font:700 10px/1.1 system-ui,sans-serif!important;white-space:normal;min-width:0;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>#heroDeploy kbd{padding:1px 2px!important;min-width:0!important;font-size:9px!important}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>.hero-skills{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) .hero-skill:not([hidden]){
+ min-height:25px!important;padding:2px 4px!important;gap:3px!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) .hero-skill b{font-size:10px!important;line-height:1.1!important}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) .hero-skill small{font-size:9px!important;line-height:1.1!important}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>.hero-skills{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-items:start;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>.hero-skills:has(#heroSkill-skin:not([hidden])){
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden])) .hero-skill:not([hidden]){
+ min-height:0!important;max-width:44px!important;padding:0!important;
+}
+html.hudq .wrap.hud3 .table>.hud-class-status>#heroHud:has(#heroXpHud:not([hidden]))>#heroRetaliation{
+ padding:2px 4px!important;font-size:9px!important;line-height:1.1!important;
+}
+/* Only suppress scrolling after measurement confirms the entire panel fits. */
+html.hudq .wrap.hud3 .table>.hud-class-status[data-warlord-fit="yes"]{overflow-y:hidden!important;justify-content:safe center!important}
