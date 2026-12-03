@@ -1,0 +1,56 @@
+/* V7.84E — foreground contrast only. No frost, layout, or input changes. */
+html.ui-highlight-v84d.ui-foreground-v84e {
+ --fg84-edge:#e9c996;
+ --fg84-shadow:#02060de0;
+}
+/* The original frame remains the card's background. Filter the complete card,
+   not just its illustration. Retain the built-in fan, focus and aim states. */
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used):not(.later):not(:disabled):not(:hover):not(:focus-visible):not(.aim) {
+ filter:brightness(1.14) contrast(1.08) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi].later:not(.used):not(:hover):not(:focus-visible):not(.aim),
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:disabled:not(.used):not(.later):not(:hover):not(:focus-visible):not(.aim) {
+ filter:brightness(1.08) contrast(1.06) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+/* Less background bleed through preparation-only cards, still subdued relative
+   to playable cards. Used cards and original interactive highlights untouched. */
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi].later:not(.used) {opacity:.90!important}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used):not(.later):not(:disabled):is(:hover,:focus-visible,.aim) {
+ filter:brightness(1.22) contrast(1.06) drop-shadow(0 0 4px #bba47788)!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy:not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+ filter:brightness(1.12) contrast(1.06) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+/* Only occupied sanctuary slots; empty sockets must not look like loot. */
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .artifact-thumb::after,
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .bs-relic-art img,
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready .wrap.hud3 #artifactShelf .artifact-owned>span:not(.artifact-empty) img {
+ filter:brightness(1.30) contrast(1.12) saturate(1.06)!important;
+}
+/* The ornament is retained. A small warm contour separates occupied items from
+   the cool frost. !important beats the existing transparent sanctuary rule. */
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty):not(:hover):not(:focus-visible) {
+ box-shadow:inset 0 0 0 1px #b28a50,0 0 2px 1px #e9c99666,0 2px 4px var(--fg84-shadow)!important;
+}
+/* Warlord skill images are backgrounds. An opaque backing prevents bright
+   frost showing through disabled buttons. Muted disabled art is still visibly
+   darker and less saturated; the real disabled flag is never changed. */
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]) {
+ background-color:#11151d!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+ filter:brightness(1.30) contrast(1.15)!important;
+ border-color:#c29a61!important;
+ box-shadow:inset 0 0 0 1px #cfad7844,0 2px 3px var(--fg84-shadow)!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):not(:disabled):is(:hover,:focus-visible) {
+ filter:brightness(1.36) contrast(1.12)!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):disabled {
+ opacity:1!important;filter:brightness(.82) saturate(.62)!important;
+ border-color:#71614d!important;box-shadow:none!important;
+}
+html.ui-highlight-v84d.ui-foreground-v84e.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]) kbd {
+ background:#10151f!important;color:#f5e7cb!important;
+ text-shadow:0 1px 1px #000!important;
+}
