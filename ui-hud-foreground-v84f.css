@@ -1,0 +1,67 @@
+/* V7.84F — additive foreground pass; +15% multiplicative brightness relative to E. */
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used):not(.later):not(:disabled):not(:hover):not(:focus-visible):not(.aim) {
+ filter:brightness(1.311) contrast(1.08) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi].later:not(.used):not(:hover):not(:focus-visible):not(.aim),
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:disabled:not(.used):not(.later):not(:hover):not(:focus-visible):not(.aim) {
+ filter:brightness(1.242) contrast(1.06) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready .wrap.hud3 .command-dock .hand .card[data-cardi]:not(.used):not(.later):not(:disabled):is(:hover,:focus-visible,.aim) {
+ filter:brightness(1.403) contrast(1.06) drop-shadow(0 0 4px #bba47788)!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready .wrap.hud3 .command-dock .hand .card.buy:not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+ filter:brightness(1.288) contrast(1.06) drop-shadow(0 2px 3px var(--fg84-shadow))!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .artifact-thumb::after,
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready.build-sanctuary .wrap.hud3 .owned-upgrades.owned-upgrades .bs-slot:not(.bs-empty) .bs-relic-art img,
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready .wrap.hud3 #artifactShelf .artifact-owned>span:not(.artifact-empty) img {
+ filter:brightness(1.495) contrast(1.12) saturate(1.06)!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+ filter:brightness(1.495) contrast(1.15)!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):not(:disabled):is(:hover,:focus-visible) {
+ filter:brightness(1.564) contrast(1.12)!important;
+}
+
+html.ui-highlight-v84d.ui-foreground-v84e.ui-foreground-v84f.hudq.interior-ready.compact-art-ready[data-hud84-hero="warlord"] .wrap.hud3 #heroHud .hero-skill:not([hidden]):disabled {
+ filter:brightness(0.943) saturate(.62)!important;
+}
+
+/* The machine itself is never filtered: its background must remain unchanged.
+   Warlord frame art is masked before compositing; Summoner's unmasked frame
+   contains baked forest, so leave that layer untouched. */
+html.ui-foreground-v84f.hudq.infernal-ready.warlord-frost-v84b.v84b-mask-ready .wrap.hud3>.cabinet>.summon-machine::before {
+ filter:brightness(1.311) contrast(1.08);
+}
+/* Live reel cells are opaque and independent from the frost/electricity layers.
+   Filter the full cell (symbol and metal border), preserving held/win/focus CSS. */
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #reels>.cell:not(:disabled) {
+ filter:brightness(1.311) contrast(1.08);
+}
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #reels>.cell:disabled {
+ filter:brightness(1.242) contrast(1.06);
+}
+/* Do not change the lever's pulling transform, win state or disabled arm. */
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever::before,
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet>.summon-machine::after {
+ filter:brightness(1.311) contrast(1.08);
+}
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever:not(:disabled):not(.is-pulling):not([data-lever-state="win"])::after {
+ filter:brightness(1.311) contrast(1.08) drop-shadow(0 0 3px #45dce878);
+}
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever:not(:disabled):not(.is-pulling):not([data-lever-state="win"]):hover::after {
+ filter:brightness(1.403) contrast(1.06) drop-shadow(0 0 5px #55e8ff);
+}
+/* Balance stays readable and retains its original semantic color. */
+html.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet>.summon-machine>.gacha-soul-wallet [data-soul-balance] {
+ text-shadow:0 1px 2px #000,0 0 4px #96dbe477;
+}
+
