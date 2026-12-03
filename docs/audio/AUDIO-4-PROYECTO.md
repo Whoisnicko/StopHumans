@@ -1,0 +1,6 @@
+# AUDIO.4 — Live Audio Integration
+Date: 2026-12-03. Experimental branch preview-audio-live only.
+Pinned core: preview-infernal-engine 9d64302f15be2e43f68896088dd987c50be46749 (8D3A1); production main unchanged. SoundLab source blob dae5c6c5ed9d43239afc37a3910a7b73a794fefb.
+Approved selection: {"clash":"revA","heroCleave":"revA","hit":"infernal","heroLand":"realistic","arcaneFire":"revA","arcaneFrost":"revB","summon":"infernal","raise":"original","grunt":"realistic","wail":"realistic"}. Nine exact 44.1 kHz procedural PCM recipes from SoundLab; raise uses original variant A. Existing audio bus, mute, voice cap and per-cue throttling retained. Failure uses original engine sound. No external downloads. Existing approved menu, valley battle and boss tracks already present, so original regional music selection and fallback preserved. Other music and effects untouched.
+Changes: new isolated engine/audio-approved-v4.js, one dispatch hook in engine/game.js, script tag/cache bust and title in index.html. PCM generated on idle and cached per AudioContext; first use can still render if cache is cold. No combat logic changes. A/B override ?audio=legacy.
+Checks: 93 assertions (exact sample comparisons, cache, dispatch, throttle, mute, fallback, legacy override); syntax checked. Real browser/gameplay/audio/deployment not verified yet.

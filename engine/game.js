@@ -26,7 +26,9 @@ function sfx(name){
   const now = AU.ctx.currentTime, gap = { hit:.05, arrow:.06, fire:.12, enemyHit:.07, claw:.06, bite:.06, orb:.05, orbHit:.05, fireLaunch:.1, boom:.1, clank:.07, clash:.07, bolt:.08, grunt:.08, zap:.15, raise:.2, wail:1.5, arcaneBlock:.10, arcaneBreak:.15, arcaneSoul:.08 }[name] || AUDIO69.gap[name] || AUDIO68.gap[name] || .035;
   if (AU.last[name]!==undefined && now - AU.last[name] < gap) return;
   AU.last[name] = now;
-  const variant=audio69Pick(name),[pitch,level,length]=AUDIO69.variants[variant];
+  // AUDIO.4: preserve existing throttle, mixer, voice limits and all other cue recipes.
+  if(typeof AUDIO4!=='undefined'&&AUDIO4.play(name,AU,audio68Track))return;
+  const variant=(typeof AUDIO4!=='undefined'?AUDIO4.originalVariant(name):null)??audio69Pick(name),[pitch,level,length]=AUDIO69.variants[variant];
   const tone=(f,d,type='square',v=.2,w=0,dest,f2)=>audio69RawTone(f*pitch,d*length,type,v*level,w,dest,f2?f2*pitch:f2);
   const noise=(d,v=.2,f=1200,w=0,dest,type='lowpass')=>audio69RawNoise(d*length,v*level,f*pitch,w,dest,type);
   if(Object.hasOwn(AUDIO69.newCues,name)){audio69Recipe(AUDIO69.newCues[name],tone,noise);return;}
