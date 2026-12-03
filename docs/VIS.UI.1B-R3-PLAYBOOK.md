@@ -9,3 +9,21 @@ Production reference only: https://stophumans.pages.dev/
 Drive source: https://drive.google.com/file/d/13HYWHVGEbaJLnvSGkl_TUxHdkuqWN68d/view
 Drive atlas: https://drive.google.com/file/d/1xCacVtjJ6uDQRCrX5AeqOeZsPAscVj0v/view
 Drive portrait: https://drive.google.com/file/d/1CQx9K69_eEdfHYtrlwOL3Y9ayUheJe81/view
+
+## Final artistic acceptance — 2026-12-03
+User approved R3 in Visual Dev. R3 is the canonical artistic master for the next integration phase; R2 remains archived. Approval is visual only, not production or gameplay acceptance. No assets or gameplay changed.
+
+```json
+{
+  "project": "Stop Humans!",
+  "phase": "VIS.UI.1B",
+  "revision": "R3",
+  "variant": "c",
+  "name": "Winter Regent",
+  "decision": "approved",
+  "notes": "",
+  "frame": "recover",
+  "scale": "4",
+  "baseline": "r2"
+}
+```
