@@ -1,0 +1,7 @@
+# AUDIO.2.1 — Playbook
+Lab: https://audio-development.stophumans.pages.dev/infernal-sound-lab.html?v=audio21
+Repository: https://github.com/Whoisnicko/StopHumans/tree/audio-development
+Production reference only: https://stophumans.pages.dev/
+Open lab, check AUDIO.2.1. Review each stage; use the version comparison, approve/revise/reject, add notes, choose stage decision, move forward. Refresh to verify persistence. Report / Enviar datos previews consolidated feedback; JSON or Markdown export works without OAuth.
+Optional Drive: in Google Cloud Console enable Google Drive API, configure OAuth consent (add your Google account as test user if external/testing), create OAuth client type Web application, add authorized JavaScript origin https://audio-development.stophumans.pages.dev (no path). Paste only Client ID into SoundLab / Informe / Configurar conexión. Prepare and then Send, authorize drive.file, check success and click Ver documento en Drive. Report is created in My Drive root by default. Verify ChatGPT Drive connector can retrieve exact filename. Later say “Continuar, leé el informe de SoundLab”. No automatic chat delivery. If 401 authorize again, if sync fails local data is retained. Use one browser for editing; no concurrency protection.
+Official docs: https://developers.google.com/identity/oauth2/web/guides/use-token-model and https://developers.google.com/workspace/drive/api/guides/manage-uploads.
