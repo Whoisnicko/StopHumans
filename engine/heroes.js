@@ -126,7 +126,7 @@ function initHeroControls(){
   if(heroAimActive()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();heroCancelAim();return;}
   if(!heroCanControl()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return;
   if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
-  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)martialCast(id);return;}}
+  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||S.hero.skillTreeMode&&['KeyE','KeyR','KeyF','Space'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
   if(heroActive()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);

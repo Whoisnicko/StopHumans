@@ -420,7 +420,10 @@ function campaignProfileNormalize(v){
  if(!v||![1,2].includes(v.version)||!Array.isArray(v.baseDeck)||!Array.isArray(v.claims))throw Error('Invalid permanent profile');
  const baseDeck=v.baseDeck.filter(campaignCardId);if(!baseDeck.length)throw Error('Empty starting deck');
  const claims=new Map();for(const r of v.claims){if(!CampaignSave.validId(r?.runId)||!campaignCardId(r?.cardId))throw Error('Invalid reward receipt');if(!claims.has(r.runId))claims.set(r.runId,{runId:r.runId,cardId:r.cardId});}
- return emberValidateProfile({version:2,progression:progressionNormalize(v.progression),baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),emberPurchases:emberMergePurchases(v.emberPurchases),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)});
+ const progression=progressionNormalize(v.progression);
+ // A real stored profile predating Skill Mastery also had the original martial kit.
+ if(v.progression?.training===undefined)progression.training.tree=treeNormalize(undefined,progression.training,true);
+ return emberValidateProfile({version:2,progression,baseDeck,claims:[...claims.values()],emberReceipts:emberMergeReceipts(v.emberReceipts),emberPurchases:emberMergePurchases(v.emberPurchases),forestUnlocked:v.forestUnlocked===true||v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,frozenUnlocked:v.frozenUnlocked===true||v.ashenUnlocked===true||v.cathedralUnlocked===true,ashenUnlocked:v.ashenUnlocked===true||v.cathedralUnlocked===true,cathedralUnlocked:v.cathedralUnlocked===true,regionalRewards:normalizeRegionalRewards(v),mastery:normalizeMastery(v),regionalSeals:normalizeRegionalSeals(v)});
 }
 function campaignProfileDisk(){const raw=localStorage.getItem(CAMPAIGN_PROFILE_KEY);return raw===null?null:campaignProfileNormalize(JSON.parse(raw));}
 function campaignProfileMerge(a,b){
