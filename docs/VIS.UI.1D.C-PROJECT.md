@@ -19,3 +19,22 @@ All five criteria passed: trail follows blade, horizontal slash, power, particle
   "timeMs": 290
 }
 ```
+
+## User playtest acceptance — 2026-12-03
+5/5 visual checks passed: blade alignment, horizontal motion, power, particle readability, fluidity. Exported variant ID c is authoritative (Winter Rupture; user heading said Frost Cleave). Approved visual settings only; game integration and impact timing remain pending. Production untouched.
+```json
+{
+  "project": "Stop Humans!",
+  "phase": "VIS.UI.1D.C",
+  "revision": "R3.1",
+  "variant": "c",
+  "decision": "approved",
+  "notes": "",
+  "intensity": 0.85,
+  "particles": true,
+  "atlasSource": "atlas guardado en el navegador",
+  "frame": 1,
+  "timeMs": 290
+}
+```
+Next: VIS.UI.1D.D dedicated locomotion in Visual Lab; preserve R3.1 and approved C trail.
