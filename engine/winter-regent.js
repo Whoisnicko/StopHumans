@@ -1,11 +1,15 @@
 /* VIS.UI.1C: approved R3, visual-only. Original Warlord fallback. */
 const WINTER_REGENT=(()=>{
 'use strict';
-const data=Object.freeze({atlas:'assets/visual-lab/winter-regent-r3/atlas.png',cell:256,cols:4,pivotX:128,pivotY:208,width:86});
-let enabled=true,ready=false,lastError=null;try{enabled=new URLSearchParams(location.search).get('warlord')!=='legacy';}catch(_){}
+const data=Object.freeze({atlas:'assets/winter-regent-r3.png?v=1c2',cell:256,cols:4,pivotX:128,pivotY:208,width:86});
+let enabled=true,ready=false,lastError=null,drawn=false,attempt=0;try{enabled=new URLSearchParams(location.search).get('warlord')!=='legacy';}catch(_){}
 const image=new Image(),memory=new WeakMap();
-image.onload=()=>{ready=image.naturalWidth===1024&&image.naturalHeight===512;};
-image.onerror=()=>{ready=false;};if(enabled)image.src=data.atlas;
+const urls=[data.atlas,'assets/visual-lab/winter-regent-r3/atlas.png?v=1c2'];
+function publish(){if(typeof document==='undefined')return;const el=document.getElementById('winterRegentStatus');if(!el)return;el.textContent='VIS.UI.1C.2 · '+(!enabled?(lastError?'LEGACY · '+lastError.stage+': '+lastError.message:'LEGACY solicitado'):drawn?'R3 dibujado':ready?'R3 listo · invocá con Q':lastError?'Atlas no disponible · '+lastError.message:'Cargando atlas R3');el.title=JSON.stringify(status());}
+function retry(message){ready=false;if(++attempt<urls.length){image.src=urls[attempt];return;}lastError={stage:'asset',message};publish();}
+image.onload=()=>{if(image.naturalWidth===1024&&image.naturalHeight===512){ready=true;lastError=null;publish();}else retry('Dimensiones inesperadas '+image.naturalWidth+'×'+image.naturalHeight);};
+image.onerror=()=>retry('No se pudo cargar '+urls[attempt]);if(enabled)image.src=urls[0];
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',publish);
 const canDraw=()=>enabled&&ready;
 function motion(h,t,reduced,descending,preview,effects,r){
  if(reduced||preview&&!descending)return 0;
@@ -25,17 +29,11 @@ function sample(h,t){
  r.hp=h.hp;r.pulses=pulses;r.cd={...cd};return r;
 }
 function tile(c,frame){const k=data.width/data.cell;c.imageSmoothingEnabled=false;c.drawImage(image,(frame%data.cols)*data.cell,Math.floor(frame/data.cols)*data.cell,data.cell,data.cell,-data.pivotX*k,24-data.pivotY*k,data.width,data.width);}
-function renderUnsafe(h,t,air,descending,c,preview){
- if(!canDraw())return false;
- const reduced=!preview&&(feelReduced()||frostFrozen(h)),p=preview?{branch:null}:championHeroPose(h,t,descending);
+function bodyUnsafe(h,t,descending,c,preview,reduced){
  const effects=typeof prefs==='undefined'||prefs.effects!=='off',r=preview||descending?null:sample(h,t);
- const z=reduced||preview&&!descending?0:Math.max(0,air||0),frame=motion(h,t,reduced,descending,preview,effects,r);
- c.save();try{
- c.translate(Math.round(h.x),Math.round(h.y));c.fillStyle='#0a1017';c.globalAlpha=descending?.25:.55;c.beginPath();c.ellipse(0,17,Math.max(9,19-z*.11),5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
- c.strokeStyle=p.branch||'#e4b675';c.lineWidth=1.3;c.beginPath();c.ellipse(0,14,20,7,0,Math.PI*2);c.stroke();
- c.translate(0,-z);c.save();try{c.scale(h.facing===-1?-1:1,1);tile(c,frame);if(effects&&!reduced&&(h.flash>0||(r&&t-r.hitAt<.12))){c.globalAlpha=.45;tile(c,frame);}}finally{c.restore();}
- if(!descending&&!preview){const d=talentHeroStats(h);c.fillStyle='#15191f';c.fillRect(-22,-48,44,5);c.fillStyle='#cf624d';c.fillRect(-21,-47,42*Math.max(0,Math.min(1,h.hp/d.maxHp)),3);c.font='700 9px Georgia,serif';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='#f3d6a2';c.fillText('WARLORD',0,-50);}
- }finally{c.restore();}return true;
+ const frame=motion(h,t,reduced,descending,preview,effects,r);
+ c.save();try{tile(c,frame);}finally{c.restore();}
+ if(!drawn){drawn=true;publish();}return true;
 }
 function fallenUnsafe(h,t,c){
  if(!canDraw()||h?.status!=='fallen'||feelReduced()||prefs.effects==='off')return false;
@@ -43,9 +41,9 @@ function fallenUnsafe(h,t,c){
  if(r.deadAt===null)r.deadAt=t;const q=Math.max(0,(t-r.deadAt)/.48);if(q>=1)return false;
  c.save();try{c.translate(Math.round(h.x),Math.round(h.y)+17);c.globalAlpha=1-q;c.scale(h.facing===-1?-1:1,1);c.rotate(q*1.2);c.translate(0,-17);tile(c,7);}finally{c.restore();}return true;
 }
-function fail(e,stage){enabled=false;lastError={stage,message:String(e?.message||e)};console.warn('[Winter Regent] Original renderer restored:',lastError);}
-function render(...args){if(!canDraw())return false;try{return renderUnsafe(...args);}catch(e){fail(e,'render');return false;}}
+function fail(e,stage){enabled=false;lastError={stage,message:String(e?.message||e)};console.warn('[Winter Regent] Original renderer restored:',lastError);publish();}
+function body(...args){if(!canDraw())return false;try{return bodyUnsafe(...args);}catch(e){fail(e,'render');return false;}}
 function fallen(...args){if(!canDraw())return false;try{return fallenUnsafe(...args);}catch(e){fail(e,'fallen');return false;}}
-function status(){return {enabled,ready,lastError};}
-return Object.freeze({render,fallen,canDraw,motion,status});
+function status(){return {enabled,ready,drawn,attempt,lastError};}
+return Object.freeze({body,fallen,canDraw,motion,status});
 })();
