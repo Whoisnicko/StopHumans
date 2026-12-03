@@ -35,7 +35,7 @@ function labRun(options){
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(wave)||wave<1||wave>(mode==='classic'?10:5)||!Object.hasOwn(BIOME_DATA,region)||!Object.hasOwn(DIFFICULTIES,difficulty)||mode==='classic'&&(region!=='valley'||difficulty!=='normal')||!['regional','classic'].includes(mode)||!['warlord','sorcerer'].includes(hero)||!['novice','reference','optimized'].includes(policy))throw Error('Invalid fixture');
  if(typeof army!=='boolean'||typeof heroEnabled!=='boolean'||!Array.isArray(cards)||cards.length>3||cards.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].prep)||!Array.isArray(artifacts)||new Set(artifacts).size!==artifacts.length||artifacts.some(id=>!Object.hasOwn(SHOP_ARTIFACTS,id)))throw Error('Invalid fixture items');
  if(!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>300||!Number.isFinite(width)||width<420||width>1600)throw Error('Invalid time/width');
- const plan=candidate?(balance?balance.plan(candidate,{mode,region,wave,hero,level,build}):(()=>{throw Error('Candidate adapter required');})()):null;
+ const plan=candidate?(balance?balance.plan(candidate,{mode,region,difficulty,wave,hero,level,build}):(()=>{throw Error('Candidate adapter required');})()):null;
  if(!Number.isInteger(spellTier)||spellTier<1||spellTier>3)throw Error('Spell tier');
  const streams={queue:labRng(seed^0xA341316C),setup:labRng(seed^0xC8013EA4),spawn:labRng(seed^0xAD90777D),combat:labRng(seed^0x7E95761E)};
  random=streams.queue;labSpawnRandom=streams.spawn;

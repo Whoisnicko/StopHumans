@@ -4,7 +4,9 @@ const core=require('./core.cjs');
 const MODELS=Object.freeze({
  A:{basic:.12,skill:.16,descent:.12,spell:.16,hp:.85,growth:.85},
  B:{basic:.20,skill:.25,descent:.18,spell:.25,hp:1.05,growth:.95},
- C:{basic:.10,skill:.13,descent:.10,spell:.12,hp:.95,growth:1.15}
+ C:{basic:.10,skill:.13,descent:.10,spell:.12,hp:.95,growth:1.15},
+ D:{basic:.095,skill:.125,descent:.10,spell:.16,hp:1.15,growth:.95,refined:true},
+ E:{basic:.08,skill:.10,descent:.08,spell:.145,hp:1.40,growth:1.05,refined:true}
 });
 function instrument(path,s){
  const r=(a,b)=>{if(!s.includes(a)||s.indexOf(a)!==s.lastIndexOf(a))throw Error('BAL3 anchor '+path+': '+a);s=s.replace(a,b);};
@@ -30,22 +32,24 @@ function instrument(path,s){
 }
 function createBalance(read){
  const rows=core.parseCSV(read('docs/balance/wave-matrix.csv')),config=JSON.parse(read('tools/balance/config-v1.json'));
- function plan(id,{mode,region,wave,hero,level=1,build}){
+ function plan(id,{mode,region,difficulty='normal',wave,hero,level=1,build}){
   const c=MODELS[id];if(!c||!Number.isInteger(level)||level<1||level>20)throw Error('Invalid candidate or level');
   const r=rows.find(x=>x.mode===mode&&x.region===region&&x.difficulty==='normal'&&x.wave===wave);if(!r)throw Error('Normal reference missing');
+  const mid=Math.min(1,(wave-1)/2),late=Math.min(1,Math.max(0,(wave-3)/2));
+  const tune=c.refined?{basic:c.basic+(.20-c.basic)*mid,skill:c.skill+(.25-c.skill)*mid,descent:c.descent+(.18-c.descent)*mid,spell:c.spell+(.24-c.spell)*mid+(id==='D'?.19:.25)*late}:c;
   const growth=(r.soldier_hp/20)**c.growth/(1+Math.max(0,wave-3)*.18),levelFactor=1+.15*(level-1)/19;
   const prior=rows.filter(x=>x.mode===mode&&x.region===region&&x.difficulty==='normal'&&x.wave<=wave);
   // Keep HP curve monotonic across boss waves; retain equipment/doctrine multipliers in the real engine.
   const hp=Math.max(240,...prior.map(x=>core.targetHP(x.basic_threat_expected*.45,9)*c.hp))*(1+.15*(level-1)/19);
-  return {id,hero,level,hp,normalVitality:r.vitality_expected,soldierHP:r.soldier_hp,scales:{basic:c.basic*growth*levelFactor,descent:c.descent*growth*levelFactor,cleave:c.skill*growth*levelFactor,storm:c.skill*growth*levelFactor,rend:c.skill*growth*levelFactor,pulse:c.skill*growth*levelFactor,retaliation:c.skill*growth*levelFactor,fire:c.spell*growth*levelFactor,lightning:c.spell*growth*levelFactor},levelFactor};
+  return {id,hero,level,hp,normalCapFactor:c.refined?({normal:1,veteran:1.2,nightmare:1.4}[difficulty]):1,normalVitality:r.vitality_expected,soldierHP:r.soldier_hp,scales:{basic:tune.basic*growth*levelFactor,descent:tune.descent*growth*levelFactor,cleave:tune.skill*growth*levelFactor,storm:tune.skill*growth*levelFactor,rend:tune.skill*growth*levelFactor,pulse:tune.skill*growth*levelFactor,retaliation:tune.skill*growth*levelFactor,fire:tune.spell*growth*levelFactor,lightning:tune.spell*growth*levelFactor},levelFactor};
  }
  const castFractions={basic:.025,descent:.055,cleave:.075,storm:.10,rend:.065,pulse:.055,retaliation:.055,fire:.085,lightning:.085};
  function newCast(id,p){if(!Object.hasOwn(castFractions,id))throw Error('Unknown action');return core.newCast(id,p.normalVitality*castFractions[id]*p.levelFactor/Math.sqrt(Math.max(1,p.soldierHP/20)));}
  function allocate(p,id,cast,entries){
   const max=Math.max(0,...entries.map(a=>a.d*p.scales[id]));
-  const targets=entries.map(a=>({id:a.id,hp:Math.max(0,a.e.hp),maxHP:a.e.maxHp,boss:!!a.e.boss,weight:max?a.d*p.scales[id]/max:0}));
+  const targets=entries.map(a=>({id:a.id,hp:Math.min(a.e.maxHp/p.normalCapFactor,Math.max(0,a.e.hp)),maxHP:a.e.maxHp/p.normalCapFactor,boss:!!a.e.boss,weight:max?a.d*p.scales[id]/max:0}));
   const result=core.castStep(cast,targets,config.damage[id],max);
-  const violation=Math.max(0, -result.cast.remaining, ...result.cast.targets.map(t=>{const a=targets.find(x=>x.id===t.id);return a?t.raw-a.maxHP*(a.boss?config.damage[id].boss:config.damage[id].common):0;}));
+  const violation=Math.max(0, -result.cast.remaining,result.cast.targets.reduce((n,t)=>n+t.raw,0)-result.cast.budget, ...result.cast.targets.map(t=>{const a=targets.find(x=>x.id===t.id);return a?t.raw-a.maxHP*(a.boss?config.damage[id].boss:config.damage[id].common):0;}));
   return {...result,limited:entries.reduce((n,a)=>n+a.d*p.scales[id],0)-result.spent,violation};
  }
  return {instrument,plan,newCast,allocate};
