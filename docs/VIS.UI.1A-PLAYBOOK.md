@@ -1,0 +1,6 @@
+# VIS.UI.1A — Warlord Master Sprite R1
+Visual branch: https://github.com/Whoisnicko/StopHumans/tree/dev/visuals
+Review: https://dev-visuals.stophumans.pages.dev/warlord-lab.html
+Main lab: https://dev-visuals.stophumans.pages.dev/visual-lab.html
+Production reference only: https://stophumans.pages.dev/
+Three actual transparent SVG assets, 128×128, crisp edges. A Rimebound Sovereign, B Grave Sentinel, C Winter Regent. Original master poses, not the generated concept board and not finished spritesheets. Current comparison uses native heroDraw preview with same anchor and roughly comparable height. Candidate art rendered via Canvas drawImage with fallback; no game loop, saves, combat, or production edits. Review at 1× and 4×, neutral and regional backgrounds, both orientations. Export PNG and decision JSON. User approval of master design precedes independently authored animation frames, transparent PNG atlas, renderer adapter and timing regression tests. No new equipment stats or damage rules. Browser playtest pending.
