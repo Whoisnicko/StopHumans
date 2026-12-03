@@ -1948,9 +1948,10 @@ const mixKey=id=>'mix:'+id;
 function mixSummary(){return {reviewed:AUDIO3_SCENES.filter(s=>!!feedback[mixKey(s.id)]?.rating).length,approved:AUDIO3_SCENES.filter(s=>feedback[mixKey(s.id)]?.rating==='approved').length,total:AUDIO3_SCENES.length};}
 function mixPaint(){const cards=el('mixScenes');cards.replaceChildren();for(const s of AUDIO3_SCENES){const r=qa23Review(mixKey(s.id),true);cards.append(qa23Card(s.title,r,()=>{mixStop();mixSceneId=s.id;mixRefresh();},s.id===mixSceneId));}qa23Tag('mixReviewState',qa23Review(mixKey(mixSceneId),true));qa23Paint(el('mixDecision'),qa23Review(qaStageKey('mix')));}
 function mixRefresh(){const s=mixScene();el('mixTitle').textContent=s.title;el('mixDesc').textContent=s.desc+' · '+s.duration+' segundos · '+s.events.length+' eventos.';el('mixNotes').value=feedback[mixKey(s.id)]?.notes||'';el('mixDecision').value=feedback[qaStageKey('mix')]?.rating||'';el('mixStageNotes').value=feedback[qaStageKey('mix')]?.notes||'';mixPaint();}
-function mixVolume(preset){const values={balanced:[.65,.8],effects:[.4,.9],music:[.85,.65]}[preset];if(!values)return;mixSavedVolumes={music:prefs.musicVolume,effects:prefs.sfxVolume};prefs.musicVolume=values[0];prefs.sfxVolume=values[1];audio68Mix();}
-function mixRestore(){if(mixSavedVolumes){prefs.musicVolume=mixSavedVolumes.music;prefs.sfxVolume=mixSavedVolumes.effects;mixSavedVolumes=null;if(AU.ctx)audio68Mix();}}
-function mixStop(quiet=false){mixRun++;clearTimeout(mixTimer);mixTimer=null;const was=mixPlaying;mixPlaying=false;if(was){if(AU.ctx)audio68Stop('sfx');stopMusic();mixRestore();}el('mixProgress').style.width='0%';if(!quiet)el('mixStatus').textContent='Detenido.';el('mixMusicStatus').textContent='';}
+function mixDisplayVolumes(disabled=false){for(const [id,k] of [['music','musicVolume'],['effects','sfxVolume']]){const v=Math.round(prefs[k]*100);el(id).value=String(v);el(id+'Out').textContent=v+'%';el(id).disabled=disabled;}}
+function mixVolume(preset){const values={balanced:[.65,.8],effects:[.4,.9],music:[.85,.65]}[preset];if(!values)return;mixSavedVolumes={music:prefs.musicVolume,effects:prefs.sfxVolume};prefs.musicVolume=values[0];prefs.sfxVolume=values[1];mixDisplayVolumes(true);audio68Mix();}
+function mixRestore(){if(mixSavedVolumes){prefs.musicVolume=mixSavedVolumes.music;prefs.sfxVolume=mixSavedVolumes.effects;mixSavedVolumes=null;mixDisplayVolumes(false);if(AU.ctx)audio68Mix();}}
+function mixStop(quiet=false){mixRun++;clearTimeout(mixTimer);mixTimer=null;const was=mixPlaying;mixPlaying=false;if(was){cancelSequence();if(AU.ctx)audio68Stop('sfx');stopMusic();mixRestore();}el('mixProgress').style.width='0%';if(!quiet)el('mixStatus').textContent='Detenido.';el('mixMusicStatus').textContent='';}
 function mixFinish(token){if(token!==mixRun)return;mixStop(true);el('mixProgress').style.width='100%';el('mixStatus').textContent='Escena terminada. Podés aprobarla o dejar comentarios.';}
 function mixTick(token){
  if(token!==mixRun||!mixPlaying)return;if(document.hidden){mixStop();return;}
@@ -1964,13 +1965,13 @@ function mixTick(token){
 }
 async function mixStart(){
  mixStop(true);cancelSequence();const token=++mixRun,s=mixScene();mixPlaying=true;el('mixStatus').textContent='Preparando audio…';try{
- await unlock();if(token!==mixRun||document.hidden)return;
+ await unlock();if(token!==mixRun)return;if(document.hidden){mixStop(true);return;}
  audio68Stop('sfx');stopMusic();mixVolume(el('mixPreset').value);
  // Warm only the selected buffers before starting the timeline.
  for(const id of new Set(s.events.map(e=>e[1])))if(AUDIO3_SELECTION[id]!=='original')a2Render(id,AUDIO3_SELECTION[id]);
  const requested=el('mixMusic').value,m=requested==='auto'?s.music:requested;
  mixActiveMusic=m;
- if(m!=='none'){el('track').value=m;await playTrack();if(token!==mixRun||document.hidden)return;}else stopMusic();
+ if(m!=='none'){el('track').value=m;await playTrack();if(token!==mixRun)return;if(document.hidden){mixStop(true);return;}}else stopMusic();
  mixStarted=AU.ctx.currentTime+.08;mixEventIndex=0;mixLastEvents=[];el('mixEvents').textContent='';mixTick(token);
  }catch(e){if(token===mixRun){mixStop(true);el('mixStatus').textContent='Error: '+e.message;}}
 }
