@@ -1,0 +1,394 @@
+{
+  "version": "bal1.0.0",
+  "schema": 1,
+  "baselineCommit": "9d64302f15be2e43f68896088dd987c50be46749",
+  "auditCommit": "8a89768b6e8b46fabcac560e721d32dd1219b5d9",
+  "status": "hypothesis-not-active",
+  "encounter": {
+    "seconds": 30,
+    "secondsPerWave": 1.5,
+    "bossSeconds": 45,
+    "heroContactFraction": 0.45,
+    "guardianContactFraction": 0.35,
+    "heroAttackUptime": 0.55,
+    "guardianAttackUptime": 0.65
+  },
+  "hero": {
+    "maxLevel": 20,
+    "warlord": {
+      "baseShare": 0.2,
+      "levelShare": 0.05,
+      "investmentShare": 0.15,
+      "channels": {
+        "basic": 0.6,
+        "skill": 0.3,
+        "descent": 0.1
+      },
+      "attackInterval": 0.8
+    },
+    "sorcerer": {
+      "baseShare": 0.15,
+      "levelShare": 0.05,
+      "investmentShare": 0.15,
+      "channels": {
+        "spell": 1
+      },
+      "manaMax": 100,
+      "manaRegen": 2
+    }
+  },
+  "survival": {
+    "berserker": 6,
+    "balanced": 9,
+    "commander": 10,
+    "bastion": 15,
+    "guardian": 8,
+    "mitigationCap": 0.8
+  },
+  "damage": {
+    "basic": {
+      "common": 0.25,
+      "boss": 0.015
+    },
+    "descent": {
+      "common": 0.3,
+      "boss": 0.03
+    },
+    "cleave": {
+      "common": 0.35,
+      "boss": 0.04
+    },
+    "storm": {
+      "common": 0.45,
+      "boss": 0.06
+    },
+    "rend": {
+      "common": 0.5,
+      "boss": 0.08
+    },
+    "pulse": {
+      "common": 0.2,
+      "boss": 0.02
+    },
+    "mounted": {
+      "common": 0.6,
+      "boss": 0.08
+    },
+    "descentSkill": {
+      "common": 0.4,
+      "boss": 0.05
+    },
+    "retaliation": {
+      "common": 0.25,
+      "boss": 0.025
+    },
+    "whirlwind": {
+      "common": 0.25,
+      "boss": 0.025
+    },
+    "thorn": {
+      "common": 0.12,
+      "boss": 0.012
+    },
+    "reaper": {
+      "common": 0.6,
+      "boss": 0.08
+    },
+    "collapse": {
+      "common": 0.35,
+      "boss": 0.04
+    },
+    "fire": {
+      "common": 0.4,
+      "boss": 0.05
+    },
+    "lightning": {
+      "common": 0.45,
+      "boss": 0.06
+    },
+    "bones": {
+      "common": 0.45,
+      "boss": 0.05
+    },
+    "quake": {
+      "common": 0.25,
+      "boss": 0.03
+    },
+    "eclipse": {
+      "common": 0.3,
+      "boss": 0.04
+    },
+    "bats": {
+      "common": 0.45,
+      "boss": 0.05
+    },
+    "altar": {
+      "common": 0.35,
+      "boss": 0.025
+    }
+  },
+  "skills": {
+    "cleave": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 5,
+      "resource": 20
+    },
+    "storm": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 12,
+      "resource": 40
+    },
+    "rend": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 8,
+      "resource": 30
+    },
+    "pulse": {
+      "kind": "damage",
+      "weight": 0.6,
+      "interval": 10,
+      "resource": 25
+    },
+    "charge": {
+      "kind": "mobility"
+    },
+    "cry": {
+      "kind": "utility"
+    },
+    "skin": {
+      "kind": "utility"
+    },
+    "retaliation": {
+      "kind": "damage",
+      "weight": 0.6,
+      "interval": 5,
+      "resource": 0
+    },
+    "mounted": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 10,
+      "resource": 30,
+      "pending": true
+    },
+    "descentSkill": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 12,
+      "resource": 35,
+      "pending": true
+    },
+    "reaper": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 12,
+      "resource": 35,
+      "pending": true
+    },
+    "collapse": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 12,
+      "resource": 35,
+      "pending": true
+    },
+    "chains": {
+      "kind": "utility",
+      "pending": true
+    },
+    "pact": {
+      "kind": "utility",
+      "pending": true
+    },
+    "legion": {
+      "kind": "utility",
+      "pending": true
+    },
+    "hardened": {
+      "kind": "utility",
+      "pending": true
+    },
+    "provoke": {
+      "kind": "utility",
+      "pending": true
+    },
+    "whirlwind": {
+      "kind": "damage",
+      "weight": 0.7,
+      "interval": 5,
+      "resource": 0,
+      "pending": true
+    },
+    "thorn": {
+      "kind": "damage",
+      "weight": 0.4,
+      "interval": 3,
+      "resource": 0,
+      "pending": true
+    },
+    "iron": {
+      "kind": "utility",
+      "pending": true
+    },
+    "fortress": {
+      "kind": "utility",
+      "pending": true
+    }
+  },
+  "spells": {
+    "fire": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 8,
+      "resource": 25
+    },
+    "lightning": {
+      "kind": "damage",
+      "weight": 1,
+      "interval": 6,
+      "resource": 20
+    },
+    "barrier": {
+      "kind": "utility",
+      "interval": 18,
+      "resource": 30
+    },
+    "grasp": {
+      "kind": "utility",
+      "interval": 12,
+      "resource": 20
+    },
+    "frost": {
+      "kind": "utility",
+      "interval": 14,
+      "resource": 30
+    },
+    "harvest": {
+      "kind": "economy",
+      "interval": 25,
+      "resource": 35
+    }
+  },
+  "army": {
+    "shareOfRemaining": 0.75,
+    "cardShareOfRemaining": 0.15,
+    "altarShareOfRemaining": 0.1,
+    "mergeBaseCopies": 3,
+    "trainedMax": 3,
+    "trainingPerWave": 0.5,
+    "guardianSlots": 8,
+    "damageBudgetWeight": {
+      "W": 1,
+      "A": 1,
+      "M": 1.4,
+      "N": 0,
+      "B": 0,
+      "L": 1,
+      "K": 0.55
+    }
+  },
+  "economy": {
+    "freeSpins": 3,
+    "startingSouls": 0,
+    "killSoul": 1,
+    "spinStart": 4,
+    "spinStep": 2,
+    "cardStart": 5,
+    "cardStep": 3,
+    "slotStart": 10,
+    "slotStep": 6,
+    "discountRate": 0.9,
+    "minPrice": 1,
+    "emberWave": 1,
+    "emberBoss": 5,
+    "emberFirst": 5,
+    "emberChallenge": 3,
+    "difficultyReward": {
+      "normal": 0,
+      "veteran": 3,
+      "nightmare": 6
+    }
+  },
+  "journey": {
+    "maxHadesVisits": 2,
+    "guaranteedHadesOffer": 1,
+    "stock": 3,
+    "acquisitionsPerVisit": 1,
+    "events": {
+      "fountain": {
+        "kind": "recovery"
+      },
+      "hades": {
+        "kind": "artifact"
+      },
+      "forge": {
+        "kind": "upgrade"
+      },
+      "curse": {
+        "kind": "risk"
+      },
+      "caravan": {
+        "kind": "recruit"
+      },
+      "treasure": {
+        "kind": "reward"
+      },
+      "elite": {
+        "kind": "risk"
+      },
+      "shrine": {
+        "kind": "souls"
+      }
+    },
+    "risk": {
+      "safe": {
+        "min": 0,
+        "max": 1
+      },
+      "mystery": {
+        "min": -1,
+        "max": 2
+      },
+      "challenge": {
+        "min": -2,
+        "max": 3
+      }
+    }
+  },
+  "targets": {
+    "winRate": {
+      "normal": [
+        0.65,
+        0.8
+      ],
+      "veteran": [
+        0.4,
+        0.6
+      ],
+      "nightmare": [
+        0.2,
+        0.4
+      ]
+    },
+    "fixedStep": 0.016666666666666666,
+    "initialSeeds": 100,
+    "boundarySeeds": 500,
+    "policies": [
+      "novice",
+      "reference",
+      "optimized"
+    ],
+    "sources": [
+      "warlord",
+      "sorcerer",
+      "guardian",
+      "card",
+      "altar",
+      "environment",
+      "unknown"
+    ]
+  }
+}

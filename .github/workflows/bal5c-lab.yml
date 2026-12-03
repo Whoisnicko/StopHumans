@@ -1,0 +1,28 @@
+name: BAL.5C Economic Sensitivity Lab
+on:
+  push:
+    branches: [dev/bal5-economy]
+    paths:
+      - 'tools/balance/economy-bal5c.cjs'
+      - '.github/workflows/bal5c-lab.yml'
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/balance/economy-bal5c.cjs
+      - name: Paired economy sensitivity and casual ablation
+        run: node tools/balance/economy-bal5c.cjs
+      - name: Export results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bal5c-sensitivity
+          path: bal5c-sensitivity.json
+          if-no-files-found: warn

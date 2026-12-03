@@ -49,7 +49,7 @@ function showShop(purchased=false){
  if(!shopAvailable())return;
  scrollPurchasePending=null;
  const o=$('#ov2');
- const entries=Object.entries(SHOP_ARTIFACTS).map(([id,a])=>{
+ const entries=Object.entries(SHOP_ARTIFACTS).filter(([id])=>!BAL6.active(S)||BAL6.allowed(S,id)).map(([id,a])=>{
   const owned=artifactOwned(id),price=artifactPrice(id),ok=!owned&&S.gold>=price;
   return '<article class="shop-item relic-'+id+'" data-shop-state="'+(owned?'owned':ok?'available':'unaffordable')+'"><div class="shop-art">'+artifactArt(id)+'</div><div class="shop-item-info"><h3>'+a.name+'</h3><small>'+a.kind+' · run upgrade</small><p>'+a.desc+'</p></div><button class="btn shop-buy" data-act="artifactbuy" data-id="'+id+'" '+(ok?'':'disabled')+'>'+(owned?'✓ STOLEN':'STEAL · '+currencyIcon('soul')+' '+price+' souls')+'</button></article>';
  }).join('');
@@ -57,10 +57,10 @@ function showShop(purchased=false){
  o.hidden=false;startHadesGaze(o.querySelector('.hades-portrait'),purchased);o.querySelector('[data-act="shopclose"]').focus();
 }
 function buyArtifact(id){
- if(!shopAvailable()||!Object.hasOwn(SHOP_ARTIFACTS,id)||artifactOwned(id))return false;
+ if(!shopAvailable()||!Object.hasOwn(SHOP_ARTIFACTS,id)||artifactOwned(id)||!BAL6.allowed(S,id))return false;
  const a=SHOP_ARTIFACTS[id],price=artifactPrice(id);if(S.gold<price)return false;
  prepUndoRecord('Steal '+a.name);
- S.gold-=price;(S.artifacts??=[]).push(id);
+ S.gold-=price;(S.artifacts??=[]).push(id);if(BAL6.active(S))(S.balArtifactWaves??={})[S.wave-1]=id;
  if(a.apply)a.apply();
  if(id==='boneplate'){
   for(const u of allMine()){const hp=stats(u.type,u.lvl,u).hp,old=u.maxHp;u.maxHp=hp;u.hp=Math.min(hp,u.hp+Math.max(0,hp-old));}

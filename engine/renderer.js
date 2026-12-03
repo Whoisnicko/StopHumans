@@ -127,6 +127,7 @@ function draw(){
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   animDrawCorpses();
+  if(typeof WINTER_REGENT!=='undefined'&&S?.phase==='fight')WINTER_REGENT.fallen(S.hero,t,ctx);
   const ents = [...S.units.map(u => ({ u })), ...S.bench.filter(Boolean).map(u => ({ u })), ...S.enemies.map(e => ({ e })),...(heroActive()?[{hero:S.hero}]:[])].sort((a, b) => (a.u || a.e || a.hero).y - (b.u || b.e || b.hero).y);
   for (const it of ents) {
     if(it.hero){heroDraw(it.hero,t);frostDrawStatus(it.hero,42);ashDrawStatus(it.hero,42);catDrawStatus(it.hero,42);continue;}

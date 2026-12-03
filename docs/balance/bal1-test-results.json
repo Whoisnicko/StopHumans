@@ -1,0 +1,9 @@
+{
+  "version": "bal1.0.0",
+  "checks": 45504,
+  "scenarios": 85,
+  "heroProfiles": 1530,
+  "randomizedCastCases": 1000,
+  "guardianRows": 210,
+  "status": "passed"
+}

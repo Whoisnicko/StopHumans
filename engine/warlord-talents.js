@@ -2,7 +2,7 @@
 const TALENT_KEY='gs22.warlordTalents',TALENT_MILESTONES=Object.freeze([1,2,3,4,5,6,7,8,10]);
 const TALENT_BRANCHES=Object.freeze({
  berserker:{name:'Berserker',color:'#e38373',nodes:[{name:'Cruel Edge',desc:'+20% basic and Cleave damage'},{name:'Bloodlust',desc:'+2 rage per basic hit'},{name:'Crimson Tempest',desc:'+40% Bloodstorm damage per pulse'}]},
- juggernaut:{name:'Juggernaut',color:'#a7c8df',nodes:[{name:"Death's Challenge",desc:'+20% maximum health; F taunts nearby enemies for 4s (bosses 2s)'},{name:'Retaliation',desc:'15% counterattack chance; +5 points per failed eligible hit, up to 65%; 24 area damage'},{name:'Iron Skin',desc:'G reduces incoming damage by 60% for 5s'}]},
+ juggernaut:{name:'Juggernaut',color:'#a7c8df',nodes:[{name:"Death's Challenge",desc:'+20% maximum health; equipped War Cry becomes a taunt (4s, bosses 2s)'},{name:'Retaliation',desc:'Equip Retaliation in a combat slot: 15% counter chance, +5 points per failed eligible hit up to 65%; 24 area damage'},{name:'Iron Skin',desc:'Equip doctrine Iron Skin in a combat slot: 60% damage reduction for 5s'}]},
  commander:{name:'Commander',color:'#e7c27f',nodes:[{name:'Rallying Banner',desc:'+30% War Cry radius'},{name:'Unyielding Legion',desc:'+2s War Cry duration'},{name:'Lord of the Horde',desc:'War Cry +35% damage and +30% attack rate in total'}]}
 });
 const talentInt=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.floor(v))):0;
@@ -42,7 +42,7 @@ function talentHeroStats(h){
  if(talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
  if(talentHas(h,'juggernaut',1))d.maxHp=Math.round(d.maxHp*1.2);
  d.maxHp=Math.round(d.maxHp*classHealthFactor(h?.wave));d.damage=classDamage(d.damage,h?.wave);d.descentDamage=classDamage(d.descentDamage,h?.wave);
- return typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d;
+ return balHeroStats(typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d,h);
 }
 function talentSkill(id,h=S?.hero){
  const d={...MARTIAL_SKILLS[id]};
@@ -71,7 +71,7 @@ function talentRender(){
  el('talentTree').innerHTML=Object.entries(TALENT_BRANCHES).map(([id,d])=>{
   const rank=p.ranks[id],available=test?3:rank;
   const nodes=d.nodes.map((n,i)=>{const tier=i+1,owned=tier<=available,canBuy=!test&&tier===rank+1&&talentPoints(p)>0;
-   return '<div class="talent-node '+(owned?'owned':'')+'"><span class="talent-rank">0'+tier+'</span><div><b>'+n.name+'</b><small>'+n.desc+'</small></div>'+(canBuy?'<button type="button" class="btn" data-talent-buy="'+id+'">LEARN · 1 VP</button>':'<span class="talent-state">'+(owned?'LEARNED':'SEALED')+'</span>')+'</div>';}).join('');
+   return '<div class="talent-node '+(owned?'owned':'')+'"><span class="talent-rank">0'+tier+'</span><div><b>'+n.name+'</b><small>'+ (test&&id==='juggernaut'?['+20% HP; F taunts nearby enemies','Automatic Retaliation in classic Sandbox','G Iron Skin in classic Sandbox'][i]:n.desc)+'</small></div>'+(canBuy?'<button type="button" class="btn" data-talent-buy="'+id+'">LEARN · 1 VP</button>':'<span class="talent-state">'+(owned?'LEARNED':'SEALED')+'</span>')+'</div>';}).join('');
   return '<section class="talent-branch" style="--branch-color:'+d.color+'"><h3>'+d.name+'</h3>'+nodes+(select?'<div class="talent-equip">'+(test?[1,2,3]:available?[available]:[]).map(n=>'<button type="button" class="btn '+(talentPending.branch===id&&talentPending.rank===n?'chosen':'')+'" data-talent-pick="'+id+'" data-rank="'+n+'">Rank '+n+'</button>').join('')+(available?'':'<small>Learn a talent to equip this path.</small>')+'</div>':'')+'</section>';
  }).join('');
  el('talentSelectActions').hidden=!select;el('talentNone').classList.toggle('chosen',talentPending.branch==='none');el('talentSelected').textContent=talentPending.branch==='none'?'No doctrine · base Warlord':TALENT_BRANCHES[talentPending.branch].name+' · Rank '+talentPending.rank;

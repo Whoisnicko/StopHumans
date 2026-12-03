@@ -1,0 +1,54 @@
+name: BAL.6B Build Preview
+on:
+  push:
+    branches: [preview-bal6b]
+    paths:
+      - 'tools/balance/build-bal6b.cjs'
+      - 'tools/balance/bal6b-runtime.template.js'
+      - 'tools/balance/test-bal6b-browser.cjs'
+      - '.github/workflows/bal6b-preview.yml'
+permissions:
+  contents: write
+concurrency:
+  group: bal6b-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated candidate
+        run: |
+          test "${GITHUB_REF}" = refs/heads/preview-bal6b
+          git fetch origin main dev/winter-regent
+          node tools/balance/build-bal6b.cjs
+          for f in engine/balance-bal6b.js engine/game.js engine/heroes.js engine/martial-skills.js engine/spell-effects.js engine/warlord-talents.js engine/journey.js engine/campaign-save.js engine/shop.js engine/prep-undo.js engine/renderer.js; do node --check "$f"; done
+      - name: Install browser test environment
+        run: |
+          npm install --prefix /tmp/bal6b-test playwright
+          /tmp/bal6b-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Browser smoke and transaction tests
+        env:
+          NODE_PATH: /tmp/bal6b-test/node_modules
+        run: node tools/balance/test-bal6b-browser.cjs
+      - name: Commit verified runtime to preview only
+        run: |
+          git config user.name "StopHumans BAL6B CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine index.html assets docs/audio
+          git diff --cached --stat
+          git commit -m "BAL.6B RC1 verified playable runtime (preview only)"
+          git push origin HEAD:refs/heads/preview-bal6b
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bal6b-browser-evidence
+          path: bal6b-browser-evidence/
+          if-no-files-found: warn

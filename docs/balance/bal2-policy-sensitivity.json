@@ -1,0 +1,93 @@
+{
+  "runs": 180,
+  "seedRange": [
+    1,
+    30
+  ],
+  "stats": [
+    {
+      "wave": 1,
+      "policy": "reference",
+      "n": 30,
+      "wins": 30,
+      "clean": 30,
+      "heroDeaths": 0,
+      "bossKills": 0,
+      "meanShare": 1,
+      "meanDamage": 180,
+      "meanActive": 8.493333666666667,
+      "meanWall": 10,
+      "meanSeconds": 9.443333666666666
+    },
+    {
+      "wave": 1,
+      "policy": "optimized",
+      "n": 30,
+      "wins": 30,
+      "clean": 30,
+      "heroDeaths": 0,
+      "bossKills": 0,
+      "meanShare": 0.8159259333333334,
+      "meanDamage": 146.86666666666667,
+      "meanActive": 6.303333533333333,
+      "meanWall": 10,
+      "meanSeconds": 17.108333533333333
+    },
+    {
+      "wave": 3,
+      "policy": "reference",
+      "n": 30,
+      "wins": 30,
+      "clean": 23,
+      "heroDeaths": 30,
+      "bossKills": 0,
+      "meanShare": 0.4168077333333333,
+      "meanDamage": 256.02261333333337,
+      "meanActive": 7.0094445,
+      "meanWall": 9.566666666666666,
+      "meanSeconds": 45.31666660000001
+    },
+    {
+      "wave": 3,
+      "policy": "optimized",
+      "n": 30,
+      "wins": 30,
+      "clean": 28,
+      "heroDeaths": 14,
+      "bossKills": 0,
+      "meanShare": 0.5183669666666666,
+      "meanDamage": 322.8605599999999,
+      "meanActive": 28.836111033333328,
+      "meanWall": 9.866666666666667,
+      "meanSeconds": 44.65888893333334
+    },
+    {
+      "wave": 5,
+      "policy": "reference",
+      "n": 30,
+      "wins": 30,
+      "clean": 3,
+      "heroDeaths": 30,
+      "bossKills": 3,
+      "meanShare": 0.14324786666666664,
+      "meanDamage": 319.43860866666665,
+      "meanActive": 6.050555566666665,
+      "meanWall": 6.7,
+      "meanSeconds": 47.76999993333333
+    },
+    {
+      "wave": 5,
+      "policy": "optimized",
+      "n": 30,
+      "wins": 30,
+      "clean": 14,
+      "heroDeaths": 22,
+      "bossKills": 15,
+      "meanShare": 0.2855519,
+      "meanDamage": 640.3256752000001,
+      "meanActive": 31.71333333333333,
+      "meanWall": 8.166666666666666,
+      "meanSeconds": 46.60777773333333
+    }
+  ]
+}

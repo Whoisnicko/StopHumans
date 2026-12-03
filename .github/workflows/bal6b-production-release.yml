@@ -1,0 +1,52 @@
+name: BAL.6B Authorized Production Release
+on:
+  push:
+    branches: [preview-bal6b]
+    paths: ['.github/workflows/bal6b-production-release.yml']
+permissions:
+  contents: write
+concurrency:
+  group: bal6b-production-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Promote validated candidate preserving both histories
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/preview-bal6b
+          git fetch origin main backup-production-before-bal6b-20261203
+          old=$(git rev-parse origin/main)
+          test "$old" = 851e386f7d5f4f720c46e8f24c8dedfddd1d6917
+          test "$(git rev-parse origin/backup-production-before-bal6b-20261203)" = "$old"
+          git merge-base --is-ancestor b9017a8da933a8db691f8079e651f056901db648 HEAD
+          git diff --quiet b9017a8da933a8db691f8079e651f056901db648 HEAD -- engine index.html assets
+          git diff --quiet origin/main HEAD -- engine/audio-approved-v4.js docs/audio/AUDIO-4-PRODUCTION.md docs/audio/AUDIO-4-PRODUCTION-PLAYBOOK.md
+          git config user.name "StopHumans Release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          candidate=$(git rev-parse HEAD)
+          tree=$(git rev-parse HEAD^{tree})
+          release=$(printf '%s\n' "Release BAL.6B RC1 to production (owner authorized; backup retained)" | git commit-tree "$tree" -p "$old" -p "$candidate")
+          git push origin "$release:refs/heads/main"
+          echo "PRODUCTION_COMMIT=$release"
+      - name: Verify public deployment identity
+        run: |
+          set -eu
+          url=https://stophumans.pages.dev/
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 15 "$url?v=bal6b1" -o /tmp/prod.html &&
+              grep -q 'BAL.6B RC1' /tmp/prod.html &&
+              curl -fsSL --max-time 15 "${url}engine/balance-bal6b.js?v=bal6b1" -o /tmp/prod.js &&
+              cmp -s engine/balance-bal6b.js /tmp/prod.js; then
+              echo "VERIFIED_PRODUCTION=$url"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::Main promoted; public Cloudflare identity not verified yet."
+          exit 1
