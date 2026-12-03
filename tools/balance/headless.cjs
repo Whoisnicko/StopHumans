@@ -83,12 +83,12 @@ function labRun(options){
   if(cards.length&&S.fightT>=nextCard){const i=S.hand.findIndex(c=>!c.used&&((c.id==='festin')?S.units.some(u=>u.down||u.hp<u.maxHp*.5):c.id==='ofrenda'?S.wallHp<=8:S.enemies.filter(a=>a.hp>0).length>=2));if(i>=0){const c=S.hand[i],before=new Map(S.units.map(u=>[u,u.hp]));withSource('card',()=>{useCard(i);if(S.aim===i)castAim({x:e.x,y:e.y});});if(c.used){m.casts['card:'+c.id]=(m.casts['card:'+c.id]||0)+1;for(const u of S.units)if(before.has(u))m.allyHealing+=Math.max(0,u.hp-before.get(u));nextCard=S.fightT+2;}}}
   if(heroEnabled&&hero==='warlord'){
    const h=S.hero;
-   if(h.status==='throne'){const p=heroClampLanding({x:e.x-18,y:e.y});if(heroDeploy()&&heroConfirmDescent(p))m.casts.deployment=(m.casts.deployment||0)+1;return;}
+   if(h.status==='throne'){const line=Math.max(WALL_X+65,...S.units.filter(u=>!u.down&&u.hp>0&&u.type==='W').map(u=>u.x));if(policy==='optimized'&&army&&e.x>line+115)return;const p=heroClampLanding({x:e.x-18,y:e.y});if(heroDeploy()&&heroConfirmDescent(p))m.casts.deployment=(m.casts.deployment||0)+1;return;}
    if(!heroActive())return;
    const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-HERO_CLASSES.warlord.radius;
    if(gap>HERO_CLASSES.warlord.range-3){heroMoveOrder(heroClampLanding({x:e.x-10,y:e.y}));}
    else{heroStopMove(h);h.martial.direction=martialDirection(e.x-h.x,e.y-h.y,h.facing);}
-   if(policy==='optimized'&&h.hp/h.maxHp<.22&&army&&gap<50){heroMoveOrder(heroClampLanding({x:h.x-90,y:h.y}));return;}
+   if(policy==='optimized'&&army){const front=Math.max(WALL_X+65,...S.units.filter(u=>!u.down&&u.hp>0&&u.type==='W').map(u=>u.x));if(h.hp/h.maxHp<.30&&h.x>front-40){heroMoveOrder(heroClampLanding({x:front-60,y:h.y}));return;}if(e.x>front+105){heroMoveOrder(heroClampLanding({x:front+45,y:e.y}));return;}}
    if(gap<45){for(const id of ['skin','cry','rend','storm','pulse','cleave'])if(skillEquipped(h,id)&&martialAvailability(id)==='Ready'){if(id==='skin'&&h.hp/h.maxHp>.7)continue;if(id==='cleave'&&!martialCleaveTargets(h,h.martial.direction).length)continue;if(martialCast(id)){m.casts[id]=(m.casts[id]||0)+1;break;}}}
   }else if(heroEnabled&&hero==='sorcerer'&&S.fightT>=nextSpell){
    // Skip rune drawing, not resource/target validation. Simulated 3s recovery.
