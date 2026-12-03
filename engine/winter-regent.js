@@ -48,7 +48,7 @@ function fallenUnsafe(h,t,c){
  c.save();try{c.translate(Math.round(h.x),Math.round(h.y)+17);c.globalAlpha=1-q;c.scale(h.facing===-1?-1:1,1);c.rotate(q*1.2);c.translate(0,-17);tile(c,7);}finally{c.restore();}return true;
 }
 function fail(e,stage){enabled=false;lastError={stage,message:String(e?.message||e)};console.warn('[Winter Regent] Original renderer restored:',lastError);publish();}
-function body(...args){if(!canDraw())return false;try{return bodyUnsafe(...args);}catch(e){fail(e,'render');return false;}}
+function body(...args){if(typeof WINTER_REGENT_R31!=='undefined'&&WINTER_REGENT_R31.draw(...args))return true;if(!canDraw())return false;try{return bodyUnsafe(...args);}catch(e){fail(e,'render');return false;}}
 function fallen(...args){if(!canDraw())return false;try{return fallenUnsafe(...args);}catch(e){fail(e,'fallen');return false;}}
 function status(){return {enabled,ready,drawn,attempt,lastError,stance:originalStance?'original':'high-guard'};}
 return Object.freeze({body,fallen,canDraw,motion,status});
