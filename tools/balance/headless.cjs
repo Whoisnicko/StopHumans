@@ -9,6 +9,8 @@ function buildRunner(read){
  // Cosmetic random draws still use a deterministic combat stream; queue and spawn lanes are separate.
  replace('let y = rnd(entryTop,entryBottom);','let y = entryTop+(entryBottom-entryTop)*labSpawnRandom();');
  replace('const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);','const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);labEnemyHealing(o.hp-before);');
+ replace('S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });','S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });labSpawn();');
+ replace('damage(e, z.dps * dt, { quiet:true, pierce:true });','labZoneDamage(e, z.dps * dt, { quiet:true, pierce:true });');
  // Keep real combat end condition, but stop before campaign awards/revival/UI.
  const prefix=`
 const Math=Object.create(globalThis.Math);
@@ -25,12 +27,13 @@ function sandboxActive(){return false;}function sandboxGod(){return false;}funct
 function worldW(){return 800;}function setResult(a,b){S.result=a;S.resultSub=b;}function persist(){return true;}function renderUI(){}function renderHand(){}function renderPrepUndo(){}function showOv(){}function hideOv(){}
 function prepUndoClear(){}function prepUndoRecord(){}function tutorialSignal(){}function feelNumber(){}function feelImpact(){}function feelSoul(){}function tacticalClearEnemy(){}function tacticalHide(){}function floatText(){}
 function deckRunSnapshot(){return START_DECK.slice();}
-let labEnemyHealing=()=>{};
+let labEnemyHealing=()=>{},labSpawn=()=>{},labZoneDamage=(...a)=>damage(...a);
 `;
  const runner=`
 function labRun(options){
- const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=false}=options;
+ const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=[]}=options;
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(wave)||wave<1||wave>(mode==='classic'?10:5)||!Object.hasOwn(BIOME_DATA,region)||!Object.hasOwn(DIFFICULTIES,difficulty)||mode==='classic'&&(region!=='valley'||difficulty!=='normal')||!['regional','classic'].includes(mode)||!['warlord','sorcerer'].includes(hero)||!['novice','reference','optimized'].includes(policy))throw Error('Invalid fixture');
+ if(typeof army!=='boolean'||typeof heroEnabled!=='boolean'||!Array.isArray(cards)||cards.length>3||cards.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].prep)||!Array.isArray(artifacts)||new Set(artifacts).size!==artifacts.length||artifacts.some(id=>!Object.hasOwn(SHOP_ARTIFACTS,id)))throw Error('Invalid fixture items');
  if(!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>300||!Number.isFinite(width)||width<420||width>1600)throw Error('Invalid time/width');
  const streams={queue:labRng(seed^0xA341316C),setup:labRng(seed^0xC8013EA4),spawn:labRng(seed^0xAD90777D),combat:labRng(seed^0x7E95761E)};
  random=streams.queue;labSpawnRandom=streams.spawn;
@@ -42,7 +45,7 @@ function labRun(options){
  S={guardianBalance:65,sandbox:false,sandboxGod:false,biomeId:region,wave,hero:heroNew(hero,build,wave,snap),progression:snap,runId:'lab',campaign:{id:'lab',maxWaves:mode==='classic'?10:5,difficulty,challenge:{version:1,failed:false}},
  wallHp:10,wallMax:10,altarSegments:1,gold:0,spinsPer:3,spinsLeft:0,bought:0,cardBuys:0,holdsMax:2,handSize:3,startZombiee:1,relic:null,
  grid:[],held:new Set(),wins:new Set(),units:[],enemies:[],fx:[],floats:[],zones:[],shots:[],parts:[],shake:0,queue:[],nextQueue:q,spawnT:0,phase:'prep',speed:1,kills:0,spunOnce:false,confirmFight:false,drag:null,
- deck:START_DECK.slice(),exhaustedHowl:[],artifacts:artifacts.slice(),hand:[],aim:null,aimP:null,buff:{haste:0,slow:0},ter:new Map(),bench:[null,null,null],sel:null,seenKinds:new Set(),maxUnits:8,slotBuys:0,
+ deck:cards.length?cards.slice():START_DECK.slice(),exhaustedHowl:[],artifacts:artifacts.slice(),hand:cards.map((id,di)=>({id,di,used:false})),aim:null,aimP:null,buff:{haste:0,slow:0},ter:new Map(),bench:[null,null,null],sel:null,seenKinds:new Set(),maxUnits:8,slotBuys:0,
  mods:{archSpd:1,warHp:1,mageDmg:1,splash:1,coin:1,coinBonus:0,mergeN:3,wallRegen:0},offer:[],endOffer:[],result:'',resultSub:''};
  menuOpen=false;worldW=()=>width;heroRender=noop;magicRender=noop;tip=noop;bigMsg=noop;floatText=noop;knowledgeLoaded=true;
  spellKnowledge=knowledgeNormalize({version:KNOWLEDGE_VERSION,learned:chosenSpells,mastery:{}});
@@ -52,30 +55,32 @@ function labRun(options){
  const rosterIds=new Map();if(army)for(const [type,lvl] of fixed){if(!Object.hasOwn(BASE,type)||!Number.isInteger(lvl)||lvl<1||lvl>3)throw Error('Invalid roster');const u=makeUnit(type,lvl);if(!placeNew(u))throw Error('Fixture placement failed');rosterIds.set(u,rosterIds.size+1);}
  const initialArmy=S.units.map(u=>({type:u.type,lvl:u.lvl,hp:u.hp,x:u.x,y:u.y}));
  const initialArmyHP=S.units.reduce((n,u)=>n+u.hp,0);let terminal=null;
- const m={damage:{warlord:0,sorcerer:0,guardian:0,card:0,altar:0,environment:0,unknown:0},hits:{},heroTaken:0,armyTaken:0,shieldAbsorbed:0,enemyHealing:0,revivedHP:0,breachedHP:0,breaches:0,heroActiveTime:0,heroDeathTime:null,casts:{},guardianDown:0,summons:0,spawned:0,altarDamage:0,peakEnemies:0,heroBasicHits:0,heroSkillHits:0,heroDescentHits:0,controlEnemySeconds:0,steps:0};
- let source='unknown',activity='',enemyIds=new WeakSet(),tempIds=new WeakSet(),downIds=new WeakSet();
+ const m={damage:{warlord:0,sorcerer:0,guardian:0,card:0,altar:0,environment:0,unknown:0},hits:{},heroTaken:0,armyTaken:0,shieldAbsorbed:0,enemyShieldAbsorbed:0,allyHealing:0,enemyHealing:0,revivedHP:0,breachedHP:0,breaches:0,heroActiveTime:0,heroDeathTime:null,casts:{},guardianDown:0,summons:0,spawned:0,altarDamage:0,peakEnemies:0,heroBasicHits:0,heroSkillHits:0,heroDescentHits:0,bossKills:0,bossBreaches:0,controlEnemySeconds:0,steps:0};
+ let source='unknown',activity='',tempIds=new WeakSet(),downIds=new WeakSet();
  const withSource=(s,fn,a='')=>{const old=source,oldA=activity;source=s;activity=a;try{return fn();}finally{source=old;activity=oldA;}};
- labEnemyHealing=n=>{m.enemyHealing+=n;};
- const d0=damage;damage=function(e,d,o={}){const before=Math.max(0,e.hp),r=d0(e,d,o),lost=Math.max(0,before-Math.max(0,e.hp));const src=o.source?.type?'guardian':source;m.damage[src]+=lost;if(lost){m.hits[src]=(m.hits[src]||0)+1;if(src==='warlord'){if(activity==='descent')m.heroDescentHits++;else if(activity==='basic')m.heroBasicHits++;else m.heroSkillHits++;}}return r;};
+ labEnemyHealing=n=>{m.enemyHealing+=n;};labSpawn=()=>{m.spawned++;};labZoneDamage=(...a)=>withSource('card',()=>damage(...a));
+ const d0=damage;damage=function(e,d,o={}){const before=Math.max(0,e.hp),shield=e.catShield||0,r=d0(e,d,o),lost=Math.max(0,before-Math.max(0,e.hp));const src=o.source?.type?'guardian':source;m.damage[src]+=lost;m.enemyShieldAbsorbed+=Math.max(0,shield-(e.catShield||0));if(before>0&&e.hp<=0&&e.boss)m.bossKills++;if(lost){m.hits[src]=(m.hits[src]||0)+1;if(src==='warlord'){if(activity==='descent')m.heroDescentHits++;else if(activity==='basic')m.heroBasicHits++;else m.heroSkillHits++;}}return r;};
  const hero0=heroAdvance;heroAdvance=dt=>withSource('warlord',()=>hero0(dt),'basic');
  const land0=heroLand;heroLand=()=>withSource('warlord',()=>land0(),'descent');
  const storm0=martialStormPulse;martialStormPulse=h=>withSource('warlord',()=>storm0(h),'skill');
  const retaliate0=martialRetaliate;martialRetaliate=(...a)=>withSource('warlord',()=>retaliate0(...a),'skill');
  const cast0=martialCast;martialCast=id=>withSource('warlord',()=>cast0(id),'skill');
  const magic0=magicAdvance;magicAdvance=dt=>withSource('sorcerer',()=>magic0(dt));
+ const ash0=ashAdvance;ashAdvance=(...a)=>withSource('environment',()=>ash0(...a));
  const zap0=zap;zap=(...a)=>withSource('altar',()=>zap0(...a));
  const hit0=heroDamageTarget;heroDamageTarget=(u,n)=>{const before=u.hp,shield=u.arcaneShield||0,isHero=heroIsTarget(u),r=hit0(u,n);m[isHero?'heroTaken':'armyTaken']+=Math.max(0,before-u.hp);m.shieldAbsorbed+=Math.max(0,shield-(u.arcaneShield||0));return r;};
- const breach0=altarBreach;altarBreach=e=>{if(e.hp>0&&!e.breached){m.breaches++;m.breachedHP+=e.hp;}return breach0(e);};
+ const breach0=altarBreach;altarBreach=e=>{if(e.hp>0&&!e.breached){m.breaches++;if(e.boss)m.bossBreaches++;m.breachedHP+=e.hp;}return breach0(e);};
  const altar0=hitAltar;hitAltar=d=>{const before=S.wallHp,r=altar0(d);m.altarDamage+=Math.max(0,before-Math.max(0,S.wallHp));return r;};
- const revive0=catRevive;catRevive=e=>{const n=S.enemies.length,r=revive0(e);for(const a of S.enemies.slice(n))m.revivedHP+=a.hp;return r;};
+ const revive0=catRevive;catRevive=e=>{const n=S.enemies.length,r=revive0(e);for(const a of S.enemies.slice(n)){m.revivedHP+=a.hp;m.spawned++;}return r;};
  endWave=()=>{terminal='win';S.phase='lab-complete';};endRun=won=>{terminal=won?'win':'loss';};
  startFight();
  if(!heroEnabled&&hero==='sorcerer'){magicAdvance=noop;}
  const dt=1/60,decisionEvery=policy==='novice'?60:policy==='optimized'?9:18;
- let nextSpell=0;
+ let nextSpell=0,nextCard=0;
  function targetEnemy(){return S.enemies.filter(e=>e.hp>0).sort((a,b)=>a.x-b.x||a.y-b.y)[0];}
  function act(){
   const e=targetEnemy();if(!e)return;
+  if(cards.length&&S.fightT>=nextCard){const i=S.hand.findIndex(c=>!c.used&&((c.id==='festin')?S.units.some(u=>u.down||u.hp<u.maxHp*.5):c.id==='ofrenda'?S.wallHp<=8:S.enemies.filter(a=>a.hp>0).length>=2));if(i>=0){const c=S.hand[i],before=new Map(S.units.map(u=>[u,u.hp]));withSource('card',()=>{useCard(i);if(S.aim===i)castAim({x:e.x,y:e.y});});if(c.used){m.casts['card:'+c.id]=(m.casts['card:'+c.id]||0)+1;for(const u of S.units)if(before.has(u))m.allyHealing+=Math.max(0,u.hp-before.get(u));nextCard=S.fightT+2;}}}
   if(heroEnabled&&hero==='warlord'){
    const h=S.hero;
    if(h.status==='throne'){const p=heroClampLanding({x:e.x-18,y:e.y});if(heroDeploy()&&heroConfirmDescent(p))m.casts.deployment=(m.casts.deployment||0)+1;return;}
@@ -97,9 +102,8 @@ function labRun(options){
  for(let step=0;step<Math.ceil(maxSeconds/dt)&&!terminal;step++){
   if(step%decisionEvery===0)act();
   if(heroActive())m.heroActiveTime+=dt;
-  for(const e of S.enemies)if(e.hp>0&&spellEnemyRooted(e))m.controlEnemySeconds+=dt;
+  for(const e of S.enemies)if(e.hp>0&&(spellEnemyRooted(e)||ascensionControlled(e)))m.controlEnemySeconds+=dt;
   update(dt);m.steps++;
-  for(const e of S.enemies)if(!enemyIds.has(e)){enemyIds.add(e);m.spawned++;}
   for(const u of S.units){if(u.temp&&!tempIds.has(u)){tempIds.add(u);m.summons++;}if(!u.temp&&u.down&&!downIds.has(u)){downIds.add(u);m.guardianDown++;}}
   if(hero==='warlord'&&S.hero.status==='fallen'&&m.heroDeathTime===null)m.heroDeathTime=S.fightT;
   m.peakEnemies=Math.max(m.peakEnemies,S.enemies.length);
@@ -108,7 +112,7 @@ function labRun(options){
  const round=v=>typeof v==='number'?Math.round(v*1e6)/1e6:v;
  const totalDamage=Object.values(m.damage).reduce((n,v)=>n+v,0),remainingHP=S.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0)+S.queue.reduce((n,e)=>n+e.hp,0);
  const residual=vitality+m.enemyHealing+m.revivedHP-totalDamage-m.breachedHP-remainingHP;
- return {seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
+ return {seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,width,build,skills:hero==='warlord'?chosenSkills:null,spells:hero==='sorcerer'?chosenSpells:null,artifacts:artifacts.slice(),cards:cards.slice(),terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,heroInitialVitalityShare:round((m.damage.warlord+m.damage.sorcerer)/vitality),cleanWin:terminal==='win'&&m.breaches===0,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
 }
 return labRun;
 `;
