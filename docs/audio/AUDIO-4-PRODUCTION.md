@@ -1,0 +1,4 @@
+# AUDIO.4 — Production release
+2026-12-03. User approved promotion of tested audio integration.
+Production base e1cc34f3832a551e74d047c779c3947a914b7202. Approved experimental source cf6bb5df3d56fcc9d202c4436a130d7f4355eba0. Selective promotion: exact audio-approved-v4.js blob ad9987ec6df786c425456cec5bcb514e2e04619c; exact audio dispatch hook; script loader/cache bust only. All other game code, assets, saves, music logic and mechanics preserved. No merge of experimental gameplay or visual branches. Ten approved effects (nine synthesized, raise original A); existing three approved tracks retained with regional fallback. Legacy audio available via ?audio=legacy.
+96 production-base simulated assertions passed. Real Cloudflare deployment and browser gameplay not independently verified. Rollback: revert only this release commit, or temporarily use ?audio=legacy.
