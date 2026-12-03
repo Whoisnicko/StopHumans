@@ -13,18 +13,18 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   check(CampaignSave.metadata('lab',{id:'lab',maxWaves:5,routeEconomy:2}).routeEconomy===2,'new route metadata');
   check(CampaignSave.metadata('lab',{id:'lab',maxWaves:5,routeEconomy:1}).routeEconomy===1,'legacy route metadata');
   for(let seed=1;seed<=50;seed++){const rows=Journey.generate(seed,5,2);check(rows.length===4&&rows.every(r=>r.length===2&&r[0].icon==='sanctuary')&&rows.flat().filter(n=>n.merchant).length===2,'journey schedule '+seed)}
-  newGame(false,'warlord',null,5,'valley','normal');check(BAL6.active(S),'new regional candidate');
+  closeFront();sessionRunId=uid();runName='BAL6B test';newGame(false,'warlord',null,5,'valley','normal');check(BAL6.active(S),'new regional candidate');
   check(S.campaign.routeEconomy===2,'regional Journey2');check(S.hero.maxHp===talentHeroStats(S.hero).maxHp,'hero HP parity');
   startRun(0);check(S.phase==='prep'&&S.units.length===2,'relic & initial army');
   const old=JSON.parse(JSON.stringify(S.nextQueue));check(old.length>0,'enemy queue');
-  check(BAL6.overflow(S)===1,'overflow candidate');
+  check(BAL6.overflow(S)===1,'overflow candidate '+JSON.stringify({version:S.balanceVersion,campaign:S.campaign,sandbox:S.sandbox}));
   const st=stats('W',1,S.units[0]);check(st.hp>0&&st.dmg>0,'guardian stats');
   check(!BAL6.allowed(S,'bloodfang'),'no wave-one artifact');
   let n=0;while(fieldCount()<S.maxUnits&&n++<20){if(!placeNew(makeUnit('W',1)))break;}
-  const src=makeUnit('W',1);if(toBench(src)&&fieldCount()===S.maxUnits){const target=S.units.find(u=>u.type==='W'&&u.lvl===1);check(!BAL6.mergeAllowed(S,target,src),'capacity guard');}
-  const seed=S.campaign.seed,merchant=Journey.generate(seed,5,2).flat().find(n=>n.merchant);S.wave=merchant.wave+1;S.campaign.route=[merchant.id];S.gold=100;check(BAL6.journey.schedule(seed)[merchant.wave-1].offers.every(id=>BAL6.allowed(S,id)),'merchant offer gate');const id=BAL6.journey.schedule(seed)[merchant.wave-1].offers[0];S.balArtifactWaves[merchant.wave]=id;check(!BAL6.allowed(S,id),'one purchase per visit');delete S.balArtifactWaves[merchant.wave];
+  const src=makeUnit('W',1);check(toBench(src)&&fieldCount()===S.maxUnits,'full field fixture');const target=S.units.find(u=>u.type==='W'&&u.lvl===1);check(!BAL6.mergeAllowed(S,target,src),'capacity guard');while(S.bench.some(x=>!x))check(toBench(makeUnit('A',1)),'fill reserve');const before=S.gold;summon('W');check(S.gold===before+1,'actual overflow payout');
+  const seed=S.campaign.seed,merchant=Journey.generate(seed,5,2).flat().find(n=>n.merchant);S.wave=merchant.wave+1;S.campaign.route=[merchant.id];S.gold=100;check(BAL6.journey.schedule(seed)[merchant.wave-1].offers.every(id=>BAL6.allowed(S,id)),'merchant offer gate');const id=BAL6.journey.schedule(seed)[merchant.wave-1].offers[0];check(buyArtifact(id),'actual artifact purchase');check(S.balArtifactWaves[merchant.wave]===id&&!BAL6.allowed(S,id),'one purchase per visit');$('#ov2').hidden=true;
   S.wave=1;S.campaign.route=[];S.spinsLeft=0;startFight();check(S.phase==='fight'&&labPlan?.id==='J','candidate fight start');check(S.queue.length>0,'fight queue');
-  const saved=snapshot();check(saved.state.balanceVersion==='J-6B'&&saved.state.balLedger.wave===1,'versioned combat snapshot');check(CampaignSave.decode(saved).state.balanceVersion==='J-6B','candidate snapshot decode');
+  const saved=snapshot();check(saved.state.balanceVersion==='J-6B'&&saved.state.balLedger.wave===1,'versioned combat snapshot');check(CampaignSave.decode(saved).state.balanceVersion==='J-6B'&&CampaignSave.decode(saved).state.campaign.routeEconomy===2,'candidate snapshot decode');
   const legacy=JSON.parse(JSON.stringify(saved));delete legacy.state.balanceVersion;legacy.state.campaign.routeEconomy=1;check(!BAL6.active(CampaignSave.decode(legacy).state),'old save retains rules');
   return result;
  });checks.push(...out);
