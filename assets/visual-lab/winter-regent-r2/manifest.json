@@ -1,0 +1,62 @@
+{
+  "id": "winter-regent",
+  "revision": "R2",
+  "cell": {
+    "width": 96,
+    "height": 96,
+    "pivot": [
+      48,
+      80
+    ]
+  },
+  "source": "Approved generated artwork, cropped and downsampled to game scale; 32-color indexed PNG.",
+  "frames": [
+    {
+      "id": "idle-a",
+      "file": "idle-a.png",
+      "label": "Reposo A"
+    },
+    {
+      "id": "idle-b",
+      "file": "idle-b.png",
+      "label": "Reposo B"
+    },
+    {
+      "id": "windup",
+      "file": "windup.png",
+      "label": "Preparación"
+    },
+    {
+      "id": "strike",
+      "file": "strike.png",
+      "label": "Impacto (arco incluido)"
+    },
+    {
+      "id": "portrait",
+      "file": "portrait.png",
+      "label": "Retrato"
+    }
+  ],
+  "preview": {
+    "idle": [
+      0,
+      1
+    ],
+    "attack": [
+      0,
+      2,
+      3,
+      1
+    ],
+    "move": [
+      0,
+      1
+    ]
+  },
+  "limitations": [
+    "No authored walk cycle",
+    "No actual gameplay event integration",
+    "Strike includes baked VFX",
+    "No descent, hit, fall, or equipment layers yet"
+  ]
+}

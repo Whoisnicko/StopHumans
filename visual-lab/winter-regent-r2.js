@@ -1,0 +1,33 @@
+/* VIS.UI.1B — isolated visual-only test. No gameplay state or persistence. */
+'use strict';
+(()=>{
+const data={"id":"winter-regent","revision":"R2","cell":{"width":96,"height":96,"pivot":[48,80]},"source":"Approved generated artwork, cropped and downsampled to game scale; 32-color indexed PNG.","frames":[{"id":"idle-a","file":"idle-a.png","label":"Reposo A"},{"id":"idle-b","file":"idle-b.png","label":"Reposo B"},{"id":"windup","file":"windup.png","label":"Preparación"},{"id":"strike","file":"strike.png","label":"Impacto (arco incluido)"},{"id":"portrait","file":"portrait.png","label":"Retrato"}],"preview":{"idle":[0,1],"attack":[0,2,3,1],"move":[0,1]},"limitations":["No authored walk cycle","No actual gameplay event integration","Strike includes baked VFX","No descent, hit, fall, or equipment layers yet"]};
+const root='assets/visual-lab/winter-regent-r2/';
+const backgrounds={valley:'assets/battlefield-full-v19.webp',forest:'assets/battlefield-forest-v39.webp',frozen:'assets/battlefield-frozen-v38.webp',ashen:'assets/battlefield-ashen-v43.webp',cathedral:'assets/battlefield-cathedral-v44.webp'};
+const el=id=>document.getElementById(id),a=el('a'),b=el('b'),images=new Map();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let ready=false,playing=false,frame=0,time=0,last=null,offset=0;
+function load(path){return new Promise(resolve=>{const img=new Image();let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=img.onerror=null;images.set(path,ok?img:null);resolve();};const timer=setTimeout(()=>finish(false),10000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=path;});}
+function fallback(c,x,y){c.save();c.translate(x,y);c.fillStyle='#526f85';c.fillRect(-10,-30,20,49);c.fillStyle='#98e4ff';c.fillRect(-6,-24,12,4);c.restore();}
+function shadow(c,x,y){c.save();c.globalAlpha=.55;c.fillStyle='#0a1017';c.beginPath();c.ellipse(x,y+17,19,5,0,0,Math.PI*2);c.fill();c.restore();}
+function paint(canvas,candidate){const c=canvas.getContext('2d'),z=Number(el('zoom').value),f=Number(el('facing').value),x=550+offset,y=250;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1100,500);c.setTransform(z,0,0,z,550*(1-z),250*(1-z));c.imageSmoothingEnabled=false;const bg=el('background').value==='region'?images.get(backgrounds[el('region').value]):null;if(bg)c.drawImage(bg,0,0,1100,500);else{c.fillStyle='#293540';c.fillRect(0,0,1100,500);c.fillStyle='#364450';c.fillRect(0,240,1100,45);c.strokeStyle='#506271';c.beginPath();c.moveTo(0,274);c.lineTo(1100,274);c.stroke();}
+if(!candidate){heroDraw({x,y,hp:300,facing:f},0,0,false,c,true);}else{shadow(c,x,y);const im=images.get(root+data.frames[frame].file);if(im){c.save();c.translate(x,y+24);c.scale(f,1);c.drawImage(im,-data.cell.pivot[0],-data.cell.pivot[1],96,96);c.restore();}else fallback(c,x,y);}c.setTransform(1,0,0,1,0,0);}
+function render(){if(!ready)return;el('views').dataset.layout=el('layout').value;paint(a,false);paint(b,true);el('frame').value=String(frame);el('frameText').textContent=frame+' · '+data.frames[frame].label;el('source').textContent=images.get(root+data.frames[frame].file)?'PNG real · '+data.frames[frame].label:'Fallback · recurso no disponible';}
+function pause(){playing=false;last=null;el('play').textContent='Reproducir';}
+function start(){if(!ready)return;playing=true;last=null;el('play').textContent='Pausar';}
+function setMode(m){pause();el('mode').value=m;time=0;frame=0;offset=0;render();}
+function tick(now){if(ready&&playing){if(last!==null){time+=Math.min(.1,Math.max(0,(now-last)/1000))*Number(el('speed').value);const m=el('mode').value;if(m==='attack'){const seq=[0,2,3,1];const i=Math.min(3,Math.floor(time/.2));frame=seq[i];if(time>=.8)pause();}else if(m==='move'){frame=reduced.matches?0:Math.floor(time*2)%2;offset=30*Math.sin(time*2);}else if(m==='idle'){frame=reduced.matches?0:Math.floor(time*1.7)%2;}render();}if(playing)last=now;}requestAnimationFrame(tick);}
+for(const id of ['region','zoom','layout','background','facing','speed'])el(id).onchange=render;
+el('mode').onchange=()=>setMode(el('mode').value);
+el('play').onclick=()=>{if(playing){pause();return;}if(el('mode').value==='manual')setMode('idle');if(el('mode').value==='attack'){time=0;frame=0;offset=0;}start();};
+el('step').onclick=()=>{pause();el('mode').value='manual';offset=0;frame=(frame+1)%4;render();};
+el('frame').oninput=()=>{pause();el('mode').value='manual';offset=0;frame=Number(el('frame').value);render();};
+el('attack').onclick=()=>{setMode('attack');start();};
+el('reset').onclick=()=>setMode('idle');
+function download(blob,name){const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+el('capture').onclick=()=>{const v=el('layout').value==='vertical'||matchMedia('(max-width:850px)').matches,c=inkCanvas(v?1100:2200,v?1000:500),g=c.getContext('2d');g.drawImage(a,0,0);g.drawImage(b,v?0:1100,v?500:0);c.toBlob(blob=>{if(blob)download(blob,'winter-regent-r2-ab.png');},'image/png');};
+function review(){return JSON.stringify({project:'Stop Humans!',phase:'VIS.UI.1B',revision:'R2',variant:'c',name:'Winter Regent',decision:el('decision').value,notes:el('notes').value,frame:data.frames[frame].id,scale:el('zoom').value},null,2);}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(review());el('reviewStatus').textContent='Decisión copiada.';}catch(e){el('reviewStatus').textContent='No se pudo copiar. Usá Exportar JSON.';}};
+el('export').onclick=()=>download(new Blob([review()],{type:'application/json'}),'winter-regent-r2-review.json');
+Promise.all([...data.frames.map(f=>load(root+f.file)),...Object.values(backgrounds).map(load)]).then(()=>{ready=true;const c=el('portrait').getContext('2d'),im=images.get(root+'portrait.png');if(im)c.drawImage(im,0,0);else fallback(c,48,48);for(const [i,f] of data.frames.entries()){const fig=document.createElement('figure'),cap=document.createElement('figcaption');const im=images.get(root+f.file);if(im){im.alt=f.label;fig.append(im);}else{const cv=inkCanvas(96,96);fallback(cv.getContext('2d'),48,48);fig.append(cv);}cap.textContent=f.label;fig.append(cap);if(i<4)fig.onclick=()=>{pause();el('mode').value='manual';offset=0;frame=i;render();};el('frames').append(fig);}for(const id of ['play','step','attack','reset','capture'])el(id).disabled=false;el('status').textContent='Recursos cargados: '+data.frames.filter(f=>images.get(root+f.file)).length+'/5 PNG. Los ausentes usan fallback.';render();requestAnimationFrame(tick);}).catch(e=>{el('status').textContent='Error: '+e.message;});
+})();
