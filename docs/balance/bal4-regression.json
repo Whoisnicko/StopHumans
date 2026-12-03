@@ -1,0 +1,98 @@
+{
+  "same": 10,
+  "diag": [
+    {
+      "seed": 602,
+      "cleanup": false,
+      "terminal": "timeout",
+      "seconds": 120,
+      "wall": 10,
+      "boss": 1,
+      "remaining": [
+        {
+          "kind": "bal",
+          "boss": false,
+          "hp": 63.61206,
+          "x": 425.477671,
+          "y": 210.265782
+        }
+      ],
+      "share": 0.383508
+    },
+    {
+      "seed": 602,
+      "cleanup": true,
+      "terminal": "win",
+      "seconds": 48.116667,
+      "wall": 10,
+      "boss": 1,
+      "remaining": [],
+      "share": 0.412554
+    },
+    {
+      "seed": 603,
+      "cleanup": false,
+      "terminal": "timeout",
+      "seconds": 120,
+      "wall": 10,
+      "boss": 1,
+      "remaining": [
+        {
+          "kind": "bal",
+          "boss": false,
+          "hp": 63.61206,
+          "x": 433.772899,
+          "y": 201.20788
+        }
+      ],
+      "share": 0.329159
+    },
+    {
+      "seed": 603,
+      "cleanup": true,
+      "terminal": "win",
+      "seconds": 46.866667,
+      "wall": 10,
+      "boss": 1,
+      "remaining": [],
+      "share": 0.363472
+    }
+  ],
+  "siege": [
+    {
+      "seed": 501,
+      "terminal": "loss",
+      "boss": 0,
+      "siegeHits": 6,
+      "wall": 0
+    },
+    {
+      "seed": 502,
+      "terminal": "loss",
+      "boss": 0,
+      "siegeHits": 3,
+      "wall": 0
+    },
+    {
+      "seed": 503,
+      "terminal": "loss",
+      "boss": 0,
+      "siegeHits": 3,
+      "wall": 0
+    },
+    {
+      "seed": 504,
+      "terminal": "loss",
+      "boss": 0,
+      "siegeHits": 2,
+      "wall": 0
+    },
+    {
+      "seed": 505,
+      "terminal": "loss",
+      "boss": 0,
+      "siegeHits": 3,
+      "wall": 0
+    }
+  ]
+}
