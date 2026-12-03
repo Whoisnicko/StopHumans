@@ -1,0 +1,27 @@
+name: BAL.5C Artifact Marginal Lab
+on:
+  push:
+    branches: [dev/bal5-economy]
+    paths:
+      - 'tools/balance/economy-bal5c-artifacts.cjs'
+      - 'tools/balance/economy-candidate-bal5c.json'
+      - '.github/workflows/bal5c-artifacts.yml'
+permissions:
+  contents: read
+jobs:
+  marginal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/balance/economy-bal5c-artifacts.cjs
+      - run: node tools/balance/economy-bal5c-artifacts.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bal5c-artifacts
+          path: bal5c-artifacts.json
+          if-no-files-found: warn
