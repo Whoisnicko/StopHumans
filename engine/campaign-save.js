@@ -124,7 +124,7 @@ function treeMerge(x,y,t){
  const a=x.tree,b=y.tree;
  // XP receipts and historical unlocks merge, but allocations are one revisioned build.
  // Never union allocations: doing so could resurrect a respec or overspend points.
- const chosen=b.revision>a.revision||b.revision===a.revision&&b.legacy&&!a.legacy?a:b;
+ const chosen=b.revision>a.revision||b.revision===a.revision&&b.legacy&&!a.legacy?b:a;
  return treeNormalize({...chosen,legacy:a.legacy||b.legacy},t);
 }
 function treeCanLearn(t,id){
