@@ -1,0 +1,31 @@
+/* V7.84H — Soul Gacha only: +20% brightness relative to F/G. Preserve background, mask, repaired art and states. */
+/* The machine itself is never filtered: its background must remain unchanged.
+   Warlord frame art is masked before compositing; Summoner's unmasked frame
+   contains baked forest, so leave that layer untouched. */
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready.warlord-frost-v84b.v84b-mask-ready .wrap.hud3>.cabinet>.summon-machine::before {
+ filter:brightness(1.5732) contrast(1.08);
+}
+/* Live reel cells are opaque and independent from the frost/electricity layers.
+   Filter the full cell (symbol and metal border), preserving held/win/focus CSS. */
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #reels>.cell:not(:disabled) {
+ filter:brightness(1.5732) contrast(1.08);
+}
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #reels>.cell:disabled {
+ filter:brightness(1.4904) contrast(1.06);
+}
+/* Do not change the lever's pulling transform, win state or disabled arm. */
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever::before,
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet>.summon-machine::after {
+ filter:brightness(1.5732) contrast(1.08);
+}
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever:not(:disabled):not(.is-pulling):not([data-lever-state="win"])::after {
+ filter:brightness(1.5732) contrast(1.08) drop-shadow(0 0 3px #45dce878);
+}
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet #summonLever:not(:disabled):not(.is-pulling):not([data-lever-state="win"]):hover::after {
+ filter:brightness(1.6836) contrast(1.06) drop-shadow(0 0 5px #55e8ff);
+}
+/* Balance stays readable and retains its original semantic color. */
+html.ui-gacha-glow-v84h.ui-foreground-v84f.hudq.infernal-ready .wrap.hud3>.cabinet>.summon-machine>.gacha-soul-wallet [data-soul-balance] {
+ text-shadow:0 1px 2px #000,0 0 5px #96dbe488;
+}
+
