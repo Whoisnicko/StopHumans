@@ -3,8 +3,11 @@ GitHub: https://github.com/Whoisnicko/StopHumans/tree/dev/visuals
 Lab source: https://github.com/Whoisnicko/StopHumans/blob/dev/visuals/visual-lab.html
 Production reference ONLY: https://stophumans.pages.dev/?v=8d1
 Existing shared preview reference ONLY: https://preview-infernal-engine.stophumans.pages.dev/?v=8d1
-Dedicated Visual Cloudflare URL: not verified or provisioned; do not deploy to main or overwrite shared preview.
-## Local
+Dedicated visual branch preview: https://dev-visuals.stophumans.pages.dev/visual-lab.html
+Immutable deployment reference: https://39cad204.stophumans.pages.dev/visual-lab.html
+Cloudflare check run 144037507426: success for c9086f1e21ef2d04af8f48a022e1ef984bad353a. Browser rendering not independently verified. Use the branch alias for future revisions; do not deploy to main or overwrite shared preview. GitHub also reports a second preview for project girosalvaje; its configuration was not changed.
+## Local (optional; normally use Cloudflare)
+If Windows does not recognize py, try python -m http.server 8000.
 git clone --branch dev/visuals --single-branch https://github.com/Whoisnicko/StopHumans.git
 cd StopHumans
 py -m http.server 8000
