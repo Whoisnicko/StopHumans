@@ -1,16 +1,15 @@
 /* Campaign schema and permanent deck receipts. Route economy is versioned; legacy runs retain their original rewards. */
 const CAMPAIGN_SAVE_VERSION=18;
-/* Phase 8B — data-driven permanent progression foundation. No combat effects yet.
-   Catalog v1 prices are historical receipt prices; use a new catalog version for future changes. */
+/* Phase 8C — Guardian Forge. Historical p1 prices remain immutable; new guardian purchases use p2. */
 const PROGRESSION_SCHEMA=1;
 const PROGRESSION_SLOTS=Object.freeze(['weapon','armor','ring','aura']);
 const PROGRESSION_CATALOG=(()=>{
  const entries={};
  const add=(id,def)=>entries[id]=Object.freeze({...def,prices:Object.freeze(def.prices.slice()),values:Object.freeze(def.values.slice())});
  for(const family of ['W','A','M','N','B','L','K']){
-  add('guardian.'+family+'.hp',{kind:'rank',family,stat:'hp',prices:[6,12,18],values:[.03,.06,.09]});
-  if(!['N','B'].includes(family))add('guardian.'+family+'.damage',{kind:'rank',family,stat:'damage',prices:[6,12,18],values:[.02,.04,.06]});
-  add('guardian.'+family+'.reach',{kind:'rank',family,stat:['W','L','K'].includes(family)?'patrol':'range',prices:[6,12,18],values:[.03,.06,.09]});
+  add('guardian.'+family+'.hp',{kind:'rank',family,stat:'hp',prices:[6,8,10],values:[.05,.10,.15]});
+  if(!['N','B'].includes(family))add('guardian.'+family+'.damage',{kind:'rank',family,stat:'damage',prices:[6,8,10],values:[.05,.10,.15]});
+  add('guardian.'+family+'.reach',{kind:'rank',family,stat:['W','L','K'].includes(family)?'patrol':'range',prices:[6,8,10],values:[.05,.10,.15]});
  }
  for(const [id,slot,price,stat,value] of [['ironblade','weapon',12,'basicDamage',.05],['frostguard','armor',12,'maxHp',.06],['pursuit','ring',16,'moveSpeed',.05],['commander','aura',16,'warCryRadius',.05]])
   add('warlord.'+id,{kind:'equipment',hero:'warlord',slot,setId:null,stat,prices:[price],values:[value]});
@@ -20,14 +19,15 @@ const PROGRESSION_CATALOG=(()=>{
 })();
 function progressionReceipt(raw){
  if(typeof raw!=='string')return null;
- const m=/^p1:([A-Za-z0-9.]+):([1-3])$/.exec(raw);if(!m||!Object.hasOwn(PROGRESSION_CATALOG,m[1]))return null;
- const level=Number(m[2]),d=PROGRESSION_CATALOG[m[1]];
- return level<=d.prices.length?{id:m[1],level,cost:d.prices[level-1]}:null;
+ const m=/^(p1|p2):([A-Za-z0-9.]+):([1-3])$/.exec(raw);if(!m||!Object.hasOwn(PROGRESSION_CATALOG,m[2]))return null;
+ const level=Number(m[3]),d=PROGRESSION_CATALOG[m[2]];if(m[1]==='p2'&&!d.family)return null;
+ const prices=m[1]==='p1'&&d.family?[6,12,18]:d.prices;
+ return level<=prices.length?{id:m[2],level,cost:prices[level-1]}:null;
 }
 function progressionReceipts(a,b=[]){
- const all=new Set();
- for(const list of [a,b]){if(list===undefined)continue;if(!Array.isArray(list))throw Error('Invalid progression ledger');for(const raw of list){if(!progressionReceipt(raw))throw Error('Unknown progression receipt');all.add(raw);}}
- const receipts=[...all].sort(),ranks={};
+ const all=new Map();
+ for(const list of [a,b]){if(list===undefined)continue;if(!Array.isArray(list))throw Error('Invalid progression ledger');for(const raw of list){const r=progressionReceipt(raw);if(!r)throw Error('Unknown progression receipt');const key=r.id+':'+r.level;const previous=all.get(key);if(!previous||raw.startsWith('p1:'))all.set(key,raw);}}
+ const receipts=[...all.values()].sort((a,b)=>{const x=progressionReceipt(a),y=progressionReceipt(b);return x.id.localeCompare(y.id)||x.level-y.level;}),ranks={};
  for(const raw of receipts){const r=progressionReceipt(raw);if((ranks[r.id]||0)+1!==r.level)throw Error('Missing progression level');ranks[r.id]=r.level;}
  return receipts;
 }
@@ -58,7 +58,7 @@ function progressionPlanBuy(profile,id,expectedLevel){
  const p=progressionNormalize(profile.progression),d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null,rank=progressionRanks(p.receipts)[id]||0;
  if(!d||!Number.isInteger(expectedLevel)||expectedLevel!==rank+1||expectedLevel>d.prices.length)return {ok:false,reason:'Unknown, stale or maximum upgrade.'};
  const cost=d.prices[expectedLevel-1];if(emberBalance(profile)<cost)return {ok:false,reason:'Not enough Embers.'};
- return {ok:true,cost,next:{...profile,progression:progressionNormalize({...p,receipts:[...p.receipts,'p1:'+id+':'+expectedLevel]})}};
+ return {ok:true,cost,next:{...profile,progression:progressionNormalize({...p,receipts:[...p.receipts,(d.family?'p2:':'p1:')+id+':'+expectedLevel]})}};
 }
 function progressionPlanEquip(profile,slot,id){
  const p=progressionNormalize(profile.progression);if(!PROGRESSION_SLOTS.includes(slot))throw Error('Invalid slot');
@@ -69,15 +69,15 @@ function progressionNeutral(){return {version:1,ranks:{},equipment:{},skills:nul
 function progressionSnapshot(profile,heroId,sandbox=false){
  if(sandbox)return progressionNeutral();
  const p=progressionNormalize(profile.progression),ranks=progressionRanks(p.receipts);
- return progressionSnapshotNormalize({version:1,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
+ return progressionSnapshotNormalize({version:2,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
 }
 function progressionSnapshotNormalize(raw,heroId){
  if(raw===undefined||raw===null)return progressionNeutral();
- if(raw.version!==1||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
+ if(![1,2].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
  const ranks={};for(const [id,level] of Object.entries(raw.ranks)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!d||d.kind!=='rank'||(d.hero&&d.hero!==heroId)||!Number.isInteger(level)||level<1||level>d.prices.length)throw Error('Invalid campaign upgrade');ranks[id]=level;}
  if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid campaign equipment');
  const equipment={};for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(heroId!=='warlord'||!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot)throw Error('Invalid campaign equipment');equipment[slot]=id;}
- return {version:1,ranks,equipment,skills:null};
+ return {version:raw.version,ranks,equipment,skills:null};
 }
 /* Exclusive browser session prevents concurrent profile writers in this runtime.
    An older already-open runtime cannot participate: close older tabs before migration.
@@ -202,7 +202,7 @@ function mergeMastery(a,b){const x=normalizeMastery(a),y=normalizeMastery(b);ret
 function difficultyUnlocked(profile,region,id){return Object.hasOwn(DIFFICULTIES,id)&&DIFFICULTIES[id].rank<=1+(normalizeMastery(profile)[region]||0);}
 function masteryGrant(state=S){if(!state||state.sandbox||state.phase!=='win'||state.campaign?.maxWaves!==5||state.wave!==6)return false;const p=campaignProfileInit(),region=biomeId(state),rank=DIFFICULTIES[campaignDifficulty(state)].rank,mastery=normalizeMastery(p);if(!difficultyUnlocked(p,region,campaignDifficulty(state)))return false;if(mastery[region]>=rank)return true;return campaignProfileCommit({...p,mastery:{...mastery,[region]:rank}});}
 function scoreDifficulty(r){return r?.maxWaves===5?difficultyId(r.difficulty):'normal';}
-function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r);}
+function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r)+'|'+(r.forge===true?'forge':'classic');}
 
 /* Regional challenges: one optional seal per region; older runs cannot prove completion. */
 const REGIONAL_CHALLENGES=Object.freeze({
