@@ -14,6 +14,7 @@ function classHealthFactor(w){return 1+Math.max(0,classWave(w)-CLASS_BALANCE.sta
 function classDamage(value,w){return Math.round(value*classDamageFactor(w));}
 function heroNew(id,build=null,wave=1,progression=null){
  const d=HERO_CLASSES[heroClassId(id)],h={version:4,classId:d.id,status:'throne',wave:classWave(wave),build:talentBuild(build)};if(d.id!=='warlord')h.build=talentBuild(null);
+ if(d.id==='warlord'&&progression?.version===4&&typeof skillSlotsNormalize==='function')h.skillSlots=skillSlotsNormalize(progression.skills);
  if(d.id==='warlord'&&typeof armoryBonuses==='function')h.armoryBonuses=armoryBonuses(armoryEquipment(progression));
  if(d.id==='warlord')Object.assign(h,{hp:talentHeroStats(h).maxHp,maxHp:talentHeroStats(h).maxHp,x:0,y:0,cd:0,flash:0,lunge:0,facing:1,moving:false,down:false,descentProgress:0,descentTarget:null,martial:martialNew(h)});
  return h;
@@ -124,7 +125,7 @@ function initHeroControls(){
   if(heroAimActive()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();heroCancelAim();return;}
   if(!heroCanControl()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return;
   if(e.code==='KeyQ'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
-  if(heroActive()){const id=Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)martialCast(id);return;}}
+  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)martialCast(id);return;}}
   if(heroActive()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);

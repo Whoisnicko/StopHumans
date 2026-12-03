@@ -43,17 +43,73 @@ function progressionLoadout(raw,ranks){
  if(raw.skills!==null&&raw.skills!==undefined)throw Error('Skill loadout not available yet');
  return {revision:raw.revision,equipment:Object.fromEntries(PROGRESSION_SLOTS.filter(s=>equipment[s]).map(s=>[s,equipment[s]])),skills:null};
 }
+
+/* V8D.2 — lifetime XP and permanent common skills. */
+const SKILL_DEFAULT=Object.freeze(['cleave','storm','cry']);
+const SKILL_LEARN=Object.freeze({rend:Object.freeze({name:'Soul Rend',cost:1,minWave:1,desc:'55 damage to closest frontal enemy; +30% against bosses.'}),pulse:Object.freeze({name:'Dread Pulse',cost:2,minWave:3,desc:'20 area damage and radial knockback; bosses resist displacement.'})});
+const SKILL_COMMON=Object.freeze([...SKILL_DEFAULT,...Object.keys(SKILL_LEARN)]);
+function skillReceipt(raw){
+ if(typeof raw!=='string')return null;
+ const m=/^([a-zA-Z0-9_-]{1,100}):([1-9]|10):(normal|veteran|nightmare):(5|10)$/.exec(raw);
+ if(!m||+m[2]>+m[4]||+m[4]===10&&m[3]!=='normal')return null;
+ const wave=+m[2],limit=+m[4],factor={normal:1,veteran:1.5,nightmare:2}[m[3]],xp=Math.round((50+15*(wave-1)+(wave%5===0?100:0)+(wave===limit?75:0))*factor);
+ return {key:m[1]+':'+wave,wave,limit,xp,raw};
+}
+function skillReceipts(a=[],b=[]){
+ if(!Array.isArray(a)||!Array.isArray(b))throw Error('Invalid training receipts');
+ const map=new Map();for(const raw of [...a,...b]){const r=skillReceipt(raw);if(!r)throw Error('Invalid XP receipt');if(map.has(r.key)&&map.get(r.key)!==raw)throw Error('Conflicting XP receipt');map.set(r.key,raw);}
+ return [...map.values()].sort();
+}
+function skillXp(receipts){return receipts.reduce((n,r)=>n+skillReceipt(r).xp,0);}
+function skillLevel(xp){return 1+Math.floor(xp/100);}
+function skillPoints(t){return skillLevel(skillXp(t.receipts))-1-t.unlocked.reduce((n,id)=>n+SKILL_LEARN[id].cost,0);}
+function skillSlotsNormalize(raw,owned=SKILL_COMMON){
+ if(!Array.isArray(raw)||raw.length!==3||new Set(raw).size!==3||raw.some(id=>!SKILL_COMMON.includes(id)||!owned.includes(id)))throw Error('Invalid skill loadout');
+ return raw.slice();
+}
+function skillTrainingNormalize(raw){
+ if(raw===undefined)return {receipts:[],unlocked:[],revision:0,slots:SKILL_DEFAULT.slice()};
+ if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<0||!Array.isArray(raw.unlocked)||raw.unlocked.some(id=>!Object.hasOwn(SKILL_LEARN,id)))throw Error('Invalid training');
+ const receipts=skillReceipts(raw.receipts),unlocked=[...new Set(raw.unlocked)].sort(),best=receipts.reduce((n,r)=>Math.max(n,skillReceipt(r).wave),0);
+ const t={receipts,unlocked,revision:raw.revision,slots:skillSlotsNormalize(raw.slots,[...SKILL_DEFAULT,...unlocked])};
+ if(skillPoints(t)<0||unlocked.some(id=>best<SKILL_LEARN[id].minWave))throw Error('Unfunded or locked skill');
+ return t;
+}
+function skillTrainingMerge(a,b){
+ const x=skillTrainingNormalize(a),y=skillTrainingNormalize(b),chosen=y.revision>x.revision?y:x;
+ return skillTrainingNormalize({receipts:skillReceipts(x.receipts,y.receipts),unlocked:[...new Set([...x.unlocked,...y.unlocked])],revision:chosen.revision,slots:chosen.slots});
+}
+function skillPlanLearn(profile,id){
+ const p=progressionNormalize(profile.progression),t=p.training,d=SKILL_LEARN[id];if(!Object.hasOwn(SKILL_LEARN,id)||t.unlocked.includes(id))return {ok:false,reason:'Already learned or unknown skill.'};
+ if(!t.receipts.some(r=>skillReceipt(r).wave>=d.minWave))return {ok:false,reason:'Complete wave '+d.minWave+' first.'};
+ if(skillPoints(t)<d.cost)return {ok:false,reason:'Not enough skill points.'};
+ return {ok:true,next:{...profile,progression:progressionNormalize({...p,training:{...t,unlocked:[...t.unlocked,id]}})}};
+}
+function skillPlanSlots(profile,slots){const p=progressionNormalize(profile.progression),t=p.training;return {...profile,progression:progressionNormalize({...p,training:{...t,revision:t.revision+1,slots}})};}
+function skillSlots(h){return h?.skillSlots||SKILL_DEFAULT;}
+function skillForSlot(h,id){const i=SKILL_DEFAULT.indexOf(id);return i<0?id:skillSlots(h)[i];}
+function skillForCode(h,code){const id={KeyE:'cleave',KeyR:'storm',KeyF:'cry',Space:'charge',KeyG:'skin'}[code];return id?skillForSlot(h,id):null;}
+function skillEquipped(h,id){return id==='charge'||id==='skin'||skillSlots(h).includes(id);}
+function skillEnhanced(state){return !!state&&!state.sandbox&&state.hero?.classId==='warlord'&&state.progression?.version===4&&Array.isArray(state.progression.skills)&&state.progression.skills.some(id=>Object.hasOwn(SKILL_LEARN,id));}
+function skillSync(state,cleared=state?.wave-1){
+ if(!state||state.sandbox||state.hero?.classId!=='warlord'||state.progression?.version!==4||!emberEligible(state))return {ok:true,delta:0};
+ const limit=state.campaign.maxWaves,diff=campaignDifficulty(state),n=Math.max(0,Math.min(limit,Number.isInteger(cleared)?cleared:0));
+ if(!n)return {ok:true,delta:0};
+ try{const p=campaignProfileInit(),pr=progressionNormalize(p.progression),t=pr.training,receipts=skillReceipts(t.receipts,Array.from({length:n},(_,i)=>state.runId+':'+(i+1)+':'+diff+':'+limit)),delta=skillXp(receipts)-skillXp(t.receipts);
+ if(!delta)return {ok:true,delta:0};return campaignProfileCommit({...p,progression:{...pr,training:{...t,receipts}}})?{ok:true,delta}:{ok:false,delta:0};}catch(e){return {ok:false,delta:0};}
+}
+
 function progressionNormalize(raw){
- if(raw===undefined)return {version:PROGRESSION_SCHEMA,receipts:[],loadout:progressionLoadout(undefined,{})};
+ if(raw===undefined)return {version:PROGRESSION_SCHEMA,receipts:[],loadout:progressionLoadout(undefined,{}),training:skillTrainingNormalize(undefined)};
  if(!raw||raw.version!==PROGRESSION_SCHEMA)throw Error('Unsupported progression schema');
  const receipts=progressionReceipts(raw.receipts),ranks=progressionRanks(receipts);
- return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(raw.loadout,ranks)};
+ return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(raw.loadout,ranks),training:skillTrainingNormalize(raw.training)};
 }
 function progressionMerge(a,b){
  const x=progressionNormalize(a),y=progressionNormalize(b),receipts=progressionReceipts(x.receipts,y.receipts);
  // Keep current selection on equal revision (including divergent imports); never discard purchases.
  const chosen=y.loadout.revision>x.loadout.revision?y.loadout:x.loadout;
- return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(chosen,progressionRanks(receipts))};
+ return {version:PROGRESSION_SCHEMA,receipts,loadout:progressionLoadout(chosen,progressionRanks(receipts)),training:skillTrainingMerge(x.training,y.training)};
 }
 function progressionPlanBuy(profile,id,expectedLevel){
  const p=progressionNormalize(profile.progression),d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null,rank=progressionRanks(p.receipts)[id]||0;
@@ -70,15 +126,15 @@ function progressionNeutral(){return {version:1,ranks:{},equipment:{},skills:nul
 function progressionSnapshot(profile,heroId,sandbox=false){
  if(sandbox)return progressionNeutral();
  const p=progressionNormalize(profile.progression),ranks=progressionRanks(p.receipts);
- return progressionSnapshotNormalize({version:3,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:null},heroId);
+ return progressionSnapshotNormalize({version:heroId==='warlord'?4:3,ranks:Object.fromEntries(Object.entries(ranks).filter(([id])=>{const d=PROGRESSION_CATALOG[id];return d.kind==='rank'&&(!d.hero||d.hero===heroId);})),equipment:heroId==='warlord'?p.loadout.equipment:{},skills:heroId==='warlord'?p.training.slots:null},heroId);
 }
 function progressionSnapshotNormalize(raw,heroId){
  if(raw===undefined||raw===null)return progressionNeutral();
- if(![1,2,3].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||raw.skills!==null)throw Error('Invalid campaign progression');
+ if(![1,2,3,4].includes(raw.version)||!raw.ranks||typeof raw.ranks!=='object'||Array.isArray(raw.ranks)||(raw.version===4?heroId!=='warlord'||!Array.isArray(raw.skills):raw.skills!==null))throw Error('Invalid campaign progression');
  const ranks={};for(const [id,level] of Object.entries(raw.ranks)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(!d||d.kind!=='rank'||(d.hero&&d.hero!==heroId)||!Number.isInteger(level)||level<1||level>d.prices.length)throw Error('Invalid campaign upgrade');ranks[id]=level;}
  if(!raw.equipment||typeof raw.equipment!=='object'||Array.isArray(raw.equipment))throw Error('Invalid campaign equipment');
  const equipment={};for(const [slot,id] of Object.entries(raw.equipment)){const d=Object.hasOwn(PROGRESSION_CATALOG,id)?PROGRESSION_CATALOG[id]:null;if(heroId!=='warlord'||!PROGRESSION_SLOTS.includes(slot)||!d||d.kind!=='equipment'||d.slot!==slot)throw Error('Invalid campaign equipment');equipment[slot]=id;}
- return {version:raw.version,ranks,equipment,skills:null};
+ return {version:raw.version,ranks,equipment,skills:raw.version===4?skillSlotsNormalize(raw.skills):null};
 }
 /* Exclusive browser session prevents concurrent profile writers in this runtime.
    An older already-open runtime cannot participate: close older tabs before migration.
@@ -203,7 +259,7 @@ function mergeMastery(a,b){const x=normalizeMastery(a),y=normalizeMastery(b);ret
 function difficultyUnlocked(profile,region,id){return Object.hasOwn(DIFFICULTIES,id)&&DIFFICULTIES[id].rank<=1+(normalizeMastery(profile)[region]||0);}
 function masteryGrant(state=S){if(!state||state.sandbox||state.phase!=='win'||state.campaign?.maxWaves!==5||state.wave!==6)return false;const p=campaignProfileInit(),region=biomeId(state),rank=DIFFICULTIES[campaignDifficulty(state)].rank,mastery=normalizeMastery(p);if(!difficultyUnlocked(p,region,campaignDifficulty(state)))return false;if(mastery[region]>=rank)return true;return campaignProfileCommit({...p,mastery:{...mastery,[region]:rank}});}
 function scoreDifficulty(r){return r?.maxWaves===5?difficultyId(r.difficulty):'normal';}
-function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r)+'|'+(r.armory===true?'armory':r.forge===true?'forge':'classic');}
+function scoreBucket(r){return String(scoreRegion(r))+'|'+scoreDifficulty(r)+'|'+(r.skills===true?'skills':r.armory===true?'armory':r.forge===true?'forge':'classic');}
 
 /* Regional challenges: one optional seal per region; older runs cannot prove completion. */
 const REGIONAL_CHALLENGES=Object.freeze({
