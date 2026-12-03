@@ -44,40 +44,50 @@ function progressionLoadout(raw,ranks){
  return {revision:raw.revision,equipment:Object.fromEntries(PROGRESSION_SLOTS.filter(s=>equipment[s]).map(s=>[s,equipment[s]])),skills:null};
 }
 
-/* V8D.2 — lifetime XP and permanent common skills. */
+/* V8D.2.1 — versioned XP rewards and progressive levels. Historical receipts retain original value. */
+const SKILL_XP_RULES=Object.freeze({maxLevel:20,firstLevelXp:100,levelStepXp:50,regional:Object.freeze([25,35,45,55,150]),classic:Object.freeze([25,35,45,55,150,65,75,85,95,200]),difficulty:Object.freeze({normal:1,veteran:1.25,nightmare:1.5})});
 const SKILL_DEFAULT=Object.freeze(['cleave','storm','cry']);
 const SKILL_LEARN=Object.freeze({rend:Object.freeze({name:'Soul Rend',cost:1,minWave:1,desc:'55 damage to closest frontal enemy; +30% against bosses.'}),pulse:Object.freeze({name:'Dread Pulse',cost:2,minWave:3,desc:'20 area damage and radial knockback; bosses resist displacement.'})});
 const SKILL_COMMON=Object.freeze([...SKILL_DEFAULT,...Object.keys(SKILL_LEARN)]);
 function skillReceipt(raw){
  if(typeof raw!=='string')return null;
- const m=/^([a-zA-Z0-9_-]{1,100}):([1-9]|10):(normal|veteran|nightmare):(5|10)$/.exec(raw);
- if(!m||+m[2]>+m[4]||+m[4]===10&&m[3]!=='normal')return null;
- const wave=+m[2],limit=+m[4],factor={normal:1,veteran:1.5,nightmare:2}[m[3]],xp=Math.round((50+15*(wave-1)+(wave%5===0?100:0)+(wave===limit?75:0))*factor);
- return {key:m[1]+':'+wave,wave,limit,xp,raw};
+ const m=/^(x2:)?([a-zA-Z0-9_-]{1,100}):([1-9]|10):(normal|veteran|nightmare):(5|10)$/.exec(raw);
+ if(!m||+m[3]>+m[5]||+m[5]===10&&m[4]!=='normal')return null;
+ const version=m[1]?2:1,wave=+m[3],limit=+m[5],difficulty=m[4],xp=version===1?Math.round((50+15*(wave-1)+(wave%5===0?100:0)+(wave===limit?75:0))*({normal:1,veteran:1.5,nightmare:2}[difficulty])):Math.round(SKILL_XP_RULES[limit===5?'regional':'classic'][wave-1]*SKILL_XP_RULES.difficulty[difficulty]);
+ return {key:m[2]+':'+wave,wave,limit,difficulty,version,xp,raw};
 }
 function skillReceipts(a=[],b=[]){
  if(!Array.isArray(a)||!Array.isArray(b))throw Error('Invalid training receipts');
- const map=new Map();for(const raw of [...a,...b]){const r=skillReceipt(raw);if(!r)throw Error('Invalid XP receipt');if(map.has(r.key)&&map.get(r.key)!==raw)throw Error('Conflicting XP receipt');map.set(r.key,raw);}
+ const map=new Map();for(const raw of [...a,...b]){const r=skillReceipt(raw);if(!r)throw Error('Invalid XP receipt');const prev=map.has(r.key)?skillReceipt(map.get(r.key)):null;if(prev&&(prev.limit!==r.limit||prev.difficulty!==r.difficulty))throw Error('Conflicting XP receipt');if(!prev||r.version<prev.version)map.set(r.key,raw);}
  return [...map.values()].sort();
 }
 function skillXp(receipts){return receipts.reduce((n,r)=>n+skillReceipt(r).xp,0);}
-function skillLevel(xp){return 1+Math.floor(xp/100);}
-function skillPoints(t){return skillLevel(skillXp(t.receipts))-1-t.unlocked.reduce((n,id)=>n+SKILL_LEARN[id].cost,0);}
+function skillLevelThreshold(level){const n=Math.max(0,Math.floor(level)-1);return n*SKILL_XP_RULES.firstLevelXp+SKILL_XP_RULES.levelStepXp*n*(n-1)/2;}
+function skillLevel(xp){let level=1;while(level<SKILL_XP_RULES.maxLevel&&xp>=skillLevelThreshold(level+1))level++;return level;}
+function skillLevelProgress(xp){const level=skillLevel(xp),max=level===SKILL_XP_RULES.maxLevel,required=max?0:skillLevelThreshold(level+1)-skillLevelThreshold(level),current=max?0:Math.max(0,xp-skillLevelThreshold(level));return {level,max,current,required,percent:max?100:Math.min(100,100*current/required)};}
+function skillSpent(ids){return ids.reduce((n,id)=>n+SKILL_LEARN[id].cost,0);}
+function skillPoints(t){return Math.max(0,skillLevel(skillXp(t.receipts))-1-skillSpent(t.unlocked));}
 function skillSlotsNormalize(raw,owned=SKILL_COMMON){
  if(!Array.isArray(raw)||raw.length!==3||new Set(raw).size!==3||raw.some(id=>!SKILL_COMMON.includes(id)||!owned.includes(id)))throw Error('Invalid skill loadout');
  return raw.slice();
 }
 function skillTrainingNormalize(raw){
- if(raw===undefined)return {receipts:[],unlocked:[],revision:0,slots:SKILL_DEFAULT.slice()};
+ if(raw===undefined)return {receipts:[],unlocked:[],legacyUnlocked:[],revision:0,slots:SKILL_DEFAULT.slice()};
  if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<0||!Array.isArray(raw.unlocked)||raw.unlocked.some(id=>!Object.hasOwn(SKILL_LEARN,id)))throw Error('Invalid training');
  const receipts=skillReceipts(raw.receipts),unlocked=[...new Set(raw.unlocked)].sort(),best=receipts.reduce((n,r)=>Math.max(n,skillReceipt(r).wave),0);
- const t={receipts,unlocked,revision:raw.revision,slots:skillSlotsNormalize(raw.slots,[...SKILL_DEFAULT,...unlocked])};
- if(skillPoints(t)<0||unlocked.some(id=>best<SKILL_LEARN[id].minWave))throw Error('Unfunded or locked skill');
+ // Migration grants protection only to skills already learned with historical XP. Never mint points.
+ const historical=receipts.filter(r=>skillReceipt(r).version===1),oldBest=historical.reduce((n,r)=>Math.max(n,skillReceipt(r).wave),0);
+ const legacyRaw=raw.legacyUnlocked===undefined?(historical.length===receipts.length?unlocked:[]):raw.legacyUnlocked;
+ if(!Array.isArray(legacyRaw)||legacyRaw.some(id=>!unlocked.includes(id)))throw Error('Invalid legacy skill protection');
+ const legacyUnlocked=[...new Set(legacyRaw)].sort(),legacySpent=skillSpent(legacyUnlocked),earned=skillLevel(skillXp(receipts))-1;
+ if(legacySpent>Math.floor(skillXp(historical)/100)||legacyUnlocked.some(id=>oldBest<SKILL_LEARN[id].minWave))throw Error('Unfunded historical skill');
+ const t={receipts,unlocked,legacyUnlocked,revision:raw.revision,slots:skillSlotsNormalize(raw.slots,[...SKILL_DEFAULT,...unlocked])};
+ if(skillSpent(unlocked)>Math.max(earned,legacySpent)||unlocked.some(id=>best<SKILL_LEARN[id].minWave))throw Error('Unfunded or locked skill');
  return t;
 }
 function skillTrainingMerge(a,b){
  const x=skillTrainingNormalize(a),y=skillTrainingNormalize(b),chosen=y.revision>x.revision?y:x;
- return skillTrainingNormalize({receipts:skillReceipts(x.receipts,y.receipts),unlocked:[...new Set([...x.unlocked,...y.unlocked])],revision:chosen.revision,slots:chosen.slots});
+ return skillTrainingNormalize({receipts:skillReceipts(x.receipts,y.receipts),unlocked:[...new Set([...x.unlocked,...y.unlocked])],legacyUnlocked:[...new Set([...x.legacyUnlocked,...y.legacyUnlocked])],revision:chosen.revision,slots:chosen.slots});
 }
 function skillPlanLearn(profile,id){
  const p=progressionNormalize(profile.progression),t=p.training,d=SKILL_LEARN[id];if(!Object.hasOwn(SKILL_LEARN,id)||t.unlocked.includes(id))return {ok:false,reason:'Already learned or unknown skill.'};
@@ -95,7 +105,8 @@ function skillSync(state,cleared=state?.wave-1){
  if(!state||state.sandbox||state.hero?.classId!=='warlord'||state.progression?.version!==4||!emberEligible(state))return {ok:true,delta:0};
  const limit=state.campaign.maxWaves,diff=campaignDifficulty(state),n=Math.max(0,Math.min(limit,Number.isInteger(cleared)?cleared:0));
  if(!n)return {ok:true,delta:0};
- try{const p=campaignProfileInit(),pr=progressionNormalize(p.progression),t=pr.training,receipts=skillReceipts(t.receipts,Array.from({length:n},(_,i)=>state.runId+':'+(i+1)+':'+diff+':'+limit)),delta=skillXp(receipts)-skillXp(t.receipts);
+ try{const p=campaignProfileInit(),pr=progressionNormalize(p.progression),t=pr.training,known=new Set(t.receipts.map(r=>skillReceipt(r).key));
+ const expected=Array.from({length:n},(_,i)=>'x2:'+state.runId+':'+(i+1)+':'+diff+':'+limit).filter(r=>!known.has(skillReceipt(r).key)),receipts=skillReceipts(t.receipts,expected),delta=skillXp(receipts)-skillXp(t.receipts);
  if(!delta)return {ok:true,delta:0};return campaignProfileCommit({...p,progression:{...pr,training:{...t,receipts}}})?{ok:true,delta}:{ok:false,delta:0};}catch(e){return {ok:false,delta:0};}
 }
 
