@@ -13,3 +13,5 @@ Six paired new seeds 3201–3206; two heroes, Valley Normal/Veteran; 4 economy p
 CI https://github.com/Whoisnicko/StopHumans/actions/runs/47215641220 . At launch run in progress; inspect output and failures. Do not infer conclusions before results.
 ## Next gates
 Analyze matched outcomes, surplus and marginal utility; actual scrolls and merchant eligibility; wider regions, level progression, save migration and browser parity in BAL6. Runtime/main/production untouched.
+## Corrected CI run
+Initial run 47215641220 failed before sensitivity results with ReferenceError: require is not defined in isolated module. Fixed by injecting Node require (0e731179eaa4f8d992768084ea6decaeb69004fb). Rerun https://github.com/Whoisnicko/StopHumans/actions/runs/47215818297 passed syntax check; full sensitivity still running at last inspection. No results claimed.
