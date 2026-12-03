@@ -16,13 +16,13 @@ function labRng(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=n;t=
 let random=labRng(0),labSpawnRandom=labRng(0);Math.random=()=>random();
 const noop=()=>{},node={hidden:true,open:false,style:{},dataset:{},classList:{contains:()=>false,add:noop,remove:noop,toggle:noop},addEventListener:noop,appendChild:noop,remove:noop};
 const document={hidden:false,querySelector:()=>node,getElementById:()=>node,querySelectorAll:()=>[],addEventListener:noop,createElement:()=>({...node})};
-const window={addEventListener:noop},location={search:''},matchMedia=()=>({matches:false,addEventListener:noop}),performance={now:()=>0};
+class URLSearchParams{constructor(){}get(){return null;}} const window={addEventListener:noop},location={search:''},matchMedia=()=>({matches:false,addEventListener:noop}),performance={now:()=>0};
 const localStorage={getItem:()=>null,setItem:()=>{throw Error('Storage write prohibited in lab');},removeItem:()=>{throw Error('Storage write prohibited in lab');}};
 const setTimeout=noop,clearTimeout=noop,setInterval=noop,clearInterval=noop,requestAnimationFrame=noop;
 const cv={style:{},clientWidth:800};let menuOpen=false,sessionRunId='lab',loadedSave=null,storageOK=true;
 const SANDBOX_MAX_ENTITIES=120,SANDBOX_MAX_UNITS=24,SAVE_KEY='lab-never-write';
 function sandboxActive(){return false;}function sandboxGod(){return false;}function academyActive(){return false;}
-function worldW(){return 800;}function persist(){return true;}function renderUI(){}function renderHand(){}function renderPrepUndo(){}function showOv(){}function hideOv(){}
+function worldW(){return 800;}function setResult(a,b){S.result=a;S.resultSub=b;}function persist(){return true;}function renderUI(){}function renderHand(){}function renderPrepUndo(){}function showOv(){}function hideOv(){}
 function prepUndoClear(){}function prepUndoRecord(){}function tutorialSignal(){}function feelNumber(){}function feelImpact(){}function feelSoul(){}function tacticalClearEnemy(){}function tacticalHide(){}function floatText(){}
 function deckRunSnapshot(){return START_DECK.slice();}
 let labEnemyHealing=()=>{};
