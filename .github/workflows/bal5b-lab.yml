@@ -1,0 +1,31 @@
+name: BAL.5B Offline Economy Lab
+on:
+  push:
+    branches: [dev/bal5-economy]
+    paths:
+      - 'tools/balance/economy-bal5b.cjs'
+      - '.github/workflows/bal5b-lab.yml'
+permissions:
+  contents: read
+jobs:
+  economy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify historical Journey transactions
+        run: node tools/balance/test-journey-bal5a.cjs
+      - name: Syntax check
+        run: node --check tools/balance/economy-bal5b.cjs
+      - name: Real engine screening
+        run: node tools/balance/economy-bal5b.cjs
+      - name: Preserve results even on failed validation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bal5b-screening
+          path: bal5b-screening.json
+          if-no-files-found: warn
