@@ -200,6 +200,7 @@ function heroRender(){
 
 /* Original procedural armor, cape and blade. All shapes render without remote assets. */
 function heroDraw(h,t,air=0,descending=false,drawContext=ctx,preview=false){
+ if(typeof WINTER_REGENT!=='undefined'&&WINTER_REGENT.render(h,t,air,descending,drawContext,preview))return;
  const ctx=drawContext,d=preview?{maxHp:300}:talentHeroStats(h),p=preview?{still:true,walk:0,swing:0,lean:0,forward:0,cape:0,branch:null}:championHeroPose(h,t,descending),still=p.still,walk=p.walk,sw=p.swing,z=still?0:air;
  ctx.save();ctx.translate(Math.round(h.x),Math.round(h.y));ctx.fillStyle='#0a1017';ctx.globalAlpha=descending?.25:.55;ctx.beginPath();ctx.ellipse(0,17,Math.max(9,19-z*.11),5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  ctx.strokeStyle=p.branch||'#e4b675';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(0,14,20,7,0,0,Math.PI*2);ctx.stroke();
