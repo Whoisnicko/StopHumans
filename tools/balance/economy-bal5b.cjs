@@ -32,7 +32,7 @@ function createCampaign(read,H,B,E,J){
     a.reconcileNecromancyStacks();a.drawHand();
     function merge(){
      if(policy==='plain')return;
-     for(let i=0;i<100;i++){let units=a.allMine(),target=units.find(u=>units.some(v=>a.mergeable(u,v)));if(!target)break;let other=units.find(v=>a.mergeable(target,v));if(S.bench.includes(target)&&S.units.includes(other))[target,other]=[other,target];tx('merge',()=>a.doMerge(target,other));}
+     for(let i=0;i<100;i++){let units=a.allMine(),target=units.find(u=>units.some(v=>a.mergeable(u,v)));if(!target)break;let other=units.find(v=>a.mergeable(target,v));if(S.bench.includes(target)&&S.units.includes(other))[target,other]=[other,target];if(S.units.includes(target)&&S.bench.includes(other)&&target.pile+other.pile<S.mods.mergeN&&a.fieldCount()+other.pile>S.maxUnits)[target,other]=[other,target];tx('merge',()=>a.doMerge(target,other));check(a.fieldCount()<=S.maxUnits,'merge capacity');}
      for(const u of S.bench.filter(Boolean)){if(a.fieldCount()+u.pile<=S.maxUnits&&a.placeNew(u)){S.bench[S.bench.indexOf(u)]=null}}
     }
     if(wave>1&&(wave-1)%2===0){let choices=a.BLESS.filter(b=>!b.ok||b.ok());let r=stream(seed,wave,800);let offers=[];while(offers.length<2&&choices.length)offers.push(choices.splice(Math.floor(r()*choices.length),1)[0]);let chosen=offers.find(b=>b.n==='Necromancy')||offers[0];if(chosen)tx('blessing:'+chosen.n,()=>chosen.a())}
