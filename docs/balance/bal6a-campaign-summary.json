@@ -1,0 +1,888 @@
+{
+  "runs": 720,
+  "waves": 3582,
+  "errors": 0,
+  "replays": 240,
+  "regions": [
+    {
+      "region": "cathedral",
+      "runs": 144,
+      "waves": 712,
+      "errors": 0,
+      "replays": 48,
+      "timeoutReplays": []
+    },
+    {
+      "region": "valley",
+      "runs": 144,
+      "waves": 714,
+      "errors": 0,
+      "replays": 48,
+      "timeoutReplays": []
+    },
+    {
+      "region": "frozen",
+      "runs": 144,
+      "waves": 716,
+      "errors": 0,
+      "replays": 48,
+      "timeoutReplays": []
+    },
+    {
+      "region": "ashen",
+      "runs": 144,
+      "waves": 720,
+      "errors": 0,
+      "replays": 48,
+      "timeoutReplays": []
+    },
+    {
+      "region": "forest",
+      "runs": 144,
+      "waves": 720,
+      "errors": 0,
+      "replays": 48,
+      "timeoutReplays": []
+    }
+  ],
+  "byRegion": {
+    "cathedral/3": {
+      "n": 72,
+      "wins": 46,
+      "loss": 26,
+      "timeout": 0,
+      "gold": 64.68,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "cathedral/1": {
+      "n": 72,
+      "wins": 47,
+      "loss": 25,
+      "timeout": 0,
+      "gold": 47.25,
+      "scrolls": 0.35,
+      "merchantBuys": 2.7
+    },
+    "valley/3": {
+      "n": 72,
+      "wins": 57,
+      "loss": 15,
+      "timeout": 0,
+      "gold": 66.75,
+      "scrolls": 0.37,
+      "merchantBuys": 2.72
+    },
+    "valley/1": {
+      "n": 72,
+      "wins": 57,
+      "loss": 15,
+      "timeout": 0,
+      "gold": 49.38,
+      "scrolls": 0.37,
+      "merchantBuys": 2.72
+    },
+    "frozen/3": {
+      "n": 72,
+      "wins": 54,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 66.36,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "frozen/1": {
+      "n": 72,
+      "wins": 54,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 48.85,
+      "scrolls": 0.37,
+      "merchantBuys": 2.72
+    },
+    "ashen/3": {
+      "n": 72,
+      "wins": 60,
+      "loss": 12,
+      "timeout": 0,
+      "gold": 66.93,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "ashen/1": {
+      "n": 72,
+      "wins": 60,
+      "loss": 12,
+      "timeout": 0,
+      "gold": 49.26,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "forest/3": {
+      "n": 72,
+      "wins": 61,
+      "loss": 11,
+      "timeout": 0,
+      "gold": 67.36,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "forest/1": {
+      "n": 72,
+      "wins": 61,
+      "loss": 11,
+      "timeout": 0,
+      "gold": 50.79,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    }
+  },
+  "byProfile": {
+    "novice/3": {
+      "n": 90,
+      "wins": 21,
+      "loss": 69,
+      "timeout": 0,
+      "gold": 79.47,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/1": {
+      "n": 90,
+      "wins": 21,
+      "loss": 69,
+      "timeout": 0,
+      "gold": 59.07,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "intermediate/3": {
+      "n": 90,
+      "wins": 82,
+      "loss": 8,
+      "timeout": 0,
+      "gold": 112.56,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/1": {
+      "n": 90,
+      "wins": 82,
+      "loss": 8,
+      "timeout": 0,
+      "gold": 70.21,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "optimized/3": {
+      "n": 90,
+      "wins": 90,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27.6,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/1": {
+      "n": 90,
+      "wins": 90,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.89,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "stress/3": {
+      "n": 90,
+      "wins": 85,
+      "loss": 5,
+      "timeout": 0,
+      "gold": 46.04,
+      "scrolls": 0.67,
+      "merchantBuys": 3.65
+    },
+    "stress/1": {
+      "n": 90,
+      "wins": 86,
+      "loss": 4,
+      "timeout": 0,
+      "gold": 41.25,
+      "scrolls": 0.64,
+      "merchantBuys": 3.58
+    }
+  },
+  "byDifficulty": {
+    "normal/3": {
+      "n": 120,
+      "wins": 100,
+      "loss": 20,
+      "timeout": 0,
+      "gold": 67.45,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "veteran/3": {
+      "n": 120,
+      "wins": 93,
+      "loss": 27,
+      "timeout": 0,
+      "gold": 66.83,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "nightmare/3": {
+      "n": 120,
+      "wins": 85,
+      "loss": 35,
+      "timeout": 0,
+      "gold": 64.97,
+      "scrolls": 0.37,
+      "merchantBuys": 2.74
+    },
+    "normal/1": {
+      "n": 120,
+      "wins": 101,
+      "loss": 19,
+      "timeout": 0,
+      "gold": 50.64,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "veteran/1": {
+      "n": 120,
+      "wins": 94,
+      "loss": 26,
+      "timeout": 0,
+      "gold": 49.27,
+      "scrolls": 0.37,
+      "merchantBuys": 2.75
+    },
+    "nightmare/1": {
+      "n": 120,
+      "wins": 84,
+      "loss": 36,
+      "timeout": 0,
+      "gold": 47.4,
+      "scrolls": 0.36,
+      "merchantBuys": 2.69
+    }
+  },
+  "byHero": {
+    "warlord/3": {
+      "n": 180,
+      "wins": 129,
+      "loss": 51,
+      "timeout": 0,
+      "gold": 72.87,
+      "scrolls": 0,
+      "merchantBuys": 2.74
+    },
+    "sorcerer/3": {
+      "n": 180,
+      "wins": 149,
+      "loss": 31,
+      "timeout": 0,
+      "gold": 59.96,
+      "scrolls": 0.75,
+      "merchantBuys": 2.75
+    },
+    "warlord/1": {
+      "n": 180,
+      "wins": 131,
+      "loss": 49,
+      "timeout": 0,
+      "gold": 55.76,
+      "scrolls": 0,
+      "merchantBuys": 2.72
+    },
+    "sorcerer/1": {
+      "n": 180,
+      "wins": 148,
+      "loss": 32,
+      "timeout": 0,
+      "gold": 42.45,
+      "scrolls": 0.74,
+      "merchantBuys": 2.74
+    }
+  },
+  "byProfileDifficulty": {
+    "novice/normal/3": {
+      "n": 30,
+      "wins": 12,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 83.37,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/veteran/3": {
+      "n": 30,
+      "wins": 6,
+      "loss": 24,
+      "timeout": 0,
+      "gold": 80.14,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/nightmare/3": {
+      "n": 30,
+      "wins": 3,
+      "loss": 27,
+      "timeout": 0,
+      "gold": 74.9,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/normal/1": {
+      "n": 30,
+      "wins": 12,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 62.7,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/veteran/1": {
+      "n": 30,
+      "wins": 6,
+      "loss": 24,
+      "timeout": 0,
+      "gold": 59.47,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "novice/nightmare/1": {
+      "n": 30,
+      "wins": 3,
+      "loss": 27,
+      "timeout": 0,
+      "gold": 55.03,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "intermediate/normal/3": {
+      "n": 30,
+      "wins": 29,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 112.93,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/veteran/3": {
+      "n": 30,
+      "wins": 28,
+      "loss": 2,
+      "timeout": 0,
+      "gold": 112.7,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/nightmare/3": {
+      "n": 30,
+      "wins": 25,
+      "loss": 5,
+      "timeout": 0,
+      "gold": 112.03,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/normal/1": {
+      "n": 30,
+      "wins": 29,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 70.57,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/veteran/1": {
+      "n": 30,
+      "wins": 28,
+      "loss": 2,
+      "timeout": 0,
+      "gold": 70.33,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "intermediate/nightmare/1": {
+      "n": 30,
+      "wins": 25,
+      "loss": 5,
+      "timeout": 0,
+      "gold": 69.73,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "optimized/normal/3": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 26.77,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/veteran/3": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 28.07,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/nightmare/3": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27.97,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/normal/1": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27.07,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/veteran/1": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.27,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "optimized/nightmare/1": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.33,
+      "scrolls": 0.17,
+      "merchantBuys": 3.67
+    },
+    "stress/normal/3": {
+      "n": 30,
+      "wins": 29,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 46.73,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "stress/veteran/3": {
+      "n": 30,
+      "wins": 29,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 46.43,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "stress/nightmare/3": {
+      "n": 30,
+      "wins": 27,
+      "loss": 3,
+      "timeout": 0,
+      "gold": 44.97,
+      "scrolls": 0.67,
+      "merchantBuys": 3.6
+    },
+    "stress/normal/1": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 42.23,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "stress/veteran/1": {
+      "n": 30,
+      "wins": 30,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 42.03,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "stress/nightmare/1": {
+      "n": 30,
+      "wins": 26,
+      "loss": 4,
+      "timeout": 0,
+      "gold": 39.5,
+      "scrolls": 0.6,
+      "merchantBuys": 3.4
+    }
+  },
+  "byRegionProfile": {
+    "cathedral/novice/3": {
+      "n": 18,
+      "wins": 0,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 72.89,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "cathedral/novice/1": {
+      "n": 18,
+      "wins": 0,
+      "loss": 18,
+      "timeout": 0,
+      "gold": 53.56,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "cathedral/intermediate/3": {
+      "n": 18,
+      "wins": 13,
+      "loss": 5,
+      "timeout": 0,
+      "gold": 111.78,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "cathedral/intermediate/1": {
+      "n": 18,
+      "wins": 13,
+      "loss": 5,
+      "timeout": 0,
+      "gold": 69.44,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "cathedral/optimized/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 28.61,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "cathedral/optimized/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.67,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "cathedral/stress/3": {
+      "n": 18,
+      "wins": 15,
+      "loss": 3,
+      "timeout": 0,
+      "gold": 45.45,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "cathedral/stress/1": {
+      "n": 18,
+      "wins": 16,
+      "loss": 2,
+      "timeout": 0,
+      "gold": 40.33,
+      "scrolls": 0.56,
+      "merchantBuys": 3.45
+    },
+    "valley/novice/3": {
+      "n": 18,
+      "wins": 5,
+      "loss": 13,
+      "timeout": 0,
+      "gold": 81.17,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "valley/novice/1": {
+      "n": 18,
+      "wins": 5,
+      "loss": 13,
+      "timeout": 0,
+      "gold": 60.5,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "valley/intermediate/3": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 112.78,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "valley/intermediate/1": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 70.45,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "valley/optimized/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27.61,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "valley/optimized/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.56,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "valley/stress/3": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 45.45,
+      "scrolls": 0.67,
+      "merchantBuys": 3.56
+    },
+    "valley/stress/1": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 41,
+      "scrolls": 0.67,
+      "merchantBuys": 3.56
+    },
+    "frozen/novice/3": {
+      "n": 18,
+      "wins": 2,
+      "loss": 16,
+      "timeout": 0,
+      "gold": 79.44,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "frozen/novice/1": {
+      "n": 18,
+      "wins": 2,
+      "loss": 16,
+      "timeout": 0,
+      "gold": 58.78,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "frozen/intermediate/3": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 112.39,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "frozen/intermediate/1": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 70.17,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "frozen/optimized/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27.67,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "frozen/optimized/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.61,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "frozen/stress/3": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 45.94,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "frozen/stress/1": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 40.83,
+      "scrolls": 0.67,
+      "merchantBuys": 3.56
+    },
+    "ashen/novice/3": {
+      "n": 18,
+      "wins": 6,
+      "loss": 12,
+      "timeout": 0,
+      "gold": 80.06,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "ashen/novice/1": {
+      "n": 18,
+      "wins": 6,
+      "loss": 12,
+      "timeout": 0,
+      "gold": 59.39,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "ashen/intermediate/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 112.56,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "ashen/intermediate/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 70.22,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "ashen/optimized/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 28.61,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "ashen/optimized/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.61,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "ashen/stress/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 46.5,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "ashen/stress/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 41.83,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "forest/novice/3": {
+      "n": 18,
+      "wins": 8,
+      "loss": 10,
+      "timeout": 0,
+      "gold": 83.78,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "forest/novice/1": {
+      "n": 18,
+      "wins": 8,
+      "loss": 10,
+      "timeout": 0,
+      "gold": 63.11,
+      "scrolls": 0,
+      "merchantBuys": 0
+    },
+    "forest/intermediate/3": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 113.28,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "forest/intermediate/1": {
+      "n": 18,
+      "wins": 17,
+      "loss": 1,
+      "timeout": 0,
+      "gold": 70.78,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "forest/optimized/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 25.5,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "forest/optimized/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 27,
+      "scrolls": 0.16,
+      "merchantBuys": 3.67
+    },
+    "forest/stress/3": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 46.89,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    },
+    "forest/stress/1": {
+      "n": 18,
+      "wins": 18,
+      "loss": 0,
+      "timeout": 0,
+      "gold": 42.28,
+      "scrolls": 0.67,
+      "merchantBuys": 3.67
+    }
+  }
+}
