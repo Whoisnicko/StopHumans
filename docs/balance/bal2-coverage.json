@@ -1,0 +1,353 @@
+{
+  "runs": 510,
+  "seed": 42,
+  "scenarios": 85,
+  "stats": [
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "warlord-only",
+      "n": 25,
+      "wins": 19,
+      "clean": 10,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 5.6
+    },
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "army-only",
+      "n": 25,
+      "wins": 25,
+      "clean": 17,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 8.96
+    },
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "warlord-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 20,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 9.28
+    },
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "summoner-only",
+      "n": 25,
+      "wins": 23,
+      "clean": 6,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 5.52
+    },
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "summoner-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 21,
+      "timeouts": 0,
+      "bossKills": 1,
+      "bossBreaches": 4,
+      "meanWall": 9.48
+    },
+    {
+      "mode": "regional",
+      "difficulty": "normal",
+      "variant": "altar-only",
+      "n": 25,
+      "wins": 13,
+      "clean": 0,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 4,
+      "meanWall": 2.28
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "warlord-only",
+      "n": 25,
+      "wins": 16,
+      "clean": 6,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 4.48
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "army-only",
+      "n": 25,
+      "wins": 25,
+      "clean": 14,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 8.4
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "warlord-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 17,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 9
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "summoner-only",
+      "n": 25,
+      "wins": 16,
+      "clean": 4,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 4.2
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "summoner-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 19,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 9.24
+    },
+    {
+      "mode": "regional",
+      "difficulty": "veteran",
+      "variant": "altar-only",
+      "n": 25,
+      "wins": 12,
+      "clean": 0,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 3,
+      "meanWall": 1.56
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "warlord-only",
+      "n": 25,
+      "wins": 13,
+      "clean": 5,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 3,
+      "meanWall": 3.76
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "army-only",
+      "n": 25,
+      "wins": 25,
+      "clean": 13,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 7.56
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "warlord-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 15,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 8.36
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "summoner-only",
+      "n": 25,
+      "wins": 15,
+      "clean": 1,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 3.52
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "summoner-army",
+      "n": 25,
+      "wins": 25,
+      "clean": 16,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 5,
+      "meanWall": 8.88
+    },
+    {
+      "mode": "regional",
+      "difficulty": "nightmare",
+      "variant": "altar-only",
+      "n": 25,
+      "wins": 9,
+      "clean": 0,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 3,
+      "meanWall": 1.2
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "warlord-only",
+      "n": 10,
+      "wins": 5,
+      "clean": 2,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 1,
+      "meanWall": 2.9
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "army-only",
+      "n": 10,
+      "wins": 10,
+      "clean": 8,
+      "timeouts": 0,
+      "bossKills": 1,
+      "bossBreaches": 1,
+      "meanWall": 9.4
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "warlord-army",
+      "n": 10,
+      "wins": 10,
+      "clean": 9,
+      "timeouts": 0,
+      "bossKills": 1,
+      "bossBreaches": 1,
+      "meanWall": 9.6
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "summoner-only",
+      "n": 10,
+      "wins": 4,
+      "clean": 2,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 1,
+      "meanWall": 2.6
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "summoner-army",
+      "n": 10,
+      "wins": 10,
+      "clean": 9,
+      "timeouts": 0,
+      "bossKills": 1,
+      "bossBreaches": 1,
+      "meanWall": 9.6
+    },
+    {
+      "mode": "classic",
+      "difficulty": "normal",
+      "variant": "altar-only",
+      "n": 10,
+      "wins": 2,
+      "clean": 0,
+      "timeouts": 0,
+      "bossKills": 0,
+      "bossBreaches": 0,
+      "meanWall": 1
+    }
+  ],
+  "tests": [
+    {
+      "name": "exact replay {\"seed\":1}",
+      "pass": true
+    },
+    {
+      "name": "damage accounted {\"seed\":1}",
+      "pass": true
+    },
+    {
+      "name": "exact replay {\"seed\":9,\"wave\":5,\"region\":\"cathedral\",\"difficulty\":\"nightmare\",\"hero\":\"sorcerer\",\"spells\":[\"fire\",\"barrier\",\"lightning\",\"frost\"],\"cards\":[\"huesos\",\"murcielagos\",\"festin\"]}",
+      "pass": true
+    },
+    {
+      "name": "damage accounted {\"seed\":9,\"wave\":5,\"region\":\"cathedral\",\"difficulty\":\"nightmare\",\"hero\":\"sorcerer\",\"spells\":[\"fire\",\"barrier\",\"lightning\",\"frost\"],\"cards\":[\"huesos\",\"murcielagos\",\"festin\"]}",
+      "pass": true
+    },
+    {
+      "name": "exact replay {\"seed\":7,\"wave\":5,\"region\":\"frozen\",\"policy\":\"optimized\"}",
+      "pass": true
+    },
+    {
+      "name": "damage accounted {\"seed\":7,\"wave\":5,\"region\":\"frozen\",\"policy\":\"optimized\"}",
+      "pass": true
+    },
+    {
+      "name": "exact replay {\"seed\":31,\"mode\":\"classic\",\"wave\":10,\"skills\":[\"cleave\",\"storm\",\"rend\",\"pulse\",\"retaliation\"],\"build\":{\"branch\":\"juggernaut\",\"rank\":3}}",
+      "pass": true
+    },
+    {
+      "name": "damage accounted {\"seed\":31,\"mode\":\"classic\",\"wave\":10,\"skills\":[\"cleave\",\"storm\",\"rend\",\"pulse\",\"retaliation\"],\"build\":{\"branch\":\"juggernaut\",\"rank\":3}}",
+      "pass": true
+    },
+    {
+      "name": "seed changes queue",
+      "pass": true
+    },
+    {
+      "name": "hero-only no guardians",
+      "pass": true
+    },
+    {
+      "name": "army-only no hero damage",
+      "pass": true
+    },
+    {
+      "name": "altar-only no hero/army damage",
+      "pass": true
+    },
+    {
+      "name": "explicit timeout",
+      "pass": true
+    },
+    {
+      "name": "cross-run isolation",
+      "pass": true
+    }
+  ]
+}
