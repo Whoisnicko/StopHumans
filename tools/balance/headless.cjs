@@ -11,6 +11,7 @@ function buildRunner(read,balance=null){
  replace('const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);','const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);labEnemyHealing(o.hp-before);');
  replace('S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });','S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });labSpawn();');
  replace('damage(e, z.dps * dt, { quiet:true, pierce:true });','labZoneDamage(e, z.dps * dt, { quiet:true, pierce:true });');
+ replace('S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) labZoneDamage(e, z.dps * dt, { quiet:true, pierce:true }); });','if(labPlan?.integrated)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) labZoneDamage(e, z.dps * dt, { quiet:true, pierce:true }); });');
  // Keep real combat end condition, but stop before campaign awards/revival/UI.
  const prefix=`
 const Math=Object.create(globalThis.Math);
@@ -27,19 +28,19 @@ function sandboxActive(){return false;}function sandboxGod(){return false;}funct
 function worldW(){return 800;}function setResult(a,b){S.result=a;S.resultSub=b;}function persist(){return true;}function renderUI(){}function renderHand(){}function renderPrepUndo(){}function showOv(){}function hideOv(){}
 function prepUndoClear(){}function prepUndoRecord(){}function tutorialSignal(){}function feelNumber(){}function feelImpact(){}function feelSoul(){}function tacticalClearEnemy(){}function tacticalHide(){}function floatText(){}
 function deckRunSnapshot(){return START_DECK.slice();}
-let labBatch,labPlan=null;let labEnemyHealing=()=>{},labSpawn=()=>{},labZoneDamage=(...a)=>damage(...a);
+let labBatch,labPlan=null,labCardBatch,labZoneBatch;let labEnemyHealing=()=>{},labSpawn=()=>{},labZoneDamage=(...a)=>damage(...a);
 `;
  const runner=`
 function labRun(options){
- const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=[],candidate=null,level=1,spellTier=1}=options;
+ const {seed=1,wave=1,region='valley',difficulty='normal',mode='regional',hero='warlord',army=true,heroEnabled=true,policy='reference',maxSeconds=120,width=800,roster=null,build=null,equipment={},ranks={},skills=null,spells=null,artifacts=[],cards=[],candidate=null,level=1,spellTier=1,training=0,pile=1}=options;
  if(!Number.isInteger(seed)||seed<0||seed>4294967295||!Number.isInteger(wave)||wave<1||wave>(mode==='classic'?10:5)||!Object.hasOwn(BIOME_DATA,region)||!Object.hasOwn(DIFFICULTIES,difficulty)||mode==='classic'&&(region!=='valley'||difficulty!=='normal')||!['regional','classic'].includes(mode)||!['warlord','sorcerer'].includes(hero)||!['novice','reference','optimized'].includes(policy))throw Error('Invalid fixture');
  if(typeof army!=='boolean'||typeof heroEnabled!=='boolean'||!Array.isArray(cards)||cards.length>3||cards.some(id=>!Object.hasOwn(CARDS,id)||CARDS[id].prep)||!Array.isArray(artifacts)||new Set(artifacts).size!==artifacts.length||artifacts.some(id=>!Object.hasOwn(SHOP_ARTIFACTS,id)))throw Error('Invalid fixture items');
  if(!Number.isFinite(maxSeconds)||maxSeconds<=0||maxSeconds>300||!Number.isFinite(width)||width<420||width>1600)throw Error('Invalid time/width');
- const plan=candidate?(balance?balance.plan(candidate,{mode,region,difficulty,wave,hero,level,build}):(()=>{throw Error('Candidate adapter required');})()):null;
+ const plan=candidate?(balance?balance.plan(candidate,{mode,region,difficulty,wave,hero,level,build,skills,equipment}):(()=>{throw Error('Candidate adapter required');})()):null;
  if(!Number.isInteger(spellTier)||spellTier<1||spellTier>3)throw Error('Spell tier');
  const streams={queue:labRng(seed^0xA341316C),setup:labRng(seed^0xC8013EA4),spawn:labRng(seed^0xAD90777D),combat:labRng(seed^0x7E95761E)};
  random=streams.queue;labSpawnRandom=streams.spawn;
- const q=rollWave(wave,region,difficulty),vitality=q.reduce((a,e)=>a+e.hp,0);
+ const originalQueue=rollWave(wave,region,difficulty),q=plan?.integrated?originalQueue.map(e=>balance.enemy(plan,e)):originalQueue,vitality=q.reduce((a,e)=>a+e.hp,0);
  random=streams.setup;
  const chosenSkills=skills||['cleave',null,null,null,null],chosenSpells=spells||['fire'];
  const snap=progressionSnapshotNormalize(hero==='warlord'?{version:6,ranks,equipment,skills:chosenSkills,passives:combatPassives(chosenSkills),entrance:'standard'}:{version:3,ranks,equipment:{},skills:null},hero);
@@ -53,12 +54,14 @@ function labRun(options){
  spellKnowledge=knowledgeNormalize({version:KNOWLEDGE_VERSION,learned:chosenSpells,mastery:Object.fromEntries(chosenSpells.map(id=>[id,{xp:spellTier===3?20:spellTier===2?8:0,tier:spellTier}]))});
  // Freeze permanent rewards in this isolated fixture. No profile write and no persistent XP credit.
  masteryCredit=()=>false;
+ if(plan?.integrated){const oldStats=stats;stats=(type,lvl,u,state=S)=>balance.guardian(plan,type,lvl,oldStats(type,lvl,u,state),u);}
+ if(!Number.isInteger(training)||training<0||training>3||!Number.isInteger(pile)||pile<1||pile>2)throw Error('Invalid training/pile');
  const fixed=roster|| (wave===1?[['W',1],['A',1],['M',1],['W',1]]:wave<=3?[['W',2],['A',1],['M',1],['B',1],['N',1],['W',1]]:wave<=5?[['W',2],['W',2],['A',2],['M',2],['B',1],['N',1]]:[['W',3],['W',2],['A',3],['M',3],['B',2],['N',2]]);
- const rosterIds=new Map();if(army)for(const [type,lvl] of fixed){if(!Object.hasOwn(BASE,type)||!Number.isInteger(lvl)||lvl<1||lvl>3)throw Error('Invalid roster');const u=makeUnit(type,lvl);if(!placeNew(u))throw Error('Fixture placement failed');rosterIds.set(u,rosterIds.size+1);}
+ const rosterIds=new Map();if(army)for(const [type,lvl] of fixed){if(!Object.hasOwn(BASE,type)||!Number.isInteger(lvl)||lvl<1||lvl>3)throw Error('Invalid roster');const u=makeUnit(type,lvl);if(training||pile!==1){if(!['K','L'].includes(type)){u.train=training;u.pile=pile;refreshHp(u);}}if(!placeNew(u))throw Error('Fixture placement failed');rosterIds.set(u,rosterIds.size+1);}
  const initialArmy=S.units.map(u=>({type:u.type,lvl:u.lvl,hp:u.hp,x:u.x,y:u.y}));
  const initialArmyHP=S.units.reduce((n,u)=>n+u.hp,0);let terminal=null;
  const m={damage:{warlord:0,sorcerer:0,guardian:0,card:0,altar:0,environment:0,unknown:0},hits:{},heroTaken:0,armyTaken:0,shieldAbsorbed:0,enemyShieldAbsorbed:0,allyHealing:0,enemyHealing:0,revivedHP:0,breachedHP:0,breaches:0,heroActiveTime:0,heroDeathTime:null,casts:{},guardianDown:0,summons:0,spawned:0,altarDamage:0,peakEnemies:0,heroBasicHits:0,heroSkillHits:0,heroDescentHits:0,bossKills:0,bossBreaches:0,controlEnemySeconds:0,steps:0};
- let source='unknown',activity='',tempIds=new WeakSet(),downIds=new WeakSet();
+ let siegeHits=0,source='unknown',activity='',tempIds=new WeakSet(),downIds=new WeakSet();
  const withSource=(s,fn,a='')=>{const old=source,oldA=activity;source=s;activity=a;try{return fn();}finally{source=old;activity=oldA;}};
  labEnemyHealing=n=>{m.enemyHealing+=n;};labSpawn=()=>{m.spawned++;};labZoneDamage=(...a)=>withSource('card',()=>damage(...a));
  labPlan=plan;
@@ -72,6 +75,7 @@ function labRun(options){
   for(let i=0;i<targets.length;i++){const a=targets[i],raw=result.hits[i].raw;if(raw<=0||(!a.o?.pierce&&a.e.armor&&raw<1))continue;if(a.quiet)damage(a.e,raw,a.o);else hitEnemy(a.e,raw,a.c,a.o);}
   if(token===null)ledger.delete(key);
  }
+ labCardBatch=(id,entries)=>withSource('card',()=>labBatch(id,entries));labZoneBatch=(z,dt)=>withSource('card',()=>labBatch('bats',S.enemies.filter(e=>e.hp>0&&dist(e,z)<=z.r+e.r).map(e=>({e,d:z.dps*dt,quiet:true,o:{quiet:true,pierce:true}})),z));
  const stats0=talentHeroStats;talentHeroStats=h=>{const d=stats0(h);if(plan&&hero==='warlord')d.maxHp=Math.round(plan.hp*d.maxHp/(300*classHealthFactor(wave)));return d;};
  const d0=damage;damage=function(e,d,o={}){const before=Math.max(0,e.hp),shield=e.catShield||0,r=d0(e,d,o),lost=Math.max(0,before-Math.max(0,e.hp));const src=o.source?.type?'guardian':source;m.damage[src]+=lost;m.enemyShieldAbsorbed+=Math.max(0,shield-(e.catShield||0));if(before>0&&e.hp<=0&&e.boss)m.bossKills++;if(lost){m.hits[src]=(m.hits[src]||0)+1;if(src==='warlord'){if(activity==='descent')m.heroDescentHits++;else if(activity==='basic')m.heroBasicHits++;else m.heroSkillHits++;}}return r;};
  const hero0=heroAdvance;heroAdvance=dt=>withSource('warlord',()=>hero0(dt),'basic');
@@ -81,12 +85,12 @@ function labRun(options){
  const cast0=martialCast;martialCast=id=>withSource('warlord',()=>cast0(id),'skill');
  const magic0=magicAdvance;magicAdvance=dt=>withSource('sorcerer',()=>magic0(dt));
  const ash0=ashAdvance;ashAdvance=(...a)=>withSource('environment',()=>ash0(...a));
- const zap0=zap;zap=(...a)=>withSource('altar',()=>zap0(...a));
- const hit0=heroDamageTarget;heroDamageTarget=(u,n)=>{const before=u.hp,shield=u.arcaneShield||0,isHero=heroIsTarget(u),r=hit0(u,n);m[isHero?'heroTaken':'armyTaken']+=Math.max(0,before-u.hp);m.shieldAbsorbed+=Math.max(0,shield-(u.arcaneShield||0));return r;};
- const breach0=altarBreach;altarBreach=e=>{if(e.hp>0&&!e.breached){m.breaches++;if(e.boss)m.bossBreaches++;m.breachedHP+=e.hp;}return breach0(e);};
+ const zap0=zap;zap=(e,d,from)=>withSource('altar',()=>zap0(e,plan?.integrated?d*plan.altar*(e.boss?.65:1):d,from));
+ const hit0=heroDamageTarget;heroDamageTarget=(u,n)=>{const before=u.hp,shield=u.arcaneShield||0,isHero=heroIsTarget(u),r=hit0(u,plan?.integrated&&isHero?n*plan.incomingHero:n);m[isHero?'heroTaken':'armyTaken']+=Math.max(0,before-u.hp);m.shieldAbsorbed+=Math.max(0,shield-(u.arcaneShield||0));return r;};
+ const breach0=altarBreach;altarBreach=e=>{if(plan?.integrated&&e.boss&&e.hp>0){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+plan.siegeSeconds;siegeHits++;hitAltar(1);}return;}if(e.hp>0&&!e.breached){m.breaches++;if(e.boss)m.bossBreaches++;m.breachedHP+=e.hp;}return breach0(e);};
  const altar0=hitAltar;hitAltar=d=>{const before=S.wallHp,r=altar0(d);m.altarDamage+=Math.max(0,before-Math.max(0,S.wallHp));return r;};
  const revive0=catRevive;catRevive=e=>{const n=S.enemies.length,r=revive0(e);for(const a of S.enemies.slice(n)){m.revivedHP+=a.hp;m.spawned++;}return r;};
- endWave=()=>{terminal='win';S.phase='lab-complete';};endRun=won=>{terminal=won?'win':'loss';};
+ endWave=()=>{terminal=plan?.integrated&&q.some(e=>e.boss)&&m.bossKills===0?'loss':'win';S.phase='lab-complete';};endRun=won=>{terminal=won?'win':'loss';};
  startFight();
  if(!heroEnabled&&hero==='sorcerer'){magicAdvance=noop;}
  const dt=1/60,decisionEvery=policy==='novice'?60:policy==='optimized'?9:18;
@@ -126,7 +130,7 @@ function labRun(options){
  const round=v=>typeof v==='number'?Math.round(v*1e6)/1e6:v;
  const totalDamage=Object.values(m.damage).reduce((n,v)=>n+v,0),remainingHP=S.enemies.reduce((n,e)=>n+Math.max(0,e.hp),0)+S.queue.reduce((n,e)=>n+e.hp,0);
  const residual=vitality+m.enemyHealing+m.revivedHP-totalDamage-m.breachedHP-remainingHP;
- return {...(plan?{candidate,level,spellTier,plan,candidateStats}:spellTier!==1?{spellTier}:{}),seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,width,build,skills:hero==='warlord'?chosenSkills:null,spells:hero==='sorcerer'?chosenSpells:null,artifacts:artifacts.slice(),cards:cards.slice(),terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,heroInitialVitalityShare:round((m.damage.warlord+m.damage.sorcerer)/vitality),cleanWin:terminal==='win'&&m.breaches===0,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
+ return {...(plan?.integrated?{originalQueue:originalQueue.map(e=>[e.kind,round(e.hp),round(e.sp)]),siegeHits,training,pile}:{}),...(plan?{candidate,level,spellTier,plan,candidateStats}:spellTier!==1?{spellTier}:{}),seed,mode,region,difficulty,wave,hero,army,heroEnabled,policy,width,build,skills:hero==='warlord'?chosenSkills:null,spells:hero==='sorcerer'?chosenSpells:null,artifacts:artifacts.slice(),cards:cards.slice(),terminal:terminal||'timeout',seconds:round(S.fightT),initialVitality:round(vitality),queue:q.map(e=>[e.kind,round(e.hp),round(e.sp)]),initialArmy,initialArmyHP,wallHP:S.wallHp,kills:S.kills,souls:S.gold,heroHP:hero==='warlord'?round(S.hero.hp):null,heroMaxHP:hero==='warlord'?S.hero.maxHp:null,remainingHP:round(remainingHP),damage:Object.fromEntries(Object.entries(m.damage).map(([k,v])=>[k,round(v)])),heroShare:totalDamage?round((m.damage.warlord+m.damage.sorcerer)/totalDamage):null,heroInitialVitalityShare:round((m.damage.warlord+m.damage.sorcerer)/vitality),cleanWin:terminal==='win'&&m.breaches===0,conservationResidual:round(residual),...Object.fromEntries(Object.entries(m).filter(([k])=>k!=='damage').map(([k,v])=>[k,round(v)]))};
 }
 return labRun;
 `;
