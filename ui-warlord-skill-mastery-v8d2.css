@@ -1,1 +1,11 @@
 #skillMasteryView{max-height:90vh;overflow:auto}#skillMasterySlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px}#skillMasterySlots label{display:grid;gap:6px;color:#e7c78f}#skillMasterySlots select{width:100%}#skillMasteryGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}#skillMasteryGrid .sanctum-item{display:flex;flex-direction:column;gap:6px}#skillMasteryGrid .sanctum-item button{margin-top:auto}.skill-mastery-track{height:8px;border-radius:5px;overflow:hidden;background:#171b24}.skill-mastery-track span{display:block;height:100%;background:#c39a61}#skillMasteryStatus{min-height:1.3em;color:#e7c78f}
+/* Compact progression inside existing Warlord identity cell. */
+#heroHud .hero-xp-hud{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0;max-width:100%;font:700 11px/1.2 system-ui,sans-serif;color:#f4d9a5;text-shadow:0 1px 2px #000}
+#heroHud .hero-xp-hud[hidden]{display:none!important}
+#heroLvlText{flex:0 0 auto;white-space:nowrap;border:1px solid #a68b59;border-radius:3px;background:#14212d;padding:3px 5px;font-variant-numeric:tabular-nums}
+#heroHud .hero-xp-body{display:flex;flex:1 1 0;min-width:0;align-items:center;gap:5px;flex-wrap:wrap}
+#heroHud .hero-xp-track{flex:1 1 45px;min-width:30px;height:6px;border:1px solid #826b48;border-radius:4px;background:#101923;overflow:hidden}
+#heroXpFill{width:0;height:100%;background:linear-gradient(90deg,#977448,#e8c77a);transition:width .18s ease-out}
+#heroXpText{flex:0 0 auto;white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums}
+@media(max-height:899px){#heroHud .hero-xp-hud{margin-top:2px;gap:4px;font-size:10px}#heroLvlText{padding:2px 4px}#heroXpText{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#heroXpFill{transition:none}}

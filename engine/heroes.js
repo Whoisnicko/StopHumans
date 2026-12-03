@@ -165,10 +165,31 @@ function heroSelect(id){
 }
 // HUD writes are skipped when unchanged; heroRender runs every 150 ms during combat.
 function heroSetText(id,text){const el=document.getElementById(id);if(el.textContent!==text)el.textContent=text;}
+// Permanent XP is separate from run combat power; cache by training profile identity.
+let heroXpTraining=null,heroXpCached=null;
+function heroXpHudRender(state){
+ const row=document.getElementById('heroXpHud'),fill=document.getElementById('heroXpFill'),track=document.getElementById('heroXpTrack');
+ if(!row||!fill||!track)return;
+ const visible=!!state&&!state.sandbox&&!(typeof academyActive==='function'&&academyActive())&&state.hero?.classId==='warlord';
+ if(row.hidden===visible)row.hidden=!visible;
+ if(!visible)return;
+ const training=campaignProfileInit().progression?.training;
+ if(!heroXpCached||heroXpTraining!==training){heroXpTraining=training;heroXpCached=skillLevelProgress(skillXp(training?.receipts||[]));}
+ const p=heroXpCached,eligible=state.progression?.version===4,failed=typeof campaignProfileIssue!=='undefined'&&campaignProfileIssue;
+ heroSetText('heroLvlText',failed?'LVL —':'LVL '+p.level);
+ heroSetText('heroXpText',failed?'XP unavailable':p.max?'MAX LEVEL':p.current+' / '+p.required+' XP');
+ const width=(failed?0:p.percent)+'%';if(fill.style.width!==width)fill.style.width=width;
+ const setAttr=(key,value)=>{value=String(value);if(track.getAttribute(key)!==value)track.setAttribute(key,value);};
+ setAttr('aria-valuemax',p.max?1:p.required);setAttr('aria-valuenow',failed?0:p.max?1:p.current);
+ setAttr('aria-valuetext',failed?'Experience unavailable':p.max?'Maximum level reached':p.current+' of '+p.required+' XP to level '+(p.level+1));
+ const title=failed?'Profile storage unavailable':!eligible?'Permanent Warlord XP · this legacy campaign does not earn XP':p.max?'Maximum level reached · lifetime XP continues':'Permanent Warlord experience · earned after cleared waves';
+ if(row.title!==title)row.title=title;
+}
 function heroRender(){
  const panel=document.getElementById('heroHud');if(!panel)return;
  const active=!!S&&['prep','fight'].includes(S.phase)&&!heroUsesMagic(S);panel.hidden=!active;if(!active)return;
  heroSetText('heroHudName',heroClass(S).name+(S.hero.build?.rank?' · '+TALENT_BRANCHES[S.hero.build.branch].name+' '+S.hero.build.rank:''));heroSetText('heroPower','Wave '+S.hero.wave+' · '+talentHeroStats(S.hero).damage+' basic damage · '+talentHeroStats(S.hero).descentDamage+' Descent damage');
+ heroXpHudRender(S);
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
  heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?'Deployed · WASD / arrows · automatic attacks':h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
  heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
