@@ -1,0 +1,83 @@
+{
+  "id": "winter-regent",
+  "revision": "R3",
+  "atlas": "atlas.png",
+  "source": "source.png",
+  "portrait": "portrait.png",
+  "cell": {
+    "width": 256,
+    "height": 256,
+    "columns": 4,
+    "rows": 2,
+    "pivot": [
+      128,
+      208
+    ],
+    "logicalWidth": 86
+  },
+  "frames": [
+    {
+      "id": "idle-a",
+      "label": "Reposo A"
+    },
+    {
+      "id": "idle-b",
+      "label": "Reposo B"
+    },
+    {
+      "id": "walk-a",
+      "label": "Paso A"
+    },
+    {
+      "id": "walk-b",
+      "label": "Paso B"
+    },
+    {
+      "id": "windup",
+      "label": "Preparación"
+    },
+    {
+      "id": "strike",
+      "label": "Impacto"
+    },
+    {
+      "id": "follow-through",
+      "label": "Seguimiento"
+    },
+    {
+      "id": "recover",
+      "label": "Recuperación"
+    }
+  ],
+  "clips": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "secondsPerFrame": 0.58
+    },
+    "walk": {
+      "frames": [
+        2,
+        3
+      ],
+      "secondsPerFrame": 0.23
+    },
+    "attack": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "secondsPerFrame": 0.18
+    }
+  },
+  "limitations": [
+    "Two walking poses, not a complete walk cycle",
+    "Strike contains baked ice arc",
+    "No actual gameplay damage/event integration",
+    "No equipment layering/descent/death yet"
+  ]
+}
