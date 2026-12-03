@@ -12,7 +12,7 @@ function create({overflow=3,spend=false,combatPolicy=null,mergePlain=false}={}){
  if(spend){
   s=exact(s,"    for(let i=0;i<S.hand.length;i++)","    if(wave>=2){for(let i=0;i<2&&S.gold>=a.slotCost()+8;i++){if(a.fieldCount()<S.maxUnits||!S.bench.some(Boolean))break;tx('flex-slot',()=>a.buySlot());merge()}for(let i=0;i<3&&S.gold>=a.spinCost()+8;i++){if(a.fieldCount()>=S.maxUnits&&S.bench.every(Boolean))break;tx('flex-spin',()=>a.buySpin());spin()}for(let i=0;i<2&&S.gold>=a.cardCost()+8;i++){const before=S.gold;tx('flex-card',()=>a.buyCard());if(S.gold===before)break}}\n    for(let i=0;i<S.hand.length;i++)");
  }
- const mod={exports:{}};new Function('module','exports',s)(mod,mod.exports);
+ const mod={exports:{}};new Function('module','exports','require',s)(mod,mod.exports,require);
  let h={exports:{}};new Function('module','exports',base.adapter(read('tools/balance/headless.cjs')))(h,h.exports);
  const source=p=>{let t=read(p);if(p==='engine/game.js'&&overflow!==3){t=exact(t,"  S.gold += 3;\n  return `No space:","  S.gold += "+overflow+";\n  return `No space:");t=exact(t,"&& !toBench(lu)) S.gold += 3;","&& !toBench(lu)) S.gold += "+overflow+";");}return t};
  return mod.exports.createCampaign(source,h.exports,B,E,J);
