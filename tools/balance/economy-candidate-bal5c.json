@@ -1,13 +1,23 @@
 {
-  "version": "bal5c.1",
-  "status": "provisional-offline-only",
+  "version": "bal5c.2",
+  "status": "screened-provisional-not-runtime",
   "base": "J",
   "evidence": {
     "run": 47215818297,
     "paths": 456,
     "waves": 2270,
     "errors": 0,
-    "summary": "docs/balance/bal5c-sensitivity-summary.json"
+    "summary": "docs/balance/bal5c-sensitivity-summary.json",
+    "artifactScreen": {
+      "run": 47217652351,
+      "paths": 208,
+      "waves": 1040,
+      "errors": 0,
+      "summary": "docs/balance/bal5c-artifacts-summary.json",
+      "controlWins": 16,
+      "controls": 16,
+      "interpretation": "Ceiling effect; no evidence for new prices. Fortune Charm wave 2 conditional on affordability (8/16)."
+    }
   },
   "economy": {
     "overflowSouls": 1,
@@ -58,12 +68,17 @@
     "needsMultiRegion": true,
     "needsRuntimeParity": true,
     "needsCapacityBugRegression": true,
-    "needsTimeoutReview": true
+    "needsTimeoutReview": true,
+    "artifactScreenCompleted": true,
+    "needsNightmareStress": true
   },
   "recommendations": [
     "Keep J provisional; no global Warlord buff from this sample",
     "Teach merge/stack and retreat positioning",
     "Do not increase prices until legal spending opportunities and scroll purchases are modeled",
-    "Retain 3-Soul reference for comparative validation; 1-Soul treatment may penalize novice mistakes"
+    "Retain 3-Soul reference for comparative validation; 1-Soul treatment may penalize novice mistakes",
+    "Preserve all six prices: marginal lab is ceiling-limited, not price calibration.",
+    "Do not remove or discount Fortune Charm automatically; late purchase affords one spin, early purchase conditional on gold.",
+    "BAL6 must include novice, intermediate and optimized battle/army policies; test all regions, actual merchant/scroll spending, real save boundaries and browser playability before release."
   ]
 }
