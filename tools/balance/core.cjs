@@ -16,7 +16,7 @@ function parseCSV(s){
 }
 function combineReduction(values,cap=.8){finite(cap,'cap',0,1);return Math.min(cap,1-values.reduce((m,v)=>m*(1-finite(v,'reduction',0,1)),1));}
 function effectiveHP(hp,reduction){finite(hp,'HP');finite(reduction,'reduction',0,1-Number.EPSILON);return hp/(1-reduction);}
-function timeToDie(hp,dps,reduction=0){finite(dps,'DPS');return dps===0?null:effectiveHP(hp,reduction)/dps;}
+function timeToDie(hp,dps,reduction=0){finite(dps,'DPS');const ehp=effectiveHP(hp,reduction);return dps===0?null:ehp/dps;}
 function targetHP(dps,seconds,reduction=0){return finite(dps,'DPS')*finite(seconds,'seconds')*(1-finite(reduction,'reduction',0,1));}
 function levelThreshold(level){const n=integer(level,'level',1,20)-1;return n*100+25*n*(n-1);}
 function levelFromXP(xp){finite(xp,'XP');let level=1;while(level<20&&xp>=levelThreshold(level+1))level++;return level;}
@@ -72,7 +72,7 @@ function createCore(input){
  for(const g of guardians){const k=[g.id,g.level,g.wave].join('/');if(byGuardian.has(k)||!own(catalog.guardian,g.id))throw Error('Duplicate guardian');integer(g.level,'level',1,3);integer(g.wave,'wave',1,10);finite(g.hp,'guardian HP',1);finite(g.damage,'guardian damage');finite(g.cd,'guardian cd',Number.EPSILON);byGuardian.set(k,g);}
  if(guardians.length!==210)throw Error('Incomplete guardian matrix');
  for(const id of Object.keys(catalog.guardian))for(let level=1;level<=3;level++)for(let w=1;w<=10;w++)if(!byGuardian.has([id,level,w].join('/')))throw Error('Missing guardian row');
- for(const h of Object.values(c.hero)){finite(h.baseShare,'share',0,1);finite(h.levelShare,'level share',0,1);finite(h.investmentShare,'investment share',0,1);if(h.baseShare+h.levelShare+h.investmentShare>1||Math.abs(sum(Object.values(h.channels))-1)>1e-9)throw Error('Hero budget');}
+ for(const h of [c.hero.warlord,c.hero.sorcerer]){finite(h.baseShare,'share',0,1);finite(h.levelShare,'level share',0,1);finite(h.investmentShare,'investment share',0,1);if(h.baseShare+h.levelShare+h.investmentShare>1||Math.abs(sum(Object.values(h.channels))-1)>1e-9)throw Error('Hero budget');}
  if(Math.abs(c.army.shareOfRemaining+c.army.cardShareOfRemaining+c.army.altarShareOfRemaining-1)>1e-9)throw Error('Army budget');
  for(const cap of Object.values(c.damage)){finite(cap.common,'common cap',0,1);finite(cap.boss,'boss cap',0,cap.common);}
  for(const r of [...Object.values(c.skills),...Object.values(c.spells)])if(r.kind==='damage'){finite(r.weight,'weight',Number.EPSILON);finite(r.interval,'interval',Number.EPSILON);finite(r.resource,'cost');}
@@ -86,7 +86,8 @@ function createCore(input){
   const channels=Object.fromEntries(Object.entries(h.channels).map(([id,p])=>[id,heroBudget*p]));
   const actions=loadout.filter(id=>registry[id].kind==='damage').map(id=>({id,...registry[id],expectedCasts:Math.max(1,Math.floor(s.seconds/registry[id].interval))}));
   const skillBudget=channels.skill??channels.spell,weights=sum(actions.map(a=>a.weight));
-  const abilities=actions.map(a=>({...a,totalBudget:skillBudget*a.weight/weights,castBudget:skillBudget*a.weight/weights/a.expectedCasts,caps:c.damage[a.id]}));
+  const manaEnvelope=hero==='sorcerer'?h.manaMax+h.manaRegen*s.seconds:null,rawMana=sum(actions.map(a=>a.expectedCasts*a.resource)),resourceScale=manaEnvelope===null||rawMana===0?1:Math.min(1,manaEnvelope/rawMana);
+  const abilities=actions.map(a=>({...a,expectedCasts:a.expectedCasts*resourceScale,totalBudget:skillBudget*a.weight/weights,castBudget:skillBudget*a.weight/weights/(a.expectedCasts*resourceScale),caps:c.damage[a.id]}));
   const attacks=hero==='warlord'?Math.max(1,s.seconds*c.encounter.heroAttackUptime/h.attackInterval):0;
   const contact=s.normal.basic_threat_expected*c.encounter.heroContactFraction;
   return freeze({version:VERSION,scenario:s.id,hero,level,investment,share,actualShare:heroBudget/s.actual.vitality_expected,normalVitality:total,actualVitality:s.actual.vitality_expected,seconds:s.seconds,budgets:{hero:heroBudget,guardian:remaining*c.army.shareOfRemaining,card:remaining*c.army.cardShareOfRemaining,altar:remaining*c.army.altarShareOfRemaining},channels,abilities,basic:attacks?{expectedAttacks:attacks,perAttack:channels.basic/attacks,caps:c.damage.basic}:null,deployment:hero==='warlord'?{budget:channels.descent,caps:c.damage.descent}:null,unallocated:actions.length?0:skillBudget,survival:hero==='warlord'?{normalContactDPS:contact,actualContactDPS:s.actual.basic_threat_expected*c.encounter.heroContactFraction,targetSeconds:c.survival[build],baseHP:targetHP(contact,c.survival[build])}:null,utility:s.utility,resource:hero==='sorcerer'?{manaAvailable:h.manaMax+h.manaRegen*s.seconds,plannedDamageMana:sum(abilities.map(a=>a.expectedCasts*a.resource)),note:'opportunity envelope only; cooldown/resource scheduling in BAL.2'}:{note:'rage gain is event-driven; cast count provisional, measured in BAL.2'}});
@@ -94,29 +95,34 @@ function createCore(input){
  function guardianBaseline(id,level,wave,{pile=1,training=0,damageBonus=0,hpBonus=0,rateBonus=0,reductions=[]}={}){
   const g=byGuardian.get([id,level,wave].join('/'));if(!g)throw Error('Invalid guardian');integer(pile,'pile',1,3);finite(training,'training',0,c.army.trainedMax);if((id==='L'||id==='K')&&(pile!==1||training!==0))throw Error('Temporary/map guardian training');const train=1+training*c.army.trainingPerWave;
   const hp=g.hp*pile*train*(1+finite(hpBonus,'HP bonus')),damage=g.damage*pile*train*(1+finite(damageBonus,'damage bonus')),cd=g.cd/(1+finite(rateBonus,'rate bonus')),mitigation=combineReduction(reductions,c.survival.mitigationCap);
-  return {hp,damage,cd,dps:damage/cd,mitigation,ehp:effectiveHP(hp,mitigation),support:!!catalog.guardian[id].support,copyCost:Math.pow(c.army.mergeBaseCopies,level-1)*pile,note:'analytical estimate from rounded audit base; no positions, ascension or support effects'};
+  return {hp,damage,cd,dps:damage/cd,mitigation,ehp:effectiveHP(hp,mitigation),support:!!catalog.guardian[id].support,copyCost:id==='K'?null:Math.pow(id==='L'?2:c.army.mergeBaseCopies,level-1)*pile,note:'analytical estimate from rounded audit base; no positions, ascension or support effects'};
  }
  function armyPlan(spec,roster,options={}){
   if(!Array.isArray(roster)||roster.length>100)throw Error('roster');
-  const p=power(spec,options),totalWeight=sum(roster.map(r=>{if(!own(c.army.damageBudgetWeight,r.id))throw Error('guardian family');return c.army.damageBudgetWeight[r.id]*finite(r.presence??1,'presence',0,1)*integer(r.pile??1,'pile',1,3);}));
-  return roster.map(r=>{const g=guardianBaseline(r.id,r.level??1,scenario(spec).actual.wave,r),w=c.army.damageBudgetWeight[r.id]*(r.presence??1)*(r.pile??1);return {id:r.id,...g,referenceDamageBudget:totalWeight?p.budgets.guardian*w/totalWeight:0,expectedUptime:c.encounter.guardianAttackUptime};});
+  const p=power(spec,options),wave=scenario(spec).actual.wave,entries=roster.map(r=>{if(!own(c.army.damageBudgetWeight,r.id))throw Error('guardian family');const g=guardianBaseline(r.id,r.level??1,wave,r);return {id:r.id,...g,weight:c.army.damageBudgetWeight[r.id]*g.dps*finite(r.presence??1,'presence',0,1)};});
+  const totalWeight=sum(entries.map(r=>r.weight));return entries.map(r=>({...r,referenceDamageBudget:totalWeight?p.budgets.guardian*r.weight/totalWeight:0,expectedUptime:c.encounter.guardianAttackUptime}));
  }
- function economy(spec,{kills=null,spins=c.economy.freeSpins,paidSpins=0,paidCards=0,slots=0,otherIncome=0,otherSpend=0,startingSouls=c.economy.startingSouls}={}){
-  const s=scenario(spec),e=c.economy;const k=kills===null?s.actual.full_clear_souls:integer(kills,'kills',0,s.actual.full_clear_souls);integer(spins,'spins',0,100);integer(paidSpins,'paid spins',0,spins);integer(paidCards,'paid cards',0,100);integer(slots,'slots',0,100);const ladder=(n,a,b)=>n*a+b*n*(n-1)/2;
+ function economy(spec,{kills=null,spins=c.economy.freeSpins,paidSpins=0,paidCards=0,slots=0,priorSlots=0,otherIncome=0,otherSpend=0,startingSouls=c.economy.startingSouls}={}){
+  const s=scenario(spec),e=c.economy;const k=kills===null?s.actual.full_clear_souls:integer(kills,'kills',0,s.actual.full_clear_souls);integer(spins,'spins',0,100);integer(paidSpins,'paid spins',0,spins);integer(paidCards,'paid cards',0,100);integer(slots,'slots',0,100);integer(priorSlots,'prior slots',0,100);const ladder=(n,a,b)=>n*a+b*n*(n-1)/2;
   const expectedSpinSouls=spins*baseline.gacha.sampleSouls,expectedGuardians=spins*baseline.gacha.unitsExpected;
-  const income=k*e.killSoul+expectedSpinSouls+finite(otherIncome,'other income'),spend=ladder(paidSpins,e.spinStart,e.spinStep)+ladder(paidCards,e.cardStart,e.cardStep)+ladder(slots,e.slotStart,e.slotStep)+finite(otherSpend,'other spend');
+  const income=k*e.killSoul+expectedSpinSouls+finite(otherIncome,'other income'),spend=ladder(paidSpins,e.spinStart,e.spinStep)+ladder(paidCards,e.cardStart,e.cardStep)+ladder(slots,e.slotStart+priorSlots*e.slotStep,e.slotStep)+finite(otherSpend,'other spend');
   return {income,spend,expectedNet:income-spend,expectedClosingSouls:finite(startingSouls,'starting souls')+income-spend,expectedGuardians,expectedSpinSouls,note:'unheld, no overflow, no hold policy, no cash timing guarantee'};
  }
  function permanentReward({mode='regional',difficulty='normal',cleared,won=false,first=false,challenge=false}){
   const max=mode==='classic'?10:5;if(!['regional','classic'].includes(mode)||!own(c.economy.difficultyReward,difficulty)||mode==='classic'&&difficulty!=='normal')throw Error('mode/difficulty');integer(cleared,'cleared',0,max);if(won&&cleared!==max)throw Error('win before completion');const e=c.economy;
   return {embers:cleared*e.emberWave+(cleared>=5?e.emberBoss+(first?e.emberFirst:0):0)+(won&&mode==='regional'?e.difficultyReward[difficulty]+(challenge?e.emberChallenge:0):0),xp:sum(catalog.xp[mode].slice(0,cleared).map(x=>Math.round(x*catalog.xp.difficulty[difficulty])))};
  }
+ function artifactForecast(id,{remainingPreparations,armyDPS=0,armyHP=0,discount=0}={}){
+  if(!own(catalog.artifacts,id))throw Error('Unknown artifact');integer(remainingPreparations,'preparations',0,10);finite(armyDPS,'army DPS');finite(armyHP,'army HP');finite(discount,'discount');const cost=Math.max(1,catalog.artifacts[id].price-discount),n=remainingPreparations;
+  const effects={bloodfang:{extraDPS:.2*armyDPS},hourglass:{extraDPS:.2*armyDPS},boneplate:{extraHP:.25*armyHP},lens:{rangeMultiplier:1.15},altarstone:{altarSegments:2},spincharm:{extraSpins:n,expectedGuardians:n*baseline.gacha.unitsExpected,expectedSpinSouls:n*baseline.gacha.sampleSouls}};
+  return {id,cost,remainingPreparations:n,effect:effects[id],valuation:null,note:'isolated baseline effect, not additive combat value; use pairedEffect and priceFromMarginal after BAL.2'};
+ }
  function effectCatalog(){return {guardians:Object.keys(catalog.guardian),enemies:Object.keys(catalog.enemy),bosses:Object.keys(catalog.boss),cards:Object.keys(catalog.cards),artifacts:Object.keys(catalog.artifacts),infusions:Object.keys(catalog.infusions),permanent:Object.keys(catalog.progression),skills:Object.keys(c.skills),spells:Object.keys(c.spells),relics:catalog.regionalRelics.map(r=>r.id),synergies:catalog.synergies.map(r=>r.id),routes:Object.keys(c.journey.events)};}
  function labRequest({spec,hero='warlord',level=1,investment=0,build='balanced',loadout,seed,policy='reference',army=true,heroEnabled=true,variant='baseline'}){
   integer(seed,'seed',0,4294967295);if(!c.targets.policies.includes(policy)||typeof army!=='boolean'||typeof heroEnabled!=='boolean'||typeof variant!=='string'||!variant)throw Error('Invalid experiment');
   const p=power(spec,{hero,level,investment,build,...(loadout?{loadout}:{})});return freeze({schema:1,coreVersion:VERSION,baselineCommit:c.baselineCommit,scenario:p.scenario,seed,policy,army,heroEnabled,variant,hero,level,investment,build,loadout:loadout??(hero==='warlord'?['cleave']:['fire']),fixedStep:c.targets.fixedStep,reference:p});
  }
- return freeze({version:VERSION,config:c,catalog,scenario,power,guardianBaseline,armyPlan,economy,permanentReward,effectCatalog,labRequest});
+ return freeze({version:VERSION,config:c,catalog,scenario,power,guardianBaseline,armyPlan,economy,permanentReward,artifactForecast,effectCatalog,labRequest});
 }
 function metricsReducer(events,sourceNames=['warlord','sorcerer','guardian','card','altar','environment','unknown']){
  const bySource=Object.fromEntries(sourceNames.map(s=>[s,{damage:0,healing:0,absorbed:0,controlSeconds:0,souls:0}]));let last=0;
