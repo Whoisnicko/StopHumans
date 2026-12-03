@@ -1,0 +1,47 @@
+{
+  "seeds": 1000,
+  "checks": 36005,
+  "payoutPerGrid": 0.565,
+  "unitsPerGrid": 0.981,
+  "overflowPerFullFixture": 3,
+  "hadesOffered": 2000,
+  "merchantPurchases": 1000,
+  "regressions": [
+    {
+      "threshold": 3,
+      "capacity": 1,
+      "before": 1,
+      "after": 2,
+      "plan": "merge",
+      "rank": 1,
+      "pile": 2,
+      "overCapacity": true
+    },
+    {
+      "threshold": 2,
+      "capacity": 1,
+      "before": 1,
+      "after": 1,
+      "plan": "merge",
+      "rank": 2,
+      "pile": 1,
+      "overCapacity": false
+    },
+    {
+      "threshold": 3,
+      "capacity": 2,
+      "before": 1,
+      "after": 2,
+      "plan": "merge",
+      "rank": 1,
+      "pile": 2,
+      "overCapacity": false
+    }
+  ],
+  "limitations": [
+    "isolated transaction fixtures, not full campaign paths",
+    "grid seeded directly; asynchronous spin animation not tested",
+    "no combat J, kill rewards, wall carryover, cards used, scrolls or permanent ranks",
+    "do not infer win rates or prices"
+  ]
+}
