@@ -1,0 +1,57 @@
+name: BAL.6B Preview Deployment
+on:
+  push:
+    branches: [preview-bal6b]
+    paths: ['.github/workflows/bal6b-cloudflare.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package verified runtime
+        run: |
+          test "$GITHUB_REF" = refs/heads/preview-bal6b
+          test -f engine/balance-bal6b.js
+          grep -q 'BAL.6B RC1' index.html
+          mkdir -p /tmp/bal6b-site
+          git archive HEAD | tar -x -C /tmp/bal6b-site
+          rm -rf /tmp/bal6b-site/.github /tmp/bal6b-site/docs /tmp/bal6b-site/tools /tmp/bal6b-site/tests
+          (cd /tmp/bal6b-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-BAL6B-RC1.zip" .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-BAL6B-RC1
+          path: StopHumans-BAL6B-RC1.zip
+      - name: Verify or deploy explicit preview branch only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          url=https://preview-bal6b.stophumans.pages.dev/
+          verify() {
+            curl -fsSL --max-time 20 "$url?v=bal6b1" -o /tmp/bal6b-remote.html &&
+            grep -q 'BAL.6B RC1' /tmp/bal6b-remote.html &&
+            curl -fsSL --max-time 20 "${url}engine/balance-bal6b.js?v=bal6b1" -o /tmp/bal6b-remote.js &&
+            cmp -s engine/balance-bal6b.js /tmp/bal6b-remote.js
+          }
+          if verify; then
+            echo "VERIFIED_PREVIEW=$url"
+            exit 0
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare credentials not configured for GitHub Actions; automatic deployment not verified."
+            exit 1
+          fi
+          npx --yes wrangler@4 pages deploy /tmp/bal6b-site --project-name stophumans --branch preview-bal6b --commit-hash "$GITHUB_SHA" --commit-dirty=true
+          for i in 1 2 3 4 5 6; do
+            if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::Preview identity not verified."
+          exit 1
