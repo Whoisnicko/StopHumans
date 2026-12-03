@@ -1804,6 +1804,6 @@ el('qaDownload').onclick=()=>qaDownload(JSON.stringify(qaSnapshot(),null,2),'app
 el('qaMarkdown').onclick=()=>qaDownload(qaMarkdown(qaSnapshot()),'text/markdown','StopHumans-SoundLab-Feedback.md');
 el('qaCopy').onclick=qaCopy;el('qaPrepare').onclick=qaPrepare;el('qaSend').onclick=qaSend;
 try{el('qaClient').value=localStorage.getItem('stophumans.audioLab.oauthClient')||'';}catch(_){}
-qaRefreshHookReady=true;qaOpen('swords');
+qaRefreshHookReady=true;qaOpen('swords');if(el('qaClient').value)void qaPrepare();
 
 </script></body></html>
