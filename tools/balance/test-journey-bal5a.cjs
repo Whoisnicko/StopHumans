@@ -1,0 +1,5 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('./journey-bal5a.cjs');
+let checks=0;function ck(v){assert.ok(v);checks++}
+for(let seed=1;seed<=1000;seed++){let s=C.init(seed,100),r=C.schedule(seed);ck(JSON.stringify(r)===JSON.stringify(C.schedule(seed)));ck(r.filter(x=>x.merchant).length===2);ck(r.slice(0,3).some(x=>x.merchant));ck(r.filter(x=>x.merchant).every(x=>new Set(x.offers).size===3));for(let w=1;w<=4;w++){let n=C.choose(s,w,"unknown");ck(!!n);ck(C.choose(n,w,"safe")===null);ck(C.choose(s,w+1,"safe")===null);s=JSON.parse(JSON.stringify(n));if(s.choices[w]==="vault"){let a=C.offers(s,w);ck(a.length>0);ck(JSON.stringify(a)===JSON.stringify(C.offers(JSON.parse(JSON.stringify(s)),w)));ck(C.purchase({...s,gold:0},w,a[0].id)===null);let b=C.purchase(s,w,a[0].id);ck(!!b);ck(C.purchase(b,w,a[1]?.id)===null);s=b;}}ck(s.visits===2);ck(new Set(s.owned).size===s.owned.length);ck(s.gold===100+s.receipts.reduce((n,x)=>n+x.gold,0));ck(new Set(s.receipts.map(x=>x.key)).size===s.receipts.length)}
+console.log(JSON.stringify({seeds:1000,checks}));
