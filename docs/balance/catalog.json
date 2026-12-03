@@ -1645,5 +1645,332 @@
     "aullido": 20,
     "eclipse": 20,
     "cripta": 20
-  }
+  },
+  "cards": {
+    "rugido": {
+      "name": "Dragon Roar",
+      "type": "sup",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ S.buff.haste = 5; bigMsg('ROAR!'); }",
+      "descriptionFormula": "()=>'Your monsters attack twice as fast for 5 s.'"
+    },
+    "manos": {
+      "name": "Earth Hands",
+      "type": "ctl",
+      "radius": 75,
+      "prep": false,
+      "implementation": "play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 75 + e.r) e.root = 3; }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:75, c:'leaf', t:.5, T:.5 }); }",
+      "descriptionFormula": "()=>'Humans in the area are rooted for 3 s.'"
+    },
+    "huesos": {
+      "name": "Bone Rain",
+      "type": "atk",
+      "radius": 60,
+      "prep": false,
+      "implementation": "play(p){ S.enemies.forEach(e => { if (dist(e, p) <= 60 + e.r) damage(e, bonesDmg(), { pierce:true }); }); S.fx.push({ k:'ring', x:p.x, y:p.y, r:60, c:'cream', t:.4, T:.4 }); sfx('hit'); }",
+      "descriptionFormula": "(wave)=>`${bonesDmg(wave)} area damage. Ignores armor.`"
+    },
+    "festin": {
+      "name": "Feast",
+      "type": "sup",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ S.units.forEach(u => { if (u.down) { u.down = false; u.hp = u.maxHp * .4; floatText(u.x, u.y - 22, 'Back up!', 'leaf'); } else { const before=u.hp;u.hp = Math.min(u.maxHp, u.hp + u.maxHp * .6); feelNumber(u.x,u.y-22,u.hp-before,'heal');feelImpact(u.x,u.y,'heal'); } }); }",
+      "descriptionFormula": "()=>'Your monsters heal 60% HP; fallen monsters revive with 40%.'"
+    },
+    "aullido": {
+      "name": "Howl",
+      "type": "sum",
+      "radius": 20,
+      "prep": false,
+      "implementation": "play(p){ return summonWerewolf(p); }",
+      "descriptionFormula": "()=>'Summon a Wolf for this map without using an army slot. Two living wolves of equal rank fuse automatically. Each copy is consumed once per map.'"
+    },
+    "ofrenda": {
+      "name": "Offering",
+      "type": "sup",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ const before=S.wallHp;S.wallHp = Math.min(S.wallMax, S.wallHp + 2);feelNumber(WALL_X+20,40,S.wallHp-before,'heal');feelImpact(WALL_X-8,WORLD_H*.42,'heal'); }",
+      "descriptionFormula": "()=>'The Altar restores 2 segments.'"
+    },
+    "niebla": {
+      "name": "Mist",
+      "type": "ctl",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ S.buff.slow = 6; bigMsg('MIST'); }",
+      "descriptionFormula": "()=>'Humans move 60% slower for 6 s.'"
+    },
+    "temblor": {
+      "name": "Earthquake",
+      "type": "atk",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ S.enemies.forEach(e => damage(e, quakeDmg(), { pierce:true })); S.fx.push({ k:'quake', t:.4, T:.4 }); sfx('altar'); }",
+      "descriptionFormula": "(wave)=>`${quakeDmg(wave)} damage to all humans. Ignores armor.`"
+    },
+    "eclipse": {
+      "name": "Eclipse",
+      "type": "atk",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ S.enemies.forEach(e => damage(e, Math.ceil(e.hp * .3), { pierce:true })); bigMsg('ECLIPSE'); }",
+      "descriptionFormula": "()=>'All humans lose 30% of current HP.'"
+    },
+    "murcielagos": {
+      "name": "Bats",
+      "type": "atk",
+      "radius": 65,
+      "prep": false,
+      "implementation": "play(p){ S.zones.push({ x:p.x, y:p.y, r:65, dps:batDps(), t:5 }); }",
+      "descriptionFormula": "(wave)=>`Deal ${batDps(wave)} damage per second in an area for 5 s.`"
+    },
+    "cripta": {
+      "name": "Expanded Crypt",
+      "type": "sup",
+      "radius": 0,
+      "prep": true,
+      "implementation": "play(){ S.maxUnits++; bigMsg(`+1 SLOT · ${S.maxUnits}`); sfx('fusion'); setResult('Expanded Crypt', `Field capacity: ${S.maxUnits}.`); renderUI(); }",
+      "descriptionFormula": "()=>'Preparation: +1 field capacity for the rest of the run.'"
+    },
+    "cosecha": {
+      "name": "Harvest",
+      "type": "sup",
+      "radius": 0,
+      "prep": false,
+      "implementation": "play(){ const g = S.enemies.length; S.gold += g; floatText(worldW() / 2, 60, `+${g} souls`, 'soul'); sfx('coin'); }",
+      "descriptionFormula": "()=>'Gain 1 soul for each human on the field.'"
+    }
+  },
+  "spellUnlocks": {
+    "fire": {
+      "kind": "starter"
+    },
+    "barrier": {
+      "kind": "wave",
+      "wave": 1
+    },
+    "lightning": {
+      "kind": "wave",
+      "wave": 3
+    },
+    "grasp": {
+      "kind": "wave",
+      "wave": 5
+    },
+    "frost": {
+      "kind": "scroll",
+      "price": 18,
+      "title": "Scroll of Eternal Winter"
+    },
+    "harvest": {
+      "kind": "scroll",
+      "price": 24,
+      "title": "Scroll of the Soul Collector"
+    }
+  },
+  "ascension": {
+    "W": {
+      "name": "Colossus Slam",
+      "cd": 8,
+      "radius": 65,
+      "stun": 2,
+      "stunGuard": 2,
+      "splashRadius": 45,
+      "splashDamage": 0.5,
+      "color": "#e9b85e"
+    },
+    "A": {
+      "name": "Soul Reaper",
+      "cd": 6,
+      "width": 10,
+      "secondary": 0.6,
+      "spread": 0.3490658503988659,
+      "sideDamage": 0.75,
+      "color": "#6ff5e8"
+    },
+    "M": {
+      "name": "Frostfire Breath",
+      "cd": 9,
+      "radiusFactor": 1.25,
+      "outerCap": 3,
+      "outerDamage": 0.35,
+      "slow": 0.5,
+      "slowDuration": 3,
+      "freeze": 4,
+      "freezeGuard": 5,
+      "color": "#86ddff"
+    },
+    "N": {
+      "name": "Army of the Dead",
+      "cd": 12,
+      "color": "#a3df9a"
+    },
+    "B": {
+      "name": "Death's Lament",
+      "cd": 12,
+      "cap": 5,
+      "rate": 0.15,
+      "duration": 4,
+      "bossRate": 0.075,
+      "bossDuration": 2,
+      "color": "#e0a4ff"
+    }
+  },
+  "synergies": [
+    {
+      "id": "boneguard",
+      "name": "Boneguard",
+      "source": "W",
+      "targets": [
+        "A",
+        "M"
+      ],
+      "radius": 100,
+      "effect": "damageTaken",
+      "factor": 0.85,
+      "description": "Wraiths and Dragons within 100 px of a living Zombie take 15% less incoming damage."
+    },
+    {
+      "id": "spectralchoir",
+      "name": "Spectral Choir",
+      "source": "B",
+      "targets": [
+        "A"
+      ],
+      "radius": "aura",
+      "effect": "attackRate",
+      "factor": 1.15,
+      "description": "Wraiths within a living Banshee’s aura attack 15% faster, in addition to the normal aura."
+    },
+    {
+      "id": "ashritual",
+      "name": "Ash Ritual",
+      "source": "M",
+      "targets": [
+        "N"
+      ],
+      "radius": 110,
+      "effect": "raiseCooldown",
+      "factor": 0.75,
+      "description": "Necromancers within 110 px of a living Dragon have a 25% shorter cooldown after raising a skeleton. The normal summon cap and death-radius requirement remain."
+    }
+  ],
+  "regionalRelics": [
+    {
+      "id": "fallenHeart",
+      "region": "valley",
+      "n": "Heart of the Fallen",
+      "ic": "♥",
+      "regionalArt": 0,
+      "d": "Once per battle, the first fallen permanent guardian revives at 40% HP."
+    },
+    {
+      "id": "huntersFang",
+      "region": "forest",
+      "n": "Hunter's Fang",
+      "ic": "✦",
+      "regionalArt": 1,
+      "d": "Guardian attacks deal 30% extra damage to enemies below 25% HP."
+    },
+    {
+      "id": "eternalFrost",
+      "region": "frozen",
+      "n": "Eternal Frost",
+      "ic": "❄",
+      "regionalArt": 2,
+      "d": "Every 15 s, slow all humans by 30% for 3 s."
+    },
+    {
+      "id": "emberCrown",
+      "region": "ashen",
+      "n": "Crown of Embers",
+      "ic": "♨",
+      "regionalArt": 3,
+      "d": "Each permanent guardian’s first fall per battle deals 20% of its max HP as area damage within 55 px."
+    },
+    {
+      "id": "fallenHalo",
+      "region": "cathedral",
+      "n": "The Fallen Halo",
+      "ic": "◉",
+      "regionalArt": 4,
+      "d": "Once per battle, at or below 30% Altar HP, living guardians gain 50% damage and attack rate for 8 s."
+    }
+  ],
+  "talents": {
+    "berserker": {
+      "name": "Berserker",
+      "color": "#e38373",
+      "nodes": [
+        {
+          "name": "Cruel Edge",
+          "desc": "+20% basic and Cleave damage"
+        },
+        {
+          "name": "Bloodlust",
+          "desc": "+2 rage per basic hit"
+        },
+        {
+          "name": "Crimson Tempest",
+          "desc": "+40% Bloodstorm damage per pulse"
+        }
+      ]
+    },
+    "juggernaut": {
+      "name": "Juggernaut",
+      "color": "#a7c8df",
+      "nodes": [
+        {
+          "name": "Death's Challenge",
+          "desc": "+20% maximum health; equipped War Cry becomes a taunt (4s, bosses 2s)"
+        },
+        {
+          "name": "Retaliation",
+          "desc": "Equip Retaliation in a combat slot: 15% counter chance, +5 points per failed eligible hit up to 65%; 24 area damage"
+        },
+        {
+          "name": "Iron Skin",
+          "desc": "Equip doctrine Iron Skin in a combat slot: 60% damage reduction for 5s"
+        }
+      ]
+    },
+    "commander": {
+      "name": "Commander",
+      "color": "#e7c27f",
+      "nodes": [
+        {
+          "name": "Rallying Banner",
+          "desc": "+30% War Cry radius"
+        },
+        {
+          "name": "Unyielding Legion",
+          "desc": "+2s War Cry duration"
+        },
+        {
+          "name": "Lord of the Horde",
+          "desc": "War Cry +35% damage and +30% attack rate in total"
+        }
+      ]
+    }
+  },
+  "soulCardPrices": {
+    "rugido": 7,
+    "manos": 7,
+    "huesos": 8,
+    "festin": 7,
+    "aullido": 8,
+    "ofrenda": 6,
+    "niebla": 7,
+    "temblor": 10,
+    "eclipse": 12,
+    "murcielagos": 8,
+    "cripta": 10,
+    "cosecha": 10
+  },
+  "blessingsSource": "const BLESS = [\n  { n:'Ectoplasm',      ic:'☁', d:'Wraiths fire 40% faster.',            a:()=>S.mods.archSpd *= 1.4 },\n  { n:'Tough Flesh',      ic:'✚', d:'Zombies gain 60% more HP.',                  a:()=>S.mods.warHp *= 1.6 },\n  { n:'Ancient Fire',   ic:'✹', d:'Dragons deal 50% more damage.',              a:()=>S.mods.mageDmg *= 1.5 },\n  { n:'Soul Harvest',ic:'◉', d:'Soul lines grant double souls.',            a:()=>S.mods.coin *= 2 },\n  { n:'Full Moon',      ic:'☾', d:'+1 free spin each preparation phase.',          a:()=>S.spinsPer++ },\n  { n:'Steady Claws',   ic:'✋', d:'Hold one extra symbol.',                 a:()=>S.holdsMax++ },\n  { n:'Fortified Altar', ic:'⌂', d:'Altar gains +2 segments and is fully restored.', a:()=>{ S.wallMax += 2; S.wallHp = S.wallMax; } },\n  { n:'Necromancy',     ic:'★', d:'Merges require 2 matching monsters instead of 3.', ok:()=>S.mods.mergeN > 2, a:()=>{S.mods.mergeN=2;reconcileNecromancyStacks();} },\n];\n\n",
+  "startingRelicsSource": "const RELICS = [\n  { n:'Volcano Heart', art:0, ic:'✹', d:'Dragons deal +60% damage and have larger explosions.', a:()=>{ S.mods.mageDmg *= 1.6; S.mods.splash = 1.35; } },\n  { n:'Ancient Tomb', art:1,     ic:'✝', d:'Start with a ★★ Zombie.', a:()=>{ S.startZombiee = 2; } },\n  { n:'Soul Eye', art:2,      ic:'◉', d:'Hold one extra symbol and gain +2 souls per soul line.', a:()=>{ S.holdsMax++; S.mods.coinBonus += 2; } },\n  { n:'Forbidden Grimoire', art:3,ic:'▤', d:'Draw 4 cards per wave instead of 3.', a:()=>{ S.handSize = 4; } },\n  { n:'Ancestral Altar', art:4,   ic:'⌂', d:'The Altar gains +3 segments and restores 1 after each wave.', a:()=>{ S.wallMax += 3; S.wallHp = S.wallMax; S.mods.wallRegen = 1; } },\n  { n:'Earth Stone (inactive)', art:5,ic:'▲', d:'Temporarily disabled while terrain is paused.', disabled:true, a:()=>{} }, // keep legacy save index\n  ...REGIONAL_RELICS.map(r=>({...r,a:()=>{}})),\n];\n",
+  "masterySource": "function masterySpell(id,tier=masteryTier(id)){\n const base=SPELL_DATA[id],d={...base,tier};\n if(tier>=2){\n  if(id==='fire'){d.r=Math.round(base.r*1.2);d.damageScale=1.3;}\n  if(id==='barrier')d.hpFraction=base.hpFraction*1.3;\n  if(id==='lightning')d.damage=[...base.damage,tier>=3?18:8];\n  if(id==='grasp')d.duration=base.duration+.5;\n  if(id==='frost')d.duration=base.duration+1;\n  if(id==='harvest')d.bonusCap=base.bonusCap+tier-1;\n }\n if(tier>=3){\n  if(id==='fire'){d.burnDuration=4;d.burnDps=6;}\n  if(id==='barrier'){d.splashShield=.25;d.splashRange=80;}\n  if(id==='grasp'){d.afterSlow=.35;d.afterDuration=2;}\n  if(id==='frost'){d.freezeDuration=1;d.bossFreezeDuration=.5;}\n }return d;\n}\nfunction masteryFireDamage(d,wave){return classDamage(Math.round((d.damage+d.perTwoWaves*Math.floor(Math.max(0,classWave(wave)-1)/2))*(d.damageScale||1)),wave);}\nfunction masteryLightningDamage(d,wave){return d.damage.map(value=>classDamage(value,wave));}\nfunction masteryBurnDamage(d,wave){return Math.round(d.burnDps*classDamageFactor(wave)*10)/10;}\n"
 }
