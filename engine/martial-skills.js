@@ -24,7 +24,7 @@ function martialNormalize(raw,facing=1,h=null){
  m.direction=martialDirection(raw.direction?.x,raw.direction?.y,facing);
  if(talentHas(h,'juggernaut',2)&&(!h?.mouseCombat||skillEquipped(h,'retaliation'))){const d=JUGGERNAUT_RULES.retaliation;m.retaliationChance=Number.isFinite(raw.retaliationChance)?martialClamp(raw.retaliationChance,d.chance,d.maxChance):d.chance;m.retaliationCd=martialClamp(raw.retaliationCd,0,d.cd);}
  if(talentHas(h,'juggernaut',3)&&(!h?.mouseCombat||skillEquipped(h,'skin')))m.skinLeft=martialClamp(raw.skinLeft,0,JUGGERNAUT_RULES.skin.duration);
- const storm=raw.storm,charge=raw.charge;
+ const storm=(!h?.mouseCombat||skillEquipped(h,'storm'))?raw.storm:null,charge=(!h?.mouseCombat||skillEquipped(h,'charge'))?raw.charge:null;
  if(storm&&Number.isFinite(storm.left)&&storm.left>0&&Number.isFinite(storm.pulses)){
   const left=martialClamp(storm.left,0,MARTIAL_SKILLS.storm.duration),pulses=Math.floor(martialClamp(storm.pulses,1,MARTIAL_SKILLS.storm.pulses));
   m.storm={left,pulses:Math.max(pulses,Math.min(4,1+Math.floor((2-left)/.5)))};

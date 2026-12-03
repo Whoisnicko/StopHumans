@@ -42,7 +42,7 @@ const heroKeys=new Set(),heroMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','Arro
 function heroClearKeys(){heroKeys.clear();}
 function heroStopMove(h=typeof S==='undefined'?null:S?.hero){if(h?.mouseCombat){h.moveTarget=null;h.moving=false;frostClearMotion(h);}}
 function heroMoveOrder(p){if(!heroActive()||!S.hero.mouseCombat||!heroCanControl()||!heroValidLanding(p))return false;S.hero.moveTarget=heroClampLanding(p);return !!S.hero.moveTarget;}
-function heroMoveStep(h,dt,speed){const p=h.moveTarget;if(!p)return false;const dx=p.x-h.x,dy=p.y-h.y,len=Math.hypot(dx,dy);if(len<=.5){heroStopMove(h);return false;}const step=Math.min(len,Math.max(0,speed*dt));h.martial.direction=martialDirection(dx,dy,h.facing);const moved=martialMove(h,dx/len*step,dy/len*step);if(step>=len||!moved)heroStopMove(h);return moved;}
+function heroMoveStep(h,dt,speed){const p=h.moveTarget;if(!p)return false;const dx=p.x-h.x,dy=p.y-h.y,len=Math.hypot(dx,dy);if(len<=.5){heroStopMove(h);return false;}const step=Math.min(len,Math.max(0,speed*dt));h.martial.direction=martialDirection(dx,dy,h.facing);const v=frostWalkVector(h,dx/len*step,dy/len*step,dt),before={x:h.x,y:h.y};const travel=Math.hypot(v.dx,v.dy);if(travel>len&&v.dx*dx+v.dy*dy>0){v.dx*=len/travel;v.dy*=len/travel;}const moved=martialMove(h,v.dx,v.dy);if(Math.hypot(p.x-h.x,p.y-h.y)<=.5||(p.x-before.x)*(p.x-h.x)+(p.y-before.y)*(p.y-h.y)<=0){heroStopMove(h);}else if(!moved&&travel>.001){heroStopMove(h);}return moved||!!h.moveTarget;}
 function heroCanControl(){
  return !!S&&heroClass(S).id==='warlord'&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&S.aim===null&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;
 }
@@ -140,12 +140,12 @@ function initHeroControls(){
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive()){if(e.button===2&&heroActive()&&S.hero.mouseCombat&&heroCanControl()){e.preventDefault();e.stopImmediatePropagation();heroMoveOrder(point(e));}return;}e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===2&&heroActive()&&S.hero.mouseCombat){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl())heroMoveOrder(point(e));}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
  },true);
- cv.addEventListener('contextmenu',e=>{if(heroActive()&&S.hero.mouseCombat){e.preventDefault();return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
+ cv.addEventListener('contextmenu',e=>{if(heroActive()&&S.hero.mouseCombat){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
  cv.addEventListener('pointerleave',()=>{heroAimPoint=null;});
  cv.addEventListener('pointercancel',()=>heroCancelAim());
  document.addEventListener('pointerdown',e=>{if(e.button!==2)heroSuppressContext=false;if(heroAimActive()&&e.target!==cv&&!e.target.closest?.('#heroDeploy'))heroCancelAim();},true);
@@ -235,6 +235,7 @@ function heroDraw(h,t,air=0,descending=false,drawContext=ctx,preview=false){
  ctx.restore();
 }
 function heroDrawAim(){
+ if(heroActive()&&S.hero.mouseCombat&&S.hero.moveTarget){const p=S.hero.moveTarget;ctx.save();ctx.strokeStyle='#e7c782';ctx.globalAlpha=.8;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,9,5,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(!heroAimActive()||!heroAimPoint)return;
  const p=heroAimPoint,r=HERO_CLASSES.warlord.descentRadius,targets=heroImpactTargets(p);
  ctx.save();ctx.beginPath();ctx.rect(WALL_X,0,worldW()-WALL_X,WORLD_H);ctx.clip();
