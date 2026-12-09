@@ -6,7 +6,7 @@ const WarlordPrecision=(()=>{
  function live(e){return !!e&&e.hp>0&&S.enemies.includes(e);}
  function target(h){const o=orders.get(h);if(o?.state===S&&live(o.enemy))return o.enemy;if(o){orders.delete(h);h.moveTarget=null;}return null;}
  function clear(h,cancel=true){if(!h)return;if(orders.has(h))h.moveTarget=null;orders.delete(h);if(cancel)cancelSwing(h);}
- function cancelSwing(h){if(!h)return;swings.delete(h);}
+ function cancelSwing(h){if(!h)return;if(swings.get(h)&&!swings.get(h).contact)HeavyBlade.resetChain(h);swings.delete(h);}
  function order(p){if(!heroActive()||!enabled()||!heroCanControl())return false;const h=S.hero,e=WarlordAttackFeel.pick(p,S.enemies);if(e&&target(h)===e)return true;clear(h);heroStopMove(h);if(!e){return h.mouseCombat?heroMoveOrder(p):false;}orders.set(h,{state:S,enemy:e});return true;}
  function chase(h,e,d,dt){if(gap(h,e,d)<=d.range){h.moveTarget=null;frostClearMotion(h);return false;}const dx=e.x-h.x,dy=e.y-h.y,len=Math.hypot(dx,dy),step=Math.max(0,len-e.r-d.radius-d.range*.7);h.moveTarget=heroClampLanding({x:h.x+dx/len*step,y:h.y+dy/len*step});heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h));return true;}
  function begin(h,e,d){const timing=HeavyBlade.timing(h);h.cd=d.attackInterval;h.lunge=.20;h.facing=e.x<h.x?-1:1;h.martial.direction=martialDirection(e.x-h.x,e.y-h.y,h.facing);swings.set(h,{state:S,enemy:e,age:0,contact:false,hit:false,timing});if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);}
@@ -14,7 +14,8 @@ const WarlordPrecision=(()=>{
  if(a.age>=RECOVERY+(a.timing.contact-CONTACT)+(a.hit?a.timing.hold:0))swings.delete(h);
  return !a.contact;}
  function poseAge(h){const a=swings.get(h);if(!a||a.state!==S)return null;const t=a.timing.contact,hold=a.hit&&!feelReduced()&&prefs.effects==='full'?a.timing.hold:0;return a.age<t?a.age*CONTACT/t:CONTACT+Math.max(0,a.age-t-hold);}
+ function stage(h){return swings.get(h)?.timing?.stage||1;}
  function pending(h){const a=swings.get(h);return !!a&&a.state===S&&!a.contact;}
  function draw(){if(!heroActive()||!enabled())return;const e=target(S.hero);if(!e)return;ctx.save();ctx.strokeStyle='#ff554f';ctx.fillStyle='#ffb6a0';ctx.lineWidth=2;const y=e.y+e.r*.72,r=e.r+9;ctx.beginPath();ctx.ellipse(e.x,y,r,Math.max(6,e.r*.48),0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(e.x-5,e.y-e.r-14);ctx.lineTo(e.x+5,e.y-e.r-14);ctx.lineTo(e.x,e.y-e.r-6);ctx.closePath();ctx.fill();ctx.restore();}
- return Object.freeze({enabled,gap,target,clear,cancelSwing,order,chase,begin,step,poseAge,pending,draw,CONTACT,HOLD});
+ return Object.freeze({enabled,gap,target,clear,cancelSwing,order,chase,begin,step,poseAge,stage,pending,draw,CONTACT,HOLD});
 })();
