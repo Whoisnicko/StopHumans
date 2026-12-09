@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium}=require('playwright'),assert=require('node:assert/strict');
+const dir='game2c3-evidence';fs.mkdirSync(dir,{recursive:true});
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),p=path.resolve('.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!p.startsWith(process.cwd()+path.sep)){res.writeHead(403).end();return;}fs.stat(p,(err,st)=>{if(err||!st.isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});}catch{res.writeHead(404).end();}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),errors=[],checks=[];
+try{const page=await browser.newPage({viewport:{width:1440,height:900}});page.on('pageerror',e=>errors.push(String(e.stack||e)));await page.addInitScript(()=>{if(!localStorage.getItem('gs14.settings'))localStorage.setItem('gs14.settings',JSON.stringify({warlordControls:'mouse',warlordAttack:'auto'}));});await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
+
+await page.evaluate(()=>heroChoose('campaign'));
+await page.locator('#sp3-hero').click();await page.locator('#skillPreviewDialog[open]').waitFor();
+assert.equal(await page.locator('#skillPreviewDialog [data-sp3-demo]').count(),3);
+assert.ok((await page.locator('#skillPreviewBody').textContent()).includes('Commander'));
+await page.screenshot({path:dir+'/warlord-builds.png'});
+await page.setViewportSize({width:390,height:844});await page.screenshot({path:dir+'/compact.png'});
+await page.locator('#skillPreviewClose').click();await page.setViewportSize({width:1440,height:900});
+await page.locator('[data-hero-class="warlord"]').click();await page.locator('#sp3-doctrine').click();assert.equal(await page.locator('#skillPreviewDialog [data-sp3-build]:disabled').count(),3);await page.locator('#skillPreviewClose').click();
+await page.evaluate(()=>{talentProfile=talentNormalize({best:5,ranks:{berserker:2,juggernaut:0,commander:0}});talentRender();});
+await page.locator('#sp3-doctrine').click();await page.locator('[data-sp3-build="berserker"]').click();assert.ok(await page.evaluate(()=>talentPending.rank===2&&talentPending.branch==='berserker'&&talentInit().ranks.berserker===2));
+checks.push('locked doctrine respected; learned recommendation selects draft without purchase');
+await page.evaluate(()=>heroChoose('campaign'));await page.locator('[data-hero-class="sorcerer"]').click();await page.locator('#sp3-loadout').click();await page.locator('[data-sp3-build="controller"]').click();assert.ok(await page.evaluate(()=>loadoutDraft.every(id=>knowledgeLearned(id))&&new Set(loadoutDraft).size===loadoutDraft.length));
+checks.push('spell recommendation uses only learned unique spells');
+await page.evaluate(()=>{showHome();heroChoose('campaign');});await page.locator('#sp3-hero').click();await page.locator('[data-sp3-demo="cleave"]').click();
+assert.ok(await page.evaluate(()=>S.sandbox&&S.momentumLab&&S.phase==='fight'&&S.hero.martial.cooldowns.cleave>0));
+await page.screenshot({path:dir+'/live-cleave.png'});checks.push('real martial cast in isolated lab');
+await page.evaluate(()=>{sandboxExit();heroChoose('campaign');});await page.locator('#sp3-hero').click();await page.locator('#skillPreviewDialog .sp3-tabs button').nth(1).click();await page.locator('[data-sp3-demo="frost"]').click();
+assert.ok(await page.evaluate(()=>S.sandbox&&S.resonanceLab&&S.phase==='fight'&&magicData().cooldowns.frost>0&&magicData().mana<100));await page.screenshot({path:dir+'/live-frost.png'});
+checks.push('real spell cast with mana and cooldown');await page.evaluate(()=>sandboxExit());
+assert.equal(errors.length,0,errors.join('\n'));console.log(JSON.stringify({checks,errors}));
+}finally{fs.writeFileSync(dir+'/results.json',JSON.stringify({checks,errors},null,2));await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
