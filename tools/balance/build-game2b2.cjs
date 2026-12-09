@@ -29,7 +29,6 @@ patch('engine/magic.js',s=>{
 patch('engine/game.js',s=>{
  s=exact(s,"  setResult('Choose your relic', '');","  loadoutInitRun(S);setResult('Choose your relic', '');");
  // after campaign metadata initialized: before first UI entry; locate next exact anchor in source
- s=exact(s,"  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);","  loadoutInitRun(S);S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);");
  s=exact(s,"knowledgeFromSave(v,true);talentFromSave(v,true);","knowledgeFromSave(v,true);loadoutInitRun(S);talentFromSave(v,true);");
  s=exact(s,"if(magicActive())dt*=MAGIC_SLOW;","if(magicActive()&&!(dualEnabled(S)&&magicCastStyle==='quick'))dt*=MAGIC_SLOW;");
  s=exact(s,"  if (/^[1-6]$/.test(e.key)) { useCard(+e.key - 1); return; }","  if(dualEnabled(S)&&/^Digit[1-6]$/.test(e.code)){if(e.shiftKey)useCard(Number(e.code.slice(-1))-1);return;}\n  if (/^[1-6]$/.test(e.key)) { useCard(+e.key - 1); return; }");
