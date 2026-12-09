@@ -55,7 +55,7 @@ function martialRetaliate(h,random=Math.random){
  const d=JUGGERNAUT_RULES.retaliation,m=h.martial;
  if(m.retaliationCd>1e-7)return false;
  if(random()*100>=m.retaliationChance){m.retaliationChance=Math.min(d.maxChance,m.retaliationChance+d.increment);return false;}
- m.retaliationChance=d.chance;m.retaliationCd=d.cd;m.counterFlash=.32;h.lunge=.20;
+ m.retaliationChance=d.chance;m.retaliationCd=d.cd;m.counterFlash=.32;h.lunge=.20;if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'counter');
  if(labPlan)labBatch('retaliation',martialNearby(h,d.radius).map(e=>({e,d:classDamage(d.damage,h.wave),c:'steel',o:{kb:0,directAbility:true}})));else for(const e of martialNearby(h,d.radius))hitEnemy(e,classDamage(d.damage,h.wave),'steel',{kb:0,directAbility:true});
  martialEvent('counter',h.x,h.y,{r:d.radius,t:.40,T:.40});floatText(h.x,h.y-44,'Retaliation!','gold',11);sfx('heroCounter');return true;
 }
@@ -85,15 +85,16 @@ function martialCast(id){
  const rendTarget=id==='rend'?martialRendTarget(h,dir):null,pulseTargets=id==='pulse'?martialNearby(h,d.radius):[];
  if(id==='rend'&&!rendTarget||id==='pulse'&&!pulseTargets.length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
  if(!lab?.infinite)m.rage=Math.max(0,m.rage-d.cost);m.cooldowns[id]=lab?.noCooldown?0:d.cd;
+ if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,id,dir,d);
  if(id==='cleave'){
   m.direction=dir;if(Math.abs(dir.x)>.01)h.facing=Math.sign(dir.x);h.lunge=.20;
   if(labPlan){const targets=martialCleaveTargets(h,dir);labBatch('cleave',targets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of targets)heroImpactPush(e,h,35);}else for(const e of martialCleaveTargets(h,dir)){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,35);}
   martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc});sfx('heroCleave');
  }else if(id==='rend'){
-  h.lunge=.20;m.direction=dir;if(labPlan)labBatch('rend',[{e:rendTarget,d:Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),c:'steel',o:{kb:0,directAbility:true}}]);else hitEnemy(rendTarget,Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),'steel',{kb:0,directAbility:true});martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc*.45});sfx('heroCleave');
+  h.lunge=.20;m.direction=dir;if(labPlan)labBatch('rend',[{e:rendTarget,d:Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),c:'steel',o:{kb:0,directAbility:true}}]);else hitEnemy(rendTarget,Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),'steel',{kb:0,directAbility:true});martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc*.45,visualSkill:'rend'});sfx('heroCleave');
  }else if(id==='pulse'){
   if(labPlan){labBatch('pulse',pulseTargets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of pulseTargets)heroImpactPush(e,h,d.knockback);}else for(const e of pulseTargets){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,d.knockback);}
-  S.fx.push({k:'ring',x:h.x,y:h.y,r:d.radius,c:'soul',t:.45,T:.45});sfx('heroCounter');
+  S.fx.push({k:'ring',visualSkill:'pulse',x:h.x,y:h.y,r:d.radius,c:'soul',t:.45,T:.45});sfx('heroCounter');
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
  }else if(id==='charge'){
@@ -165,10 +166,11 @@ function martialInit(){
 function martialDraw(){
  if(heroClass(S).id!=='warlord')return;
  ctx.save();ctx.beginPath();ctx.rect(WALL_X,0,worldW()-WALL_X,WORLD_H);ctx.clip();
+ const wr=typeof WINTER_REGENT_R31!=='undefined'?WINTER_REGENT_R31:null,wrActive=heroActive()&&wr?wr.persistent(ctx,S.hero):{};
  for(const u of S.units){if(!martialGuardBuff(u))continue;ctx.strokeStyle='#e9a956';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(u.x,u.y+radius(u)*.7,radius(u)+4,5,0,0,Math.PI*2);ctx.stroke();}
- if(heroActive()&&martialSkinActive()){const h=S.hero;ctx.fillStyle='rgba(158,204,230,.15)';ctx.strokeStyle='#b6e4f8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(h.x,h.y-7,25,33,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ if(heroActive()&&martialSkinActive()&&!wrActive.skin){const h=S.hero;ctx.fillStyle='rgba(158,204,230,.15)';ctx.strokeStyle='#b6e4f8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(h.x,h.y-7,25,33,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  for(const e of S.enemies||[]){if(!martialTaunted(e))continue;ctx.strokeStyle='#eab86d';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f6d49d';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('!',e.x,e.y-e.r-8);}
- for(const f of S.fx){if(f.k!=='martial')continue;const a=Math.max(0,f.t/f.T),p=1-a;ctx.save();ctx.globalAlpha=a;
+ for(const f of S.fx){if(f.k!=='martial')continue;if(wrActive[f.kind]||wr?.event(ctx,f))continue;const a=Math.max(0,f.t/f.T),p=1-a;ctx.save();ctx.globalAlpha=a;
   if(f.kind==='cleave'){ctx.fillStyle='rgba(246,160,87,.23)';ctx.strokeStyle='#ffe1a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,f.angle-f.arc/2,f.angle+f.arc/2);ctx.closePath();ctx.fill();ctx.stroke();}
   if(f.kind==='storm'){ctx.strokeStyle='#ec726e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.65+.35*p),p*6,p*6+Math.PI*1.65);ctx.stroke();ctx.strokeStyle='#ffd4b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.x,f.y,f.r*.8,p*6+Math.PI,p*6+Math.PI*2.6);ctx.stroke();}
   if(f.kind==='charge'){ctx.strokeStyle='#a9d9ed';ctx.lineWidth=10*a;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x2,f.y2);ctx.stroke();}
