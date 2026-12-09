@@ -1,0 +1,4 @@
+# GAME.3E Playbook
+Production: https://stophumans.pages.dev/
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/preview-game3e-composition-lab
+Composition Lab is an automated browser experiment rather than a public playable screen. GitHub Actions workflow game3e-composition.yml runs it and publishes summary.csv, summary.json and trials.json. Locally install playwright and chromium then run node tools/balance/composition-game3e.cjs. Compare matched seed/region/wave, separate Snipe ON/OFF; prioritize clear rate and altar HP, then survivors/time; do not treat a timeout as a victory. Check identical queue/lane keys and same six rank-II units. Balanced vs reversed isolates positioning; composition comparison changes unit mix. No campaign save or production code changes.

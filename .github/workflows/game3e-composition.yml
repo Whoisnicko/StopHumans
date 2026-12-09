@@ -1,0 +1,32 @@
+name: GAME.3E Composition Lab
+on:
+  push:
+    branches: [preview-game3e-composition-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  composition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: node --check tools/balance/composition-game3e.cjs
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/game3e playwright
+          /tmp/game3e/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real engine composition experiment
+        env:
+          NODE_PATH: /tmp/game3e/node_modules
+        run: node tools/balance/composition-game3e.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game3e-composition-results
+          path: game3e-evidence/
+          if-no-files-found: warn

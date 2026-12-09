@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "rank": 2,
+  "timeout": 90,
+  "step": 0.05,
+  "seeds": [
+    11,
+    29,
+    47,
+    71,
+    101,
+    131
+  ],
+  "scenarios": [
+    {
+      "id": "valley-w3",
+      "region": "valley",
+      "wave": 3
+    },
+    {
+      "id": "valley-w4",
+      "region": "valley",
+      "wave": 4
+    }
+  ],
+  "slots": [
+    "rear-top",
+    "rear-bottom",
+    "mid-top",
+    "mid-bottom",
+    "front-top",
+    "front-bottom"
+  ],
+  "armies": [
+    {
+      "id": "balanced",
+      "name": "Balanced Army",
+      "types": [
+        "B",
+        "N",
+        "A",
+        "M",
+        "W",
+        "W"
+      ]
+    },
+    {
+      "id": "iron-wall",
+      "name": "Iron Wall",
+      "types": [
+        "B",
+        "A",
+        "A",
+        "W",
+        "W",
+        "W"
+      ]
+    },
+    {
+      "id": "undead-legion",
+      "name": "Undead Legion",
+      "types": [
+        "N",
+        "N",
+        "M",
+        "B",
+        "W",
+        "W"
+      ]
+    },
+    {
+      "id": "spectral-battery",
+      "name": "Spectral Battery",
+      "types": [
+        "B",
+        "A",
+        "A",
+        "A",
+        "M",
+        "W"
+      ]
+    },
+    {
+      "id": "balanced-reversed",
+      "name": "Balanced · reversed positions",
+      "types": [
+        "W",
+        "W",
+        "A",
+        "M",
+        "B",
+        "N"
+      ]
+    }
+  ]
+}
