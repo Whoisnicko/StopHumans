@@ -1,0 +1,62 @@
+name: GAME.1 Browser Integration
+on:
+  push:
+    branches: [preview-game1-hybrid]
+    paths:
+      - '.github/workflows/game1-browser.yml'
+      - 'tools/balance/build-game1.cjs'
+      - 'tools/balance/test-game1-browser.cjs'
+permissions:
+  contents: write
+concurrency:
+  group: game1-browser
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build preview only
+        run: |
+          test "$GITHUB_REF" = refs/heads/preview-game1-hybrid
+          node tools/balance/build-game1.cjs
+          node --check engine/balance-bal6b.js
+          node --check engine/game.js
+          node tools/balance/test-hybrid-game1.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game1-test playwright
+          /tmp/game1-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Verify three models in browser
+        env:
+          NODE_PATH: /tmp/game1-test/node_modules
+        run: node tools/balance/test-game1-browser.cjs
+      - name: Commit verified runtime to preview only
+        run: |
+          git config user.name "StopHumans GAME1 CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine/balance-bal6b.js engine/game.js index.html tools/balance/game1-runtime.template.js
+          git commit -m "GAME.1 H2 hybrid browser candidate verified (preview only)"
+          git push origin HEAD:refs/heads/preview-game1-hybrid
+      - name: Package game
+        run: |
+          mkdir -p /tmp/game1-site
+          git archive HEAD | tar -x -C /tmp/game1-site
+          rm -rf /tmp/game1-site/.github /tmp/game1-site/docs /tmp/game1-site/tools /tmp/game1-site/tests
+          (cd /tmp/game1-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME1-H2.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game1-browser-evidence
+          path: game1-browser-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME1-H2
+          path: StopHumans-GAME1-H2.zip
