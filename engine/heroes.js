@@ -40,8 +40,8 @@ function heroRefs(state){return heroClass(state).id==='warlord'&&state.hero?[sta
 function heroIsTarget(u){return !!S?.hero&&u===S.hero&&heroClass(S).id==='warlord';}
 const heroKeys=new Set(),heroMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
 function heroClearKeys(){heroKeys.clear();}
-function heroStopMove(h=typeof S==='undefined'?null:S?.hero){if(h?.mouseCombat){h.moveTarget=null;h.moving=false;frostClearMotion(h);}}
-function heroMoveOrder(p){if(!heroActive()||!S.hero.mouseCombat||!heroCanControl()||!heroValidLanding(p))return false;S.hero.moveTarget=heroClampLanding(p);return !!S.hero.moveTarget;}
+function heroStopMove(h=typeof S==='undefined'?null:S?.hero){if(h?.classId==='warlord'){h.moveTarget=null;h.moving=false;frostClearMotion(h);}}
+function heroMoveOrder(p){if(!heroActive()||!WarlordControls.mouse()||!heroCanControl()||!heroValidLanding(p))return false;S.hero.moveTarget=heroClampLanding(p);return !!S.hero.moveTarget;}
 function heroMoveStep(h,dt,speed){const p=h.moveTarget;if(!p)return false;const dx=p.x-h.x,dy=p.y-h.y,len=Math.hypot(dx,dy);if(len<=.5){heroStopMove(h);return false;}const step=Math.min(len,Math.max(0,speed*dt));h.martial.direction=martialDirection(dx,dy,h.facing);const v=frostWalkVector(h,dx/len*step,dy/len*step,dt),before={x:h.x,y:h.y};const travel=Math.hypot(v.dx,v.dy);if(travel>len&&v.dx*dx+v.dy*dy>0){v.dx*=len/travel;v.dy*=len/travel;}const moved=martialMove(h,v.dx,v.dy);if(Math.hypot(p.x-h.x,p.y-h.y)<=.5||(p.x-before.x)*(p.x-h.x)+(p.y-before.y)*(p.y-h.y)<=0){heroStopMove(h);}else if(!moved&&travel>.001){heroStopMove(h);}return moved||!!h.moveTarget;}
 function heroCanControl(){
  return !!S&&heroClass(S).id==='warlord'&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&S.aim===null&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;
@@ -105,12 +105,12 @@ function heroAdvance(dt){
  if(!heroActive()){heroClearKeys();return;}
  const h=S.hero,d=talentHeroStats(h);h.flash=Math.max(0,h.flash-dt);h.lunge=Math.max(0,h.lunge-dt);h.cd=Math.max(0,h.cd-dt*catAttackRate(h));h.moving=false;
  if(frostFrozen(h)){WarlordPrecision.cancelSwing(h);frostClearMotion(h);return;}
- if(!heroCanControl()){heroClearKeys();heroStopMove(h);}
+ if(!heroCanControl()){heroClearKeys();WarlordPrecision.clear(h,false);heroStopMove(h);}
  const busy=martialAdvance(h,dt);if(busy==='charge'||busy==='storm'){WarlordPrecision.cancelSwing(h);if(busy==='charge'){frostClearMotion(h);return;}}
  if(WarlordPrecision.enabled()&&WarlordPrecision.step(h,d,dt))return;
  const locked=WarlordPrecision.enabled()&&heroCanControl()?WarlordPrecision.target(h):null;
  if(locked&&!busy&&WarlordPrecision.chase(h,locked,d,dt))return;
- if(h.mouseCombat){if(heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h)))return;}else{
+ if(WarlordControls.mouse()){if(heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h)))return;}else{
  const {dx,dy,len}=martialMovement();
  if(len){h.martial.direction=martialDirection(dx,dy,h.facing);const factor=biomeWalkFactor(h),v=frostWalkVector(h,dx/len*d.moveSpeed*dt*factor,dy/len*d.moveSpeed*dt*factor,dt);martialMove(h,v.dx,v.dy);}else if(biomeId(S)==='frozen'&&Number.isFinite(h.iceVX)){const v=frostWalkVector(h,0,0,dt);martialMove(h,v.dx,v.dy);}
  }
@@ -137,21 +137,21 @@ function initHeroControls(){
  document.addEventListener('keydown',e=>{
   if(heroAimActive()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();heroCancelAim();return;}
   if(!heroCanControl()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return;
-  if(e.code==='KeyQ'&&(!S.hero.mouseCombat||S.hero.status==='throne'||S.hero.status==='descending')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
-  if(heroActive()&&S.hero.mouseCombat&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroStopMove();return;}
-  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||(S.hero.mouseCombat?COMBAT_KEYS.includes(e.code):S.hero.skillTreeMode&&['KeyE','KeyR','KeyF','Space'].includes(e.code))){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
-  if(heroActive()&&!S.hero.mouseCombat&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroKeys.add(e.code);}
+  if(e.code==='KeyQ'&&(S.hero.status==='throne'||S.hero.status==='descending')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
+  if(heroActive()&&WarlordControls.mouse()&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroStopMove();return;}
+  if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||WarlordControls.codes(S.hero).includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
+  if(heroActive()&&!WarlordControls.mouse()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive()){if(e.button===2&&heroActive()&&(S.hero.mouseCombat||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===2&&heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
  },true);
- cv.addEventListener('contextmenu',e=>{if(heroActive()&&(S.hero.mouseCombat||WarlordPrecision.enabled())){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
+ cv.addEventListener('contextmenu',e=>{if(heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
  cv.addEventListener('pointerleave',()=>{heroAimPoint=null;});
  cv.addEventListener('pointercancel',()=>heroCancelAim());
  document.addEventListener('pointerdown',e=>{if(e.button!==2)heroSuppressContext=false;if(heroAimActive()&&e.target!==cv&&!e.target.closest?.('#heroDeploy'))heroCancelAim();},true);
@@ -169,7 +169,7 @@ function heroChoose(mode='campaign'){
  const regional=heroChoiceMode==='campaign'&&Number(document.getElementById('campaignLength').value)!==10;
  const hybrid=new URLSearchParams(location.search).get('hybrid'),h3=regional&&(!hybrid||!['J','H1','H2','H4'].includes(hybrid));
  document.getElementById('heroSorcererControls').textContent=h3?'1–5: aim a spell · Q: draw a free ritual · Shift+1–6: cards':heroChoiceMode==='sandbox'?'Click spell icons or Q to draw runes · 1–6: cards':'Q: draw runes · 1–6: cards';
- document.getElementById('heroWarlordControls').textContent=heroChoiceMode==='sandbox'?'Q: deploy · WASD: move · fixed skill keys':'Q: deploy · Right click: move / attack target · S: stop · Q/W/E/R/Space: skills';
+ document.getElementById('heroWarlordControls').textContent=WarlordControls.description();
  document.getElementById('heroSorcererSpecial').textContent=h3&&new URLSearchParams(location.search).get('resonance')!=='off'?'Arcane Cataclysms · dual casting · five-spell loadout':'Rune casting · mana management · spell mastery';
  document.getElementById('heroWarlordSpecial').textContent=h3&&new URLSearchParams(location.search).get('momentum')!=='off'?'Combat Momentum · five skill slots · martial doctrines':'Martial doctrines · frontline combat';
  front('heroSelectView');
@@ -211,7 +211,7 @@ function heroRender(){
  heroXpHudRender(S);
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
  panel.dataset.mouseCombat=h.mouseCombat?'true':'false';
- heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(h.mouseCombat?'Right click to move · S stop · auto attack':'Deployed · WASD / arrows · automatic attacks'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
+ heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(WarlordControls.mouse()?'Right click to move / attack · S stop':'WASD / arrows · right click to lock · auto attack'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
  heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
  {const fill=document.getElementById('heroHpFill'),w=(100*h.hp/d.maxHp)+'%';if(fill.style.width!==w)fill.style.width=w;}
  {const off=!heroCanControl()||h.status!=='throne';if(button.disabled!==off)button.disabled=off;}const label=h.status==='fallen'?'Warrior Fallen':h.status==='active'?'Warrior Summoned':h.status==='descending'?'Summoning Warrior…':heroAimActive()?'Cancel Summon':'Summon Warrior';const action='<span>'+label+'</span>'+(h.status==='throne'?'<kbd>Q</kbd>':'');if(button.innerHTML!==action)button.innerHTML=action;if(button.title!==label)button.title=label;martialRender(h);momentumRender(h);
@@ -248,7 +248,7 @@ function heroDraw(h,t,air=0,descending=false,drawContext=ctx,preview=false){
  ctx.restore();
 }
 function heroDrawAim(){
- if(heroActive()&&S.hero.mouseCombat&&S.hero.moveTarget){const p=S.hero.moveTarget;ctx.save();ctx.strokeStyle='#e7c782';ctx.globalAlpha=.8;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,9,5,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ if(heroActive()&&WarlordControls.mouse()&&S.hero.moveTarget){const p=S.hero.moveTarget;ctx.save();ctx.strokeStyle='#e7c782';ctx.globalAlpha=.8;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(p.x,p.y,9,5,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
  if(!heroAimActive()||!heroAimPoint)return;
  const p=heroAimPoint,r=HERO_CLASSES.warlord.descentRadius,targets=heroImpactTargets(p);
  ctx.save();ctx.beginPath();ctx.rect(WALL_X,0,worldW()-WALL_X,WORLD_H);ctx.clip();
