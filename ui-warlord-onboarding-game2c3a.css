@@ -38,3 +38,5 @@
 #skillMasteryView .wo-library .tree-ux-card[data-tree-state=locked]{background:#131b26}
 @media(max-width:800px){#skillMasteryView .wo-loadout-grid{grid-template-columns:1fr}#skillMasteryView .wo-equipped{position:static}#skillMasteryView .wo-equipped #skillMasterySlots{grid-template-columns:repeat(2,minmax(0,1fr))!important}#skillMasteryView .wo-library .tree-ux-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.wo-grid{grid-template-columns:1fr}#warlordOnboardingView:not([hidden]){padding:12px!important}.wo-option{padding:9px}.wo-bottom .primary{width:100%}}
+
+#warlordOnboardingView .wo-attack-status{display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:6px;border:1px solid #756247;border-radius:5px;color:#f1d2a1;font:700 12px system-ui;background:#111923}
