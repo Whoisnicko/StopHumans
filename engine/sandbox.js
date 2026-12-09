@@ -30,13 +30,14 @@ function sandboxExit(){
  if(!sandboxActive()||spinning||!sandboxParked)return;
  heroCancelAim(false);heroClearKeys();magicCancel();
  if(S.drag)cancelDrag();
- const p=sandboxParked;sandboxParked=null;academySession=null;closeBestiary();tacticalHide();S=p.state;sessionRunId=p.runId;runName=p.name;savedWorldWidth=p.width;loadedSave=p.save;prepUndoState=p.undo.state;prepUndoWave=p.undo.wave;prepUndoStack=p.undo.stack;
+ const wasMomentumLab=S.momentumLab;const p=sandboxParked;sandboxParked=null;academySession=null;closeBestiary();tacticalHide();S=p.state;sessionRunId=p.runId;runName=p.name;savedWorldWidth=p.width;loadedSave=p.save;prepUndoState=p.undo.state;prepUndoWave=p.undo.wave;prepUndoStack=p.undo.stack;
  $('#ov').innerHTML=p.ov;$('#ov').hidden=p.ovHidden;$('#ov2').innerHTML=p.ov2;$('#ov2').hidden=p.ov2Hidden;
+ if(wasMomentumLab){labPlan=null;if(S?.phase==='fight')balBegin(S,true);}
  $('#saveStatus').textContent=p.status;renderSandbox();heroRender();if(S){resize();renderUI();}else magicRender();showHome();
 }
 function sandboxHeal(){heroHeal();S.wallHp=S.wallMax;for(const u of [...S.units,...S.bench.filter(Boolean)]){u.down=false;u.gone=false;refreshHp(u);}}
 function sandboxResetBattle(message='Battle reset.'){
- if(!sandboxActive())return;
+ if(!sandboxActive())return;if(S.momentumLab){labPlan=null;delete S.balLedger;}
  heroResetWave();magicResetWave();
  closeBestiary();S.units=S.units.filter(u=>!u.temp);for(const u of S.units){frostResetUnit(u);if(u.hx!=null){u.x=u.hx;u.y=u.hy;}delete u.hx;delete u.hy;u.skels=0;}
  ashResetBattle();catResetBattle();relicResetBattle();S.phase='prep';S.enemies=[];S.queue=[];S.curQueue=[];S.shots=[];S.zones=[];S.fx=[];S.parts=[];S.floats=[];S.shake=0;S.buff={haste:0,slow:0};S.aim=null;S.aimP=null;S.sel=null;S.charge=false;S.confirmFight=false;S.fightT=0;S.spawnT=0;
@@ -209,6 +210,7 @@ function sandboxAction(a){
  setResult('Sandbox',msg);sandboxStatus(msg);renderUI();
 }
 function renderSandbox(){
+ momentumLabControls();
  const p=sbEl('sandboxPanel'),on=sandboxActive();p.hidden=!on;academyPaint();if(!on)return;
  const prep=S.phase==='prep',ready=prep||S.phase==='fight';sbEl('sbStressSummary').textContent=sbStressSummary();for(const id of ['sbDifficulty','sbDensity','sbPace','sbPower'])sbEl(id).disabled=!ready||academyActive();sbEl('sbRegion').disabled=!ready;sbEl('sbWave').disabled=!ready;sbEl('sbBoss').disabled=!ready;
  const actual=(S.phase==='fight'?[...S.enemies.filter(e=>e.hp>0),...S.queue]:S.nextQueue)||[];

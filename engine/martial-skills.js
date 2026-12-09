@@ -16,7 +16,7 @@ const MARTIAL_SKILLS=Object.freeze({
 });
 const martialClamp=(v,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):min;
 function martialDirection(x,y,facing=1){const n=Math.hypot(x,y);return Number.isFinite(n)&&n>.0001?{x:x/n,y:y/n}:{x:facing===-1?-1:1,y:0};}
-function martialNew(h=null){return {rage:typeof armoryStartRage==='function'?armoryStartRage(h):MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0,rend:0,pulse:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
+function martialNew(h=null){return {momentum:CombatMomentum.fresh(),rage:typeof armoryStartRage==='function'?armoryStartRage(h):MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0,rend:0,pulse:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
 function martialNormalize(raw,facing=1,h=null){
  const m=martialNew(h);if(!raw||typeof raw!=='object')return m;
  m.rage=Number.isFinite(raw.rage)?martialClamp(raw.rage,0,typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage):m.rage;
@@ -27,10 +27,10 @@ function martialNormalize(raw,facing=1,h=null){
  const storm=(!h?.mouseCombat||skillEquipped(h,'storm'))?raw.storm:null,charge=(!h?.mouseCombat||skillEquipped(h,'charge'))?raw.charge:null;
  if(storm&&Number.isFinite(storm.left)&&storm.left>0&&Number.isFinite(storm.pulses)){
   const left=martialClamp(storm.left,0,MARTIAL_SKILLS.storm.duration),pulses=Math.floor(martialClamp(storm.pulses,1,MARTIAL_SKILLS.storm.pulses));
-  m.storm={left,pulses:Math.max(pulses,Math.min(4,1+Math.floor((2-left)/.5)))};
+  m.storm={left,pulses:Math.max(pulses,Math.min(4,1+Math.floor((2-left)/.5))),momentumResolved:storm.momentumResolved===true};if(typeof storm.balCastKey==='string'&&/^object:\d+$/.test(storm.balCastKey))m.storm.balCastKey=storm.balCastKey;
  }
  if(!m.storm&&charge&&Number.isFinite(charge.left)&&charge.left>0&&Number.isFinite(charge.dx)&&Number.isFinite(charge.dy)){
-  const dir=martialDirection(charge.dx,charge.dy,facing);m.charge={left:martialClamp(charge.left,0,talentSkill('charge',h).duration),dx:dir.x,dy:dir.y};
+  const dir=martialDirection(charge.dx,charge.dy,facing);m.charge={left:martialClamp(charge.left,0,talentSkill('charge',h).duration),dx:dir.x,dy:dir.y,momentumDistance:martialClamp(charge.momentumDistance,0,200)};
  }
  return m;
 }
@@ -118,7 +118,8 @@ function martialAdvance(h,dt){
   const d=talentSkill('charge',h),c=m.charge,step=Math.min(dt,c.left),x=h.x,y=h.y;
   martialMove(h,c.dx*d.distance/d.duration*step,c.dy*d.distance/d.duration*step);c.left-=step;
   if(Math.hypot(x-h.x,y-h.y)>.01)martialEvent('charge',x,y,{x2:h.x,y2:h.y,t:.21,T:.21});
-  if(c.left<=1e-7)m.charge=null;
+  if(momentumEnabled(S))c.momentumDistance=(c.momentumDistance||0)+Math.hypot(h.x-x,h.y-y);
+  if(c.left<=1e-7){if(momentumEnabled(S))momentumApply(h,{kind:'dash',distance:c.momentumDistance||0});m.charge=null;}
   return 'charge';
  }
  if(m.storm){

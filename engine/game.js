@@ -444,7 +444,7 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
   const hybridLevel=damageVersion&&heroId==='warlord'?skillLevel(skillXp(campaignProfileInit().progression.training.receipts)):1;
   balContext={damageVersion,hybridLevel,balanceVersion:!sandbox&&maxWaves===5?'J-6B':null,sandbox,biomeId:region,wave:1,campaign:{maxWaves,difficulty},progression,balanceLevel:1,hero:{classId:heroId}};labPlan=null;
   S = {
-    balanceVersion:balContext.balanceVersion,damageVersion,hybridLevel,balanceLevel:1,balArtifactWaves:{},guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
+    balanceVersion:balContext.balanceVersion,damageVersion,hybridLevel,momentumVersion:damageVersion==='H3'&&heroId==='warlord'&&query.get('momentum')!=='off'?1:0,balanceLevel:1,balArtifactWaves:{},guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
     wave:1, wallHp:ALTAR_SEGMENTS, wallMax:ALTAR_SEGMENTS, altarSegments:1, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
@@ -798,7 +798,7 @@ function startFight(){
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
   S.altarCd = 0;
-  S.queue = S.nextQueue.map(q => ({ ...q })); S.curQueue = S.nextQueue;
+  S.queue = S.nextQueue.map(q => S.momentumLab&&labPlan?BAL6.model.enemy(labPlan,q):({ ...q })); S.curQueue = S.momentumLab?S.queue.map(q=>({...q})):S.nextQueue;
   S.queue.forEach(q => S.seenKinds.add(q.kind));
   S.spawnT = 0;
   const incomingBoss=S.queue.find(q=>q.boss);
@@ -1550,7 +1550,7 @@ setInterval(()=>{if(!menuOpen&&!document.hidden)persist();},5000);
 savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
-initHeroControls();talentInitUI();
+initHeroControls();talentInitUI();momentumInit();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
  knowledgeInit();talentInit();campaignProfileInit();
