@@ -95,18 +95,18 @@
  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art{
   grid-row:2!important;grid-column:1!important;position:relative!important;inset:auto!important;
   width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
-  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  display:block!important;box-sizing:border-box!important;
   padding:0!important;margin:0!important;overflow:hidden!important;
   background:#0b1119!important;border:0!important;border-radius:3px!important;
  }
  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art .infernal-card-art{
-  display:grid!important;place-items:center!important;position:relative!important;inset:auto!important;
+  display:block!important;position:absolute!important;inset:0!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   max-width:100%!important;max-height:100%!important;
   background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
  }
  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art :is(img,svg,canvas){
-  display:block!important;position:relative!important;inset:auto!important;
+  display:block!important;position:absolute!important;inset:0!important;min-width:0!important;min-height:0!important;
   width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
   object-fit:contain!important;object-position:center!important;image-rendering:auto!important;
  }
