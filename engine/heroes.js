@@ -210,7 +210,7 @@ function heroRender(){
  heroSetText('heroHudName',heroClass(S).name+(S.hero.build?.rank?' · '+TALENT_BRANCHES[S.hero.build.branch].name+' '+S.hero.build.rank:''));heroSetText('heroPower','Wave '+S.hero.wave+' · '+talentHeroStats(S.hero).damage+' basic damage · '+talentHeroStats(S.hero).descentDamage+' Descent damage');
  heroXpHudRender(S);
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
- panel.dataset.mouseCombat=WarlordControls.mouse()?'true':'false';
+ panel.dataset.mouseCombat=h.mouseCombat?'true':'false';panel.dataset.controlMode=WarlordControls.mode();
  heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(WarlordControls.mouse()?'Right click move · S stop':'WASD / arrows · right click lock')+(WarlordControls.manual()?' · Left click strike':' · Auto attack'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
  heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
  {const fill=document.getElementById('heroHpFill'),w=(100*h.hp/d.maxHp)+'%';if(fill.style.width!==w)fill.style.width=w;}
