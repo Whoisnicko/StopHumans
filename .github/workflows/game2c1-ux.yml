@@ -1,0 +1,59 @@
+name: GAME.2C.1 Warlord Campaign UX
+on:
+  push:
+    branches: [preview-game2c-warlord-ux]
+    paths:
+      - '.github/workflows/game2c1-ux.yml'
+      - 'tools/balance/test-game2c1-ux.cjs'
+      - 'engine/warlord-skill-mastery-v8d2.js'
+      - 'engine/game.js'
+      - 'index.html'
+      - 'ui-warlord-tree-game2c1.css'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and balance
+        run: |
+          node --check engine/warlord-skill-mastery-v8d2.js
+          node --check engine/game.js
+          node tools/balance/test-game2a-momentum.cjs
+          node tools/balance/test-game2b3-cataclysms.cjs
+          node tools/balance/test-hybrid-game1-high.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game2c-test playwright
+          /tmp/game2c-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Actual campaign launch and hero regressions
+        env:
+          NODE_PATH: /tmp/game2c-test/node_modules
+        run: |
+          node tools/balance/test-game2c1-ux.cjs
+          node tools/balance/test-game2a-browser.cjs
+          node tools/balance/test-game2b3-visual-sync.cjs
+      - name: Package actual game
+        run: |
+          mkdir -p /tmp/game2c-site
+          git archive HEAD | tar -x -C /tmp/game2c-site
+          rm -rf /tmp/game2c-site/.github /tmp/game2c-site/docs /tmp/game2c-site/tools /tmp/game2c-site/tests
+          (cd /tmp/game2c-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME2C1.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game2c1-browser-evidence
+          path: |
+            game2c1-ux-evidence/
+            game2a-browser-evidence/
+            game2b3-visual-sync-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME2C1
+          path: StopHumans-GAME2C1.zip
