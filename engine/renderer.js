@@ -356,4 +356,4 @@ function hybridFX(){
  ctx.restore();}
 
 }
-function renderFrame(){draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();heroDrawLanding();martialDraw();heroDrawAim();heroDrawDescent(performance.now()/1000);ctx.restore();}
+function renderFrame(){draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();heroDrawLanding();martialDraw();heroDrawAim();heroDrawDescent(performance.now()/1000);WarlordAttackFeel.draw();ctx.restore();}
