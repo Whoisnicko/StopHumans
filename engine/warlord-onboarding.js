@@ -40,8 +40,8 @@ const WarlordOnboarding=(()=>{
  }
  function start(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}}
  function open(){reset();front(root.id);WarlordControls.sync();start();}
- function key(e,down){if(!visible())return;const id=alias[e.code]||e.code;if(!motion.includes(id))return;e.preventDefault();e.stopImmediatePropagation();manualKeys=true;if(down)held.add(id);else held.delete(id);if(down&&id==='KeyS'&&manualMouse){state.mouse.tx=state.mouse.x;state.mouse.ty=state.mouse.y;stopAt=performance.now();}}
- document.addEventListener('keydown',e=>key(e,true),true);document.addEventListener('keyup',e=>key(e,false),true);window.addEventListener('blur',()=>held.clear());
+ function key(e,down){if(!visible())return;const id=alias[e.code]||e.code||({w:'KeyW',a:'KeyA',s:'KeyS',d:'KeyD'}[e.key?.toLowerCase()]);if(!motion.includes(id))return;e.preventDefault();e.stopImmediatePropagation();manualKeys=true;if(down)held.add(id);else held.delete(id);for(const el of root.querySelectorAll('[data-wo-key]'))el.classList.toggle('pressed',held.has(el.dataset.woKey));if(down&&id==='KeyS'&&manualMouse){state.mouse.tx=state.mouse.x;state.mouse.ty=state.mouse.y;stopAt=performance.now();}}
+ window.addEventListener('keydown',e=>key(e,true),true);window.addEventListener('keyup',e=>key(e,false),true);window.addEventListener('blur',()=>held.clear());
  $id('woMouse').addEventListener('contextmenu',e=>{e.preventDefault();const r=e.currentTarget.getBoundingClientRect();manualMouse=true;state.mouse.tx=clamp((e.clientX-r.left)*480/r.width,45,435);state.mouse.ty=clamp((e.clientY-r.top)*210/r.height,75,170);clickAt=performance.now();});
  $id('woReplay').addEventListener('click',()=>{reset();start();});
  $id('woContinue').addEventListener('click',()=>{if(visible())talentOpen('campaign');});
