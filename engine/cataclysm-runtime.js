@@ -9,7 +9,7 @@ function cataclysmTrigger(id,records,point){const d=CataclysmRules.defs[id],now=
  if(id==='citadel'){z.x=clamp(x+65,WALL_X+45,worldW()-45);z.maxHp=z.hp=Math.max(100,Math.round((labPlan?.soldierHP||100)*d.wallHP));z.hits={};}
  S.cataclysmZones=[...cataclysmZones().filter(a=>a.until>now&&a.id!==id),z].slice(-4);
  const enemies=S.enemies.filter(e=>e.hp>0&&(d.scope==='map'||d.radius&&Math.hypot(e.x-x,e.y-y)<=d.radius));const dmg=CataclysmRules.damage(id,enemies,labPlan?.normalVitality||enemies.reduce((n,e)=>n+e.maxHp,0),labPlan?.soldierHP||100);
- let dealt=0;for(let i=0;i<enemies.length;i++){const e=enemies[i],before=e.hp;if(dmg[i]>0)hitEnemy(e,dmg[i],'soul',{pierce:true,kb:0,directAbility:true});dealt+=Math.max(0,before-Math.max(0,e.hp));if(id==='frozen'&&e.hp>0)e.arcaneFreezeUntil=Math.max(e.arcaneFreezeUntil||0,now+(e.boss?d.bossFreeze:d.freeze));}
+ let dealt=0;for(let i=0;i<enemies.length;i++){const e=enemies[i],before=e.hp;if(dmg[i]>0){damage(e,dmg[i],{pierce:true,directAbility:true});burst(e.x,e.y,'soul',5,75);}dealt+=Math.max(0,before-Math.max(0,e.hp));if(id==='frozen'&&e.hp>0)e.arcaneFreezeUntil=Math.max(e.arcaneFreezeUntil||0,now+(e.boss?d.bossFreeze:d.freeze));}
  S.cataclysmDamage=(S.cataclysmDamage||0)+dealt;
  let mana=0;if(d.mana){const m=magicData(),before=m.mana;if(!m.infinite)m.mana=Math.min(MAGIC_MAX,m.mana+d.mana);mana=m.mana-before;S.resonance.manaRefunded+=mana;}
  S.shake=Math.max(S.shake,id==='frozen'?5:3);sfx(id==='frozen'||id==='citadel'?'arcaneFrost':id==='soul'?'arcaneSoul':id==='prison'?'arcaneFire':'arcaneGrasp');
