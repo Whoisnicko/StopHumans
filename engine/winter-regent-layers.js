@@ -3,7 +3,7 @@ const WR31_LAYERS=(()=>{
 'use strict';
 const defs=Object.freeze({blood:['assets/visual-lab/winter-regent-r31-counter-blood-vortex.webp',1024,768],light:['assets/visual-lab/winter-regent-r31-descent-light.webp',1024,768],idle:['assets/visual-lab/winter-regent-r31-idle-throne.webp',1536,768],throne:['assets/visual-lab/winter-regent-r31-throne-empty.webp',480,450]});
 const assets=Object.create(null),failures=Object.create(null),origins=new WeakMap(),skinTimes=new WeakMap();
-let variant='a',breakThrone=true;try{const q=new URLSearchParams(location.search);variant=q.get('throne')||'a';breakThrone=q.get('thronebreak')!=='off';}catch(_){}
+let variant='a',breakThrone=true,throneEffect='portal';try{const q=new URLSearchParams(location.search);variant=q.get('throne')||'a';breakThrone=q.get('thronebreak')!=='off';throneEffect=q.get('thronefx')==='shatter'?'shatter':'portal';}catch(_){}
 let enabled=true,started=false,owner=null,hero=null,events=[],seen=new WeakSet(),lastClock=-Infinity,lastWave=null;
 try{const q=new URLSearchParams(location.search);enabled=q.get('warlord')!=='legacy'&&q.get('stance')!=='original'&&q.get('wr31')!=='off'&&q.get('wr31layers')!=='off';}catch(_){}
 const state=()=>typeof S!=='undefined'?S:null,now=()=>Number(state()?.fightT)||0;
@@ -13,7 +13,7 @@ function on(){return !!warlord()&&(typeof prefs==='undefined'||prefs.effects!=='
 function strength(){return .85*(typeof prefs!=='undefined'&&prefs.effects==='soft'?.55:1);}
 function artReady(){return typeof WINTER_REGENT_R31!=='undefined'&&WINTER_REGENT_R31.status().assets.includes('fx')&&WINTER_REGENT_R31.status().ready;}
 function safe(c,key,fn){c.save();try{fn();return true;}catch(e){failures[key]=String(e?.message||e);return false;}finally{c.restore();}}
-function status(){return {enabled,started,variant:WR31_THRONE_LAYOUT.valid(variant),breakThrone,assets:Object.keys(assets),failures:{...failures}};}
+function status(){return {enabled,started,variant:WR31_THRONE_LAYOUT.valid(variant),breakThrone,throneEffect,assets:Object.keys(assets),failures:{...failures}};}
 function crystal(width,height){const s=state(),id=typeof biomeId==='function'?biomeId(s):'valley';if(id==='cathedral')return {x:width*.079,y:height*.37};if(id==='ashen')return {x:width*.089,y:height*.43};if(id==='frozen'&&typeof frozenArtReady==='function'&&frozenArtReady())return {x:width*.078,y:height*.32};if(typeof biomeDef==='function'&&biomeDef(s).backdrop==='forest'&&typeof forestArtReady==='function'&&forestArtReady())return {x:width*.08,y:height*.415};return {x:width*79/1100,y:height*198/500};}
 function throneReady(){return enabled&&!!assets.idle&&!!assets.throne&&!failures.throneDraw;}
 function origin(width,height){const id=typeof biomeId==='function'?biomeId(state()):'valley';return WR31_THRONE_LAYOUT.origin(id,variant,width,height,crystal(width,height));}
@@ -26,10 +26,15 @@ function throne(c,t,width,height){
  const p=h.status==='throne'?origin(width,height):flightOrigin(h,width,height);if(!p.modern)return false;
  if(breakThrone&&h.status!=='throne'){
   // Never draw an intact empty throne after confirmation; a new hero next wave restores it naturally.
-  if(h.status!=='descending'||!on()||failures.throneShatter)return false;
+  if(h.status!=='descending'||typeof prefs!=='undefined'&&prefs.effects==='off')return false;
   const duration=Number(heroClass(s).descentDuration)||.65,age=Math.max(0,Math.min(1,Number(h.descentProgress)||0))*duration;
-  if(!WR31_THRONE_LAYOUT.breakSample(age))return false;
-  return safe(c,'throneShatter',()=>{c.beginPath();c.rect(0,0,width,height);c.clip();WR31_THRONE_LAYOUT.drawShatter(c,p,assets,age,strength());});
+  const reduced=typeof feelReduced==='function'&&feelReduced(),L=WR31_THRONE_LAYOUT;
+  if(throneEffect==='portal'&&!failures.thronePortal&&L.portalSample(age)){
+   const ok=safe(c,'thronePortal',()=>{c.beginPath();c.rect(0,0,width,height);c.clip();L.drawAbsorption(c,p,assets,age,strength()*(reduced?.65:1),reduced);});
+   if(ok)return true;
+  }
+  if(reduced||failures.throneShatter||!L.breakSample(age))return false;
+  return safe(c,'throneShatter',()=>{c.beginPath();c.rect(0,0,width,height);c.clip();L.drawShatter(c,p,assets,age,strength());});
  }
  return safe(c,'throneDraw',()=>{const frame=typeof feelReduced==='function'&&feelReduced()?0:Math.floor(Math.max(0,t)*6)%12;WR31_THRONE_LAYOUT.draw(c,p,assets,h.status==='throne',frame);});
 }

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const src=fs.readFileSync('engine/winter-regent-throne-layout.js','utf8')+'\n'+fs.readFileSync('engine/winter-regent-lab-fx.js','utf8')+'\n'+fs.readFileSync('engine/winter-regent-layers.js','utf8');
-function setup(search='',missing=''){
+function setup(search='?thronefx=shatter',missing=''){
  const s={phase:'fight',fightT:1,hero:{status:'throne',wave:1,martial:{skinLeft:0}},fx:[]};
  const calls=[];const grad={addColorStop(){}};const ctx=new Proxy({drawImage(...args){calls.push(args)},createLinearGradient(){return grad},createRadialGradient(){return grad}},{get:(o,k)=>o[k]??(()=>{})});
  const defs={blood:[1024,768],light:[1024,768],idle:[1536,768],throne:[480,450]};
