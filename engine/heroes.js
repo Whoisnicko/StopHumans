@@ -140,7 +140,7 @@ function initHeroControls(){
   if(e.code==='KeyQ'&&(S.hero.status==='throne'||S.hero.status==='descending')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
   if(heroActive()&&WarlordControls.mouse()&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroStopMove();return;}
   if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||WarlordControls.codes(S.hero).includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
-  if(heroActive()&&!WarlordControls.mouse()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroKeys.add(e.code);}
+  if(heroActive()&&!WarlordControls.mouse()&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)WarlordPrecision.clear(S.hero,false);heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
