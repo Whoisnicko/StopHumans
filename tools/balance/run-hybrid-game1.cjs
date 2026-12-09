@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),H=require('./headless.cjs'),M=require('./hybrid-game1.cjs');
 const read=p=>fs.readFileSync(p.startsWith('engine/')?path.join(process.env.BAL_BASE||'.',p):p,'utf8');
-const m=M.createHybrid(read),run=H.buildRunner(read,m),region=process.argv[2]||'valley',rows=[],failures=[];
+const m=M.createHybrid(read),model={...m,plan:(id,o)=>m.plan(id,{...o,level:1,hybridLevel:o.level})},run=H.buildRunner(read,model),region=process.argv[2]||'valley',rows=[],failures=[];
 for(const hero of ['warlord','sorcerer'])for(const difficulty of ['normal','veteran','nightmare'])for(const wave of [1,3,5])for(const level of [1,10,20])for(const policy of ['reference','optimized'])for(const seed of [9101,9102]){
  const spec={hero,difficulty,wave,level,policy,seed,region,cleanup:true,...(hero==='sorcerer'?{spells:['fire','lightning','barrier'],spellTier:level===20?3:level===10?2:1}:{skills:level===1?['cleave',null,null,null,null]:['cleave','storm','rend','pulse',null]})};
  let q=null;for(const candidate of ['J','H1','H2'])try{const v=run({...spec,candidate});if(Math.abs(v.conservationResidual)>1e-4||v.damage.unknown>1e-5||v.candidateStats.maxViolation>1e-7||v.bossBreaches||v.terminal==='win'&&wave===5&&!v.bossKills)throw Error('combat invariant');const queue=JSON.stringify(v.originalQueue);if(q&&queue!==q)throw Error('queue mismatch');q=queue;rows.push({hero,difficulty,wave,level,policy,seed,candidate,terminal:v.terminal,wall:v.wallHP,seconds:v.seconds,share:v.heroInitialVitalityShare,dead:v.heroDeathTime!==null,damage:v.damage,casts:v.casts});}catch(e){failures.push({spec,candidate,error:String(e)});console.error(String(e),spec,candidate);}
