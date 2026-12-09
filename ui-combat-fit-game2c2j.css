@@ -68,3 +68,8 @@ html body .wrap #sbWolfRender{display:none!important}
  html body .wrap.hud-small #heroHud .hero-skill-state{display:none!important}
  html body .wrap.hud-small .command-dock .hand .card[data-cardi] .cn{font-size:8px!important}
 }
+
+/* Sandbox controls must sit above the decorative crown and its buttons. */
+html body .wrap>.lane>#sandboxPanel:not(.academy-active):not([hidden]){position:relative!important;z-index:100!important;overflow:visible!important}
+html body .wrap #sandboxPanel:not(.academy-active) .sb-drawer{z-index:110!important;max-height:calc(100dvh - 170px)!important}
+html body .wrap #sandboxWarlordControls[hidden],html body .wrap #sbControlShortcut[hidden]{display:none!important}
