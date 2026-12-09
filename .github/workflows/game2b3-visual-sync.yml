@@ -38,6 +38,8 @@ jobs:
           test -z "$(git diff --name-only --diff-filter=U)"
           git diff --exit-code origin/main -- assets visual-lab engine/winter-regent-r31.js engine/heroes.js engine/martial-skills.js engine/renderer.js
           git diff --exit-code origin/main -- engine/balance-bal6b.js
+          sed -i 's/[[:blank:]]*$//' docs/balance/PROYECTO-GAME2B3.md
+          git add docs/balance/PROYECTO-GAME2B3.md
           git diff --check --cached
           git commit -m "Merge latest Warlord R3.1 visual release with Arcane Cataclysms and refined combat feedback"
           for f in engine/{cataclysm-rules,cataclysm-runtime,arcane-resonance,resonance-runtime,balance-bal6b,game,spell-effects,magic,sandbox,spell-loadout,heroes,martial-skills,renderer,winter-regent-r31}.js; do node --check "$f"; done
