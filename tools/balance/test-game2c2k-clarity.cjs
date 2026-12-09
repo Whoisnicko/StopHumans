@@ -19,7 +19,7 @@ for(const hero of ['warlord','sorcerer']){
     const hand=document.getElementById('hand'),hr=r(hand),vp={left:0,top:0,right:innerWidth,bottom:innerHeight},bad=[],cards=[...hand.querySelectorAll('[data-cardi]')];
     for(const card of cards){
      const title=card.querySelector('.cn'),art=card.querySelector('.art'),foot=card.querySelector('.cd'),cr=r(card),nr=r(title),ar=r(art),fr=r(foot);
-     if(!inside(cr,hr)||!inside(cr,vp)||!inside(nr,cr)||!inside(ar,cr)||!inside(fr,cr)||nr.bottom>ar.top+1||ar.bottom>fr.top+1||ar.height<4||title.scrollHeight>title.clientHeight+2||!inside(range(title),nr))bad.push({name:title.textContent,cr,nr,ar,fr,scroll:[title.scrollHeight,title.clientHeight],text:range(title)});
+     if(!inside(cr,hr)||!inside(cr,vp)||!inside(nr,cr)||!inside(ar,cr)||!inside(fr,cr)||(matchMedia('(max-height:500px) and (orientation:landscape)').matches?(ar.right>nr.left+1||ar.right>fr.left+1||nr.bottom>fr.top+1):(nr.bottom>ar.top+1||ar.bottom>fr.top+1))||ar.height<4||title.scrollHeight>title.clientHeight+2||!inside(range(title),nr))bad.push({name:title.textContent,cr,nr,ar,fr,scroll:[title.scrollHeight,title.clientHeight],text:range(title)});
      if(getComputedStyle(card).backgroundImage.includes('atlas'))bad.push({frame:'old atlas'});
      for(const image of art.querySelectorAll('img'))if(visible(image)&&(!image.complete||image.naturalWidth<1||getComputedStyle(image).objectFit!=='contain'||!inside(r(image),ar)))bad.push({image:image.src.slice(0,100),rect:r(image),art:ar,fit:getComputedStyle(image).objectFit});
     }
