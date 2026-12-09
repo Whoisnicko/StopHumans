@@ -1,0 +1,78 @@
+name: GAME.2B.3 Visual Sync Release
+on:
+  push:
+    branches: [release-game2b3-visual-sync]
+    paths:
+      - '.github/workflows/game2b3-visual-sync.yml'
+      - 'tools/balance/reconcile-game2b3-visual.cjs'
+      - 'tools/balance/test-game2b3-visual-sync.cjs'
+permissions:
+  contents: write
+concurrency:
+  group: game2b3-visual-sync
+  cancel-in-progress: false
+jobs:
+  release-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pull latest production and merge validated gameplay
+        run: |
+          test "$GITHUB_REF" = refs/heads/release-game2b3-visual-sync
+          git fetch origin main preview-game2b3-cataclysms
+          test "$(git rev-parse origin/main)" = c91407ac3caf13bbe3da6e03ce2eae52c18f1330
+          test "$(git rev-parse origin/preview-game2b3-cataclysms)" = c5f4bbfa30538d182a8fec65525bef265dff781a
+          git config user.name "StopHumans integration CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-commit --no-ff origin/preview-game2b3-cataclysms || {
+            test "$(git diff --name-only --diff-filter=U)" = index.html
+          }
+          node tools/balance/reconcile-game2b3-visual.cjs
+          git add index.html engine/cataclysm-runtime.js engine/resonance-runtime.js
+          test -z "$(git diff --name-only --diff-filter=U)"
+          git diff --exit-code origin/main -- assets visual-lab engine/winter-regent-r31.js engine/heroes.js engine/martial-skills.js engine/renderer.js
+          git diff --exit-code origin/main -- engine/balance-bal6b.js
+          git diff --check --cached
+          git commit -m "Merge latest Warlord R3.1 visual release with Arcane Cataclysms and refined combat feedback"
+          for f in engine/{cataclysm-rules,cataclysm-runtime,arcane-resonance,resonance-runtime,balance-bal6b,game,spell-effects,magic,sandbox,spell-loadout,heroes,martial-skills,renderer,winter-regent-r31}.js; do node --check "$f"; done
+          node tools/balance/test-game2b3-cataclysms.cjs
+          node tools/balance/test-game2a-momentum.cjs
+          node tools/balance/test-hybrid-game1-high.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game2b-test playwright
+          /tmp/game2b-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Verify merged runtime both heroes and visuals
+        env:
+          NODE_PATH: /tmp/game2b-test/node_modules
+        run: |
+          node tools/balance/test-game2b3-visual-sync.cjs
+          node tools/balance/test-game2a-browser.cjs
+      - name: Publish verified integration branch
+        run: |
+          git push origin HEAD:refs/heads/release-game2b3-visual-sync
+          git rev-parse HEAD
+      - name: Package actual merged game
+        run: |
+          mkdir -p /tmp/game2b-site
+          git archive HEAD | tar -x -C /tmp/game2b-site
+          rm -rf /tmp/game2b-site/.github /tmp/game2b-site/docs /tmp/game2b-site/tools /tmp/game2b-site/tests
+          (cd /tmp/game2b-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME2B3-VisualSync.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-sync-browser-evidence
+          path: |
+            game2a-browser-evidence/
+            game2b3-visual-sync-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME2B3-VisualSync
+          path: StopHumans-GAME2B3-VisualSync.zip
