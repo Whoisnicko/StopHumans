@@ -4,10 +4,10 @@ const WarlordPrecision=(()=>{
  const enabled=(s=typeof S==='undefined'?null:S)=>!!s&&(s.momentumLab||(!s.sandbox&&s.damageVersion==='H3'&&s.hero?.mouseCombat));
  const gap=(h,e,d)=>Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;
  function live(e){return !!e&&e.hp>0&&S.enemies.includes(e);}
- function target(h){const o=orders.get(h);if(o?.state===S&&live(o.enemy))return o.enemy;orders.delete(h);return null;}
- function clear(h,cancel=true){if(!h)return;orders.delete(h);if(cancel)cancelSwing(h);}
+ function target(h){const o=orders.get(h);if(o?.state===S&&live(o.enemy))return o.enemy;if(o){orders.delete(h);h.moveTarget=null;}return null;}
+ function clear(h,cancel=true){if(!h)return;if(orders.has(h))h.moveTarget=null;orders.delete(h);if(cancel)cancelSwing(h);}
  function cancelSwing(h){if(!h)return;swings.delete(h);}
- function order(p){if(!heroActive()||!enabled()||!heroCanControl())return false;const h=S.hero,e=WarlordAttackFeel.pick(p,S.enemies);clear(h);heroStopMove(h);if(!e){return h.mouseCombat?heroMoveOrder(p):false;}orders.set(h,{state:S,enemy:e});return true;}
+ function order(p){if(!heroActive()||!enabled()||!heroCanControl())return false;const h=S.hero,e=WarlordAttackFeel.pick(p,S.enemies);if(e&&target(h)===e)return true;clear(h);heroStopMove(h);if(!e){return h.mouseCombat?heroMoveOrder(p):false;}orders.set(h,{state:S,enemy:e});return true;}
  function chase(h,e,d,dt){if(gap(h,e,d)<=d.range){h.moveTarget=null;frostClearMotion(h);return false;}const dx=e.x-h.x,dy=e.y-h.y,len=Math.hypot(dx,dy),step=Math.max(0,len-e.r-d.radius-d.range*.7);h.moveTarget=heroClampLanding({x:h.x+dx/len*step,y:h.y+dy/len*step});heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h));return true;}
  function begin(h,e,d){h.cd=d.attackInterval;h.lunge=.20;h.facing=e.x<h.x?-1:1;h.martial.direction=martialDirection(e.x-h.x,e.y-h.y,h.facing);swings.set(h,{state:S,enemy:e,age:0,contact:false,hit:false});if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);}
  function step(h,d,dt){const a=swings.get(h);if(!a||a.state!==S)return false;a.age+=Math.max(0,dt);if(!a.contact&&a.age+1e-9>=CONTACT){a.contact=true;const e=a.enemy;if(live(e)&&gap(h,e,d)<=d.range&&!frostFrozen(h)){a.hit=true;heroBasicImpact(h,e,d);}else{h.lunge=0;}}
