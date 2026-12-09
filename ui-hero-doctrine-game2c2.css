@@ -1,0 +1,59 @@
+/* GAME.2C.2: champion selection and doctrine only; preserve original art stages. */
+#front:not([hidden]):has(#heroSelectView:not([hidden]),#talentView:not([hidden])){display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:clamp(10px,2vh,24px)!important}
+#heroSelectView:not([hidden]),#talentView:not([hidden]){position:relative!important;inset:auto!important;transform:none!important;width:min(1180px,100%)!important;max-height:calc(100dvh - 32px)!important;box-sizing:border-box;min-height:0!important;background:#121924f5!important;border:1px solid #8a704b!important;border-radius:12px;color:#e7ebf3;box-shadow:0 12px 50px #000b}
+#heroSelectView:not([hidden]){overflow:auto!important;padding:18px 22px!important}
+#heroSelectView h2,#talentView h2{margin:4px 0 8px;font:700 clamp(22px,3vw,34px)/1.1 Georgia,serif;color:#f0ce91}
+#heroSelectView .hero-selection{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:stretch}
+#heroSelectView .hero-option{width:100%;height:auto!important;min-height:0!important;min-width:0;display:flex!important;flex-direction:column;align-items:stretch;gap:7px!important;padding:12px!important;text-align:left;background:#202938!important;border:1px solid #56647b;border-radius:9px;cursor:pointer}
+#heroSelectView .sorcerer-option{--hero-accent:#b49ef8}
+#heroSelectView .warlord-option{--hero-accent:#a5dafa}
+#heroSelectView .hero-option:hover,#heroSelectView .hero-option:focus-visible{border-color:var(--hero-accent);box-shadow:0 0 16px color-mix(in srgb,var(--hero-accent),transparent 70%)}
+#heroSelectView .ui-hero-stage{height:clamp(90px,16vh,145px)!important;min-height:0!important}
+#heroSelectView .hero-option>strong{font:700 clamp(21px,2.5vw,30px)/1.1 Georgia,serif;color:#f7dbab}
+#heroSelectView .hero-kicker{color:var(--hero-accent)!important;font:800 11px/1.2 system-ui;letter-spacing:.09em}
+#heroSelectView .hero-desc,#heroSelectView .hero-perks,#heroSelectView .hero-ux-controls{font:13px/1.4 system-ui;color:#e2e7ef;display:block}
+#heroSelectView .hero-ux-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#heroSelectView .hero-ux-facts>span{font:12px/1.3 system-ui;padding:8px 5px;background:#111a27;border:1px solid #404d60;border-radius:4px;text-align:center}
+#heroSelectView .hero-ux-facts b{display:block;color:#b9c4d4;font-size:10px;text-transform:uppercase}
+#heroSelectView .hero-ux-controls{padding:8px;background:#111a27;border-radius:4px;color:#e4cfaa;font-size:11px}
+#heroSelectView .hero-choose{margin-top:auto;padding:10px;text-align:center;background:#303b4e;border:1px solid var(--hero-accent);color:#fff;font:800 13px system-ui;border-radius:5px}
+#heroSelectView .ui-sorcerer-runes{max-height:32px}
+#heroSelectView .hero-shared{font:12px/1.4 system-ui;margin:10px 0}
+#talentView:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;align-content:stretch!important;height:min(810px,calc(100dvh - 32px))!important;overflow:hidden!important;padding:0!important;gap:0!important}
+#talentView .doctrine-header,#talentView .doctrine-footer{position:static!important;background:#202632;border-bottom:1px solid #665438;padding:14px 20px}
+#talentView .doctrine-header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#talentView .doctrine-header p{margin:0;color:#c6d0df;font:13px/1.4 system-ui}
+#talentView .doctrine-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:15px 20px;display:flex;flex-direction:column;gap:12px}
+#talentView .doctrine-wallet{display:flex;flex-direction:column;gap:4px;padding:12px;background:#192330;border:1px solid #48586d;border-radius:6px}
+#talentView .doctrine-wallet strong{color:#f1cc91;font:700 15px system-ui}
+#talentView small{color:#bdc9da;font:12px/1.4 system-ui}
+#talentView .doctrine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+#talentView .doctrine-card{display:flex;flex-direction:column;gap:10px;padding:12px;background:#1a2330;border:1px solid #4a566a;border-top:3px solid var(--branch-color);border-radius:7px;min-width:0}
+#talentView .doctrine-card.chosen{border-color:var(--branch-color);box-shadow:inset 0 0 0 1px var(--branch-color)}
+#talentView .doctrine-card header{display:flex;align-items:center;gap:10px}
+#talentView .doctrine-emblem{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--branch-color);border-radius:6px;background:#111924;color:var(--branch-color);font:25px Georgia,serif;flex:none}
+#talentView h3{font:700 21px Georgia,serif;color:var(--branch-color);margin:0 0 4px}
+#talentView .doctrine-card p{font:13px/1.4 system-ui;color:#e4e9f3;margin:0}
+#talentView .doctrine-nodes{display:grid;gap:7px}
+#talentView .doctrine-node{display:grid;grid-template-columns:24px minmax(0,1fr);gap:7px;align-items:start;padding:8px;border:1px solid #414d60;background:#111924;border-radius:4px}
+#talentView .doctrine-node[data-doctrine-state=learned]{border-color:var(--branch-color)}
+#talentView .doctrine-node[data-doctrine-state=available]{border-color:#70c0a0}
+#talentView .doctrine-tier{font:800 12px system-ui;color:var(--branch-color);border:1px solid #5b6677;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+#talentView .doctrine-node b{font:700 13px system-ui;color:#f2e1c7;display:block}
+#talentView .doctrine-node small{display:block;margin-top:3px}
+#talentView .doctrine-state{display:block;font:800 10px/1.4 system-ui;letter-spacing:.035em;color:#afbdcd;margin-top:4px}
+#talentView [data-doctrine-state=learned] .doctrine-state{color:var(--branch-color)}
+#talentView [data-doctrine-state=available] .doctrine-state{color:#8fe1bc}
+#talentView .doctrine-node button{grid-column:2;font-size:12px}
+#talentView .doctrine-picks{margin-top:auto;display:flex;gap:5px;flex-wrap:wrap}
+#talentView .doctrine-picks button,#talentNone{font-size:12px}
+#talentView button.chosen{border-color:#f4ca7e!important;background:#41372b!important;color:#ffe5b0}
+#talentView .doctrine-footer{border-top:1px solid #665438;border-bottom:0}
+#talentView #talentStatus{margin:0;color:#f2d193;font:13px system-ui}
+#talentView #talentSelectActions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#talentView #talentSelectActions>div{flex:1;min-width:200px}
+#talentView #talentSelected{display:block;color:#f8dba5;font:700 14px system-ui}
+#talentView #talentProceed{font-weight:800;white-space:normal}
+#talentView [hidden],#front[hidden]{display:none!important}
+#talentView button:focus-visible{outline:2px solid #fff0ca;outline-offset:2px}
+@media(max-width:800px){#talentView .doctrine-grid{grid-template-columns:1fr}#heroSelectView .hero-selection{grid-template-columns:1fr!important}#talentView .doctrine-header,#talentView .doctrine-content,#talentView .doctrine-footer{padding:10px}#talentView #talentProceed{flex:1}}
