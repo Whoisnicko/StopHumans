@@ -149,5 +149,5 @@ function persistent(c,h){
  return result;
 }
 if(typeof Image!=='undefined')init();
-return Object.freeze({draw,note,selection,status,event,persistent,replaceBasic});
+return Object.freeze({draw,note,selection,status,event,persistent,replaceBasic,previewAttackFrame:SlashStudy.frameAt});
 })();

@@ -9,3 +9,5 @@ User requested visual control icons and white-edge cyan-center selected states a
 
 ## Acceptance — GAME.2C.3B
 User approved all six visual checks and explicitly authorized production. Previous run 48393417851 failed to observe a transient automatic strike. Preview uses a visible-only timer and persistent strike counters for browser verification; no combat engine changes. Release requires passing regression suite.
+
+Root cause of 48395196313: onboarding referenced the private SlashStudy closure; export a read-only preview frame sampler via WINTER_REGENT_R31 and use it in the demo. No combat behavior changes. Keep all browser tests; add early page-error assertion and update visible build revision.

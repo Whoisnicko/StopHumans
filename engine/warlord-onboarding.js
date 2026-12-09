@@ -15,7 +15,7 @@ const WarlordOnboarding=(()=>{
  function sprite(c,p,move,t){
   const age=(t-(p.attackAt??-Infinity))/1000,attack=age>=0&&age<.28,im=!attack&&move&&walk.naturalWidth===1536?walk:guard,ok=im.naturalWidth===1536&&im.naturalHeight===768;
   c.save();c.translate(p.x,p.y);c.scale(p.face,1);
-  if(ok){const n=attack?SlashStudy.frameAt(age):move&&im===walk?Math.floor(t/80)%12:0;c.imageSmoothingEnabled=false;c.drawImage(im,(n%4)*384,Math.floor(n/4)*256,384,256,-75,-78,150,100);}
+  if(ok){const n=attack?WINTER_REGENT_R31.previewAttackFrame(age):move&&im===walk?Math.floor(t/80)%12:0;c.imageSmoothingEnabled=false;c.drawImage(im,(n%4)*384,Math.floor(n/4)*256,384,256,-75,-78,150,100);}
   else {c.fillStyle='#7bb8cb';c.beginPath();c.arc(0,-16,13,0,Math.PI*2);c.fill();c.fillStyle='#d6aa6d';c.fillRect(8,-30,5,27);}
   c.restore();
  }
