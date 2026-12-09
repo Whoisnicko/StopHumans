@@ -1242,7 +1242,7 @@ function loop(now){
   const frameDelta=Math.max(0,now-last);let dt = Math.min(0.05, frameDelta / 1000); last = now;
   if(window.infernalCardInspector?.isOpen()){requestAnimationFrame(loop);return;}
   sandboxPerf(now,frameDelta);
-  heroAimTick();magicFrame(now);
+  heroAimTick();magicFrame(now);WarlordAttackFeel.tick();
   if (S && !menuOpen && !document.hidden) {
     feelStep(dt);
     if(magicActive()&&!(dualEnabled(S)&&magicCastStyle==='quick'))dt*=MAGIC_SLOW;
@@ -1553,7 +1553,7 @@ setInterval(()=>{if(!menuOpen&&!document.hidden)persist();},5000);
 savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
-initHeroControls();talentInitUI();momentumInit();resonanceInit();loadoutInit();
+initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();resonanceInit();loadoutInit();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
  knowledgeInit();talentInit();campaignProfileInit();
