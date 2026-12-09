@@ -108,7 +108,7 @@ function magicRender(now=performance.now()){
   magicHudKey=key;
  }
  for(const el of list.children){const id=el.dataset.magicId,d=SPELL_DATA[id],cd=m.noCooldown?0:m.cooldowns[id],ready=magicAvailable(id);el.classList.toggle('ready',ready);el.querySelector('small').textContent='T'+masteryTier(id)+' · '+d.mana+' MP · '+(cd>0?cd.toFixed(1)+'s':'Ready')+(d.implemented?'':' · Preview');if(S.sandbox){el.disabled=!ready||!magicCanInteract()||(!active&&now<magicReadyAt);el.setAttribute('aria-pressed',String(active&&magicRune===id));}}
- if(S.sandbox)magicRenderSandbox();
+ resonanceRender();if(S.sandbox)magicRenderSandbox();
 }
 function magicRenderSandbox(){
  if(!S?.sandbox||!heroUsesMagic(S))return;const m=magicData();

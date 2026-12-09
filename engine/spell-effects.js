@@ -5,7 +5,7 @@ function spellClearWave(){
  if(!S)return;
  for(const u of [...S.units,...S.bench.filter(Boolean)]){delete u.arcaneShield;delete u.arcaneShieldTime;delete u.arcaneShieldMax;delete u.arcaneShieldToken;}
  for(const foe of S.enemies||[]){delete foe.arcaneGraspUntil;delete foe.arcaneFrostUntil;delete foe.arcaneHarvestUntil;delete foe.arcaneHarvestId;delete foe.arcaneAfterSlowUntil;delete foe.arcaneFreezeUntil;}
- S.arcaneHarvestCasts={};S.arcaneHarvestSeq=0;S.arcaneBurns=[];masteryClearWave();
+ resonanceClear(S);S.arcaneHarvestCasts={};S.arcaneHarvestSeq=0;S.arcaneBurns=[];masteryClearWave();
  S.fx=S.fx.filter(f=>!String(f.k).startsWith('arcane'));
 }
 function spellAdvance(dt){
@@ -80,11 +80,12 @@ function spellExecute(id,target){
  if(id==='fire'){
   const dmg=masteryFireDamage(d,S.wave);
   const targets=S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<=d.r);
+  const resonanceBefore=resonanceCapture(targets);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
   spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r});
   burst(target.x,target.y,'m',24,140);burst(target.x,target.y,'gold',15,110);S.shake=Math.max(S.shake,3);
-  sfx('arcaneFire');return targets.length+' enemies hit · '+dmg+' damage each.'+(d.burnDuration?' Burning field '+d.burnDuration+'s.':'');
+  sfx('arcaneFire');return targets.length+' enemies hit.'+(d.burnDuration?' Burning field '+d.burnDuration+'s.':'')+resonanceAfter('fire',resonanceBefore);
  }
  if(id==='barrier'){
   const u=target.entity,capacity=Math.max(1,Math.round(u.maxHp*d.hpFraction));
@@ -96,9 +97,10 @@ function spellExecute(id,target){
   const chain=spellChain(target.entity,d);
   // Freeze endpoints before damage; no repeated targets or distance from original instead of last.
   const points=chain.map(e=>({x:e.x,y:e.y}));
+  const resonanceBefore=resonanceCapture(chain);
   const power=masteryLightningDamage(d,S.wave);if(labPlan){labBatch('lightning',chain.map((e,i)=>({e,d:power[i],c:'soul',o:{pierce:true,kb:0,directAbility:true}})));for(const e of chain)burst(e.x,e.y,'soul',8,80);}else chain.forEach((e,i)=>{hitEnemy(e,power[i],'soul',{pierce:true,kb:0,directAbility:true});burst(e.x,e.y,'soul',8,80);});
   if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points});}
-  sfx('arcaneLightning');return chain.length+' enemies struck · '+power.slice(0,chain.length).join(' / ')+' damage.';
+  sfx('arcaneLightning');return chain.length+' enemies struck.'+resonanceAfter('lightning',resonanceBefore);
  }
  if(id==='grasp'||id==='frost'||id==='harvest'){
   const targets=spellArea(target,d.r),until=(S.fightT||0)+d.duration;
