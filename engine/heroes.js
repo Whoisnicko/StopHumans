@@ -104,17 +104,22 @@ function heroAdvance(dt){
  }
  if(!heroActive()){heroClearKeys();return;}
  const h=S.hero,d=talentHeroStats(h);h.flash=Math.max(0,h.flash-dt);h.lunge=Math.max(0,h.lunge-dt);h.cd=Math.max(0,h.cd-dt*catAttackRate(h));h.moving=false;
- if(frostFrozen(h)){frostClearMotion(h);return;}
+ if(frostFrozen(h)){WarlordPrecision.cancelSwing(h);frostClearMotion(h);return;}
  if(!heroCanControl()){heroClearKeys();heroStopMove(h);}
- const busy=martialAdvance(h,dt);if(busy==='charge'){frostClearMotion(h);return;}
+ const busy=martialAdvance(h,dt);if(busy==='charge'||busy==='storm'){WarlordPrecision.cancelSwing(h);if(busy==='charge'){frostClearMotion(h);return;}}
+ if(WarlordPrecision.enabled()&&WarlordPrecision.step(h,d,dt))return;
+ const locked=WarlordPrecision.enabled()&&heroCanControl()?WarlordPrecision.target(h):null;
+ if(locked&&!busy&&WarlordPrecision.chase(h,locked,d,dt))return;
  if(h.mouseCombat){if(heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h)))return;}else{
  const {dx,dy,len}=martialMovement();
  if(len){h.martial.direction=martialDirection(dx,dy,h.facing);const factor=biomeWalkFactor(h),v=frostWalkVector(h,dx/len*d.moveSpeed*dt*factor,dy/len*d.moveSpeed*dt*factor,dt);martialMove(h,v.dx,v.dy);}else if(biomeId(S)==='frozen'&&Number.isFinite(h.iceVX)){const v=frostWalkVector(h,0,0,dt);martialMove(h,v.dx,v.dy);}
  }
  if(busy==='storm')return;
- let target=null,best=Infinity;
- for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
- if(target&&h.cd<=0){h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);const wasAlive=target.hp>0,basicHpBefore=target.hp;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});WarlordAttackFeel.note(h,target,basicHpBefore);martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',wr31Basic:true,x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');}
+ let target=locked||null,best=Infinity;
+ if(!locked)for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
+ if(target&&h.cd<=0&&WarlordPrecision.gap(h,target,d)<=d.range){if(WarlordPrecision.enabled())WarlordPrecision.begin(h,target,d);else{h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);heroBasicImpact(h,target,d);}}
+}
+function heroBasicImpact(h,target,d){const wasAlive=target.hp>0,basicHpBefore=target.hp;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});WarlordAttackFeel.note(h,target,basicHpBefore);martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',wr31Basic:true,x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');
 }
 function heroDamageTarget(u,amount){
  if(labPlan&&heroIsTarget(u))amount*=labPlan.incomingHero;
@@ -122,7 +127,7 @@ function heroDamageTarget(u,amount){
  if(!heroActive()||!Number.isFinite(amount)||amount<=0||sandboxGod()||martialInvulnerable())return 0;
  const incoming=typeof armoryDamageTaken==='function'?armoryDamageTaken(u,amount):amount;
  const dealt=Math.min(u.hp,incoming*(martialSkinActive(u)?1-JUGGERNAUT_RULES.skin.reduction:1));martialGain(dealt*MARTIAL_RULES.damageRage);u.hp-=dealt;
- if(u.hp<=0){u.hp=0;u.status='fallen';u.down=true;u.martial.storm=null;u.martial.charge=null;u.martial.skinLeft=0;heroStopMove(u);heroClearKeys();burst(u.x,u.y,'gold',18,110);S.fx.push({k:'ring',x:u.x,y:u.y,r:35,c:'red',t:.6,T:.6});floatText(u.x,u.y-22,'Warlord fallen','red',12);sfx('death');heroRender();persist();}
+ if(u.hp<=0){WarlordPrecision.clear(u);u.hp=0;u.status='fallen';u.down=true;u.martial.storm=null;u.martial.charge=null;u.martial.skinLeft=0;heroStopMove(u);heroClearKeys();burst(u.x,u.y,'gold',18,110);S.fx.push({k:'ring',x:u.x,y:u.y,r:35,c:'red',t:.6,T:.6});floatText(u.x,u.y-22,'Warlord fallen','red',12);sfx('death');heroRender();persist();}
  if(u.hp>0&&dealt>0)martialRetaliate(u);
  return dealt;
 }
@@ -133,20 +138,20 @@ function initHeroControls(){
   if(heroAimActive()&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();heroCancelAim();return;}
   if(!heroCanControl()||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return;
   if(e.code==='KeyQ'&&(!S.hero.mouseCombat||S.hero.status==='throne'||S.hero.status==='descending')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)heroDeploy();return;}
-  if(heroActive()&&S.hero.mouseCombat&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();heroStopMove();return;}
+  if(heroActive()&&S.hero.mouseCombat&&e.code==='KeyS'){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroStopMove();return;}
   if(heroActive()){const id=typeof skillForCode==='function'?skillForCode(S.hero,e.code):Object.keys(MARTIAL_SKILLS).find(id=>MARTIAL_SKILLS[id].code===e.code);if(id||(S.hero.mouseCombat?COMBAT_KEYS.includes(e.code):S.hero.skillTreeMode&&['KeyE','KeyR','KeyF','Space'].includes(e.code))){e.preventDefault();e.stopImmediatePropagation();if(id&&!e.repeat)martialCast(id);return;}}
-  if(heroActive()&&!S.hero.mouseCombat&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();heroKeys.add(e.code);}
+  if(heroActive()&&!S.hero.mouseCombat&&heroMoveKeys.has(e.code)){e.preventDefault();e.stopImmediatePropagation();WarlordPrecision.clear(S.hero);heroKeys.add(e.code);}
  },true);
  document.addEventListener('keyup',e=>heroKeys.delete(e.code),true);
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive()){if(e.button===2&&heroActive()&&S.hero.mouseCombat){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl())heroMoveOrder(point(e));}return;}e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===2&&heroActive()&&(S.hero.mouseCombat||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
  },true);
- cv.addEventListener('contextmenu',e=>{if(heroActive()&&S.hero.mouseCombat){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
+ cv.addEventListener('contextmenu',e=>{if(heroActive()&&(S.hero.mouseCombat||WarlordPrecision.enabled())){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
  cv.addEventListener('pointerleave',()=>{heroAimPoint=null;});
  cv.addEventListener('pointercancel',()=>heroCancelAim());
  document.addEventListener('pointerdown',e=>{if(e.button!==2)heroSuppressContext=false;if(heroAimActive()&&e.target!==cv&&!e.target.closest?.('#heroDeploy'))heroCancelAim();},true);
@@ -164,7 +169,7 @@ function heroChoose(mode='campaign'){
  const regional=heroChoiceMode==='campaign'&&Number(document.getElementById('campaignLength').value)!==10;
  const hybrid=new URLSearchParams(location.search).get('hybrid'),h3=regional&&(!hybrid||!['J','H1','H2','H4'].includes(hybrid));
  document.getElementById('heroSorcererControls').textContent=h3?'1–5: aim a spell · Q: draw a free ritual · Shift+1–6: cards':heroChoiceMode==='sandbox'?'Click spell icons or Q to draw runes · 1–6: cards':'Q: draw runes · 1–6: cards';
- document.getElementById('heroWarlordControls').textContent=heroChoiceMode==='sandbox'?'Q: deploy · WASD: move · fixed skill keys':'Q: deploy · Right click: move · Q/W/E/R/Space: equipped skills';
+ document.getElementById('heroWarlordControls').textContent=heroChoiceMode==='sandbox'?'Q: deploy · WASD: move · fixed skill keys':'Q: deploy · Right click: move / attack target · S: stop · Q/W/E/R/Space: skills';
  document.getElementById('heroSorcererSpecial').textContent=h3&&new URLSearchParams(location.search).get('resonance')!=='off'?'Arcane Cataclysms · dual casting · five-spell loadout':'Rune casting · mana management · spell mastery';
  document.getElementById('heroWarlordSpecial').textContent=h3&&new URLSearchParams(location.search).get('momentum')!=='off'?'Combat Momentum · five skill slots · martial doctrines':'Martial doctrines · frontline combat';
  front('heroSelectView');
