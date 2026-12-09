@@ -794,7 +794,7 @@ function startFight(){
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
   S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
-  ascensionReset();
+  ascensionReset();snipeReset();
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
   S.altarCd = 0;
@@ -832,7 +832,7 @@ function update(dt){
   S.zones = S.zones.filter(z => z.t > 0);
 
   heroAdvance(dt);ashAdvance(Wd);catAdvance();relicAdvance();
-  ascensionAdvance();
+  ascensionAdvance();snipeSweep();
   const alive = S.enemies.filter(e => e.hp > 0);
   const banshees = S.units.filter(u => u.type === 'B' && !u.down);
   for (const u of S.units) {
@@ -854,9 +854,9 @@ function update(dt){
       else if (!tg && Math.hypot(u.x - home.x, u.y - home.y) > 3) stepUnit(u, home.x, home.y, BASE[u.type].move * dt,dt);
     }
     let tgt = null, best = 1e9;
-    for (const e of alive) { if(e.hp<=0&&u.lvl===3&&ascensionEnabled())continue;const d = dist(e, u) - e.r - radius(u); if (d < best) { best = d; tgt = e; } }
+    for (const e of alive) { if(e.hp<=0)continue;const d = dist(e, u) - e.r - radius(u); if (d < best) { best = d; tgt = e; } }
     if (!tgt || best > frostRange(u,st.range)) continue;
-    tgt=synergyCrossfire(u,tgt,frostRange(u,st.range));
+    tgt=guardianDefenseTarget(u,tgt,frostRange(u,st.range));
     if(visual)visual.target=tgt;
     u.cd -= dt * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
     if (u.cd > 0) continue;
@@ -929,6 +929,7 @@ function update(dt){
       continue;
     }
     if (enemyRanged(e)) {
+      if(snipeAdvance(e))continue;
       let tgt = null, best = 1e9; const rng = frostRange(e,e.range);
       const targets=forcedHero?[forcedHero]:heroTargets();
       const cover=regionalRangerCover(e,targets,forcedHero,Wd);
@@ -1061,7 +1062,7 @@ function landShot(s){
     S.shake = Math.max(S.shake, 3); feelImpact(s.tx,s.ty,'fire',null,Math.max(24,s.splash));sfx('boom');
   } else if (s.k === 'bolt') {
     if (s.altar) hitAltar(1); // legacy in-flight bolts from older saves
-    else if (s.tgt && s.tgt.hp > 0) { const dealt=heroDamageTarget(s.tgt,s.dmg*ashShotFactor(s)*regionalShotFactor(s,s.tgt));ashApplyBurn(s.tgt,s,dealt);catApplySlow(s.tgt,s,dealt); s.tgt.flash = .15; if(dealt)feelNumber(s.tgt.x,s.tgt.y-radius(s.tgt)-10,dealt,'ally');feelImpact(s.tgt.x,s.tgt.y,'steel',s.tgt); burst(s.tgt.x, s.tgt.y, 'steel', 5, 60); sfx('clash'); }
+    else if (s.tgt && s.tgt.hp > 0 && (!s.snipe||snipeTargetOK(s.tgt))) { const dealt=heroDamageTarget(s.tgt,s.dmg*ashShotFactor(s)*regionalShotFactor(s,s.tgt));ashApplyBurn(s.tgt,s,dealt);catApplySlow(s.tgt,s,dealt); s.tgt.flash = .15; if(dealt)feelNumber(s.tgt.x,s.tgt.y-radius(s.tgt)-10,dealt,'ally');feelImpact(s.tgt.x,s.tgt.y,'steel',s.tgt); burst(s.tgt.x, s.tgt.y, 'steel', 5, 60); sfx('clash'); }
   }
 }
 

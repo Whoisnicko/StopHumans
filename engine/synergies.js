@@ -5,7 +5,6 @@ const SYNERGIES=Object.freeze([
  Object.freeze({id:'boneguard',name:'Boneguard',source:'W',targets:Object.freeze(['A','M']),radius:100,effect:'damageTaken',factor:.85,description:'Wraiths and Dragons within 100 px of a living Zombie take 15% less incoming damage.'}),
  Object.freeze({id:'spectralchoir',name:'Spectral Choir',source:'B',targets:Object.freeze(['A']),radius:'aura',effect:'attackRate',factor:1.15,description:'Wraiths within a living Banshee’s aura attack 15% faster, in addition to the normal aura.'}),
  Object.freeze({id:'ashritual',name:'Ash Ritual',source:'M',targets:Object.freeze(['N']),radius:110,effect:'raiseCooldown',factor:.75,description:'Necromancers within 110 px of a living Dragon have a 25% shorter cooldown after raising a skeleton. The normal summon cap and death-radius requirement remain.'}),
- Object.freeze({id:'crossfire',name:'Crossfire',source:'M',targets:Object.freeze(['A']),radius:105,effect:'targetChoice',alternativeMargin:40,impactWindow:.45,description:'A Wraith near a living, unfrozen Dragon may choose another enemy already in its attack range when its nearest target is inside that Dragon’s imminent fireball blast. No extra damage or reach. Experimental.'}),
  Object.freeze({id:'graveescort',name:'Grave Escort',source:'W',targets:Object.freeze(['N']),radius:95,effect:'summonAnchor',corpseRadius:90,anchorOffset:28,description:'Skeletons raised near a living, unfrozen Zombie receive a patrol home just behind it, provided the corpse is nearby. They still spawn on the corpse, walk normally and count toward the existing summon cap. Experimental.'})
 ]);
 function synergyEligible(u,state){return !!u&&!!state&&['prep','fight'].includes(state.phase)&&!u.temp&&!u.down&&u.hp>0&&Number.isFinite(u.x)&&u.y>=0&&u.y<WORLD_H&&state.units.includes(u)&&state.drag?.u!==u;}
@@ -20,16 +19,6 @@ function synergySources(u,r,state=S){
 }
 function synergyFactor(u,effect,state=S){return synergyActive(u,state).filter(r=>r.effect===effect&&Number.isFinite(r.factor)).reduce((n,r)=>n*r.factor,1);}
 function synergyRulesFor(type){return SYNERGIES.filter(r=>(Number.isFinite(r.factor)||tacticalSynergiesEnabled())&&(r.source===type||r.targets.includes(type)));}
-/* Only reassign an existing legal basic target; no damage, cooldown or range changes. */
-function synergyCrossfire(u,nearest,range,state=S){
- if(u?.type!=='A'||state.phase!=='fight'||!nearest||nearest.hp<=0)return nearest;
- const rule=SYNERGIES.find(r=>r.id==='crossfire'),sources=synergySources(u,rule,state);if(!sources.length)return nearest;
- const imminent=state.shots.filter(q=>q.k==='fire'&&!q.done&&sources.includes(q.source)&&q.tgt?.hp>0&&Number.isFinite(q.sp)&&q.sp>0&&q.splash>0&&Math.hypot(q.x-q.tgt.x,q.y-q.tgt.y)/q.sp<=rule.impactWindow);
- const covered=e=>imminent.some(q=>dist(e,q.tgt)<=q.splash);
- if(!covered(nearest))return nearest;
- const gap=e=>dist(e,u)-e.r-radius(u),limit=Math.min(range,gap(nearest)+rule.alternativeMargin);
- return state.enemies.filter(e=>e!==nearest&&e.hp>0&&gap(e)<=limit&&!covered(e)).sort((a,b)=>gap(a)-gap(b))[0]||nearest;
-}
 /* Spawn remains at the original corpse; use existing saved hx/hy patrol coordinates. */
 function synergyGraveEscort(n,corpse,state=S){
  if(n?.type!=='N'||state.phase!=='fight'||!corpse)return null;

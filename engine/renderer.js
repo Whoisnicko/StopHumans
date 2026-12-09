@@ -203,6 +203,7 @@ function draw(){
   ctx.globalAlpha = 1;
   const shotDetail=vfxBudget().detailShots;
   for (let i=0;i<S.shots.length;i++) drawInkShot(S.shots[i],t,i>=S.shots.length-shotDetail);
+  snipeDraw();
   for (const f of S.floats) {
     ctx.globalAlpha = Math.max(0, f.t / f.T); ctx.fillStyle = colors[f.c]; ctx.font = `600 ${f.sz || 13}px Rubik, sans-serif`;
     const fy=f.y-(feelReduced()?0:(1-f.t/f.T)*30);
