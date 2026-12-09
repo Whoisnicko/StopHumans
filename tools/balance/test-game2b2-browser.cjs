@@ -53,14 +53,14 @@ const info=await page.evaluate(()=>{
  const click=id=>dialog.querySelector('[data-loadout-id="'+id+'"]').click();
  click('harvest');click('barrier');dialog.querySelector('[data-loadout-confirm]').click();
  if(dialog.open||S.spellLoadout.length!==5||S.spellLoadout.includes('harvest')||!S.spellLoadout.includes('barrier'))throw Error('strategic selection');
- startFight();update(.017);const e=S.enemies[0];e.x=Math.max(WALL_X+90,worldW()*.55);e.y=WORLD_H/2;e.hp=e.maxHp=10000;e.sp=0;e.armor=0;window.__dualTarget=e;
+ sbEl('sandboxPanel').open=false;startFight();update(.017);const e=S.enemies[0];e.x=Math.max(WALL_X+90,worldW()*.55);e.y=WORLD_H/2;e.hp=e.maxHp=10000;e.sp=0;e.armor=0;window.__dualTarget=e;
  if(magicQuickSelect('harvest')||magicAllowed('harvest'))throw Error('excluded spell');
  const i=S.spellLoadout.indexOf('fire')+1;return {key:String(i),checks:['lab loadout dialog','five distinct choices','excluded spell blocked']};
 });checks.push(...info.checks);
 await page.keyboard.press(info.key);
 const pos=await page.evaluate(()=>{if(!magicActive()||magicCastStyle!=='quick'||magicRune!=='fire')throw Error('keyboard quick cast');const r=cv.getBoundingClientRect(),e=window.__dualTarget;return {x:r.left+e.x*scale,y:r.top+e.y*scale,mana:magicData().mana,hp:e.hp};});
-await page.mouse.click(pos.x,pos.y);
-checks.push(...await page.evaluate(({mana,hp})=>{if(magicData().mana>mana-24||window.__dualTarget.hp>=hp||magicData().cooldowns.fire<7.8)throw Error('quick cast charge');if(magicReadyAt-performance.now()>550)throw Error('quick recovery');if(magicAvailable('fire','ritual'))throw Error('shared cooldown');return ['keyboard aimed spell','pointer confirms','mana charged','short recovery','shared cooldown'];},pos));
+console.log('quick target',pos,await page.evaluate(({x,y})=>({hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,200),canvas:cv.getBoundingClientRect().toJSON(),scale}),pos));await page.mouse.click(pos.x,pos.y);
+checks.push(...await page.evaluate(({mana,hp})=>{if(magicData().mana>mana-24||window.__dualTarget.hp>=hp||magicData().cooldowns.fire<7.8)throw Error('quick cast charge '+JSON.stringify({mana:magicData().mana,wasMana:mana,hp:window.__dualTarget.hp,wasHp:hp,cd:magicData().cooldowns.fire,mode:magicMode,rune:magicRune,message:magicMessage,point:magicAim}));if(magicReadyAt-performance.now()>550)throw Error('quick recovery');if(magicAvailable('fire','ritual'))throw Error('shared cooldown');return ['keyboard aimed spell','pointer confirms','mana charged','short recovery','shared cooldown'];},pos));
 await page.waitForFunction(()=>performance.now()>=magicReadyAt);
 const trace=await page.evaluate(()=>{magicData().mana=0;magicData().cooldowns.lightning=0;const r=cv.getBoundingClientRect();const pts=RUNE_DEFS.find(d=>d.id==='lightning').points;return pts.map(p=>[r.left+(WALL_X+90)*scale+p[0]*100,r.top+70+p[1]*100]);});
 await page.keyboard.press('q');await page.mouse.move(...trace[0]);await page.mouse.down();for(const p of trace.slice(1))await page.mouse.move(...p,{steps:12});await page.mouse.up();
