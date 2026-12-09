@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),{chromium}=require('playwright'),assert=require('node:assert/strict');
+const dir='game2c-precision-evidence';fs.mkdirSync(dir,{recursive:true});
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),p=path.resolve('.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!p.startsWith(process.cwd()+path.sep)){res.writeHead(403).end();return;}fs.stat(p,(err,st)=>{if(err||!st.isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});}catch{res.writeHead(404).end();}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),errors=[],checks=[];
+try{const page=await browser.newPage({viewport:{width:1440,height:900}});page.on('pageerror',e=>errors.push(String(e.stack||e)));await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
+await page.evaluate(()=>{closeFront();sessionRunId=uid();runName='Precision test';newGame(false,'warlord',null,5,'valley','normal');startRun(0);showHome();if(!momentumLabOpen())throw Error('lab');sbEl('sandboxPanel').open=false;startFight();update(.017);const h=S.hero;h.status='descending';h.descentTarget={x:Math.max(WALL_X+80,worldW()*.45),y:WORLD_H/2};heroLand();const e=S.enemies[0];e.hp=e.maxHp=10000;e.sp=0;e.armor=0;e.x=Math.min(worldW()-35,h.x+130);e.y=h.y;h.cd=10;window.__precisionEnemy=e;});
+const pos=await page.evaluate(()=>{const e=window.__precisionEnemy,r=cv.getBoundingClientRect(),c=feelCamera();return {x:r.left+(e.x+c.x)*scale,y:r.top+(e.y+c.y)*scale};});await page.mouse.click(pos.x,pos.y,{button:'right'});
+assert.ok(await page.evaluate(()=>WarlordPrecision.target(S.hero)===window.__precisionEnemy));checks.push('real right click locks living target');
+const results=await page.evaluate(()=>{
+const out=[],check=(v,n)=>{if(!v)throw Error(n);out.push(n);},h=S.hero,e=window.__precisionEnemy,d=talentHeroStats(h);
+const oldX=h.x;for(let i=0;i<100&&WarlordPrecision.gap(h,e,d)>d.range;i++)heroAdvance(.017);
+check(h.x>oldX&&WarlordPrecision.gap(h,e,d)<=d.range,'pursuit moves toward chosen enemy');
+const other={...e,x:h.x+20,y:h.y,hp:10000,maxHp:10000};delete other.balEnemyId;S.enemies.push(other);
+h.cd=0;h.martial.rage=20;h.martial.momentum=CombatMomentum.fresh();const hp=e.hp;heroAdvance(.017);
+check(WarlordPrecision.pending(h)&&e.hp===hp&&h.martial.rage===20,'windup no damage or rage');
+heroAdvance(.05);check(e.hp===hp&&WarlordPrecision.pending(h),'no early damage');
+heroAdvance(.022);check(e.hp<hp&&other.hp===10000&&!WarlordPrecision.pending(h),'contact strikes locked enemy not closer enemy');
+check(h.martial.rage===26&&h.martial.momentum.points===1&&labPlan.id==='H3','H3 native rage and Momentum at contact');
+const prev=prefs.effects,red=prefs.reduced;prefs.effects='full';prefs.reduced=false;
+check(Math.abs(WarlordPrecision.poseAge(h)-.072)<1e-6,'contact pose held');const life=e.hp;heroAdvance(.025);check(e.hp===life&&Math.abs(WarlordPrecision.poseAge(h)-.072)<1e-6,'visual hold no duplicate damage');heroAdvance(.03);check(WarlordPrecision.poseAge(h)>.072,'pose resumes');prefs.reduced=true;check(WarlordPrecision.poseAge(h)>.11,'reduced motion bypasses hold');prefs.effects=prev;prefs.reduced=red;
+WarlordPrecision.clear(h);WarlordPrecision.order({x:e.x,y:e.y});h.cd=0;e.x=h.x+30;e.y=h.y;heroAdvance(.017);e.x=Math.min(worldW()-5,h.x+150);const hp2=e.hp,rage=h.martial.rage;heroAdvance(.08);check(e.hp===hp2&&h.martial.rage===rage,'target escapes reach before contact');check(h.cd>0,'miss retains cooldown');
+WarlordPrecision.clear(h);e.x=h.x+25;e.y=h.y;WarlordPrecision.order(e);h.cd=0;heroAdvance(.017);e.hp=0;const otherHp=other.hp;heroAdvance(.08);check(other.hp===otherHp&&WarlordPrecision.target(h)===null,'dead target no redirected strike');
+WarlordPrecision.clear(h);other.x=h.x+20;other.y=h.y;WarlordPrecision.order(other);h.cd=0;heroAdvance(.017);WarlordPrecision.clear(h);const oHP=other.hp;heroAdvance(.08);check(other.hp===oHP&&h.cd>0,'cancel pending attack without free damage');
+return out;
+});checks.push(...results);
+await page.screenshot({path:dir+'/melee-precision.png'});assert.equal(errors.length,0,errors.join('\n'));console.log(JSON.stringify({checks:checks.length,errors,details:checks}));
+}finally{fs.writeFileSync(dir+'/results.json',JSON.stringify({checks,errors},null,2));await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
