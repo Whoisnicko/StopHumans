@@ -11,3 +11,10 @@
 #formationLegend span{white-space:nowrap}
 #formationLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;background:var(--fc)}
 @media(max-width:620px){#formationPlanner{top:4px;left:4px;gap:3px;font-size:10px}#formationToggle{padding:3px 5px;font-size:10px}#formationLegend{display:none!important}}
+
+#formationArrange{display:flex;flex-wrap:wrap;align-items:center;gap:4px;pointer-events:none;max-width:100%}
+#formationPreset,#formationApply{pointer-events:auto;min-height:27px;max-width:100%;font:700 11px system-ui;color:#eaf8ff;background:#142535f5;border:1px solid #7bafc7;border-radius:4px;padding:3px 6px}
+#formationApply:not(:disabled){background:radial-gradient(ellipse,#227b9e,#192b3c);border-color:#e5fbff}
+#formationApply:disabled{opacity:.45;cursor:not-allowed}
+#formationArrangeStatus:not(:empty){background:#111b27e8;border-radius:4px;padding:3px 5px}
+@media(max-width:620px){#formationPreset,#formationApply{font-size:10px;min-height:25px}#formationArrangeStatus{flex-basis:100%}}

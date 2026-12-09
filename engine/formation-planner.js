@@ -34,6 +34,7 @@ function formationSync(){
  if(!bar)return;const visible=formationVisible();if(bar.hidden===visible)bar.hidden=!visible;
  if(!visible){formationCache=null;return;}
  if(btn.getAttribute('aria-pressed')!==String(formationEnabled))btn.setAttribute('aria-pressed',String(formationEnabled));if(legend.hidden===formationEnabled)legend.hidden=!formationEnabled;if(status.hidden===formationEnabled)status.hidden=!formationEnabled;
+ const arrange=$('#formationArrange'),apply=$('#formationApply');if(arrange.hidden===formationEnabled)arrange.hidden=!formationEnabled;const allowed=formationPresetAllowed();if(apply.disabled===allowed)apply.disabled=!allowed;
  if(!formationEnabled)return;
  const {kind,model}=formationSnapshot();
  const prefix=kind==='place'?'Preview: ':kind==='bench'||kind==='sell'?'After removal: ':kind==='merge'?'Merge preview unavailable · ':kind==='bad'?'Invalid drop · ': '';
