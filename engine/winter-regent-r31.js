@@ -115,7 +115,7 @@ function draw(h,t,descending,c,preview,still){
  if(!enabled||!images.guard)return false;
  try{const p=selection(h,clock(),still,preview,descending),im=images[p.key]||images.guard,cols=manifest[p.key][3],f=p.frame;
  c.save();try{c.translate(0,-(p.lift||0));c.translate(-57.6,24-67.2);c.scale(.3,.3);c.imageSmoothingEnabled=false;
- if(p.basic&&effectOn())SlashStudy.trail(c,p.age,SlashStudy.variants[2],strength(),typeof prefs==='undefined'||prefs.effects!=='soft');
+ if(p.basic&&effectOn()){const stage=typeof HeavyBlade!=='undefined'&&!preview&&HeavyBlade.active()?WarlordPrecision.stage(h):1;SlashStudy.trail(c,p.age,SlashStudy.variants[stage===2?1:2],strength()*(stage===3?1.1:1),typeof prefs==='undefined'||prefs.effects!=='soft');}
  c.drawImage(im,(f%cols)*384,Math.floor(f/cols)*256,384,256,0,0,384,256);
  }finally{c.restore();}return true;
  }catch(e){failures.draw=String(e?.message||e);delete images.guard;return false;}
