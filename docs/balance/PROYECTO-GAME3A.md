@@ -1,0 +1,16 @@
+# GAME.3A — Guardian Synergies audit
+Date: 2026-12-09. Baseline 2e3cab2435a3a7a83823da536d2fe9d2f677d2ed; GAME.2C.3B accepted, CI run 48396683464 passed, main promoted. No runtime change in GAME.3A.
+## Existing rules verified by source inspection
+- Boneguard: living Zombie within 100 world px -> Wraith/Dragon damageTaken ×0.85. heroDamageTarget routes to spellDamageAlly after applying synergy; infusion and shield remain separate.
+- Spectral Choir: living Banshee in aura radius -> Wraith attackRate ×1.15. Banshee normal buff scales both damage and attack rate by 1.3/1.5/1.8. Combined theoretical sustained raw DPS multipliers: 1.9435/2.5875/3.726 before haste, hero, relics, target effects; haste doubles attack frequency. No duplicate source stacking for same synergy because Array.some. Different modifiers may multiply.
+- Ash Ritual: living Dragon within 110 -> Necromancer raiseCooldown ×0.75 (33.33% potential raise frequency increase; corpse availability, cap and ordinary radius still constrain).
+- Sources/targets exclude temporary, dead/down, reserve and dragged units. Eligibility does not test frostFrozen; normal Banshee aura does. Finite x checked, y bounded but x not field-bounded. Inspect whether frozen sources should stop synergies; avoid altering legacy rules before approval.
+- Current Tier III special abilities remain intact; no new persistent stats. Codex and tactical inspector already expose some synergy data; renderer shows small linked gold rings. Need explicit source/target visualization.
+## Guardian roles
+Zombie tank; Wraith ranged single-target; Dragon splash; Banshee aura; Necromancer raises; Werewolf and Skeleton temporary melee. Current matrix is a historical unmodified base, not guaranteed runtime campaign HP. stats() applies modifiers, training, artifacts, guardian forge, BAL6 model. For regional J/K rank I HP factor 1.22, assuming other modifiers neutral: Wraith 16, Dragon 17, Banshee 22, Necromancer 24 (base 13,14,18,20). Snipe 7 raw damage: 3/3/4/4 hits respectively; Boneguard Wraith/Dragon 3/3. Actual runtime verification needed.
+## Proposed sequence
+3B: two new tactical interactions maximum, after explicit design approval; preserve existing rules. Candidates: Zombie + Necromancer positioning-based summon defense (not a global damage buff); Wraith + Dragon alternating pressure/area coverage, initially design only. Consider first adding observability rather than buffs given aura scaling.
+3C: Snipe (user-selected name), Crossbowman only initially; targets A/M/B/N; exclude W/K/L, hero, altar, bench, dead/hidden. Global range experimental, 8 s cooldown, 1.2 s windup, first available on spawn, 2 concurrent reserved target shots including in-flight, respect taunt/control/death and normal damage route, no automatic retarget mid-flight, clear on encounter reset. 7 damage provisional; test regional runtime HP and difficulty, avoid percentage true damage. Clarify first-shot grace and projectile behavior in lab. Regional ranged specialists and Huntsman keep existing distinct abilities; expanding to them requires separate review. 
+3D: tactical indicators/formations. 3E: composition lab. 3F: simulation and balance.
+## Audit limitations
+Static source and arithmetic only. No measured combat outcomes, browser simulations or new runtime features; no claim of completed gameplay balance. 
