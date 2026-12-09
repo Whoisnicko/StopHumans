@@ -1,0 +1,41 @@
+name: GAME.1 Hybrid Damage Calibration
+on:
+  push:
+    branches: [preview-game1-hybrid]
+    paths:
+      - 'tools/balance/hybrid-game1.cjs'
+      - 'tools/balance/test-hybrid-game1.cjs'
+      - 'tools/balance/run-hybrid-game1.cjs'
+      - '.github/workflows/game1-hybrid.yml'
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [valley, forest, frozen, ashen, cathedral]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/balance/test-hybrid-game1.cjs
+      - name: Extract original BAL4 source (avoid double instrumenting production)
+        run: |
+          mkdir -p /tmp/game1-base
+          git archive 0dd97fc49a2e2e594ed76c74b44dabd5636209b0 engine | tar -x -C /tmp/game1-base
+      - name: Paired combat simulation
+        env:
+          BAL_BASE: /tmp/game1-base
+        run: node tools/balance/run-hybrid-game1.cjs ${{ matrix.region }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game1-${{ matrix.region }}
+          path: game1-${{ matrix.region }}.json
+          if-no-files-found: warn
