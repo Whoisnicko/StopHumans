@@ -111,7 +111,7 @@ function bodyPose(key,age){
 function descentPose(h,t,descending){
  if(!bodyImages.descent)return null;
  if(descending){
-  const p=clamp(Number(h.descentProgress)||0,0,1),frame=p<.34?4+Math.min(3,Math.floor(p/.34*4)):8+Math.min(6,Math.floor((p-.34)/.66*7));
+  const p=clamp(Number(h.descentProgress)||0,0,1),frame=p<.08/.65&&typeof WR31_LAYERS!=='undefined'&&WR31_LAYERS.rise(typeof S!=='undefined'?S.hero:h)?Math.min(3,Math.floor(p*.65/.08*4)):p<.34?4+Math.min(3,Math.floor(p/.34*4)):8+Math.min(6,Math.floor((p-.34)/.66*7));
   return {key:'descent',frame,age:p*.65,lift:0,body:true};
  }
  if(h.status!=='active'||h.moving||typeof S==='undefined'||S.hero!==h||!Array.isArray(S.fx))return null;
@@ -168,6 +168,7 @@ function artDraw(c,id,t,x,y,angle=0,radiusScale=1){
  }catch(e){failures.fx=String(e?.message||e);delete images.fx;return false;}finally{c.restore();}
 }
 function event(c,f){if(!f||!effectOn()||!images.fx)return false;
+ if(typeof WR31_LAYERS!=='undefined'&&WR31_LAYERS.handles(f))return true;
  const id=f.visualSkill||f.kind;if(!['cleave','rend','pulse','cry','taunt','counter','skin','storm','charge'].includes(id))return false;
  const age=Math.max(0,(Number(f.T)||0)-(Number(f.t)||0));
  if(id==='storm'||id==='charge'||id==='skin')return false;
@@ -179,7 +180,7 @@ function persistent(c,h){
  const result={storm:false,charge:false,skin:false};if(!h||!effectOn()||!images.fx)return result;
  const m=h.martial||{},r=memo.get(h),age=ageOf(r,clock());
  if(m.storm){result.storm=artDraw(c,'storm',clamp(2-m.storm.left,0,1.999999),h.x,h.y);}
- if(m.skinLeft>0){result.skin=artDraw(c,'skin',clamp(5-m.skinLeft,0,4.999999),h.x,h.y);}
+ if(m.skinLeft>0){result.skin=typeof WR31_LAYERS!=='undefined'&&WR31_LAYERS.skinHandles(h)||artDraw(c,'skin',clamp(5-m.skinLeft,0,4.999999),h.x,h.y);}
  if(m.charge||r?.id==='charge'&&age<.5&&Number.isFinite(age)){
  const d=r?.id==='charge'?r.duration:.22,dir=m.charge?{x:m.charge.dx,y:m.charge.dy}:r?.dir;
  const a=m.charge?clamp(1-m.charge.left/d,0,1)*.22:.22+Math.max(0,age-d);
@@ -188,5 +189,5 @@ function persistent(c,h){
  return result;
 }
 if(typeof Image!=='undefined')init();
-return Object.freeze({draw,note,selection,status,event,persistent,replaceBasic,previewAttackFrame:SlashStudy.frameAt});
+return Object.freeze({draw,note,selection,status,event,persistent,artDraw,replaceBasic,previewAttackFrame:SlashStudy.frameAt});
 })();
