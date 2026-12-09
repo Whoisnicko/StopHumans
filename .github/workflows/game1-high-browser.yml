@@ -1,0 +1,62 @@
+name: GAME.1B Browser Integration
+on:
+  push:
+    branches: [dev/game1-hybrid-15-10]
+    paths:
+      - '.github/workflows/game1-high-browser.yml'
+      - 'tools/balance/build-game1-high.cjs'
+      - 'tools/balance/test-game1-high-browser.cjs'
+permissions:
+  contents: write
+concurrency:
+  group: game1-high-browser
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated candidate
+        run: |
+          test "$GITHUB_REF" = refs/heads/dev/game1-hybrid-15-10
+          node tools/balance/build-game1-high.cjs
+          node --check engine/balance-bal6b.js
+          node --check engine/game.js
+          node tools/balance/test-hybrid-game1-high.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game1b-test playwright
+          /tmp/game1b-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Browser verification
+        env:
+          NODE_PATH: /tmp/game1b-test/node_modules
+        run: node tools/balance/test-game1-high-browser.cjs
+      - name: Commit verified preview only
+        run: |
+          git config user.name "StopHumans GAME1B CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine/balance-bal6b.js engine/game.js index.html tools/balance/game1-runtime.template.js
+          git commit -m "GAME.1B H3 hybrid browser candidate verified (experimental only)"
+          git push origin HEAD:refs/heads/dev/game1-hybrid-15-10
+      - name: Package game
+        run: |
+          mkdir -p /tmp/game1b-site
+          git archive HEAD | tar -x -C /tmp/game1b-site
+          rm -rf /tmp/game1b-site/.github /tmp/game1b-site/docs /tmp/game1b-site/tools /tmp/game1b-site/tests
+          (cd /tmp/game1b-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME1B-H3.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game1b-browser-evidence
+          path: game1b-browser-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME1B-H3
+          path: StopHumans-GAME1B-H3.zip
