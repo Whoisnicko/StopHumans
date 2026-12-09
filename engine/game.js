@@ -440,7 +440,7 @@ let S, colors = {};
 
 function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAMPAIGN_WAVES,region='valley',difficulty='normal'){
   const progression=sandbox?progressionNeutral():progressionSnapshot(campaignProfileInit(),heroClassId(heroId),false,2,build);
-  const query=new URLSearchParams(location.search),requested=query.get('hybrid'),damageVersion=!sandbox&&maxWaves===5?(requested==='J'?null:requested==='H1'?'H1':'H2'):null;
+  const query=new URLSearchParams(location.search),requested=query.get('hybrid'),damageVersion=!sandbox&&maxWaves===5?(requested==='J'?null:['H1','H2','H3','H4'].includes(requested)?requested:'H3'):null;
   const hybridLevel=damageVersion&&heroId==='warlord'?skillLevel(skillXp(campaignProfileInit().progression.training.receipts)):1;
   balContext={damageVersion,hybridLevel,balanceVersion:!sandbox&&maxWaves===5?'J-6B':null,sandbox,biomeId:region,wave:1,campaign:{maxWaves,difficulty},progression,balanceLevel:1,hero:{classId:heroId}};labPlan=null;
   S = {
