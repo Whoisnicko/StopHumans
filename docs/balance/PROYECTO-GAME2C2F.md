@@ -1,0 +1,5 @@
+# GAME.2C.2F — Warlord Attack Feel
+User requested a red sword cursor when hovering living enemies with deployed Warlord and improved basic hit feel.
+Baseline main 1575b9969a97ae4116f8c6a5ba5e0347f33fba3a (GAME.2C.2).
+New 32×32 sword cursor SVG with outlined red blade, tip hotspot and crosshair fallback. Hover checks nearest living enemy within rendered hit area, compensates camera shake, checks pointer actually over canvas; only deployed controllable Warlord in fight, not during card/spell aiming, dialogs, menu, death or touch. Red target ellipse. Actual effective basic hit triggers short warm-colored contact flash, expanding ring and six sparks, capped 12 transient records; stronger gold on kill; respects reduced-motion and effects settings. Existing R3.1 animation, attack timing, auto-target selection, hit damage H3, Rage, Momentum and sound retained. No gameplay displacement or extra damage. No save schema change. 
+Testing workflow validates actual pointer hover, cursor asset serving, aim precedence, dead/fallen cleanup, effective hit and H3/Rage, plus existing browser and math regressions. Production unchanged pending playtest.
