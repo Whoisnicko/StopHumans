@@ -808,7 +808,7 @@ function startFight(){
 }
 
 /* Unobstructed movement while terrain is disabled. */
-function moveHuman(e,dx,dy,dt){ if(!dx&&!dy)return;const factor=biomeWalkFactor(e),v=frostWalkVector(e,dx*factor,dy*factor,dt);e.x+=v.dx;e.y+=v.dy;if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);if(biomeId(S)==='frozen'){e.x=Math.max(WALL_X+e.r,Math.min(worldW()-e.r,e.x));e.y=Math.max(e.r,Math.min(WORLD_H-e.r,e.y));}e.moving=!!(v.dx||v.dy); }
+function moveHuman(e,dx,dy,dt){ if(!dx&&!dy)return;const ice=cataclysmWall(e,dx);if(ice&&dx<0){dx=Math.max(dx,ice.x+e.r+7-e.x);if(dx>0)dx=0;}const factor=biomeWalkFactor(e),v=frostWalkVector(e,dx*factor,dy*factor,dt);e.x+=v.dx;e.y+=v.dy;if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);if(biomeId(S)==='frozen'){e.x=Math.max(WALL_X+e.r,Math.min(worldW()-e.r,e.x));e.y=Math.max(e.r,Math.min(WORLD_H-e.r,e.y));}e.moving=!!(v.dx||v.dy); }
 
 // Keep an entry gap beyond the deployment zone; never spawn inside it.
 function invasionX(W){return Math.min(W-18,Math.max(zoneMax()+100,W*.86));}
@@ -905,6 +905,8 @@ function update(dt){
     heroAdvanceKnockback(e,dt,Wd);
     if (e.kbv > 1) { const nx = e.x + e.kbv * dt; e.x = nx; e.kbv *= Math.pow(.002, dt); }
     if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);
+    if(cataclysmEnabled()&&cataclysmZones().some(z=>z.id==='frozen')&&spellTimeLeft(e.arcaneFreezeUntil)>0){frostClearMotion(e);e.kbv=0;continue;}
+    if(cataclysmWallContact(e))continue;
     if (bossAdvance(e,dt)){if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);frostClearMotion(e);continue;}
     if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
     let sp = spellEnemyRooted(e) ? 0 : e.sp * spellEnemySpeedFactor(e)*catSpeed(e)*ascensionSlow(e);
