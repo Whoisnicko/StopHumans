@@ -1553,7 +1553,7 @@ setInterval(()=>{if(!menuOpen&&!document.hidden)persist();},5000);
 savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
-initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();resonanceInit();loadoutInit();
+initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();HeavyBlade.init();resonanceInit();loadoutInit();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
  knowledgeInit();talentInit();campaignProfileInit();
