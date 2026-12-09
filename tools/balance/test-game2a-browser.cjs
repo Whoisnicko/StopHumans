@@ -22,7 +22,7 @@ const out=await page.evaluate(()=>{
  let e=S.enemies[0],h=S.hero;h.status='descending';h.descentTarget={x:Math.max(WALL_X+70,worldW()*.55),y:WORLD_H/2};heroLand();
  e.x=h.x+25;e.y=h.y;e.hp=e.maxHp=10000;e.armor=0;
  h.martial.momentum=CombatMomentum.fresh();h.martial.rage=20;h.martial.direction={x:1,y:0};
- for(let i=0;i<3;i++){S.fightT=1+i*.8;h.cd=0;heroAdvance(.017);}
+ for(let i=0;i<3;i++){S.fightT=1+i*.8;h.cd=0;heroAdvance(.017);heroAdvance(.08);}
  check(h.martial.momentum.points===3,'three real automatic hits');check(h.martial.rage>=38,'native rage retained');
  const before=h.martial.rage,cost=talentSkill('cleave',h).cost,life=e.hp;check(martialCast('cleave'),'real cleave cast');check(e.hp<life,'actual skill damages enemy');check(h.martial.momentum.rewards===1&&h.martial.momentum.points===0,'one reward consumed');check(Math.abs(h.martial.rage-Math.min(100,before-cost+8))<1e-6,'8 rage refund');
  check(!martialCast('cleave'),'cooldown unchanged');
