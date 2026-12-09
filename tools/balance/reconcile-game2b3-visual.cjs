@@ -37,3 +37,12 @@ s=s.slice(0,a)+`else {const r=d.radius||100,p=Math.min(1,age/.25),color=d.color,
  if(!minimal&&!reduced){ctx.fillStyle=color;ctx.globalAlpha=.76;for(let j=0;j<24;j++){const ang=j*2.399+phase*3,rad=r*(z.id==='soul'?Math.min(1,age*1.5):.15+.8*((j*.37+phase*.16)%1));const px=z.x+Math.cos(ang)*rad,py=z.y+Math.sin(ang)*rad;ctx.fillRect(px,py,2+j%3,2+j%3);}}}`+s.slice(b);
 write('engine/cataclysm-runtime.js',s);
 console.log('Visual reconciliation: all original R3.1 HTML changes preserved; new Cataclysm effects and contrast integrated');
+
+let rr=read('engine/resonance-runtime.js');
+rr=exact(rr,"let resonanceNoticeOwner=null,resonanceNoticeUntil=0;","let resonanceNoticeOwner=null,resonanceNoticeUntil=0;\nconst RESONANCE_FOLLOWUPS=Object.freeze({frost:['lightning','barrier'],grasp:['fire'],harvest:['fire','lightning']});\nfunction resonanceFollowups(id){return (RESONANCE_FOLLOWUPS[id]||[]).filter(x=>magicAllowed(x));}\nfunction resonanceFollowupLabel(id){return resonanceFollowups(id).map(x=>x.toUpperCase()).join(' / ');}");
+rr=exact(rr,"if(!el)return;resonanceNoticeOwner=S;","if(!el)return;if(type==='ready'&&!el.hidden&&resonanceNoticeOwner===S&&el.dataset.type==='reaction'&&performance.now()<resonanceNoticeUntil)return;resonanceNoticeOwner=S;");
+rr=exact(rr,"const living=targets.filter(e=>e.hp>0);if(!living.length)return;","const next=resonanceFollowupLabel(id);if(!next)return;const living=targets.filter(e=>e.hp>0);if(!living.length)return;");
+rr=exact(rr,"hint.next+' on marked enemies · 10s'","next+(id==='frost'&&next==='BARRIER'?' near marked enemies':' on marked enemies')+' · 10s'");
+rr=exact(rr,"RESONANCE_HINTS[id].next+' '+Math.ceil(left)+'s'","resonanceFollowupLabel(id)+' '+Math.ceil(left)+'s'");
+rr=exact(rr,"({frost:'L/B',grasp:'F',harvest:'F/L'}[id])","(resonanceFollowups(id).map(x=>x[0].toUpperCase()).join('/'))");
+write('engine/resonance-runtime.js',rr);
