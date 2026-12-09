@@ -211,7 +211,7 @@ function sandboxAction(a){
 }
 function renderSandbox(){
  momentumLabControls();resonanceLabControls();
- const p=sbEl('sandboxPanel'),on=sandboxActive();p.hidden=!on;academyPaint();if(!on)return;
+ const p=sbEl('sandboxPanel'),on=sandboxActive();p.hidden=!on;academyPaint();if(!on)return;const war=S?.hero?.classId==='warlord';document.getElementById('sandboxWarlordControls').hidden=!war;document.getElementById('sbControlShortcut').hidden=!war;WarlordControls.sync();
  const prep=S.phase==='prep',ready=prep||S.phase==='fight';sbEl('sbStressSummary').textContent=sbStressSummary();for(const id of ['sbDifficulty','sbDensity','sbPace','sbPower'])sbEl(id).disabled=!ready||academyActive();sbEl('sbRegion').disabled=!ready;sbEl('sbWave').disabled=!ready;sbEl('sbBoss').disabled=!ready;
  const actual=(S.phase==='fight'?[...S.enemies.filter(e=>e.hp>0),...S.queue]:S.nextQueue)||[];
  const names=[...new Set(actual.filter(e=>e.boss).map(enemyDisplayName))];
