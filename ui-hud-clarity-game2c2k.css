@@ -1,0 +1,167 @@
+/* GAME.2C.2K — isolate responsive HUD content from legacy atlas coordinates.
+   Important declarations in this named layer outrank old unlayered !important rules.
+   Only the live hand and command-deck headings are affected; inspectors and assets unchanged. */
+@layer hud-clarity-k {
+ html.hud-clarity-k .wrap.hud3 .command-dock>.table {
+  --cd-top-space:clamp(25px,3.2vh,36px)!important;
+  --cd-bottom-space:clamp(18px,2.7vh,30px)!important;
+  --cd-side-space:clamp(15px,1.4vw,28px)!important;
+  --cd-joint-space:clamp(20px,1.8vw,34px)!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table>.hud3-build,
+ html.hud-clarity-k .wrap.hud3 .table>.hand-col,
+ html.hud-clarity-k .wrap.hud3 .table>.hud-class-status {
+  box-sizing:border-box!important;min-width:0!important;min-height:0!important;
+  padding-block:var(--cd-top-space) var(--cd-bottom-space)!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table>.hud3-build {padding-inline:var(--cd-side-space) var(--cd-joint-space)!important;}
+ html.hud-clarity-k .wrap.hud3 .table>.hand-col {padding-inline:var(--cd-joint-space)!important;}
+ html.hud-clarity-k .wrap.hud3 .table>.hud-class-status {padding-inline:var(--cd-joint-space) var(--cd-side-space)!important;}
+ /* Keep the original border layer above panel backgrounds, but move live text safely above it. */
+ html.hud-clarity-k .wrap.hud3 .table>.cd-ornament-layer{z-index:9!important;}
+ html.hud-clarity-k .wrap.hud3 .table>:is(.hud3-build,.hand-col,.hud-class-status){z-index:auto!important;isolation:auto;}
+ html.hud-clarity-k .wrap.hud3 .table .hand-h,
+ html.hud-clarity-k .wrap.hud3 #artifactShelf .bs-count {
+  position:relative!important;z-index:10!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;min-width:0!important;min-height:27px!important;
+  height:auto!important;flex:0 0 auto!important;padding:4px 8px!important;
+  background:linear-gradient(180deg,#202b39,#101821)!important;
+  border:1px solid #98754c!important;border-radius:4px!important;
+  color:#fff0cb!important;text-shadow:0 1px 2px #000!important;line-height:1.15!important;
+ }
+ html.hud-clarity-k .wrap .hand-h #handTitle {
+  display:flex!important;flex:1 1 auto!important;align-items:center!important;
+  gap:6px!important;min-width:0!important;white-space:nowrap!important;
+  font:700 clamp(12px,1vw,17px)/1.15 Georgia,serif!important;
+  color:#fff0cb!important;text-shadow:0 1px 2px #000!important;
+ }
+ html.hud-clarity-k .wrap .hand-h #handTitle small{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  font:600 11px/1.15 system-ui,sans-serif!important;color:#dce6f2!important;
+ }
+ html.hud-clarity-k .wrap .hand-h #deckLink{
+  flex:0 0 auto!important;white-space:nowrap!important;
+  font:700 clamp(10px,.85vw,14px)/1.2 Georgia,serif!important;color:#ffe0a6!important;
+ }
+ html.hud-clarity-k .wrap #artifactShelf .bs-count{
+  font:700 clamp(11px,.95vw,15px)/1.15 Georgia,serif!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+ }
+ html.hud-clarity-k .wrap #artifactShelf .bs-count b{color:#ffe0a6!important;font-size:11px!important;flex:none!important;}
+ html.hud-clarity-k .wrap .table #heroHudName,
+ html.hud-clarity-k .wrap .table #magicHud .magic-mana-label b{
+  color:#fff1d0!important;text-shadow:0 1px 3px #000,0 0 5px #000!important;
+ }
+ html.hud-clarity-k .wrap .table #heroHudStatus,
+ html.hud-clarity-k .wrap .table #heroPower{
+  color:#edf2f8!important;text-shadow:0 1px 2px #000!important;
+ }
+ html.hud-clarity-k .wrap .table #heroHud>div:not([class]),
+ html.hud-clarity-k .wrap .table #magicHud .magic-mana{
+  min-width:0!important;
+  background:#0b1721d9!important;border-radius:4px!important;padding:3px 5px!important;
+ }
+ /* Rectangular responsive cards must not use the old square sprite-atlas frame:
+    retain the bronze palette, original illustration and existing interaction states. */
+ html.hud-clarity-k .wrap .command-dock #hand{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;
+  padding:4px!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi]{
+  display:grid!important;position:relative!important;isolation:isolate;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  width:0!important;min-width:0!important;max-width:166px!important;flex:1 1 0!important;
+  height:100%!important;max-height:200px!important;min-height:0!important;
+  aspect-ratio:auto!important;box-sizing:border-box!important;
+  border:1px solid var(--edge,#a78453)!important;border-image:none!important;
+  border-radius:6px!important;padding:3px!important;gap:2px!important;
+  background:linear-gradient(155deg,#2d2830,#101720 45%)!important;
+  box-shadow:inset 0 0 0 1px #ba945344,0 2px 5px #0009!important;
+  transform:none!important;overflow:hidden!important;container-type:inline-size;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .cn{
+  grid-row:1!important;grid-column:1!important;position:static!important;inset:auto!important;
+  height:auto!important;max-height:none!important;min-height:2.3em!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;margin:0!important;padding:2px 3px!important;box-sizing:border-box!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;text-overflow:clip!important;
+  font:700 clamp(9px,9.5cqw,14px)/1.13 Georgia,serif!important;text-align:center!important;
+  color:#fff0cc!important;letter-spacing:0!important;text-shadow:0 1px 2px #000!important;
+  background:#101821!important;border:0!important;border-radius:3px!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art{
+  grid-row:2!important;grid-column:1!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+  background:#0b1119!important;border:0!important;border-radius:3px!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art .infernal-card-art{
+  display:grid!important;place-items:center!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;
+  background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .art :is(img,svg,canvas){
+  display:block!important;position:relative!important;inset:auto!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;object-position:center!important;image-rendering:auto!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .cd{
+  grid-row:3!important;grid-column:1!important;position:static!important;inset:auto!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;height:auto!important;min-height:15px!important;max-height:none!important;
+  margin:0!important;padding:2px!important;overflow:hidden!important;
+  background:#101821!important;border:0!important;border-radius:3px!important;
+  mask-image:none!important;-webkit-mask-image:none!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .ty{
+  position:static!important;display:block!important;transform:none!important;
+  font:700 clamp(8px,7cqw,10px)/1.1 system-ui,sans-serif!important;
+  color:#e2ebf2!important;white-space:normal!important;text-align:center!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .tag{
+  position:absolute!important;top:auto!important;left:auto!important;bottom:22px!important;right:5px!important;
+  z-index:3!important;font:700 8px/1.1 system-ui,sans-serif!important;padding:2px 3px!important;
+  color:#ffebc0!important;background:#111923e8!important;border:1px solid #ad8b58!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi].used{opacity:.48!important;}
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi].later:not(.used){opacity:.84!important;}
+ html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi]:is(:hover,:focus-visible,.aim){
+  outline:1px solid #f0d4a0!important;outline-offset:-2px!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 clamp(38px,4vw,55px)!important;min-width:0!important;width:auto!important;max-width:55px!important;
+  min-height:0!important;height:100%!important;max-height:200px!important;gap:5px!important;
+  background:linear-gradient(#27333e,#101720)!important;border:1px solid #a78453!important;
+  border-image:none!important;border-radius:6px!important;padding:3px!important;box-sizing:border-box!important;
+  transform:none!important;overflow:hidden!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy :is(.plus,.bt,.bc){
+  position:static!important;inset:auto!important;display:block!important;flex:none!important;
+  width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;transform:none!important;text-align:center!important;
+  white-space:normal!important;overflow-wrap:normal!important;line-height:1.1!important;color:#ffe5b7!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy .plus{font:700 22px/1 Georgia,serif!important;}
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy :is(.bt,.bc){font:700 10px/1.15 system-ui,sans-serif!important;}
+ @media(max-height:800px){
+  html.hud-clarity-k .wrap.hud3 .command-dock>.table{--cd-top-space:24px!important;--cd-bottom-space:18px!important;}
+  html.hud-clarity-k .wrap.hud3 .table .hand-h,html.hud-clarity-k .wrap #artifactShelf .bs-count{min-height:23px!important;padding-block:3px!important;}
+ }
+ @media(max-width:1099px),(max-height:649px){
+  html.hud-clarity-k .wrap .command-dock #hand{gap:3px!important;padding:2px!important;}
+  html.hud-clarity-k .wrap .hand-h{min-height:20px!important;}
+  html.hud-clarity-k .wrap .hand-h #handTitle small{display:none!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .cn{min-height:0!important;font-size:clamp(8px,8.5cqw,11px)!important;padding:1px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .cd{min-height:10px!important;padding:1px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card[data-cardi] .tag{bottom:13px!important;font-size:7px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy{gap:2px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy .plus{font-size:14px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy :is(.bt,.bc){font-size:8px!important;}
+ }
+}
