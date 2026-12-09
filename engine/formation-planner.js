@@ -24,16 +24,16 @@ function formationSignature(state,kind){return [kind,state.phase,state.wave,stat
 function formationSnapshot(state=S){
  const plan=state.drag?.moved&&state===S?dropPlan(state.drag.u):null,projection=formationProjection(state,plan);
  const key=formationSignature(projection.state,projection.kind);
- if(!formationCache||formationCache.root!==state||formationCache.key!==key){
-  formationCache={root:state,key,model:formationModel(projection.state)};
+ if(!formationCache||formationCache.root!==state||formationCache.key!==key||formationCache.refs.length!==projection.state.units.length||formationCache.refs.some((u,i)=>u!==projection.state.units[i])){
+  formationCache={root:state,key,refs:projection.state.units.slice(),model:formationModel(projection.state)};
  }
  return {...projection,model:formationCache.model};
 }
 function formationSync(){
  const bar=$('#formationPlanner'),btn=$('#formationToggle'),status=$('#formationStatus'),legend=$('#formationLegend');
- if(!bar)return;const visible=formationVisible();bar.hidden=!visible;
+ if(!bar)return;const visible=formationVisible();if(bar.hidden===visible)bar.hidden=!visible;
  if(!visible){formationCache=null;return;}
- btn.setAttribute('aria-pressed',String(formationEnabled));legend.hidden=!formationEnabled;status.hidden=!formationEnabled;
+ if(btn.getAttribute('aria-pressed')!==String(formationEnabled))btn.setAttribute('aria-pressed',String(formationEnabled));if(legend.hidden===formationEnabled)legend.hidden=!formationEnabled;if(status.hidden===formationEnabled)status.hidden=!formationEnabled;
  if(!formationEnabled)return;
  const {kind,model}=formationSnapshot();
  const prefix=kind==='place'?'Preview: ':kind==='bench'||kind==='sell'?'After removal: ':kind==='merge'?'Merge preview unavailable · ':kind==='bad'?'Invalid drop · ': '';
