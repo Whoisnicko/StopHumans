@@ -1,5 +1,5 @@
 /* GAME.2C.1 – isolated skill tree layout, no combat HUD changes. */
-#front:has(#skillMasteryView:not([hidden])){display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:clamp(10px,2vh,24px)!important}
+#front:not([hidden]):has(#skillMasteryView:not([hidden])){display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:clamp(10px,2vh,24px)!important}
 #skillMasteryView:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;align-content:stretch!important;position:relative!important;inset:auto!important;transform:none!important;width:min(1240px,100%)!important;height:min(840px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;gap:0!important;border:1px solid #8a704b!important;border-radius:12px;background:#111722!important;box-shadow:0 12px 60px #000b;color:#e8e4dd}
 #skillMasteryView .tree-ux-header{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 22px;border-bottom:1px solid #665438;background:linear-gradient(110deg,#26252e,#161d28)}
 #skillMasteryView .tree-ux-header h2{font:700 clamp(22px,2.8vw,34px)/1.1 Georgia,serif;color:#f0ce91;margin:4px 0 5px}
@@ -43,3 +43,5 @@
 #skillMasteryView button:focus-visible{outline:2px solid #fff1c4;outline-offset:2px}
 #skillMasteryView [hidden]{display:none!important}
 @media(max-width:720px){#skillMasteryView:not([hidden]){height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}#skillMasteryView .tree-ux-header,#skillMasteryView .tree-ux-content,#skillMasteryView .tree-ux-footer{padding:10px}#skillMasteryView .tree-ux-progress{grid-template-columns:1fr;gap:6px}#skillMasteryView .tree-ux-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#skillMasteryView #skillMasterySlots{grid-template-columns:repeat(3,minmax(0,1fr))!important}#skillMasteryView .tree-ux-footer #skillMasteryContinue{width:100%}}
+
+#front[hidden]{display:none!important;pointer-events:none!important}
