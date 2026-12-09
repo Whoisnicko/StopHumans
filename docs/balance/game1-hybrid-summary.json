@@ -1,0 +1,1673 @@
+{
+  "runs": 3240,
+  "errors": 0,
+  "unitChecksPerJob": [
+    39285,
+    39285,
+    39285,
+    39285,
+    39285
+  ],
+  "regions": [
+    {
+      "region": "frozen",
+      "runs": 648,
+      "errors": 0
+    },
+    {
+      "region": "valley",
+      "runs": 648,
+      "errors": 0
+    },
+    {
+      "region": "cathedral",
+      "runs": 648,
+      "errors": 0
+    },
+    {
+      "region": "ashen",
+      "runs": 648,
+      "errors": 0
+    },
+    {
+      "region": "forest",
+      "runs": 648,
+      "errors": 0
+    }
+  ],
+  "groups": [
+    {
+      "candidate": "J",
+      "hero": "warlord",
+      "level": 1,
+      "n": 180,
+      "wins": 165,
+      "timeout": 0,
+      "dead": 107,
+      "share": 0.2395,
+      "wall": 8.1444,
+      "seconds": 50.9711
+    },
+    {
+      "candidate": "J",
+      "hero": "warlord",
+      "level": 10,
+      "n": 180,
+      "wins": 166,
+      "timeout": 0,
+      "dead": 104,
+      "share": 0.2658,
+      "wall": 8.1889,
+      "seconds": 51.4814
+    },
+    {
+      "candidate": "J",
+      "hero": "warlord",
+      "level": 20,
+      "n": 180,
+      "wins": 166,
+      "timeout": 0,
+      "dead": 104,
+      "share": 0.2658,
+      "wall": 8.1889,
+      "seconds": 51.4814
+    },
+    {
+      "candidate": "J",
+      "hero": "sorcerer",
+      "level": 1,
+      "n": 180,
+      "wins": 172,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2304,
+      "wall": 8.5667,
+      "seconds": 43.4512
+    },
+    {
+      "candidate": "J",
+      "hero": "sorcerer",
+      "level": 10,
+      "n": 180,
+      "wins": 174,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2488,
+      "wall": 8.7111,
+      "seconds": 43.1012
+    },
+    {
+      "candidate": "J",
+      "hero": "sorcerer",
+      "level": 20,
+      "n": 180,
+      "wins": 175,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2934,
+      "wall": 9.0056,
+      "seconds": 41.767
+    },
+    {
+      "candidate": "H1",
+      "hero": "warlord",
+      "level": 1,
+      "n": 180,
+      "wins": 166,
+      "timeout": 0,
+      "dead": 107,
+      "share": 0.2412,
+      "wall": 8.1167,
+      "seconds": 51.1814
+    },
+    {
+      "candidate": "H1",
+      "hero": "warlord",
+      "level": 10,
+      "n": 180,
+      "wins": 161,
+      "timeout": 0,
+      "dead": 107,
+      "share": 0.2945,
+      "wall": 8.1556,
+      "seconds": 50.793
+    },
+    {
+      "candidate": "H1",
+      "hero": "warlord",
+      "level": 20,
+      "n": 180,
+      "wins": 164,
+      "timeout": 0,
+      "dead": 100,
+      "share": 0.3238,
+      "wall": 8.2167,
+      "seconds": 50.1545
+    },
+    {
+      "candidate": "H1",
+      "hero": "sorcerer",
+      "level": 1,
+      "n": 180,
+      "wins": 172,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2369,
+      "wall": 8.65,
+      "seconds": 43.2103
+    },
+    {
+      "candidate": "H1",
+      "hero": "sorcerer",
+      "level": 10,
+      "n": 180,
+      "wins": 174,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2801,
+      "wall": 8.8611,
+      "seconds": 42.5072
+    },
+    {
+      "candidate": "H1",
+      "hero": "sorcerer",
+      "level": 20,
+      "n": 180,
+      "wins": 176,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.3509,
+      "wall": 9.1111,
+      "seconds": 40.6552
+    },
+    {
+      "candidate": "H2",
+      "hero": "warlord",
+      "level": 1,
+      "n": 180,
+      "wins": 166,
+      "timeout": 0,
+      "dead": 107,
+      "share": 0.2431,
+      "wall": 8.1222,
+      "seconds": 50.9999
+    },
+    {
+      "candidate": "H2",
+      "hero": "warlord",
+      "level": 10,
+      "n": 180,
+      "wins": 163,
+      "timeout": 0,
+      "dead": 102,
+      "share": 0.3198,
+      "wall": 8.1333,
+      "seconds": 50.5729
+    },
+    {
+      "candidate": "H2",
+      "hero": "warlord",
+      "level": 20,
+      "n": 180,
+      "wins": 165,
+      "timeout": 0,
+      "dead": 98,
+      "share": 0.3577,
+      "wall": 8.3056,
+      "seconds": 49.8382
+    },
+    {
+      "candidate": "H2",
+      "hero": "sorcerer",
+      "level": 1,
+      "n": 180,
+      "wins": 172,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.2407,
+      "wall": 8.6333,
+      "seconds": 43.425
+    },
+    {
+      "candidate": "H2",
+      "hero": "sorcerer",
+      "level": 10,
+      "n": 180,
+      "wins": 174,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.3,
+      "wall": 8.8722,
+      "seconds": 42.1581
+    },
+    {
+      "candidate": "H2",
+      "hero": "sorcerer",
+      "level": 20,
+      "n": 180,
+      "wins": 175,
+      "timeout": 0,
+      "dead": 0,
+      "share": 0.3905,
+      "wall": 9.3111,
+      "seconds": 39.675
+    }
+  ],
+  "paired": [
+    {
+      "candidate": "H1",
+      "level": 1,
+      "n": 360,
+      "deltaWins": 1,
+      "deltaShare": 0.004071805555555553,
+      "deltaWall": 0.027777777777777776
+    },
+    {
+      "candidate": "H1",
+      "level": 10,
+      "n": 360,
+      "deltaWins": -5,
+      "deltaShare": 0.029957141666666676,
+      "deltaWall": 0.058333333333333334
+    },
+    {
+      "candidate": "H1",
+      "level": 20,
+      "n": 360,
+      "deltaWins": -1,
+      "deltaShare": 0.05771869722222223,
+      "deltaWall": 0.06666666666666667
+    },
+    {
+      "candidate": "H2",
+      "level": 1,
+      "n": 360,
+      "deltaWins": 1,
+      "deltaShare": 0.006975430555555557,
+      "deltaWall": 0.022222222222222223
+    },
+    {
+      "candidate": "H2",
+      "level": 10,
+      "n": 360,
+      "deltaWins": -3,
+      "deltaShare": 0.0525328388888889,
+      "deltaWall": 0.05277777777777778
+    },
+    {
+      "candidate": "H2",
+      "level": 20,
+      "n": 360,
+      "deltaWins": -1,
+      "deltaShare": 0.09448936666666666,
+      "deltaWall": 0.2111111111111111
+    }
+  ],
+  "regionalDetails": [
+    {
+      "region": "frozen",
+      "runs": 648,
+      "errors": 0,
+      "summary": [
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 32,
+          "timeout": 0,
+          "dead": 23,
+          "share": 0.24458125000000003,
+          "wall": 7.722222222222222,
+          "seconds": 52.43935183333333
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.26974869444444444,
+          "wall": 8.055555555555555,
+          "seconds": 52.92916666666667
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.26974869444444444,
+          "wall": 8.055555555555555,
+          "seconds": 52.92916666666667
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.23748336111111115,
+          "wall": 8.722222222222221,
+          "seconds": 43.65925930555555
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2567888888888889,
+          "wall": 8.833333333333334,
+          "seconds": 43.29074077777779
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2917778611111111,
+          "wall": 9.277777777777779,
+          "seconds": 40.85231494444444
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 23,
+          "share": 0.24823561111111106,
+          "wall": 7.722222222222222,
+          "seconds": 52.61481483333333
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 31,
+          "timeout": 0,
+          "dead": 23,
+          "share": 0.30025602777777777,
+          "wall": 7.972222222222222,
+          "seconds": 51.658796333333335
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 32,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.33293933333333325,
+          "wall": 8.13888888888889,
+          "seconds": 50.24027783333333
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.24707652777777783,
+          "wall": 8.722222222222221,
+          "seconds": 43.280092583333335
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2844894722222222,
+          "wall": 9.13888888888889,
+          "seconds": 42.043518611111125
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.35058166666666657,
+          "wall": 9.277777777777779,
+          "seconds": 40.478240805555565
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 23,
+          "share": 0.2501736388888889,
+          "wall": 7.722222222222222,
+          "seconds": 52.54351852777776
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 32,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.32840833333333336,
+          "wall": 8.055555555555555,
+          "seconds": 50.656481472222225
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 31,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.3686662777777777,
+          "wall": 8.083333333333334,
+          "seconds": 51.298611138888894
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.25127999999999995,
+          "wall": 8.694444444444445,
+          "seconds": 43.68148152777778
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3038767222222222,
+          "wall": 9.11111111111111,
+          "seconds": 42.09120377777779
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3825502222222221,
+          "wall": 9.527777777777779,
+          "seconds": 38.17175927777779
+        }
+      ],
+      "paired": [
+        {
+          "candidate": "H1",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 1,
+          "deltaShare": 0.006623763888888887,
+          "deltaWall": 0
+        },
+        {
+          "candidate": "H1",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -2,
+          "deltaShare": 0.02910395833333334,
+          "deltaWall": 0.1111111111111111
+        },
+        {
+          "candidate": "H1",
+          "level": 20,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.060997222222222224,
+          "deltaWall": 0.041666666666666664
+        },
+        {
+          "candidate": "H2",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 1,
+          "deltaShare": 0.009694513888888897,
+          "deltaWall": -0.013888888888888888
+        },
+        {
+          "candidate": "H2",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.05287373611111113,
+          "deltaWall": 0.1388888888888889
+        },
+        {
+          "candidate": "H2",
+          "level": 20,
+          "n": 72,
+          "deltaWins": -2,
+          "deltaShare": 0.09484497222222223,
+          "deltaWall": 0.1388888888888889
+        }
+      ]
+    },
+    {
+      "region": "valley",
+      "runs": 648,
+      "errors": 0,
+      "summary": [
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.26872136111111117,
+          "wall": 7.972222222222222,
+          "seconds": 48.09074069444444
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.29186149999999994,
+          "wall": 8.222222222222221,
+          "seconds": 48.485648166666664
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.29186149999999994,
+          "wall": 8.222222222222221,
+          "seconds": 48.485648166666664
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.24614494444444443,
+          "wall": 8.722222222222221,
+          "seconds": 40.52731480555556
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.27498716666666667,
+          "wall": 8.63888888888889,
+          "seconds": 40.74444450000001
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.325145138888889,
+          "wall": 8.916666666666666,
+          "seconds": 39.59444452777778
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.2718705,
+          "wall": 8,
+          "seconds": 48.14259261111112
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.3242541944444446,
+          "wall": 8.277777777777779,
+          "seconds": 47.13287033333333
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 34,
+          "timeout": 0,
+          "dead": 18,
+          "share": 0.3564682222222222,
+          "wall": 8.38888888888889,
+          "seconds": 47.286111138888884
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.25305838888888893,
+          "wall": 8.777777777777779,
+          "seconds": 40.50694447222223
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.30884294444444443,
+          "wall": 8.694444444444445,
+          "seconds": 40.23796305555556
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.38221044444444435,
+          "wall": 9.11111111111111,
+          "seconds": 38.27546302777779
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 33,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.2739971666666667,
+          "wall": 8,
+          "seconds": 48.14027783333333
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 34,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.3528370277777778,
+          "wall": 8.222222222222221,
+          "seconds": 48.19814811111112
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 34,
+          "timeout": 0,
+          "dead": 18,
+          "share": 0.3900425277777778,
+          "wall": 8.36111111111111,
+          "seconds": 47.31666672222223
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2560590277777778,
+          "wall": 8.722222222222221,
+          "seconds": 40.56944444444445
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.33154277777777774,
+          "wall": 8.805555555555555,
+          "seconds": 39.9930556111111
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.4346659444444445,
+          "wall": 9.555555555555555,
+          "seconds": 37.60277777777779
+        }
+      ],
+      "paired": [
+        {
+          "candidate": "H1",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.005031291666666663,
+          "deltaWall": 0.041666666666666664
+        },
+        {
+          "candidate": "H1",
+          "level": 10,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.03312423611111113,
+          "deltaWall": 0.05555555555555555
+        },
+        {
+          "candidate": "H1",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 1,
+          "deltaShare": 0.0608360138888889,
+          "deltaWall": 0.18055555555555555
+        },
+        {
+          "candidate": "H2",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.007594944444444442,
+          "deltaWall": 0.013888888888888888
+        },
+        {
+          "candidate": "H2",
+          "level": 10,
+          "n": 72,
+          "deltaWins": 1,
+          "deltaShare": 0.05876556944444448,
+          "deltaWall": 0.08333333333333333
+        },
+        {
+          "candidate": "H2",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 1,
+          "deltaShare": 0.10385091666666668,
+          "deltaWall": 0.3888888888888889
+        }
+      ]
+    },
+    {
+      "region": "cathedral",
+      "runs": 648,
+      "errors": 0,
+      "summary": [
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.20012975,
+          "wall": 6.944444444444445,
+          "seconds": 53.040277749999994
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.22444708333333338,
+          "wall": 6.722222222222222,
+          "seconds": 54.147685249999995
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.22444708333333338,
+          "wall": 6.722222222222222,
+          "seconds": 54.147685249999995
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 28,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.19609455555555555,
+          "wall": 6.777777777777778,
+          "seconds": 48.90972230555555
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 30,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.21485080555555555,
+          "wall": 7,
+          "seconds": 48.71388891666666
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 31,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.25860999999999995,
+          "wall": 7.25,
+          "seconds": 47.62129638888891
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.2017094444444445,
+          "wall": 6.861111111111111,
+          "seconds": 52.80092588888889
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 27,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.2529944166666668,
+          "wall": 6.555555555555555,
+          "seconds": 53.84907411111113
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 28,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.2760976666666667,
+          "wall": 6.638888888888889,
+          "seconds": 53.048148194444444
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 28,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2019772777777778,
+          "wall": 6.833333333333333,
+          "seconds": 48.90416669444444
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 30,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.24301358333333337,
+          "wall": 7.027777777777778,
+          "seconds": 48.68842602777779
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 32,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3160629722222222,
+          "wall": 7.527777777777778,
+          "seconds": 46.01435186111112
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.20387408333333334,
+          "wall": 6.888888888888889,
+          "seconds": 52.71064813888889
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 28,
+          "timeout": 0,
+          "dead": 24,
+          "share": 0.27284938888888877,
+          "wall": 6.666666666666667,
+          "seconds": 52.75555566666667
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 29,
+          "timeout": 0,
+          "dead": 22,
+          "share": 0.315512638888889,
+          "wall": 6.972222222222222,
+          "seconds": 51.847222249999994
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 28,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.20542799999999997,
+          "wall": 6.888888888888889,
+          "seconds": 48.812962999999996
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 30,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.26332205555555555,
+          "wall": 7.194444444444445,
+          "seconds": 47.57453713888889
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 31,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3596748333333333,
+          "wall": 7.694444444444445,
+          "seconds": 45.63148152777779
+        }
+      ],
+      "paired": [
+        {
+          "candidate": "H1",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.003731208333333333,
+          "deltaWall": -0.013888888888888888
+        },
+        {
+          "candidate": "H1",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -2,
+          "deltaShare": 0.028355055555555557,
+          "deltaWall": -0.06944444444444445
+        },
+        {
+          "candidate": "H1",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.054551777777777824,
+          "deltaWall": 0.09722222222222222
+        },
+        {
+          "candidate": "H2",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.006538888888888889,
+          "deltaWall": 0.027777777777777776
+        },
+        {
+          "candidate": "H2",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.0484367777777778,
+          "deltaWall": 0.06944444444444445
+        },
+        {
+          "candidate": "H2",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.09606519444444443,
+          "deltaWall": 0.3472222222222222
+        }
+      ]
+    },
+    {
+      "region": "ashen",
+      "runs": 648,
+      "errors": 0,
+      "summary": [
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 18,
+          "share": 0.22685577777777777,
+          "wall": 9.083333333333334,
+          "seconds": 45.5050926388889
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.2483030555555555,
+          "wall": 8.972222222222221,
+          "seconds": 45.657407472222225
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.2483030555555555,
+          "wall": 8.972222222222221,
+          "seconds": 45.657407472222225
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2225496388888889,
+          "wall": 9.305555555555555,
+          "seconds": 40.08935188888889
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.23814866666666662,
+          "wall": 9.61111111111111,
+          "seconds": 39.10462969444445
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2769403055555555,
+          "wall": 9.833333333333334,
+          "seconds": 37.848148222222235
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.22588216666666666,
+          "wall": 9.027777777777779,
+          "seconds": 46.76250002777778
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.2783970000000001,
+          "wall": 9.027777777777779,
+          "seconds": 45.43796297222221
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 18,
+          "share": 0.30984083333333334,
+          "wall": 8.88888888888889,
+          "seconds": 44.89722230555555
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.23062119444444448,
+          "wall": 9.5,
+          "seconds": 40.07037044444444
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.27287533333333336,
+          "wall": 9.694444444444445,
+          "seconds": 38.593981472222225
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3347914444444444,
+          "wall": 9.777777777777779,
+          "seconds": 36.70509263888889
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.22754738888888884,
+          "wall": 9.027777777777779,
+          "seconds": 46.03981486111112
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 19,
+          "share": 0.30533297222222217,
+          "wall": 8.805555555555555,
+          "seconds": 45.768981527777775
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 18,
+          "share": 0.34594791666666663,
+          "wall": 9.055555555555555,
+          "seconds": 43.81481488888889
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.23321652777777782,
+          "wall": 9.5,
+          "seconds": 40.214814888888895
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.28996777777777777,
+          "wall": 9.666666666666666,
+          "seconds": 38.390277861111116
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3703157222222222,
+          "wall": 9.944444444444445,
+          "seconds": 35.69722222222222
+        }
+      ],
+      "paired": [
+        {
+          "candidate": "H1",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.0035489722222222194,
+          "deltaWall": 0.06944444444444445
+        },
+        {
+          "candidate": "H1",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.03241030555555556,
+          "deltaWall": 0.06944444444444445
+        },
+        {
+          "candidate": "H1",
+          "level": 20,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.0596944583333333,
+          "deltaWall": -0.06944444444444445
+        },
+        {
+          "candidate": "H2",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.005679249999999997,
+          "deltaWall": 0.06944444444444445
+        },
+        {
+          "candidate": "H2",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.054424513888888866,
+          "deltaWall": -0.05555555555555555
+        },
+        {
+          "candidate": "H2",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.09551013888888889,
+          "deltaWall": 0.09722222222222222
+        }
+      ]
+    },
+    {
+      "region": "forest",
+      "runs": 648,
+      "errors": 0,
+      "summary": [
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 22,
+          "share": 0.25734269444444435,
+          "wall": 9,
+          "seconds": 55.780092611111115
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.29473869444444445,
+          "wall": 8.972222222222221,
+          "seconds": 56.18703702777776
+        },
+        {
+          "candidate": "J",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.29473869444444445,
+          "wall": 8.972222222222221,
+          "seconds": 56.18703702777776
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.24954605555555562,
+          "wall": 9.305555555555555,
+          "seconds": 44.07037036111112
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.25945416666666676,
+          "wall": 9.472222222222221,
+          "seconds": 43.65231483333334
+        },
+        {
+          "candidate": "J",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.31452558333333336,
+          "wall": 9.75,
+          "seconds": 42.918981583333334
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.25807141666666666,
+          "wall": 8.972222222222221,
+          "seconds": 55.586111166666676
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 22,
+          "share": 0.3165148611111111,
+          "wall": 8.944444444444445,
+          "seconds": 55.88611119444444
+        },
+        {
+          "candidate": "H1",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.343617888888889,
+          "wall": 9.027777777777779,
+          "seconds": 55.30092599999998
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2516649166666667,
+          "wall": 9.416666666666666,
+          "seconds": 43.289814777777785
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.29126230555555543,
+          "wall": 9.75,
+          "seconds": 42.972222305555555
+        },
+        {
+          "candidate": "H1",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.3706744166666667,
+          "wall": 9.86111111111111,
+          "seconds": 41.80277783333334
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 1,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 21,
+          "share": 0.25995324999999997,
+          "wall": 8.972222222222221,
+          "seconds": 55.56527780555556
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 10,
+          "n": 36,
+          "wins": 34,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.33937486111111104,
+          "wall": 8.916666666666666,
+          "seconds": 55.485185249999994
+        },
+        {
+          "candidate": "H2",
+          "hero": "warlord",
+          "level": 20,
+          "n": 36,
+          "wins": 35,
+          "timeout": 0,
+          "dead": 20,
+          "share": 0.3682801388888889,
+          "wall": 9.055555555555555,
+          "seconds": 54.91388883333333
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 1,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.2576746111111111,
+          "wall": 9.36111111111111,
+          "seconds": 43.84629627777779
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 10,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.31114519444444455,
+          "wall": 9.583333333333334,
+          "seconds": 42.74166677777778
+        },
+        {
+          "candidate": "H2",
+          "hero": "sorcerer",
+          "level": 20,
+          "n": 36,
+          "wins": 36,
+          "timeout": 0,
+          "dead": 0,
+          "share": 0.40533536111111107,
+          "wall": 9.833333333333334,
+          "seconds": 41.271759305555555
+        }
+      ],
+      "paired": [
+        {
+          "candidate": "H1",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.001423791666666666,
+          "deltaWall": 0.041666666666666664
+        },
+        {
+          "candidate": "H1",
+          "level": 10,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.026792152777777776,
+          "deltaWall": 0.125
+        },
+        {
+          "candidate": "H1",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.05251401388888891,
+          "deltaWall": 0.08333333333333333
+        },
+        {
+          "candidate": "H2",
+          "level": 1,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.0053695555555555545,
+          "deltaWall": 0.013888888888888888
+        },
+        {
+          "candidate": "H2",
+          "level": 10,
+          "n": 72,
+          "deltaWins": -1,
+          "deltaShare": 0.048163597222222215,
+          "deltaWall": 0.027777777777777776
+        },
+        {
+          "candidate": "H2",
+          "level": 20,
+          "n": 72,
+          "deltaWins": 0,
+          "deltaShare": 0.08217561111111113,
+          "deltaWall": 0.08333333333333333
+        }
+      ]
+    }
+  ]
+}
