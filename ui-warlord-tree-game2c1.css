@@ -1,0 +1,45 @@
+/* GAME.2C.1 – isolated skill tree layout, no combat HUD changes. */
+#front:has(#skillMasteryView:not([hidden])){display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:clamp(10px,2vh,24px)!important}
+#skillMasteryView:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;align-content:stretch!important;position:relative!important;inset:auto!important;transform:none!important;width:min(1240px,100%)!important;height:min(840px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;gap:0!important;border:1px solid #8a704b!important;border-radius:12px;background:#111722!important;box-shadow:0 12px 60px #000b;color:#e8e4dd}
+#skillMasteryView .tree-ux-header{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 22px;border-bottom:1px solid #665438;background:linear-gradient(110deg,#26252e,#161d28)}
+#skillMasteryView .tree-ux-header h2{font:700 clamp(22px,2.8vw,34px)/1.1 Georgia,serif;color:#f0ce91;margin:4px 0 5px}
+#skillMasteryView .tree-ux-header p{margin:0;color:#c4cbd6;font:13px/1.4 system-ui}
+#skillMasteryView .tree-ux-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 22px;display:flex;flex-direction:column;gap:14px;scrollbar-gutter:stable}
+#skillMasteryView .tree-ux-progress{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.65fr);gap:16px;align-items:center;background:#1a2330;border:1px solid #465164;padding:12px 14px;border-radius:7px}
+#skillMasteryView .tree-ux-progress strong{color:#f4d49b;font-size:17px;display:block}
+#skillMasteryView .tree-ux-progress small,#skillMasteryView .tree-ux-muted{color:#c3ccd9;font:12px/1.4 system-ui}
+#skillMasteryView .tree-ux-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#skillMasteryView h3{margin:0;font:700 19px/1.2 Georgia,serif;color:#f0d29c}
+#skillMasteryView #skillMasterySlots{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px}
+#skillMasteryView .tree-ux-slot{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;padding:10px 5px 8px;border:1px solid #526075;border-radius:6px;background:#1b2533;color:#eaeff7;cursor:pointer;min-height:102px}
+#skillMasteryView .tree-ux-slot.selected,#skillMasteryView .tree-ux-tab.selected{border-color:#f0c878;box-shadow:inset 0 0 0 1px #f0c878,0 0 14px #b18a3b30;background:#293141}
+#skillMasteryView .tree-ux-slot kbd{position:absolute;top:6px;left:7px;font:800 12px system-ui;color:#f4d29a}
+#skillMasteryView .tree-ux-slot strong{font:700 13px/1.2 system-ui;text-align:center}
+#skillMasteryView .tree-ux-slot small{font:11px/1.2 system-ui;color:#aebdcd;text-align:center}
+#skillMasteryView .tree-ux-icon{width:40px;height:40px;display:grid;place-items:center;flex:none;border:1px solid #5c697a;border-radius:6px;background:#111a27 var(--tree-art,none) center/cover no-repeat;color:#dfba7b;font:24px Georgia,serif;text-shadow:0 2px 3px #000}
+#skillMasteryView .tree-ux-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#skillMasteryView .tree-ux-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#skillMasteryView .tree-ux-tab{min-width:0;padding:9px 4px;display:grid;gap:3px;place-items:center;background:#192230;color:#e2e7ef;border:1px solid #445164;border-radius:6px;cursor:pointer}
+#skillMasteryView .tree-ux-tab>span{font:22px Georgia,serif;color:#edc88b}
+#skillMasteryView .tree-ux-tab b{font:700 12px/1.2 system-ui}
+#skillMasteryView .tree-ux-tab small{font:11px system-ui;color:#b0bdcd}
+#skillMasteryView #skillMasteryGrid,#skillMasteryView #skillMasteryEntrances{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important;gap:10px;align-items:stretch}
+#skillMasteryView .tree-ux-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:13px;background:#192230;border:1px solid #4c596d;border-radius:7px}
+#skillMasteryView .tree-ux-card[data-tree-state=equipped]{border-color:#bb9557;background:#232c35}
+#skillMasteryView .tree-ux-card[data-tree-state=available]{border-color:#65bfa1}
+#skillMasteryView .tree-ux-card[data-tree-state=planned]{border-style:dashed;opacity:.76}
+#skillMasteryView .tree-ux-card-head{display:flex;gap:10px;align-items:center}
+#skillMasteryView .tree-ux-card h4{margin:2px 0;font:700 16px/1.2 Georgia,serif;color:#ffe1ad}
+#skillMasteryView .tree-ux-card p{margin:0;font:13px/1.4 system-ui;color:#e2e7f0}
+#skillMasteryView .tree-ux-state{font:800 10px/1.3 system-ui;letter-spacing:.08em;color:#c6cdd8}
+#skillMasteryView [data-tree-state=equipped] .tree-ux-state{color:#ffd284}
+#skillMasteryView [data-tree-state=available] .tree-ux-state{color:#86e9bb}
+#skillMasteryView .tree-ux-meta,#skillMasteryView .tree-ux-card-head small{font:11px/1.4 system-ui;color:#b8c3d0}
+#skillMasteryView .tree-ux-card button{margin-top:auto;min-height:36px;white-space:normal;font-size:12px}
+#skillMasteryView .tree-ux-empty{padding:20px;border:1px dashed #526075;border-radius:6px;color:#c7d0dd}
+#skillMasteryView .tree-ux-footer{position:static!important;padding:10px 22px;background:#18212e;border-top:1px solid #665438;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#skillMasteryView .tree-ux-footer #skillMasteryStatus{margin:0;min-height:1.2em;font:13px/1.4 system-ui;color:#ffdc9c;max-width:720px}
+#skillMasteryView .tree-ux-footer #skillMasteryContinue{font-weight:800;padding:12px 22px;border-color:#ebc178;white-space:normal}
+#skillMasteryView button:focus-visible{outline:2px solid #fff1c4;outline-offset:2px}
+#skillMasteryView [hidden]{display:none!important}
+@media(max-width:720px){#skillMasteryView:not([hidden]){height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}#skillMasteryView .tree-ux-header,#skillMasteryView .tree-ux-content,#skillMasteryView .tree-ux-footer{padding:10px}#skillMasteryView .tree-ux-progress{grid-template-columns:1fr;gap:6px}#skillMasteryView .tree-ux-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#skillMasteryView #skillMasterySlots{grid-template-columns:repeat(3,minmax(0,1fr))!important}#skillMasteryView .tree-ux-footer #skillMasteryContinue{width:100%}}
