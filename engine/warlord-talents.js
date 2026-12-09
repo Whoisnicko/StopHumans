@@ -54,27 +54,31 @@ function talentSkill(id,h=S?.hero){
  return typeof armorySkillStats==='function'?armorySkillStats(d,id,h):d;
 }
 function talentBuy(id){
- if(!menuOpen||talentMode==='sandbox'||!Object.hasOwn(TALENT_BRANCHES,id))return false;
+ if(!menuOpen||talentMode==='sandbox'||!progressionCanWrite()||!Object.hasOwn(TALENT_BRANCHES,id))return false;
  const p=talentMerge(talentRead(),talentInit());talentProfile=p;
  if(p.ranks[id]>=3||talentPoints(p)<1)return false;
  const n=p.ranks[id];const next=talentNormalize({...p,ranks:{...p.ranks,[id]:n+1}});
  try{localStorage.setItem(TALENT_KEY,JSON.stringify(next));talentProfile=next;talentDirty=false;return true;}catch{return false;}
 }
 function talentOpen(mode='library'){
- talentMode=mode;talentPending={branch:'none',rank:0};talentInit();talentRender();front('talentView');
+ talentMode=mode;talentPending={branch:'none',rank:0};talentInit();front('talentView');document.getElementById('talentStatus').textContent='';talentRender();document.querySelector('#talentView .doctrine-content').scrollTop=0;
 }
+const DOCTRINE_STYLE=Object.freeze({berserker:{glyph:'⚔',role:'Damage & momentum',summary:'Fight in the frontline, build Rage and chain offensive skills.'},juggernaut:{glyph:'⛨',role:'Survival & protection',summary:'Absorb pressure and protect your army with taunts and defensive skills.'},commander:{glyph:'⚑',role:'Army support',summary:'Stay near your guardians and turn War Cry into a stronger team buff.'}});
 function talentRender(){
- const p=talentInit(),test=talentMode==='sandbox',select=talentMode!=='library',el=id=>document.getElementById(id);
- el('talentTitle').textContent=test?'Warlord Lab · choose doctrine':select?'Choose your doctrine':'Path of the Warlord';
- el('talentIntro').textContent=test?'All nine talents available for testing. Choose any rank; no permanent progression.':'Earn one Valor Point on first reaching waves 1–8 and 10 as Warlord. Learn talents permanently; choose one branch for each new run. Classic mode is needed for milestones 6–10.';
- el('talentWallet').textContent=test?'Sandbox · unlimited test access':talentPoints(p)+' Valor Points · Best completed wave '+p.best+'/10 (Classic)'+(talentDirty?' · Save pending':'');
+ const p=talentInit(),test=talentMode==='sandbox',select=talentMode!=='library',el=id=>document.getElementById(id),vp=talentPoints(p),writable=test||progressionCanWrite();
+ el('talentTitle').textContent=test?'Choose a doctrine to test':select?'Choose your combat doctrine':'Martial Legacy';
+ el('talentIntro').textContent=test?'All ranks available in this lab. Nothing here is purchased or saved.':'Doctrines are permanent unlocks. Choose one for each run; you can always play the base Warlord.';
+ el('talentWallet').textContent=test?'LAB · all ranks unlocked':vp+' Valor Points (VP) available · '+p.best+'/10 classic waves cleared'+(talentDirty?' · Save pending':'');
  el('talentTree').innerHTML=Object.entries(TALENT_BRANCHES).map(([id,d])=>{
-  const rank=p.ranks[id],available=test?3:rank;
-  const nodes=d.nodes.map((n,i)=>{const tier=i+1,owned=tier<=available,canBuy=!test&&tier===rank+1&&talentPoints(p)>0;
-   return '<div class="talent-node '+(owned?'owned':'')+'"><span class="talent-rank">0'+tier+'</span><div><b>'+n.name+'</b><small>'+ (test&&id==='juggernaut'?['+20% HP; F taunts nearby enemies','Automatic Retaliation in classic Sandbox','G Iron Skin in classic Sandbox'][i]:n.desc)+'</small></div>'+(canBuy?'<button type="button" class="btn" data-talent-buy="'+id+'">LEARN · 1 VP</button>':'<span class="talent-state">'+(owned?'LEARNED':'SEALED')+'</span>')+'</div>';}).join('');
-  return '<section class="talent-branch" style="--branch-color:'+d.color+'"><h3>'+d.name+'</h3>'+nodes+(select?'<div class="talent-equip">'+(test?[1,2,3]:available?[available]:[]).map(n=>'<button type="button" class="btn '+(talentPending.branch===id&&talentPending.rank===n?'chosen':'')+'" data-talent-pick="'+id+'" data-rank="'+n+'">Rank '+n+'</button>').join('')+(available?'':'<small>Learn a talent to equip this path.</small>')+'</div>':'')+'</section>';
+  const rank=p.ranks[id],available=test?3:rank,chosen=select&&talentPending.branch===id,style=DOCTRINE_STYLE[id];
+  const nodes=d.nodes.map((n,i)=>{const tier=i+1,owned=tier<=available,canBuy=!test&&tier===rank+1&&vp>0&&writable;
+   const detail=test&&id==='juggernaut'?['+20% HP; F taunts nearby enemies','Automatic Retaliation in classic Sandbox','G Iron Skin in classic Sandbox'][i]:n.desc;
+   return '<div class="doctrine-node" data-doctrine-state="'+(owned?'learned':canBuy?'available':'locked')+'"><span class="doctrine-tier">'+tier+'</span><div><b>'+n.name+'</b><small>'+detail+'</small><span class="doctrine-state">'+(owned?'LEARNED':canBuy?'AVAILABLE · 1 VP':tier>rank+1?'Requires rank '+(tier-1):!writable?'Profile locked':'Requires 1 VP')+'</span></div>'+(canBuy?'<button type="button" class="btn" data-talent-buy="'+id+'">Learn</button>':'')+'</div>';}).join('');
+  return '<section class="doctrine-card '+(chosen?'chosen':'')+'" style="--branch-color:'+d.color+'"><header><span class="doctrine-emblem">'+style.glyph+'</span><div><h3>'+d.name+'</h3><small>'+style.role+' · '+available+'/3 learned</small></div></header><p>'+style.summary+'</p><div class="doctrine-nodes">'+nodes+'</div>'+(select?'<div class="doctrine-picks">'+(available?Array.from({length:available},(_,i)=>i+1).map(n=>'<button type="button" class="btn '+(chosen&&talentPending.rank===n?'chosen':'')+'" aria-pressed="'+(chosen&&talentPending.rank===n)+'" data-talent-pick="'+id+'" data-rank="'+n+'">Rank '+n+'</button>').join(''):'<small>Unlock rank 1 to equip.</small>')+'</div>':'')+'</section>';
  }).join('');
- el('talentSelectActions').hidden=!select;el('talentNone').classList.toggle('chosen',talentPending.branch==='none');el('talentSelected').textContent=talentPending.branch==='none'?'No doctrine · base Warlord':TALENT_BRANCHES[talentPending.branch].name+' · Rank '+talentPending.rank;
+ el('talentSelectActions').hidden=!select;el('talentNone').classList.toggle('chosen',talentPending.branch==='none');el('talentNone').setAttribute('aria-pressed',String(talentPending.branch==='none'));el('talentSelected').textContent=talentPending.branch==='none'?'Selected: Base Warlord · no doctrine required':'Selected: '+TALENT_BRANCHES[talentPending.branch].name+' · Rank '+talentPending.rank;
+ el('talentProceed').textContent=test?'Enter lab →':'Configure combat skills →';
+ el('talentProgressHint').textContent=test?'Test builds never affect permanent progress.':'VP: earn one on first clearing classic waves 1–8 and 10. Skill points (SP) are separate and unlock combat skills on the next screen.';
 }
 function talentPick(branch,rank){
  if(talentMode==='library')return false;
