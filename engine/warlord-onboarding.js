@@ -30,7 +30,7 @@ const WarlordOnboarding=(()=>{
  }
  function tick(t){
   frame=0;if(!visible()){held.clear();return;}
-  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const elapsed=t-begin,auto=!reduced(),m=state.mouse,k=state.keys;
+  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const elapsed=Math.max(0,t-begin),auto=!reduced(),m=state.mouse,k=state.keys;
   if(!manualMouse&&auto){const points=[[350,110],[350,110],[110,155],[100,110]],p=points[Math.floor(elapsed/2500)%4];if(m.tx!==p[0]||m.ty!==p[1]){m.tx=p[0];m.ty=p[1];clickAt=t;}}
   let dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy),move=d>2;if(move){const step=Math.min(d,dt*115);m.x+=dx/d*step;m.y+=dy/d*step;if(Math.abs(dx)>1)m.face=Math.sign(dx);}
   let keys=held;if(!manualKeys&&auto){const seq=['KeyD',null,'KeyA','KeyW'];const code=seq[Math.floor(elapsed/2300)%4];keys=new Set(code?[code]:[]);}
