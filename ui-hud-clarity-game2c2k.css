@@ -186,3 +186,60 @@
   html.hud-clarity-k .wrap.hud-small .command-dock #hand>.card[data-cardi] .tag{bottom:3px!important;left:3px!important;right:auto!important;font-size:6px!important;padding:1px!important;}
  }
 }
+
+/* GAME.2C.2K.1 — matching draw-card width, aligned skill rows and frame-safe captions. */
+@layer hud-clarity-k {
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy{
+  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:166px!important;
+  margin:0!important;aspect-ratio:auto!important;position:relative!important;isolation:isolate;
+  justify-content:flex-end!important;padding:4px!important;gap:2px!important;
+ }
+ html.hud-clarity-k.interior-ready .wrap .command-dock #hand>.card.buy::before{
+  content:""!important;display:block!important;position:absolute!important;
+  inset:3px auto 31px 50%!important;transform:translateX(-50%)!important;
+  aspect-ratio:12/17!important;width:auto!important;height:auto!important;
+  max-width:calc(100% - 8px)!important;pointer-events:none!important;
+  background:var(--ci-atlas) var(--ci-back-pos)/var(--ci-back-size) no-repeat!important;
+  border:0!important;z-index:-1!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy .plus{
+  position:absolute!important;top:5px!important;left:0!important;right:0!important;
+  width:100%!important;text-shadow:0 1px 3px #000!important;
+ }
+ html.hud-clarity-k .wrap .command-dock #hand>.card.buy :is(.bt,.bc){
+  background:#101821!important;border-radius:3px!important;
+  font-size:clamp(9px,.8vw,12px)!important;padding:2px!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table .hand-h,html.hud-clarity-k .wrap.hud3 #artifactShelf .bs-count{
+  min-height:27px!important;padding-inline:9px!important;flex-shrink:0!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table #heroHud>.hero-skills,
+ html.hud-clarity-k .wrap.hud3 .table #magicHud .magic-spells{
+  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;align-items:center!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;gap:clamp(4px,.6vw,10px)!important;
+  margin:3px 0 0!important;padding:0!important;box-sizing:border-box!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table :is(#heroHud .hero-skill,#magicHud .magic-spell):not([hidden]){
+  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:58px!important;
+  aspect-ratio:1!important;height:auto!important;min-height:0!important;max-height:58px!important;
+  box-sizing:border-box!important;position:relative!important;margin:0!important;align-self:center!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table :is(#heroHud .hero-skill,#magicHud .magic-spell) kbd{
+  position:absolute!important;top:auto!important;left:auto!important;bottom:2px!important;right:2px!important;
+  min-width:0!important;padding:1px 3px!important;background:#101821!important;color:#ffedce!important;
+  border:1px solid #a98b60!important;border-radius:3px!important;font:700 10px/1.15 system-ui!important;
+ }
+ html.hud-clarity-k .wrap.hud3 .table :is(#heroHud .hero-skill,#magicHud .magic-spell)[hidden]{display:none!important;}
+ @media(max-height:800px){
+  html.hud-clarity-k .wrap.hud3 .table :is(#heroHud .hero-skill,#magicHud .magic-spell):not([hidden]){max-width:48px!important;max-height:48px!important;}
+ }
+ @media(max-width:1099px),(max-height:649px){
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy :is(.bt,.bc){font-size:9px!important;padding:1px!important;}
+  html.hud-clarity-k.interior-ready .wrap .command-dock #hand>.card.buy::before{bottom:25px!important;}
+ }
+ @media(max-height:500px) and (orientation:landscape){
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy{justify-content:center!important;padding:2px!important;}
+  html.hud-clarity-k .wrap .command-dock #hand>.card.buy .plus{position:static!important;}
+  html.hud-clarity-k.interior-ready .wrap .command-dock #hand>.card.buy::before{display:none!important;}
+ }
+}
