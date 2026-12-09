@@ -1,0 +1,38 @@
+/* GAME.2C.2J — combat HUD fit. Overrides legacy fixed card widths, not art assets.
+   All card actions stay reachable; descriptions remain in the existing inspector. */
+html body .wrap .warlord-control-picker button[aria-pressed=true],#front .warlord-control-picker button[aria-pressed=true]{border-color:#eecb88!important;background:#354155!important;color:#ffe5ac!important}
+#front .warlord-choice-details{padding:6px 10px;border:1px solid #6d604b;border-radius:5px;color:#f0d8ac;font:13px system-ui}
+#front #continueControlsView:not([hidden]){width:min(620px,94vw)!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important}
+#sandboxPanel #sandboxWarlordControls{padding:6px;border:1px solid #806948;border-radius:6px}
+#sandboxPanel #sandboxWarlordControls .warlord-control-picker{margin:0}
+.wrap .hud-class-status{min-width:0!important;min-height:0!important}
+html.hudq body .wrap.hud3 .command-dock>.table{--cd-top-space:12px!important;--cd-bottom-space:12px!important;--cd-joint-space:10px!important;--cd-side-space:10px!important;grid-template-columns:minmax(115px,16%) minmax(0,1fr) minmax(210px,29%)!important}
+html.hudq body .wrap.hud3 .table>.hud-class-status,html.hudq body .wrap.hud3 .table>.hand-col{padding:8px!important;min-height:0!important;min-width:0!important;max-height:none!important}
+html.hudq body .wrap.hud3 .table>.hud-class-status{overflow:hidden!important;justify-content:center!important}
+html.hudq body .wrap.hud3 .table>.hand-col>.hand-h{flex:0 0 20px!important;min-height:20px!important}
+html.hudq body .wrap.hud3 .table>.hand-col>.hand{padding:3px!important}
+html body .wrap .command-dock .hand{display:flex!important;flex-flow:row nowrap!important;justify-content:center!important;align-items:stretch!important;overflow:hidden!important;gap:3px!important;min-width:0!important;min-height:0!important;scroll-snap-type:none!important}
+html.hudq.interior-ready body .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi],html body .wrap .command-dock .hand .card[data-cardi]{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:160px!important;max-height:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;transform:none!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important;gap:2px!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important}
+html.hudq.interior-ready body .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card.buy,html body .wrap .command-dock .hand .card.buy{flex:0 1 52px!important;min-width:0!important;width:auto!important;max-width:52px!important;height:100%!important;max-height:100%!important;min-height:0!important;transform:none!important;padding:3px!important;overflow:hidden!important}
+html body .wrap .command-dock .hand .card.buy .bt{font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere}
+html.hudq.interior-ready body .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .cn,html body .wrap .command-dock .hand .card[data-cardi] .cn{position:static!important;grid-column:1!important;grid-row:1!important;display:block!important;font:700 clamp(9px,.9vw,13px)/1.15 Georgia,serif!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:1px!important;text-align:center!important;min-height:0!important;max-height:2.4em!important;overflow:hidden!important}
+html.hudq.interior-ready body .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .art,html body .wrap .command-dock .hand .card[data-cardi] .art{position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important}
+html.hudq.interior-ready body .wrap:is(.wrap,.hud3,.hud-small,.shared-reserve) .command-dock .hand .card[data-cardi] .cd,html body .wrap .command-dock .hand .card[data-cardi] .cd{position:static!important;grid-column:1!important;grid-row:3!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:hidden!important;padding:0!important;mask-image:none!important;font-size:10px!important}
+html body .wrap .command-dock .hand .card .card-rules{display:none!important}
+html body .wrap .command-dock .hand .card .ty{font-size:9px!important;overflow-wrap:anywhere!important}
+html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #heroHud>.hero-skills,html body .wrap #heroHud>.hero-skills{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #magicHud .magic-spells,html body .wrap #magicHud .magic-spells{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important}
+html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #heroHud .hero-skill:not([hidden]),html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #magicHud .magic-spell:not([hidden]){max-width:48px!important;width:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:1!important}
+html body .wrap #heroHud #heroPower{font-size:10px!important}
+html body .wrap #heroHud #heroHudStatus{font-size:10px!important;white-space:normal!important}
+html body .wrap #magicHud #magicMessage{display:none!important}
+html body .wrap #heroHud #heroLab:not([hidden]),html body .wrap #magicHud #magicSandbox:not([hidden]){gap:3px!important;padding:2px!important;font-size:10px!important}
+html body .wrap #heroLab button,html body .wrap #magicSandbox button{font-size:10px!important;min-height:22px!important;padding:2px 4px!important}
+html body .wrap #heroLab b,html body .wrap #magicSandbox .magic-lab-label{display:none!important}
+html body .wrap #heroHud #heroDeploy,html body .wrap #magicHud #magicCast{min-height:25px!important;padding:3px 6px!important}
+html body .wrap #sandboxPanel:not([hidden]) summary{flex-wrap:wrap!important;gap:3px!important}
+html body .wrap #sandboxPanel .sb-quickbar{flex-wrap:wrap!important;gap:3px!important}
+html body .wrap #sandboxPanel .sb-quickbar button{min-height:26px!important;padding:2px 5px!important;font-size:11px!important}
+html body .wrap #sbWolfRender{display:none!important}
+@media(max-height:800px){html.hudq body .wrap.hud3 .table>.hud-class-status{padding:5px!important}html.hudq body .wrap.hud3 #heroHud:not([hidden]),html.hudq body .wrap.hud3 #magicHud:not([hidden]){gap:3px!important}html.hudq body .wrap.hud3 #heroHud #heroPower{display:none!important}html.hudq body .wrap.hud3 #heroHud>.hero-run-symbol{width:24px!important;height:24px!important;min-width:24px!important}html.hudq body .wrap.hud3 #heroHud .hero-skills,html.hudq body .wrap.hud3 #magicHud .magic-spells{max-width:100%!important}}
+@media(max-width:1099px){html body .wrap .command-dock .hand{padding:2px!important}html body .wrap #heroHud .hero-skill:not([hidden]),html body .wrap #magicHud .magic-spell:not([hidden]){min-width:0!important;padding:2px!important;white-space:normal!important;overflow:hidden!important}html body .wrap #heroHud .hero-skill b,html body .wrap #magicHud .magic-spell b{font-size:10px!important}html body .wrap #heroHud .hero-skill small,html body .wrap #heroHud .hero-skill-state,html body .wrap #magicHud .magic-spell small{font-size:9px!important}}
