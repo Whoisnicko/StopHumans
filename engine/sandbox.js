@@ -72,7 +72,7 @@ function sandboxEncounter(region,w,bossId=null){
   if((q.bossId||'classic')!==d.id)return null;
   return {region,w,name:d.name,bossId:d.id,queue:[q]};
  }
- return {region,w,name:BIOME_DATA[region].name+' · Wave '+w,queue:rollWave(w,region)};
+ return {region,w,name:BIOME_DATA[region].name+' · Wave '+w,queue:rollWave(w,region,'normal',typeof invasionVersion==='function'?invasionVersion(S):0)};
 }
 const SANDBOX_PRESETS=Object.freeze({
  retain:{name:'Keep current army',units:null},

@@ -323,7 +323,8 @@ function waveInfo(w){
   return { boss, n, table, hp:HUM.hp * Math.pow(HUM.grow, Math.min(4,w-1)) * Math.pow(HUM.lateGrow,Math.max(0,w-5)), dmg:HUM.dmg + w * HUM.dmgW, sp:30 + w * 2, armor:2 + Math.floor(w / 3) };
 }
 /* La oleada se sortea al empezar la preparación, así el panel muestra exactamente lo que viene. */
-function rollWave(w,region='valley',difficulty='normal'){
+function rollWave(w,region='valley',difficulty='normal',director=0){
+  if(director===1&&typeof invasionBuild==='function'&&w>=1&&w<=5)return invasionBuild(w,region,difficulty);
   const W = waveInfo(w);
   const regional=regionalSlots(w,region);
   // Spread guaranteed regional units through the existing queue without increasing the wave size.
@@ -444,7 +445,7 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
   const hybridLevel=damageVersion&&heroId==='warlord'?skillLevel(skillXp(campaignProfileInit().progression.training.receipts)):1;
   balContext={damageVersion,hybridLevel,balanceVersion:!sandbox&&maxWaves===5?'J-6B':null,sandbox,biomeId:region,wave:1,campaign:{maxWaves,difficulty},progression,balanceLevel:1,hero:{classId:heroId}};labPlan=null;
   S = {
-    balanceVersion:balContext.balanceVersion,damageVersion,hybridLevel,momentumVersion:damageVersion==='H3'&&heroId==='warlord'&&query.get('momentum')!=='off'?1:0,resonanceVersion:damageVersion==='H3'&&heroId==='sorcerer'&&query.get('resonance')!=='off'?1:0,balanceLevel:1,balArtifactWaves:{},guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
+    invasionVersion:typeof invasionRequested==='function'?invasionRequested(sandbox,maxWaves):0,balanceVersion:balContext.balanceVersion,damageVersion,hybridLevel,momentumVersion:damageVersion==='H3'&&heroId==='warlord'&&query.get('momentum')!=='off'?1:0,resonanceVersion:damageVersion==='H3'&&heroId==='sorcerer'&&query.get('resonance')!=='off'?1:0,balanceLevel:1,balArtifactWaves:{},guardianBalance:guardianBalancePercent(),sandbox:!!sandbox,sandboxGod:!!sandbox,biomeId:biomeId({biomeId:region}),hero:heroNew(heroId,build,1,progression),
     wave:1, wallHp:ALTAR_SEGMENTS, wallMax:ALTAR_SEGMENTS, altarSegments:1, gold:0, spinsPer:3, spinsLeft:3, bought:0, cardBuys:0, holdsMax:2, handSize:3, startZombiee:1, relic:null,
     grid:Array.from({ length:9 }, () => BAG[Math.floor(Math.random() * BAG.length)]), held:new Set(), wins:new Set(),
     units:[], enemies:[], fx:[], floats:[], zones:[], shots:[], parts:[], shake:0, queue:[], spawnT:0, phase:'relic', speed:1, kills:0, spunOnce:false, confirmFight:false, drag:null,
@@ -468,7 +469,7 @@ function startRun(i){
   S.phase = 'prep';
   genTerrain();
   drawHand();
-  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);
+  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S),typeof invasionVersion==='function'?invasionVersion(S):0),S);
   if(sandboxActive())sandboxInitialize();
   setResult('Prepare your defense', `You have ${S.spinsLeft} spins before wave 1.`);
   hideOv(); renderUI(); tip('spin'); sfx('horn');
@@ -825,8 +826,9 @@ function update(dt){
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
     S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
     if(q.boss)sfx('bossArrival');
+    if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
-    S.spawnT = typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7);
+    S.spawnT = typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
   }
   for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
@@ -1096,7 +1098,7 @@ function endWave(){
   reconcileNecromancyStacks();
   genTerrain();
   drawHand();
-  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S)),S);
+  S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S),typeof invasionVersion==='function'?invasionVersion(S):0),S);
   setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}${emberNote}${xpNote}`);
   if (done % 2 === 0) {
     S.phase = 'reward';

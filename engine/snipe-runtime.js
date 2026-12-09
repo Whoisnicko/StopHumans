@@ -1,7 +1,7 @@
 /* GAME.3C: explicit target lock, simulation-time clocks, normal bolt/damage pipeline. */
 const SNIPE_PREVIEW=typeof location==='undefined'||new URLSearchParams(location.search).get('snipe')!=='off';
 function snipeEnabled(state=S){return SNIPE_PREVIEW&&!(typeof academyActive==='function'&&academyActive())&&!state.momentumLab&&!state.resonanceLab;}
-function snipeShooter(e){return !!e&&SNIPE_RULES.enemyKinds.includes(e.kind)&&!e.boss&&!e.bossId;}
+function snipeShooter(e){return !!e&&SNIPE_RULES.enemyKinds.includes(e.kind)&&!e.boss&&!e.bossId&&e.snipeAllowed!==false;}
 function snipeTargetOK(u,state=S){return !!u&&SNIPE_RULES.targetTypes.includes(u.type)&&!u.temp&&!u.down&&!u.gone&&u.hp>0&&Number.isFinite(u.x)&&Number.isFinite(u.y)&&u.y>=0&&u.y<WORLD_H&&state.units.includes(u)&&!infusionHidden(u);}
 function snipeTarget(e,state=S){return state.units.find(u=>u.snipeId===e.snipeTargetId&&snipeTargetOK(u,state))||null;}
 function snipeInterrupted(e){return e.hp<=0||spellEnemyRooted(e)||ascensionControlled(e)||frostFrozen(e)||martialTaunted(e);}

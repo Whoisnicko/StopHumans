@@ -25,7 +25,8 @@ function tacticalWave(){
  const html='<span class="wave-heading"><span class="wave-emblem">⚔</span><span><small>'+(fight?'BATTLE IN PROGRESS':'INCOMING INVASION')+'</small><strong>'+(fight?'Wave ':'Next wave ')+Math.min(S.wave,campaignLimit())+' <i>/ '+campaignLimit()+'</i></strong></span></span><span class="wave-count"><b>'+total+'</b><small>'+(fight?'humans remaining':'humans incoming')+'</small></span><span class="wave-types">'+order.map(k=>'<span class="wave-type'+(k==='com'?' commander':'')+'" title="'+enemyDisplayName(groups[k][0])+' ×'+groups[k].length+'">'+tacPic(enemySprite(groups[k][0]))+'<b>×'+groups[k].length+'</b><span class="sr-tactical">'+enemyDisplayName(groups[k][0])+'</span></span>').join('')+'</span>'+(fight?'<span class="wave-progress" title="Wave progress"><i style="width:'+Math.max(0,Math.min(100,100*(initial-total)/Math.max(1,initial)))+'%"></i></span>':'')+'<span class="wave-detail-label">Enemy details</span>';
  if(html!==waveMarkup){banner.innerHTML=html;waveMarkup=html;}
  const content=order.map(k=>{const es=groups[k],v=es[0],mean=es.reduce((sum,e)=>sum+e.sp,0)/es.length;return '<article class="wave-enemy">'+tacPic(enemySprite(groups[k][0]))+'<div><strong>'+enemyDisplayName(v)+' ×'+es.length+'</strong><small>HP '+tacNum(v.maxHp??v.hp,0)+' · ATK '+tacNum(v.dmg)+' · SPD '+tacNum(mean,0)+(v.armor?' · ARM '+v.armor:'')+'</small><p>'+enemyDisplayNote(v)+'</p></div></article>';}).join('')||'<p>No humans remaining.</p>';
- if(content!==waveDetailMarkup){box.innerHTML=content;waveDetailMarkup=content;}
+ const plan=(typeof invasionGroupMarkup==='function'?invasionGroupMarkup(S):'')+content;
+ if(plan!==waveDetailMarkup){box.innerHTML=plan;waveDetailMarkup=plan;}
 }
 function tacticalAlive(e){return !!e&&(S.units.includes(e)||S.bench.includes(e)||S.enemies.includes(e));}
 function tacticalEnemySelected(e){return tacState===S&&tacEnemy===e;}
