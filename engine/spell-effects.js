@@ -106,12 +106,14 @@ function spellExecute(id,target){
   const targets=spellArea(target,d.r),until=(S.fightT||0)+d.duration;
   if(id==='grasp'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneGraspUntil||0)){effective=true;foe.arcaneGraspUntil=until;}if(d.afterDuration)foe.arcaneAfterSlowUntil=Math.max(foe.arcaneAfterSlowUntil||0,foe.arcaneGraspUntil+d.afterDuration);}if(effective)masteryCredit('grasp',token);
-   spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
+   resonancePrime('grasp',targets);
+  spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
    return targets.length+' enemies rooted · '+d.duration+'s.';
   }
   if(id==='frost'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneFrostUntil||0)){effective=true;foe.arcaneFrostUntil=until;}if(d.freezeDuration){const end=(S.fightT||0)+(foe.boss?d.bossFreezeDuration:d.freezeDuration);if(end>(foe.arcaneFreezeUntil||0))effective=true;foe.arcaneFreezeUntil=Math.max(foe.arcaneFreezeUntil||0,end);}}if(effective)masteryCredit('frost',token);
-   spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
+   resonancePrime('frost',targets);
+  spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
    return targets.length+' enemies slowed · '+Math.round(d.slow*100)+'% · '+d.duration+'s.';
   }
   if(targets.length){
@@ -119,6 +121,7 @@ function spellExecute(id,target){
    const castId=String(S.arcaneHarvestSeq);S.arcaneHarvestCasts[castId]={left:d.bonusCap,until,token};
    for(const foe of targets){foe.arcaneHarvestId=castId;foe.arcaneHarvestUntil=until;}
   }
+  resonancePrime('harvest',targets);
   spellEvent('arcaneHarvest',target.x,target.y,.8,{r:d.r});burst(target.x,target.y,'leaf',14,90);sfx('arcaneHarvest');
   return targets.length+' marked · up to '+d.bonusCap+' bonus souls in '+d.duration+'s.';
  }
@@ -144,6 +147,7 @@ function spellDraw(){
  // Status indicators follow individual enemies; the initial area is not a lingering hazard.
  for(const foe of S.enemies){
   if(foe.hp<=0)continue;
+  resonanceDrawMark(foe);
   const x=foe.x,y=foe.y,r=foe.r+6;
   const root=spellTimeLeft(foe.arcaneGraspUntil),frost=spellTimeLeft(foe.arcaneFrostUntil),freeze=spellTimeLeft(foe.arcaneFreezeUntil),after=spellTimeLeft(foe.arcaneAfterSlowUntil),mark=spellHarvestActive(foe);
   if(!root&&!frost&&!mark&&!freeze&&!after)continue;ctx.save();if(freeze){ctx.strokeStyle='#c4f6ff';ctx.lineWidth=2;ctx.strokeRect(x-r,y-r,r*2,r*2);}if(after&&!root){ctx.strokeStyle='#9075c0';ctx.setLineDash([3,4]);circle(x,y,r);ctx.stroke();ctx.setLineDash([]);}

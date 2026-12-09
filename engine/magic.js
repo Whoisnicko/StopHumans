@@ -86,7 +86,7 @@ function magicConfirm(p,now=performance.now()){
  const name=magicDef(id).name;magicCancel(name+' · '+outcome);persist();return true;
 }
 function magicFrame(now){
- magicSync();
+ resonanceNoticeTick();magicSync();
  if(magicMode!=='idle'&&(!magicCanInteract()||now>=magicDeadline))magicCancel(now>=magicDeadline?'Conjuration expired.':'Conjuration interrupted.');
  if(magicPulse&&now>=magicPulse.end)magicPulse=null;
  if(now-magicLastHud>=100){magicLastHud=now;magicRender(now);}
