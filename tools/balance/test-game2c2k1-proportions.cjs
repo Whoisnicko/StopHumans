@@ -5,7 +5,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png'
 const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),p=path.resolve('.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!p.startsWith(process.cwd()+path.sep)){res.writeHead(403).end();return;}fs.stat(p,(err,st)=>{if(err||!st.isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});}catch{res.writeHead(404).end();}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),errors=[],checks=[];
 try{const page=await browser.newPage({viewport:{width:1440,height:900}});page.on('pageerror',e=>errors.push(String(e.stack||e)));await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
-assert.equal(await page.locator('meta[name=game-version]').getAttribute('content'),'GAME.2C.3 Skill Previews & Builds');
+assert.equal(await page.locator('meta[name=game-version]').getAttribute('content'),'GAME.2C.3A Warlord Onboarding & Loadout UX');
 const cases=[[1920,1080],[1584,820],[1366,768],[1024,768],[844,390]];
 for(const hero of ['warlord','sorcerer']){
  await page.evaluate(hero=>{closeFront();sessionRunId=uid();runName='HUD Clarity';newGame(false,hero,null,5,'valley','normal');startRun(0);S.spinsLeft=0;startFight();update(.017);},hero);

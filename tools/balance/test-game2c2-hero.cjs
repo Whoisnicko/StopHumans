@@ -13,7 +13,7 @@ assert.equal(await page.locator('#heroSelectView [data-hero-class]').count(),2);
 assert.ok((await page.locator('#heroSorcererControls').textContent()).includes('free ritual')&&(await page.locator('#heroWarlordControls').textContent()).includes('Right click'));
 checks.push('both heroes describe real H3 controls');
 await page.screenshot({path:dir+'/hero-selection.png'});
-await page.locator('#heroSelectView [data-hero-class="warlord"]').click();
+await page.locator('#heroSelectView [data-hero-class="warlord"]').click();await page.locator('#woContinue').click();
 assert.equal(await page.locator('#talentTree .doctrine-card').count(),3);assert.equal(await page.locator('#talentTree [data-doctrine-state="locked"]').count(),9);assert.ok(await page.locator('#talentNone').getAttribute('aria-pressed')==='true');
 checks.push('fresh profile shows base Warlord and all locked ranks without forced purchases');
 await page.setViewportSize({width:1024,height:768});await page.waitForTimeout(200);

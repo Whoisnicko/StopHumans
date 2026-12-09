@@ -13,7 +13,7 @@ assert.ok((await page.locator('#skillPreviewBody').textContent()).includes('Comm
 await page.screenshot({path:dir+'/warlord-builds.png'});
 await page.setViewportSize({width:390,height:844});await page.screenshot({path:dir+'/compact.png'});
 await page.locator('#skillPreviewClose').click();await page.setViewportSize({width:1440,height:900});
-await page.locator('[data-hero-class="warlord"]').click();await page.locator('#sp3-doctrine').click();assert.equal(await page.locator('#skillPreviewDialog [data-sp3-build]:disabled').count(),3);await page.locator('#skillPreviewClose').click();
+await page.locator('[data-hero-class="warlord"]').click();await page.locator('#woContinue').click();await page.locator('#sp3-doctrine').click();assert.equal(await page.locator('#skillPreviewDialog [data-sp3-build]:disabled').count(),3);await page.locator('#skillPreviewClose').click();
 await page.evaluate(()=>{talentProfile=talentNormalize({best:5,ranks:{berserker:2,juggernaut:0,commander:0}});talentRender();});
 await page.locator('#sp3-doctrine').click();await page.locator('[data-sp3-build="berserker"]').click();assert.ok(await page.evaluate(()=>talentPending.rank===2&&talentPending.branch==='berserker'&&talentInit().ranks.berserker===2));
 checks.push('locked doctrine respected; learned recommendation selects draft without purchase');

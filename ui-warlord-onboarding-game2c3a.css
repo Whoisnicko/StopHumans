@@ -1,0 +1,40 @@
+/* Isolated onboarding and loadout UI. */
+#front:not([hidden]):has(#warlordOnboardingView:not([hidden])){display:flex!important;align-items:center!important;justify-content:center!important;overflow:auto!important;padding:12px!important}
+#warlordOnboardingView:not([hidden]){display:grid!important;gap:14px;width:min(1080px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;box-sizing:border-box;padding:20px!important;background:linear-gradient(145deg,#252936,#101923)!important;border:1px solid #a58654;color:#e3e9ee}
+#warlordOnboardingView .wo-head,#warlordOnboardingView .wo-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#warlordOnboardingView h2,#warlordOnboardingView h3{color:#f0d29b;margin:0;font-family:Georgia,serif}
+#warlordOnboardingView p{margin:5px 0;font:13px/1.5 system-ui;color:#d9e0e8}
+.wo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wo-option{min-width:0;display:grid;gap:9px;padding:14px;background:#182331;border:1px solid #766448;border-radius:8px}
+.wo-option:has([aria-pressed=true]){border-color:#eac982;box-shadow:inset 0 0 0 1px #eac982}
+.wo-option canvas{display:block;width:100%;height:auto;aspect-ratio:480/210;border:1px solid #697986;border-radius:5px;box-sizing:border-box}
+.wo-keyboard,.wo-mouse{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.wo-keyboard>div{display:flex;gap:5px}.wo-mouse{flex-direction:row;flex-wrap:wrap;gap:9px}
+#warlordOnboardingView kbd{display:inline-grid;place-items:center;width:32px;height:29px;background:#202c3b;border:1px solid #8493a5;border-bottom-width:3px;border-radius:5px;color:#f4f6fa;font:700 15px system-ui}
+#warlordOnboardingView kbd.pressed,.wo-mouse-icon i.pressed{background:#aa2637!important;border-color:#ff7c82!important;color:white!important;box-shadow:0 0 10px #ee3a4b88}
+.wo-mouse-icon{display:flex;width:32px;height:45px;border:1px solid #aebdce;border-radius:15px;overflow:hidden;background:#243344}
+.wo-mouse-icon i{width:50%;height:22px;border-right:1px solid #8493a5;border-bottom:1px solid #8493a5;background:#334457}
+#warlordOnboardingView [data-warlord-control][aria-pressed=true]{border:2px solid #edca83;color:#ffe4a8;background:#423826}
+#skillMasteryView .wo-loadout-grid{display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,1.8fr);gap:16px;align-items:start}
+#skillMasteryView .wo-equipped,#skillMasteryView .wo-library{display:grid;gap:10px;min-width:0;padding:14px;border:1px solid #6c604b;border-radius:9px;background:#151f2b}
+#skillMasteryView .wo-equipped{position:sticky;top:0}
+#skillMasteryView .wo-step{display:flex;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid #6c604b}
+#skillMasteryView .wo-step>span{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #c6a467;border-radius:50%;color:#ffe2a7;font-weight:800}
+#skillMasteryView .wo-step b{display:block;font:700 17px Georgia,serif;color:#ffe1a8}
+#skillMasteryView .wo-step small{display:block;color:#cbd7e2;font:12px/1.4 system-ui}
+#skillMasteryView .wo-equipped #skillMasterySlots{grid-template-columns:1fr!important;gap:5px}
+#skillMasteryView .wo-equipped .tree-ux-slot{display:grid;grid-template-columns:35px 45px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-items:start;min-height:57px;padding:5px 8px;text-align:left;gap:1px 6px}
+#skillMasteryView .wo-equipped .tree-ux-slot kbd{grid-column:1;grid-row:2;position:static;align-self:start;padding:2px 4px;background:#101722;border:1px solid #7c899a;border-radius:3px}
+#skillMasteryView .tree-slot-number{grid-column:1;grid-row:1;font:700 9px system-ui;color:#b7c8d9}
+#skillMasteryView .wo-equipped .tree-ux-slot .tree-ux-icon{grid-column:2;grid-row:1/3;width:38px;height:38px}
+#skillMasteryView .wo-equipped .tree-ux-slot strong{grid-column:3;grid-row:1;text-align:left;align-self:end}
+#skillMasteryView .wo-equipped .tree-ux-slot small{grid-column:3;grid-row:2;text-align:left;align-self:start}
+#skillMasteryView .wo-equipped .tree-ux-slot.selected{outline:2px solid #e9c37c;outline-offset:-2px;background:#3a3329}
+#skillMasteryView .wo-equipped .tree-ux-slot.selected small{color:#ffe4a9}
+#skillMasteryView .wo-equipped .warlord-control-picker{gap:4px}
+#skillMasteryView .wo-equipped .warlord-control-picker .btn{font-size:11px;padding:5px;white-space:normal}
+#skillMasteryView .wo-library .tree-ux-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#skillMasteryView .wo-library .tree-ux-card button:not(:disabled){background:#42351f;border-color:#d5ac67;color:#ffe2a5}
+#skillMasteryView .wo-library .tree-ux-card[data-tree-state=locked]{background:#131b26}
+@media(max-width:800px){#skillMasteryView .wo-loadout-grid{grid-template-columns:1fr}#skillMasteryView .wo-equipped{position:static}#skillMasteryView .wo-equipped #skillMasterySlots{grid-template-columns:repeat(2,minmax(0,1fr))!important}#skillMasteryView .wo-library .tree-ux-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.wo-grid{grid-template-columns:1fr}#warlordOnboardingView:not([hidden]){padding:12px!important}.wo-option{padding:9px}.wo-bottom .primary{width:100%}}

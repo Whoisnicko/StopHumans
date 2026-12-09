@@ -177,7 +177,7 @@ function heroChoose(mode='campaign'){
 function heroSelect(id){
  if(!menuOpen||document.getElementById('heroSelectView').hidden||!Object.hasOwn(HERO_CLASSES,id))return false;
  heroPending=id;
- if(id==='warlord'){talentOpen(heroChoiceMode==='sandbox'?'sandbox':'campaign');return true;}
+ if(id==='warlord'){if(heroChoiceMode==='campaign'&&typeof WarlordOnboarding!=='undefined'){WarlordOnboarding.open();return true;}talentOpen(heroChoiceMode==='sandbox'?'sandbox':'campaign');return true;}
  talentPending=talentBuild(null);
  if(heroChoiceMode==='sandbox'){sandboxEnter(id,null,sandboxTakeSetup());return true;}
  loadoutOpen('campaign');return true;

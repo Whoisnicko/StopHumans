@@ -243,3 +243,19 @@
   html.hud-clarity-k.interior-ready .wrap .command-dock #hand>.card.buy::before{display:none!important;}
  }
 }
+
+/* GAME.2C.3A: the old K layer overrode the loaded-art fallback hiding.
+   Preserve the square source tile, not a stretched 4x3 atlas or visible fallback. */
+@layer hud-clarity-k {
+ html.hud-clarity-k.infernal-art-ready .wrap .command-dock #hand>.card[data-cardi] .art .infernal-card-art{
+  container-type:size!important;background:#11151b!important;
+ }
+ html.hud-clarity-k.infernal-art-ready .wrap .command-dock #hand>.card[data-cardi] .art .infernal-card-art>*{
+  display:none!important;
+ }
+ html.hud-clarity-k.infernal-art-ready .wrap .command-dock #hand>.card[data-cardi] .art .infernal-card-art::before{
+  width:min(100cqw,100cqh)!important;height:auto!important;aspect-ratio:1!important;
+  background-image:url("assets/ui/command-deck/card-art-v79b.webp")!important;
+  background-size:400% 300%!important;background-position:var(--ia-x) var(--ia-y)!important;background-repeat:no-repeat!important;
+ }
+}
