@@ -4,3 +4,6 @@
 
 ## QA
 Node syntax passed. Actual Chromium (Playwright set_content, embedded local assets): 9/9 assets, all 12 idle indices, 11 timeline positions, A/C pixel equality after preparation, B identical when throne disabled and different when enabled, Q selection/cancel, focus and report passed, zero observed page errors. Browser file navigation in test environment blocked, set_content used instead. Real screenshots available. User visual approval pending; Cloudflare deployment unverified. Prior user playtest of Leap Impulse 4K.3: 7/7 approved; previous attempt to write acceptance blocked, recorded here as user-reported acceptance only.
+
+## Human playtest acceptance — VIS.UI.1D.E.4L
+2026-12-09. 8/8 checks passed, no observations. Selected variant B — Frozen Throne R3. Approved posture, throne, ice crystals, relative scale, idle, transition, persistent throne, takeoff and landing. Freeze tested candidate, including current provisional rise transition; no dedicated rise atlas required for this acceptance. A/C remain alternatives in lab only. Visual acceptance only, production unchanged. Next phase E.5A reconciliation of current main and approved branches.
