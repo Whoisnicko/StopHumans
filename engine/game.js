@@ -1413,7 +1413,7 @@ const PROFILE_KEY='gs14.profile',SAVE_KEY='gs14.save',SCORES_KEY='gs14.scores',S
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 let profile=store.get(PROFILE_KEY,null)||{id:uid(),name:''};
 let prefs=audio68Prefs({volume:.65,effects:'full',reduced:false,...store.get(SETTINGS_KEY,{})});
-delete prefs.humor;prefs.warlordControls=store.get(SETTINGS_KEY,{})?.warlordControls==='keyboard'?'keyboard':'mouse';
+delete prefs.humor;prefs.warlordControls=store.get(SETTINGS_KEY,{})?.warlordControls==='mouse'?'mouse':'keyboard';prefs.warlordAttack=store.get(SETTINGS_KEY,{})?.warlordAttack==='auto'?'auto':'manual';
 let menuOpen=true, storageOK=true, loadedSave=null, menuReturn='home', sessionRunId='', runName='', lastAutosave=0;
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function durableWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));storageOK=true;return true;}catch(e){storageOK=false;$('#saveStatus').textContent='The browser blocked saving. Export your save from the menu.';return false;}}
@@ -1539,7 +1539,7 @@ resize=function(){
 if(typeof ResizeObserver!=='undefined'){const stageObserver=new ResizeObserver(()=>{if(compactLayout()||document.querySelector(".wrap").classList.contains("hud-small"))resize();});stageObserver.observe($('#battleViewport'));}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-front]');if(!b||b.disabled)return;ev.preventDefault();const a=b.dataset.front;
  if(a==='home')showHome();if(a==='new')campaignMapOpen(true);if(a==='campaign')campaignMapOpen();if(a==='campaign-start')campaignMapStart();if(a==='campaign-scores')campaignMapScores();if(a==='campaign-sandbox')sandboxLaunchOpen();if(a==='new-confirm')beginNew();if(a==='credits')front('creditsView');if(a==='confirm'&&!$('#confirmView').hidden){const result=launchNew(heroPending);if(result!==true){const status=$('#confirmLaunchStatus');if(status)status.textContent=String(result||'Campaign could not start.');}}if(a==='back')frontBack();if(a==='resume')closeFront();
- if(a==='continue'){try{if(S){closeFront();if(S.phase==='journey')journeyShow();}else if(loadedSave)restore(loadedSave);}catch(e){$('#homeError').textContent='Could not restore this run. Start a new one or import a backup.';}}
+ if(a==='continue'&&(S?.hero?.classId==='warlord'||!S&&loadedSave?.state?.hero?.classId==='warlord')){WarlordControls.sync();front('continueControlsView');}else if(a==='continue'||a==='continue-run'){try{if(S){closeFront();if(S.phase==='journey')journeyShow();}else if(loadedSave)restore(loadedSave);}catch(e){$('#homeError').textContent='Could not restore this run. Start a new one or import a backup.';}}
  if(a==='deck-builder')deckBuilderOpen();if(a==='sanctum')sanctumOpen();if(a==='guardian-forge')guardianForgeOpen();if(a==='warlord-armory')armoryOpen();if(a==='skill-mastery')skillMasteryOpen('library');if(a==='codex')codexOpen();if(a==='treasury')relicTreasuryOpen();if(a==='sanctum-talents')talentOpen('library');if(a==='settings')showSettings();if(a==='scores')showScores();if(a==='cloud')cloudScores();if(a==='publish')publishScore();if(a==='export')exportSave();if(a==='import')$('#importFile').click();
 });
 $('#heroSelectView').addEventListener('click',ev=>{const b=ev.target.closest('[data-hero-class]');if(b&&!b.disabled)heroSelect(b.dataset.heroClass);});
