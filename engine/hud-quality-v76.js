@@ -263,9 +263,9 @@
   const main=Math.max(0,wrap.clientHeight-top.getBoundingClientRect().height
    -px(style.paddingTop)-px(style.paddingBottom)-2*px(style.rowGap));
   if(main<1||view.clientWidth<1)return;
-  const minP=Math.round(Math.min(210*ui/boost,main*.33));
+  const minP=Math.round(Math.min(Math.max(225,innerHeight*.29),main*.38));
   // Keep the command deck compact; never make it a second battlefield.
-  const maxP=Math.max(minP,Math.round(main*.34));
+  const maxP=Math.max(minP,Math.round(main*.40));
   const chrome=Math.max(0,lane.getBoundingClientRect().height-view.getBoundingClientRect().height);
   const fieldH=view.clientWidth/Math.max(420,worldW())*WORLD_H+chrome;
   // Reclaim the old reserve strip for usable player space when width limits the field.
