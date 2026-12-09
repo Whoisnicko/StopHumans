@@ -36,3 +36,35 @@ html body .wrap #sandboxPanel .sb-quickbar button{min-height:26px!important;padd
 html body .wrap #sbWolfRender{display:none!important}
 @media(max-height:800px){html.hudq body .wrap.hud3 .table>.hud-class-status{padding:5px!important}html.hudq body .wrap.hud3 #heroHud:not([hidden]),html.hudq body .wrap.hud3 #magicHud:not([hidden]){gap:3px!important}html.hudq body .wrap.hud3 #heroHud #heroPower{display:none!important}html.hudq body .wrap.hud3 #heroHud>.hero-run-symbol{width:24px!important;height:24px!important;min-width:24px!important}html.hudq body .wrap.hud3 #heroHud .hero-skills,html.hudq body .wrap.hud3 #magicHud .magic-spells{max-width:100%!important}}
 @media(max-width:1099px){html body .wrap .command-dock .hand{padding:2px!important}html body .wrap #heroHud .hero-skill:not([hidden]),html body .wrap #magicHud .magic-spell:not([hidden]){min-width:0!important;padding:2px!important;white-space:normal!important;overflow:hidden!important}html body .wrap #heroHud .hero-skill b,html body .wrap #magicHud .magic-spell b{font-size:10px!important}html body .wrap #heroHud .hero-skill small,html body .wrap #heroHud .hero-skill-state,html body .wrap #magicHud .magic-spell small{font-size:9px!important}}
+
+/* Compact screens: cards remain in their own track regardless of the selected secondary pane. */
+@media(max-width:1099px),(max-height:649px){
+ html body .wrap.hud-small{height:100dvh!important;max-height:100dvh!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;grid-template-rows:auto 28px minmax(0,1fr) clamp(68px,17dvh,136px) auto 12px!important;grid-template-areas:"status status" "field tabs" "field pane" "cards cards" "tools tools" "save save"!important;gap:3px!important;overflow:hidden!important}
+ html body .wrap.hud-small>.hud-top{max-height:none!important;overflow:hidden!important;gap:2px!important;padding:3px!important}
+ html body .wrap.hud-small .hud-class-status{flex:1 1 100%!important}
+ html body .wrap.hud-small>.command-dock{display:block!important;grid-area:cards!important;overflow:hidden!important;height:100%!important}
+ html body .wrap.hud-small>.command-dock>.table{height:100%!important;min-height:0!important}
+ html body .wrap.hud-small .command-dock .hand-col{height:100%!important;flex:1 1 0!important}
+ html body .wrap.hud-small .command-dock .hand{flex:1 1 0!important;min-height:0!important}
+ html body .wrap.hud-small .hud-pane-nav button{min-height:25px!important;font-size:11px!important}
+ html body .wrap.hud-small .hud-top #magicHud .magic-spells{overflow:hidden!important}
+ html body .wrap.hud-small #heroHud:not([hidden]){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:3px 7px!important;padding:2px!important}
+ html body .wrap.hud-small #heroHud>.hero-skills{flex:1 1 100%!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+ html body .wrap.hud-small #heroHud .hero-skill:not([hidden]){height:29px!important;min-height:29px!important;max-height:29px!important;aspect-ratio:auto!important;display:flex!important;align-items:center;justify-content:center;gap:2px!important}
+ html body .wrap.hud-small #heroHud .hero-skill small,html body .wrap.hud-small #heroHud #heroPower{display:none!important}
+ html body .wrap.hud-small #heroHud>.hero-run-symbol,html body .wrap.hud-small #heroHud #heroXpHud{display:none!important}
+ html body .wrap.hud-small #heroHud .hero-skill .hero-skill-state{font-size:8px!important;overflow:hidden!important;text-overflow:ellipsis}
+ html body .wrap.hud-small #heroHud .hero-skill b{font-size:10px!important;line-height:1.1!important}
+ html body .wrap.hud-small #magicHud:not([hidden]){gap:2px!important;padding:2px!important}
+ html body .wrap.hud-small #magicHud .magic-spell:not([hidden]){height:32px!important;min-height:32px!important;max-height:32px!important;aspect-ratio:auto!important}
+ html body .wrap.hud-small #magicHud .magic-spell svg{width:20px!important;height:20px!important}
+ html body .wrap.hud-small #heroHudStatus{display:block!important}
+ html body .wrap.hud-small>.save-line{height:12px!important}
+ html body .wrap.hud-small #sandboxPanel:not([hidden]){max-height:35%!important}
+}
+@media(max-width:600px) and (orientation:portrait){
+ html body .wrap.hud-small.v81-ready:not(.v81-footer),html body .wrap.hud-small{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) 28px minmax(0,20dvh) clamp(70px,16dvh,120px) 12px!important;grid-template-areas:"status" "field" "tabs" "pane" "cards" "save"!important}
+ html body .wrap.hud-small #heroHud .hero-skill:not([hidden]){height:42px!important;max-height:42px!important;min-height:0!important;flex-direction:column!important}
+ html body .wrap.hud-small #heroHud .hero-skill-state{display:none!important}
+ html body .wrap.hud-small .command-dock .hand .card[data-cardi] .cn{font-size:8px!important}
+}
