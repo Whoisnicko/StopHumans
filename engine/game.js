@@ -1413,7 +1413,7 @@ const PROFILE_KEY='gs14.profile',SAVE_KEY='gs14.save',SCORES_KEY='gs14.scores',S
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 let profile=store.get(PROFILE_KEY,null)||{id:uid(),name:''};
 let prefs=audio68Prefs({volume:.65,effects:'full',reduced:false,...store.get(SETTINGS_KEY,{})});
-delete prefs.humor;
+delete prefs.humor;prefs.warlordControls=store.get(SETTINGS_KEY,{})?.warlordControls==='keyboard'?'keyboard':'mouse';
 let menuOpen=true, storageOK=true, loadedSave=null, menuReturn='home', sessionRunId='', runName='', lastAutosave=0;
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function durableWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));storageOK=true;return true;}catch(e){storageOK=false;$('#saveStatus').textContent='The browser blocked saving. Export your save from the menu.';return false;}}
@@ -1484,7 +1484,7 @@ function showScores(){if(scoreMode()===10)$('#scoreDifficulty').value='normal';$
 async function cloudScores(){if(scoreForgeMode()||scoreMode()!==10)return;try{const r=await fetch('/api/scores',{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error();const j=await r.json();if(!Array.isArray(j.scores))throw Error();if(scoreForgeMode()||scoreMode()!==10)return;$('#scoreRows').innerHTML=scoreRows(j.scores);$('#scoreScope').textContent='Online leaderboard';$('#cloudStatus').textContent='Public scores for this edition.';}catch(e){$('#cloudStatus').textContent='Online ranking is unavailable. Your scores are saved locally.';}}
 async function publishScore(){if(scoreForgeMode()||scoreMode()!==10)return;const r=modeScores()[0];if(!r)return;$('#publishScore').disabled=true;try{const res=await fetch('/api/scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r),signal:AbortSignal.timeout(6000)});if(!res.ok)throw Error();await cloudScores();$('#cloudStatus').textContent='Your best score was published as '+r.name+'.';}catch(e){$('#cloudStatus').textContent='Publishing failed. Your local score is safe; retry when the server is online.';}finally{$('#publishScore').disabled=scoreForgeMode()||scoreMode()!==10||!modeScores().length;}}
 function exportSave(){if(sandboxActive())return;persist();const p=campaignProfileBackup(),v=validSave(loadedSave)?CampaignSave.decode(loadedSave):null;const backup=v?{...v,profileState:p,spellKnowledge:p.spellKnowledge,warlordTalents:p.warlordTalents}:{format:'stophumans-profile',version:1,profileState:p};const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=v?'StopHumans-save.json':'StopHumans-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function showSettings(){front('settingsView');$('#mergeConfirmOpt').checked=askMerge;$('#volume').value=Math.round(prefs.volume*100);$('#musicOpt').checked=AU.music;$('#soundOpt').checked=AU.sfx;$('#motionOpt').checked=prefs.reduced;$('#effectsOpt').value=prefs.effects;audio68SyncControls();}
+function showSettings(){front('settingsView');WarlordControls.sync();$('#mergeConfirmOpt').checked=askMerge;$('#volume').value=Math.round(prefs.volume*100);$('#musicOpt').checked=AU.music;$('#soundOpt').checked=AU.sfx;$('#motionOpt').checked=prefs.reduced;$('#effectsOpt').value=prefs.effects;audio68SyncControls();}
 const oldEndRun=endRun;endRun=function(won){if(sandboxActive()){sandboxResetBattle('Test complete. Ready to retry.');return;}if(won){regionalRelicGrant(biomeId(S));if(S.campaign?.maxWaves===5&&!masteryGrant(S))bigMsg('Mastery progress could not be saved');}if(won&&challengeOutcome(S)===true&&!challengeGrant(S))bigMsg('Regional seal could not be saved');recordScore(won);oldEndRun(won);showEndRestored();persist();};
 const oldStartRun=startRun;startRun=function(i){oldStartRun(i);persist();if(S?.phase==='prep'&&!S.sandbox)tutorialStart();};
 const oldRenderUI=renderUI;renderUI=function(){oldRenderUI();if(S&&S.phase!=='relic')persist();};
@@ -1553,7 +1553,7 @@ setInterval(()=>{if(!menuOpen&&!document.hidden)persist();},5000);
 savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
-initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();HeavyBlade.init();resonanceInit();loadoutInit();
+initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();HeavyBlade.init();WarlordControls.init();resonanceInit();loadoutInit();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
  knowledgeInit();talentInit();campaignProfileInit();
