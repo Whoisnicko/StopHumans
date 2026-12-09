@@ -1,0 +1,105 @@
+name: GAME.2C.2K.1 HUD Proportions
+on:
+  push:
+    branches: [preview-game2c2k1-hud-proportions]
+    paths:
+      - 'tools/balance/test-game2c2k1-proportions.cjs'
+      - 'ui-hud-clarity-game2c2k.css'
+      - 'tools/balance/test-game2c2k-clarity.cjs'
+      - 'ui-combat-fit-game2c2j.css'
+      - 'engine/sandbox.js'
+      - 'engine/hud-quality-v76.js'
+      - 'tools/balance/test-game2c-responsive.cjs'
+      - '.github/workflows/game2c2k1-proportions.yml'
+      - 'tools/balance/test-game2c-controls.cjs'
+      - 'engine/warlord-controls.js'
+      - 'engine/campaign-save.js'
+      - 'tools/balance/test-game2c-heavy.cjs'
+      - 'engine/heavy-blade.js'
+      - 'engine/warlord-precision.js'
+      - 'engine/momentum-runtime.js'
+      - 'engine/game.js'
+      - 'engine/warlord-precision.js'
+      - 'engine/martial-skills.js'
+      - 'engine/winter-regent-r31.js'
+      - 'engine/warlord-attack-feel.js'
+      - 'engine/renderer.js'
+      - 'engine/warlord-talents.js'
+      - 'engine/heroes.js'
+      - 'ui-hero-doctrine-game2c2.css'
+      - 'engine/warlord-skill-mastery-v8d2.js'
+      - 'engine/game.js'
+      - 'index.html'
+      - 'ui-warlord-tree-game2c1.css'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and balance
+        run: |
+          node --check engine/warlord-skill-mastery-v8d2.js
+          node --check engine/game.js
+          node --check engine/warlord-controls.js
+          node --check engine/campaign-save.js
+          node --check engine/heavy-blade.js
+          node --check engine/warlord-precision.js
+          node --check engine/martial-skills.js
+          node --check engine/winter-regent-r31.js
+          node --check engine/warlord-attack-feel.js
+          node --check engine/renderer.js
+          node --check engine/warlord-talents.js
+          node --check engine/heroes.js
+          node tools/balance/test-game2a-momentum.cjs
+          node tools/balance/test-game2b3-cataclysms.cjs
+          node tools/balance/test-hybrid-game1-high.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game2c-test playwright
+          /tmp/game2c-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Actual campaign launch and hero regressions
+        env:
+          NODE_PATH: /tmp/game2c-test/node_modules
+        run: |
+          node tools/balance/test-game2c2k1-proportions.cjs
+          node tools/balance/test-game2c-responsive.cjs
+          node tools/balance/test-game2c-controls.cjs
+          node tools/balance/test-game2c-heavy.cjs
+          node tools/balance/test-game2c-precision.cjs
+          node tools/balance/test-game2c-feel.cjs
+          node tools/balance/test-game2c2-hero.cjs
+          node tools/balance/test-game2c1-ux.cjs
+          node tools/balance/test-game2a-browser.cjs
+          node tools/balance/test-game2b3-visual-sync.cjs
+      - name: Package actual game
+        run: |
+          mkdir -p /tmp/game2c-site
+          git archive HEAD | tar -x -C /tmp/game2c-site
+          rm -rf /tmp/game2c-site/.github /tmp/game2c-site/docs /tmp/game2c-site/tools /tmp/game2c-site/tests
+          (cd /tmp/game2c-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME2C2K1.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game2c2k1-browser-evidence
+          path: |
+            game2c2k1-proportions-evidence/
+            game2c2j-responsive-evidence/
+            game2c-controls-evidence/
+            game2c-heavy-evidence/
+            game2c-precision-evidence/
+            game2c-feel-evidence/
+            game2c2-hero-evidence/
+            game2c1-ux-evidence/
+            game2a-browser-evidence/
+            game2b3-visual-sync-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME2C2K1
+          path: StopHumans-GAME2C2K1.zip
