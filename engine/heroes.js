@@ -114,7 +114,7 @@ function heroAdvance(dt){
  if(busy==='storm')return;
  let target=null,best=Infinity;
  for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
- if(target&&h.cd<=0){h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);const wasAlive=target.hp>0;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');}
+ if(target&&h.cd<=0){h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);const wasAlive=target.hp>0;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',wr31Basic:true,x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});sfx('clash');}
 }
 function heroDamageTarget(u,amount){
  if(labPlan&&heroIsTarget(u))amount*=labPlan.incomingHero;
