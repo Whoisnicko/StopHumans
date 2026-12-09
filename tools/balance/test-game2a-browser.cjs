@@ -13,7 +13,7 @@ const out=await page.evaluate(()=>{
  check(S.momentumVersion===1&&BAL6.plan(S).id==='H3'&&momentumEnabled(S),'new H3 campaign enabled');
  const saved=snapshot();check(CampaignSave.decode(saved).state.momentumVersion===1,'new flag persisted');
  const legacy=JSON.parse(JSON.stringify(saved));delete legacy.state.momentumVersion;check(!momentumEnabled(CampaignSave.decode(legacy).state),'existing H3 save disabled');
- const p=S;showHome();check(momentumLabOpen(),'lab opens');check(S.sandbox&&S.momentumLab&&S.phase==='prep'&&S.hero.classId==='warlord','real sandbox arena');
+ const p=S;showHome();check(momentumLabOpen(),'lab opens');HeavyBlade.settings().enabled=false;check(S.sandbox&&S.momentumLab&&S.phase==='prep'&&S.hero.classId==='warlord','real sandbox arena');
  check(BAL6.plan(S).id==='H3'&&!S.sandboxGod&&!S.martialLab.infinite&&!S.martialLab.noCooldown,'same H3 real resources');
  check(momentumLabAction('toggle')&&!momentumEnabled(S)&&BAL6.plan(S).id==='H3','A/B off');check(momentumLabAction('toggle')&&momentumEnabled(S),'A/B on');
  check(momentumLabAction('boss')&&S.nextQueue.some(e=>e.boss),'boss scenario');check(momentumLabAction('wave')&&S.wave===3&&S.nextQueue.length>1,'group scenario');
