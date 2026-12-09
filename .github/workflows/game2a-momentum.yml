@@ -1,0 +1,66 @@
+name: GAME.2A Combat Momentum Lab
+on:
+  push:
+    branches: [preview-game2a-momentum]
+    paths:
+      - '.github/workflows/game2a-momentum.yml'
+      - 'tools/balance/build-game2a.cjs'
+      - 'tools/balance/test-game2a-momentum.cjs'
+      - 'tools/balance/test-game2a-browser.cjs'
+      - 'engine/combat-momentum.js'
+      - 'engine/momentum-runtime.js'
+permissions:
+  contents: write
+concurrency:
+  group: game2a-momentum
+  cancel-in-progress: false
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build experimental runtime
+        run: |
+          test "$GITHUB_REF" = refs/heads/preview-game2a-momentum
+          node tools/balance/build-game2a.cjs
+          for f in engine/{combat-momentum,momentum-runtime,balance-bal6b,game,heroes,martial-skills,sandbox}.js; do node --check "$f"; done
+          node tools/balance/test-game2a-momentum.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game2a-test playwright
+          /tmp/game2a-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real browser lab tests
+        env:
+          NODE_PATH: /tmp/game2a-test/node_modules
+        run: node tools/balance/test-game2a-browser.cjs
+      - name: Publish verified runtime to preview only
+        run: |
+          git config user.name "StopHumans GAME2A CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine/balance-bal6b.js engine/game.js engine/heroes.js engine/martial-skills.js engine/sandbox.js index.html
+          git commit -m "GAME.2A Combat Momentum playable lab (preview only)"
+          git fetch origin preview-game2a-momentum
+          git rebase origin/preview-game2a-momentum
+          git push origin HEAD:refs/heads/preview-game2a-momentum
+      - name: Package actual game
+        run: |
+          mkdir -p /tmp/game2a-site
+          git archive HEAD | tar -x -C /tmp/game2a-site
+          rm -rf /tmp/game2a-site/.github /tmp/game2a-site/docs /tmp/game2a-site/tools /tmp/game2a-site/tests
+          (cd /tmp/game2a-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME2A.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game2a-browser-evidence
+          path: game2a-browser-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME2A
+          path: StopHumans-GAME2A.zip
