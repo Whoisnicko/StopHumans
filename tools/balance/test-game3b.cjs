@@ -12,8 +12,8 @@ const report=await page.evaluate(()=>{
  const assert=(ok,msg)=>{if(!ok)throw Error(msg);checks.push(msg);},checks=[];
  closeFront();sessionRunId=uid();runName='Guardian Synergy QA';newGame(false,'sorcerer',null,5,'valley','normal');startRun(0);S.phase='fight';S.fightT=4;
  const unit=(type,x,y)=>Object.assign(makeUnit(type,1),{x,y,hx:x,hy:y,hp:100,maxHp:100});
- const foe=(x,y)=>({x,y,r:10,hp:100,maxHp:100,kind:'sol'});
- const w=unit('A',110,110),d=unit('M',125,150),z=unit('W',180,110),n=unit('N',110,150),b=unit('B',95,110),near=foe(230,110),alt=foe(265,190);
+ const foe=(x,y)=>({x,y,r:10,hp:100,maxHp:100,kind:'sol',dmg:0,sp:0,cd:999,armor:0,flash:0,lunge:0,kbv:0});
+ const w=unit('A',110,110),d=unit('M',125,150),z=unit('W',180,110),n=unit('N',110,150),b=unit('B',95,110),near=foe(230,110),alt=foe(235,180);
  S.units=[w,d,z,n,b];S.enemies=[near,alt];S.shots=[{k:'fire',source:d,tgt:near,x:210,y:110,sp:300,splash:50,dmg:4}];
  assert(synergyActive(w).some(r=>r.id==='crossfire'),'Crossfire active with nearby Dragon');
  assert(synergyCrossfire(w,near,240)===alt,'Wraith chooses uncovered legal alternative');
