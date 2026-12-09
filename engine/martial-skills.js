@@ -37,7 +37,7 @@ function martialNormalize(raw,facing=1,h=null){
 function martialLab(){return S?.sandbox&&heroClass(S).id==='warlord'?(S.martialLab ||= {infinite:false,noCooldown:false}):null;}
 function martialGain(amount,scale=true){if(!heroActive()||!Number.isFinite(amount)||amount<=0)return;const h=S.hero,m=h.martial,cap=typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage;const gain=scale&&typeof armoryBonus==='function'?1+armoryBonus(h,'rageGain'):1;m.rage=Math.min(cap,m.rage+amount*gain);}
 function martialMovement(){
- if(S?.hero?.mouseCombat){const h=S.hero,p=h.moveTarget,dx=p?p.x-h.x:0,dy=p?p.y-h.y:0;return {dx,dy,len:Math.hypot(dx,dy)};}
+ if(S?.hero&&WarlordControls.mouse()){const h=S.hero,p=h.moveTarget,dx=p?p.x-h.x:0,dy=p?p.y-h.y:0;return {dx,dy,len:Math.hypot(dx,dy)};}
  const dx=Number(heroKeys.has('KeyD')||heroKeys.has('ArrowRight'))-Number(heroKeys.has('KeyA')||heroKeys.has('ArrowLeft')),dy=Number(heroKeys.has('KeyS')||heroKeys.has('ArrowDown'))-Number(heroKeys.has('KeyW')||heroKeys.has('ArrowUp'));
  return {dx,dy,len:Math.hypot(dx,dy)};
 }
@@ -98,7 +98,7 @@ function martialCast(id){
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
  }else if(id==='charge'){
-  if(h.mouseCombat)heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
+  if(WarlordControls.mouse())heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
  }else if(id==='skin'){
   m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});sfx('heroSkin');
  }else if(id==='cry'&&talentHas(h,'juggernaut',1)){
@@ -146,7 +146,7 @@ function martialRender(h){
  el('heroRageFill').style.width=(lab?.infinite?100:m.rage/maxRage*100)+'%';
  for(const [i,slot] of ['cleave','storm','charge','cry','skin'].entries()){
   const id=typeof skillForSlot==='function'?skillForSlot(h,slot):slot;
-  const b=el('heroSkill-'+slot),key=h.mouseCombat?COMBAT_LABELS[i]:({cleave:'E',storm:'R',charge:'Space',cry:'F',skin:'G'}[slot]);b.querySelector('kbd').textContent=key;
+  const b=el('heroSkill-'+slot),key=WarlordControls.label(h,i);b.querySelector('kbd').textContent=key;
   if(h.mouseCombat){b.dataset.combatSkill=id||'';b.hidden=false;}else delete b.dataset.combatSkill;
   if(id==='retaliation'&&h.mouseCombat){delete b.dataset.treeLocked;b.dataset.passive='true';b.disabled=true;b.title='Retaliation · automatic counter on received hits · '+m.retaliationChance+'% chance';b.querySelector('b').textContent='Retaliation';el('heroSkillState-'+slot).textContent='Passive';el('heroSkillCost-'+slot).textContent=m.retaliationChance+'% chance';b.setAttribute('aria-label',key+' · Retaliation passive');continue;}delete b.dataset.passive;
   if(id===null){b.hidden=false;b.disabled=true;b.dataset.treeLocked='true';b.querySelector?.('b')?.replaceChildren('Locked');el('heroSkillState-'+slot).textContent='Locked';el('heroSkillCost-'+slot).textContent='Learn in Skill Mastery';b.title='Empty skill slot · learn and equip a skill in the Eternal Sanctum';b.setAttribute('aria-label',b.querySelector('kbd').textContent+' · Empty skill slot');continue;}delete b.dataset.treeLocked;b.removeAttribute('aria-label');const v=talentSkill(id,h),state=martialAvailability(id);
