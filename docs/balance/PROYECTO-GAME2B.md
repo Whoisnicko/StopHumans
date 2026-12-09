@@ -1,0 +1,8 @@
+# Stop Humans — GAME.2B Arcane Resonance
+2026-12-09. Owner authorized GAME.2A and GAME.2B production release; promote only after combined browser tests pass. Baseline main 067a8c4713783ffe6d304ab8bf69312e0129a33e (H3). GAME.2A verified branch retained.
+## Rules
+Frost → Lightning: 0.8s extra freeze, boss 0.25s. Grasp → Fire: after-slow until root expiry +1.5s, boss +0.5s, preserves stronger existing effects. Harvest → Fire/Lightning: up to 6 mana, no extra souls beyond original Harvest. Same living marked target must take effective damage; Soul Resonance can trigger on lethal damage. One reaction per offensive cast, maximum 3 affected targets, global 5s lock, 4 reactions per wave, at most 24 mana. Priority Frozen/Prison then Soul where appropriate. Mark consumed for same setup expiry; no DOT triggers. H3 damage formula untouched. Existing run flags remain intact; new regional H3 Sorcerer uses resonance unless ?resonance=off; new H3 Warlord uses Momentum unless ?momentum=off. Classic/ordinary sandbox unchanged.
+## Lab
+Menu > Resonance Lab, real H3 damage plan, wave 3 or Valley boss preset, actual mana/cooldowns, mastery tier selector, A/B toggle before fight. All six spells available in this sandbox only, click rune for quick aim or draw with Q. No permanent rewards. Campaign parked/restored on exit. Momentum Lab retained.
+## Acceptance
+Build and combined CI https://github.com/Whoisnicko/StopHumans/actions/runs/48291373731 . Check actual spell effects, mana debit/refund, no extra souls, lockout, mark persistence, restore, old save, Warlord regression. Full campaign balance and human feedback pending. No claim of public deployment until verified. 
