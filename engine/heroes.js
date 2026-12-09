@@ -161,6 +161,12 @@ function heroChoose(mode='campaign'){
  heroChoiceMode=mode==='sandbox'?'sandbox':'campaign';heroPending='sorcerer';
  document.getElementById('heroMode').textContent=heroChoiceMode==='sandbox'?'SANDBOX · SELECT TEST CLASS':'NEW CAMPAIGN · CHOOSE YOUR HERO';
  document.getElementById('heroSelectIntro').textContent=heroChoiceMode==='sandbox'?'Test either class without changing your campaign.':'Your choice is fixed for this run. Your permanent knowledge stays safe.';
+ const regional=heroChoiceMode==='campaign'&&Number(document.getElementById('campaignLength').value)!==10;
+ const hybrid=new URLSearchParams(location.search).get('hybrid'),h3=regional&&(!hybrid||!['J','H1','H2','H4'].includes(hybrid));
+ document.getElementById('heroSorcererControls').textContent=h3?'1–5: aim a spell · Q: draw a free ritual · Shift+1–6: cards':heroChoiceMode==='sandbox'?'Click spell icons or Q to draw runes · 1–6: cards':'Q: draw runes · 1–6: cards';
+ document.getElementById('heroWarlordControls').textContent=heroChoiceMode==='sandbox'?'Q: deploy · WASD: move · fixed skill keys':'Q: deploy · Right click: move · Q/W/E/R/Space: equipped skills';
+ document.getElementById('heroSorcererSpecial').textContent=h3&&new URLSearchParams(location.search).get('resonance')!=='off'?'Arcane Cataclysms · dual casting · five-spell loadout':'Rune casting · mana management · spell mastery';
+ document.getElementById('heroWarlordSpecial').textContent=h3&&new URLSearchParams(location.search).get('momentum')!=='off'?'Combat Momentum · five skill slots · martial doctrines':'Martial doctrines · frontline combat';
  front('heroSelectView');
 }
 function heroSelect(id){
