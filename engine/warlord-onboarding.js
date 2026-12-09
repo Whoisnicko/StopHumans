@@ -11,7 +11,7 @@ const WarlordOnboarding=(()=>{
  const visible=()=>!root.hidden&&menuOpen&&frontCurrent===root.id;
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const reset=()=>{held.clear();Object.assign(state.mouse,{x:100,y:110,tx:100,ty:110,face:1});Object.assign(state.keys,{x:100,y:110,face:1});manualMouse=manualKeys=false;clickAt=stopAt=leftAt=-Infinity;state.mouse.attackAt=state.keys.attackAt=-Infinity;begin=last=performance.now();};
+ const reset=()=>{if(frame)cancelAnimationFrame(frame);frame=0;held.clear();Object.assign(state.mouse,{x:100,y:110,tx:100,ty:110,face:1});Object.assign(state.keys,{x:100,y:110,face:1});manualMouse=manualKeys=false;clickAt=stopAt=leftAt=-Infinity;state.mouse.attackAt=state.keys.attackAt=-Infinity;begin=last=performance.now();};
  function sprite(c,p,move,t){
   const age=(t-(p.attackAt??-Infinity))/1000,attack=age>=0&&age<.28,im=!attack&&move&&walk.naturalWidth===1536?walk:guard,ok=im.naturalWidth===1536&&im.naturalHeight===768;
   c.save();c.translate(p.x,p.y);c.scale(p.face,1);
@@ -29,10 +29,10 @@ const WarlordOnboarding=(()=>{
   sprite(c,p,move,t);canvas.dataset.attacking=String(t-(p.attackAt??-Infinity)<280);canvas.dataset.position=p.x.toFixed(1)+','+p.y.toFixed(1);
  }
  function tick(t){
-  frame=0;if(!visible()){held.clear();return;}
-  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const elapsed=Math.max(0,t-begin),auto=!reduced(),m=state.mouse,k=state.keys;
-  if(!manualMouse&&auto){const points=[[350,110],[350,110],[110,155],[100,110]],p=points[Math.floor(elapsed/2500)%4];if(m.tx!==p[0]||m.ty!==p[1]){m.tx=p[0];m.ty=p[1];clickAt=t;}}
-  let dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy),move=d>2;if(move){const step=Math.min(d,dt*115);m.x+=dx/d*step;m.y+=dy/d*step;if(Math.abs(dx)>1)m.face=Math.sign(dx);}
+  t=performance.now();frame=0;if(!visible()){held.clear();return;}
+  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const elapsed=Math.max(0,performance.now()-begin),auto=!reduced(),m=state.mouse,k=state.keys;
+  if(!manualMouse&&auto){const u=elapsed%8000,goal=u<4500?350:100,from=goal===350?100:350,progress=clamp((u<4500?u:u-4500)/2200,0,1);if(m.tx!==goal){m.tx=goal;m.ty=110;clickAt=t;}m.x=from+(goal-from)*progress;m.y=110;m.face=goal>from?1:-1;}
+  let dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy),move=d>2;if(move&&manualMouse){const step=Math.min(d,dt*115);m.x+=dx/d*step;m.y+=dy/d*step;if(Math.abs(dx)>1)m.face=Math.sign(dx);}
   let keys=held;if(!manualKeys&&auto){const seq=['KeyD',null,'KeyA','KeyW'];const code=seq[Math.floor(elapsed/2300)%4];keys=new Set(code?[code]:[]);}
   dx=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));dy=Number(keys.has('KeyS'))-Number(keys.has('KeyW'));d=Math.hypot(dx,dy);if(d){k.x=clamp(k.x+dx/d*dt*115,45,435);k.y=clamp(k.y+dy/d*dt*115,75,170);if(dx)k.face=Math.sign(dx);}
   if(Math.hypot(m.x-395,m.y-110)<66&&!move&&(auto||manualMouse)&&t-(m.attackAt??-Infinity)>900){m.attackAt=t;m.face=1;}

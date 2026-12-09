@@ -3,6 +3,8 @@ on:
   push:
     branches: [preview-game2c3a-onboarding]
     paths:
+      - 'engine/menu-selection-game2c3b.js'
+      - 'ui-menu-selection-game2c3b.css'
       - 'engine/warlord-onboarding.js'
       - 'ui-warlord-onboarding-game2c3a.css'
       - 'tools/balance/test-game2c3a.cjs'

@@ -3,3 +3,6 @@
 
 ## Human acceptance 2026-12-09
 User confirmed all nine checks, UI/UX 7/10; card art perfect. Requested manual left click attack demonstration for WASD and automatic attacks in mouse example; approved promotion after adjustment. Actual movement is right click, not left; independent movement and attack preferences retained. Tutorial adds real approved slash frames, training target placeholder, manual click indicator, auto strike at range, no live combat changes. Previous CI 48378492589 passed keyboard assertion but failed right-click indicator; now handle pointerdown directly. Full CI pending.
+
+## GAME.2C.3B — Ice Selection UX
+User requested visual control icons and white-edge cyan-center selected states across precombat menus. Added scoped selection tokens, SVG control pictograms, explicit selected label, and preserved illustrated backgrounds. Gold ornament/title palette unchanged; red keypress indicators unchanged. Existing attack/movement preferences stay independent. Fixed autoplay timing using wall clock and scripted movement. No combat HUD change. CI pending; production remains on backup base until verified.

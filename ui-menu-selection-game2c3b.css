@@ -1,0 +1,36 @@
+/* GAME.2C.3B — menu-only selection tokens; no HUD or battle overlays. */
+@layer menu-selection {
+ :is(#front,#skillPreviewDialog){--menu-ice-border:#e5fbff;--menu-ice-glow:#59dbff;--menu-ice-fill:radial-gradient(ellipse at 50% 50%,#227b9e 0%,#20566e 55%,#192b3c 100%);--menu-ice-text:#f4fdff;}
+ :is(#front,#skillPreviewDialog) :is(button,[role=button],[role=tab]):not(:disabled):not([aria-disabled=true]):is([aria-pressed=true],[aria-selected=true],[aria-current=page],.selected,.chosen){
+  border-color:var(--menu-ice-border)!important;outline:1px solid var(--menu-ice-glow)!important;outline-offset:-2px!important;
+  box-shadow:inset 0 0 0 1px #d9faff,inset 0 0 18px #62d7ff33,0 0 9px #59dbff88!important;
+  color:var(--menu-ice-text)!important;
+ }
+ :is(#front,#skillPreviewDialog) :is(button,[role=button],[role=tab]):not(:disabled):not([aria-disabled=true]):not(:is(.cm-node,.g61-button,.hero-option,[data-g61-art])):is([aria-pressed=true],[aria-selected=true],[aria-current=page],.selected,.chosen){
+  background:var(--menu-ice-fill)!important;
+ }
+ :is(#front,#skillPreviewDialog) :is(button,[role=button],[role=tab]):not(:disabled):not([aria-disabled=true]):is([aria-pressed=true],[aria-selected=true],[aria-current=page],.selected,.chosen) :is(b,strong,small,kbd,.g61-label){
+  color:var(--menu-ice-text)!important;text-shadow:0 1px 2px #091620!important;
+ }
+ #front :is(.doctrine-card.chosen,.wo-option:has([data-warlord-control][aria-pressed=true])){
+  border-color:var(--menu-ice-border)!important;box-shadow:inset 0 0 0 1px #a6efff,0 0 10px #59dbff66!important;
+ }
+ #front .g61-side .g61-button[aria-current=page] .g61-picture{filter:drop-shadow(0 0 5px #64dcff)!important;outline:1px solid #c7f7ff!important;outline-offset:-2px!important;}
+ #front .cm-node.selected{filter:drop-shadow(0 0 5px #60dfff)!important;}
+ :is(#front,#skillPreviewDialog) :is(button,[role=button],[role=tab],select,input):focus-visible{outline:2px solid #e5fbff!important;outline-offset:2px!important;box-shadow:0 0 0 4px #40bfe588!important;}
+ #front :is(input[type=radio],input[type=checkbox],input[type=range]){accent-color:#62ddff;}
+ #front select:focus{border-color:#e5fbff!important;}
+ #front select option:checked{background:#20566e;color:#f4fdff;}
+ /* Keep artwork intact and preserve red keypress indicators; primary CTAs retain their existing action styling. */
+}
+#front .menu-control-icon{display:block;flex:none;width:66px;height:42px;color:#b5d6e8;overflow:visible}
+#front .menu-control-visual{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;text-align:left!important;white-space:normal!important;min-width:0!important;min-height:49px!important;}
+#front .menu-control-copy{display:grid;gap:3px;min-width:0;flex:1}
+#front .menu-control-copy b{font-size:12px;line-height:1.2}
+#front .menu-control-copy small{font:10px/1.25 system-ui;color:#bdcbd9}
+#front .menu-control-visual[aria-pressed=true] .menu-control-icon{color:#e8fbff}
+#front .menu-control-visual[aria-pressed=true] .menu-control-copy::after{content:"✓ SELECTED";font:800 9px/1.1 system-ui;letter-spacing:.045em;color:#e5fbff}
+#front .menu-control-visual[aria-pressed=false] .menu-control-copy::after{content:"";display:none}
+#front .wo-equipped .warlord-control-picker{grid-template-columns:1fr!important}
+#front .wo-equipped .menu-control-icon{width:60px;height:38px}
+@media(max-width:520px){#front .menu-control-icon{width:48px;height:34px}#front .menu-control-visual{gap:5px!important;padding-inline:5px!important}}
