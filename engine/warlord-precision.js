@@ -1,7 +1,7 @@
 /* GAME.2C.2G: authoritative melee windup and transient target orders. */
 const WarlordPrecision=(()=>{
  const CONTACT=.072,HOLD=.045,RECOVERY=.28,orders=new WeakMap(),swings=new WeakMap();
- const enabled=(s=typeof S==='undefined'?null:S)=>!!s&&(s.momentumLab||(!s.sandbox&&s.damageVersion==='H3'&&s.hero?.mouseCombat));
+ const enabled=(s=typeof S==='undefined'?null:S)=>!!s&&s.hero?.classId==='warlord'&&(WarlordControls.manual()||WarlordControls.mouse()||s.momentumLab||(!s.sandbox&&s.damageVersion==='H3'&&s.hero?.mouseCombat));
  const gap=(h,e,d)=>Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;
  function live(e){return !!e&&e.hp>0&&S.enemies.includes(e);}
  function target(h){const o=orders.get(h);if(o?.state===S&&live(o.enemy))return o.enemy;if(o){orders.delete(h);h.moveTarget=null;}return null;}
@@ -9,6 +9,7 @@ const WarlordPrecision=(()=>{
  function cancelSwing(h){if(!h)return;if(swings.get(h)&&!swings.get(h).contact)HeavyBlade.resetChain(h);swings.delete(h);}
  function order(p){if(!heroActive()||!enabled()||!heroCanControl())return false;const h=S.hero,e=WarlordAttackFeel.pick(p,S.enemies);if(e&&target(h)===e)return true;clear(h);heroStopMove(h);if(!e){return WarlordControls.mouse()?heroMoveOrder(p):false;}orders.set(h,{state:S,enemy:e});return true;}
  function chase(h,e,d,dt){if(gap(h,e,d)<=d.range){h.moveTarget=null;frostClearMotion(h);return false;}const dx=e.x-h.x,dy=e.y-h.y,len=Math.hypot(dx,dy),step=Math.max(0,len-e.r-d.radius-d.range*.7);h.moveTarget=heroClampLanding({x:h.x+dx/len*step,y:h.y+dy/len*step});heroMoveStep(h,dt,d.moveSpeed*biomeWalkFactor(h));return true;}
+ function strike(p){if(!heroActive()||!heroCanControl()||!WarlordControls.manual()||!heroValidLanding(p))return false;const h=S.hero,d=talentHeroStats(h);if(h.cd>0||h.martial.charge||h.martial.storm||frostFrozen(h)||pending(h))return false;const direct=WarlordAttackFeel.pick(p,S.enemies),dx=p.x-h.x,dy=p.y-h.y,dist=Math.hypot(dx,dy),dir=dist>1?{x:dx/dist,y:dy/dist}:h.martial.direction;let e=direct&&gap(h,direct,d)<=d.range?direct:null;if(!e&&!direct){let best=Infinity;for(const t of S.enemies){const x=t.x-h.x,y=t.y-h.y,len=Math.hypot(x,y);if(t.hp<=0||gap(h,t,d)>d.range||len>1&&(x*dir.x+y*dir.y)/len<.5)continue;if(len<best){best=len;e=t;}}}clear(h);heroStopMove(h);begin(h,e||{x:p.x,y:p.y,r:0,hp:0},d);return true;}
  function begin(h,e,d){const timing=HeavyBlade.timing(h);h.cd=d.attackInterval;h.lunge=.20;h.facing=e.x<h.x?-1:1;h.martial.direction=martialDirection(e.x-h.x,e.y-h.y,h.facing);swings.set(h,{state:S,enemy:e,age:0,contact:false,hit:false,timing});if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);}
  function step(h,d,dt){const a=swings.get(h);if(!a||a.state!==S)return false;a.age+=Math.max(0,dt);if(!a.contact&&a.age+1e-9>=a.timing.contact){a.contact=true;const e=a.enemy;if(live(e)&&gap(h,e,d)<=d.range&&!frostFrozen(h)){a.hit=true;heroBasicImpact(h,e,d,a.timing.stage);}else{h.lunge=0;HeavyBlade.resetChain(h);}}
  if(a.age>=RECOVERY+(a.timing.contact-CONTACT)+(a.hit?a.timing.hold:0))swings.delete(h);
@@ -17,5 +18,5 @@ const WarlordPrecision=(()=>{
  function stage(h){return swings.get(h)?.timing?.stage||1;}
  function pending(h){const a=swings.get(h);return !!a&&a.state===S&&!a.contact;}
  function draw(){if(!heroActive()||!enabled())return;const e=target(S.hero);if(!e)return;ctx.save();ctx.strokeStyle='#ff554f';ctx.fillStyle='#ffb6a0';ctx.lineWidth=2;const y=e.y+e.r*.72,r=e.r+9;ctx.beginPath();ctx.ellipse(e.x,y,r,Math.max(6,e.r*.48),0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(e.x-5,e.y-e.r-14);ctx.lineTo(e.x+5,e.y-e.r-14);ctx.lineTo(e.x,e.y-e.r-6);ctx.closePath();ctx.fill();ctx.restore();}
- return Object.freeze({enabled,gap,target,clear,cancelSwing,order,chase,begin,step,poseAge,stage,pending,draw,CONTACT,HOLD});
+ return Object.freeze({enabled,gap,target,clear,cancelSwing,order,chase,strike,begin,step,poseAge,stage,pending,draw,CONTACT,HOLD});
 })();
