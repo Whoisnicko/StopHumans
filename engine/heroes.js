@@ -169,8 +169,7 @@ function heroSelect(id){
  if(id==='warlord'){talentOpen(heroChoiceMode==='sandbox'?'sandbox':'campaign');return true;}
  talentPending=talentBuild(null);
  if(heroChoiceMode==='sandbox'){sandboxEnter(id,null,sandboxTakeSetup());return true;}
- if(validSave(loadedSave)){document.getElementById('confirmHeroName').textContent=HERO_CLASSES[id].name;front('confirmView');return true;}
- launchNew(id);return true;
+ loadoutOpen('campaign');return true;
 }
 // HUD writes are skipped when unchanged; heroRender runs every 150 ms during combat.
 function heroSetText(id,text){const el=document.getElementById(id);if(el.textContent!==text)el.textContent=text;}

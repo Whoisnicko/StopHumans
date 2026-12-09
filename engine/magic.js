@@ -5,7 +5,7 @@ const SPELL_DATA=Object.freeze({
  lightning:{mana:20,cd:6,r:90,target:'enemy',damage:[24,18,12],implemented:true},grasp:{mana:20,cd:12,r:62,target:'area',duration:2.5,implemented:true},
  frost:{mana:30,cd:14,r:80,target:'area',duration:4,slow:.5,implemented:true},harvest:{mana:35,cd:25,r:75,target:'area',duration:5,bonusCap:4,implemented:true}
 });
-let magicOwner=null,magicMode='idle',magicDeadline=0,magicReadyAt=0,magicStroke=[],magicPointer=null,magicAim=null,magicRune=null,magicPulse=null,magicMessage='Draw learned runes in combat. Learn more in the Grimoire.',magicLastHud=-Infinity,magicHudKey='';
+let magicCastStyle='ritual',magicOwner=null,magicMode='idle',magicDeadline=0,magicReadyAt=0,magicStroke=[],magicPointer=null,magicAim=null,magicRune=null,magicPulse=null,magicMessage='Draw learned runes in combat. Learn more in the Grimoire.',magicLastHud=-Infinity,magicHudKey='';
 const magicEl=id=>document.getElementById(id);
 const magicDef=id=>RUNE_DEFS.find(d=>d.id===id);
 function magicNewData(old={},sandbox=false){
@@ -20,14 +20,14 @@ function magicSync(){
  if(heroUsesMagic(S))S.magic=magicNewData(S.magic||{},!!S.sandbox);
 }
 function magicActive(){return heroUsesMagic(S)&&magicOwner===S&&magicMode!=='idle'&&S.phase==='fight';}
-function magicAllowed(id){return heroUsesMagic(S)&&(!!S.sandbox||knowledgeLearned(id));}
+function magicAllowed(id){return heroUsesMagic(S)&&(!!S.sandbox||knowledgeLearned(id))&&(!dualEnabled(S)||S.spellLoadout?.includes(id));}
 function magicCanInteract(){return heroUsesMagic(S)&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;}
-function magicAvailable(id){const m=magicData(),d=SPELL_DATA[id];return !!(m&&d&&magicAllowed(id)&&(m.infinite||m.mana+1e-6>=d.mana)&&(m.noCooldown||m.cooldowns[id]<=1e-6));}
+function magicAvailable(id,style=magicCastStyle){const m=magicData(),d=SPELL_DATA[id];return !!(m&&d&&magicAllowed(id)&&(dualEnabled(S)&&style==='ritual'||m.infinite||m.mana+1e-6>=d.mana)&&(m.noCooldown||m.cooldowns[id]<=1e-6));}
 function magicRelease(){if(magicPointer!==null){if(typeof cv!=='undefined'&&cv.hasPointerCapture?.(magicPointer))cv.releasePointerCapture(magicPointer);magicPointer=null;}}
 function magicSetMessage(message){magicMessage=message;magicRender();}
 function magicCancel(message='Conjuration canceled.'){
  if(magicMode==='idle')return false;
- magicMode='idle';magicRelease();magicStroke=[];magicAim=null;magicRune=null;magicDeadline=0;magicReadyAt=performance.now()+MAGIC_RECOVERY_MS;
+ magicMode='idle';magicRelease();magicStroke=[];magicAim=null;magicRune=null;magicDeadline=0;magicReadyAt=performance.now()+(dualEnabled(S)&&magicCastStyle==='quick'?DualCasting.quickRecovery:MAGIC_RECOVERY_MS);
  if(S){S.aimP=null;cv.style.cursor='default';}
  magicSetMessage(message);return true;
 }
@@ -42,7 +42,7 @@ function magicBegin(now=performance.now()){
  magicSync();if(magicActive()){magicCancel();return false;}
  if(!magicCanInteract())return false;
  if(now<magicReadyAt){magicSetMessage('Arcane recovery — wait before drawing again.');return false;}
- if(!Object.keys(SPELL_DATA).some(magicAvailable)){magicSetMessage('No available spells: wait for mana or cooldowns.');return false;}
+ magicCastStyle='ritual';if(!Object.keys(SPELL_DATA).some(id=>magicAvailable(id,'ritual'))){magicSetMessage('No available spells: wait for mana or cooldowns.');return false;}
  audioInit();if(S.aim!==null){S.aim=null;renderHand();}S.aimP=null;S.sel=null;tacticalClearEnemy();tacticalHide();
  magicMode='draw';magicDeadline=now+MAGIC_DRAW_MS;magicStroke=[];magicRune=null;magicAim=null;cv.style.cursor='crosshair';magicSetMessage('Draw a learned rune with one continuous stroke.');return true;
 }
@@ -54,16 +54,17 @@ function magicRecognize(now){
  const result=recognizeRune(magicStroke);magicRelease();
  if(!result.accepted){magicCancel(runeFeedbackText(result));return false;}
  const id=result.id,d=magicDef(id);
- if(!magicAllowed(id)){magicCancel(d.name+' is sealed. '+knowledgeHint(id));return false;}
+ if(!magicAllowed(id)){magicCancel(d.name+(dualEnabled(S)&&!S.spellLoadout.includes(id)?' is not equipped.':' is sealed. '+knowledgeHint(id)));return false;}
  if(!magicAvailable(id)){magicCancel(d.name+' is unavailable: mana or cooldown.');return false;}
  magicRune=id;magicMode='aim';magicDeadline=now+MAGIC_AIM_MS;magicAim=null;magicStroke=[];magicSetMessage(d.name+' recognized · choose a target.');return true;
 }
 // Sandbox-only direct targeting, leaving normal Q and recognition unchanged.
 function magicQuickSelect(id,now=performance.now()){
- magicSync();if(!S?.sandbox||academyActive()||!magicCanInteract()||!magicAvailable(id))return false;
- if(!magicActive()&&!magicBegin(now))return false;
+ magicSync();if((!dualEnabled(S)&&!S?.sandbox)||academyActive()||!magicCanInteract()||!magicAvailable(id,'quick')||now<magicReadyAt)return false;
+ if(!dualEnabled(S)){if(!magicActive()&&!magicBegin(now))return false;}else{audioInit();if(S.aim!==null){S.aim=null;renderHand();}S.aimP=null;S.sel=null;tacticalClearEnemy();tacticalHide();cv.style.cursor='crosshair';}
+ magicCastStyle='quick';
  magicRelease();magicStroke=[];magicRune=id;magicMode='aim';magicDeadline=now+MAGIC_AIM_MS;magicAim=null;
- magicSetMessage(magicDef(id).name+' · sandbox quick aim · choose a target.');return true;
+ magicSetMessage(magicDef(id).name+' · quick aim · choose a target.');return true;
 }
 function magicTarget(id,p){
  const d=SPELL_DATA[id];if(!d||!p||!magicInField(p))return null;
@@ -78,12 +79,12 @@ function magicConfirm(p,now=performance.now()){
  if(!target){magicSetMessage('Invalid target — aim inside the battlefield or select a living unit.');return false;}
  if(!magicAvailable(id)){magicCancel('Spell unavailable.');return false;}
  if(id==='barrier'&&!spellBarrierPlan(target.entity,masterySpell(id)).length){magicSetMessage('Stronger shields already active. Choose another guardian.');return false;}
- const m=magicData();if(!m.infinite)m.mana=Math.max(0,m.mana-d.mana);m.cooldowns[id]=m.noCooldown?0:d.cd;
+ const m=magicData();if(!m.infinite&&!(dualEnabled(S)&&magicCastStyle==='ritual'))m.mana=Math.max(0,m.mana-d.mana);m.cooldowns[id]=m.noCooldown?0:d.cd;
 
  const outcome=spellExecute(id,target);
  if(d.implemented&&typeof championRelease==='function')championRelease('spell',id,target.x,target.y,d.r);
  if(!d.implemented){magicPulse={id,x:target.x,y:target.y,start:now,end:now+650};sfx('card');}
- const name=magicDef(id).name;magicCancel(name+' · '+outcome);persist();return true;
+ const name=magicDef(id).name;magicCancel(name+' · '+(dualEnabled(S)&&magicCastStyle==='ritual'?'Ritual · 0 MP · ':'')+outcome);persist();return true;
 }
 function magicFrame(now){
  resonanceNoticeTick();magicSync();
@@ -97,18 +98,18 @@ function magicRender(now=performance.now()){
  const m=magicData(),value=Math.floor(m.mana+1e-6),cast=magicEl('magicCast'),active=magicActive();
  magicEl('magicManaText').textContent=m.infinite?'∞':value+' / '+MAGIC_MAX;
  magicEl('magicManaFill').style.width=(m.infinite?100:m.mana)+'%';hud.querySelector('.magic-meter').setAttribute('aria-valuenow',String(m.infinite?100:value));
- cast.disabled=!active&&(!magicCanInteract()||now<magicReadyAt||!Object.keys(SPELL_DATA).some(magicAvailable));cast.setAttribute('aria-pressed',String(active));const action=active?'<span>Cancel Spell</span><kbd>Q / Esc</kbd>':'<span>Cast Spells</span><kbd>Q</kbd>';if(cast.innerHTML!==action)cast.innerHTML=action;
+ cast.disabled=!active&&(!magicCanInteract()||now<magicReadyAt||!Object.keys(SPELL_DATA).some(id=>magicAvailable(id,'ritual')));cast.setAttribute('aria-pressed',String(active));const action=active?'<span>Cancel Spell</span><kbd>Q / Esc</kbd>':'<span>Cast Spells</span><kbd>Q</kbd>';if(cast.innerHTML!==action)cast.innerHTML=action;
  hud.dataset.mode=active?magicMode:'idle';
- magicEl('magicTimer').textContent=active?'TIME ×0.3 · '+Math.max(0,(magicDeadline-now)/1000).toFixed(1)+'s':now<magicReadyAt?'Recovery '+((magicReadyAt-now)/1000).toFixed(1)+'s':'';
+ magicEl('magicTimer').textContent=active?(dualEnabled(S)&&magicCastStyle==='quick'?'QUICK AIM · ':'TIME ×0.3 · ')+Math.max(0,(magicDeadline-now)/1000).toFixed(1)+'s':now<magicReadyAt?'Recovery '+((magicReadyAt-now)/1000).toFixed(1)+'s':'';
  const msg=S.phase==='prep'?'Magic ready for battle.':magicMessage;if(magicEl('magicMessage').textContent!==msg)magicEl('magicMessage').textContent=msg;
  const lab=magicEl('magicSandbox');lab.hidden=!S.sandbox;
- const list=magicEl('magicSpells'),defs=RUNE_DEFS.filter(d=>magicAllowed(d.id)),key=(academyActive()?'academy:':S.sandbox?'sandbox:':'campaign:')+defs.map(d=>d.id).join(',');
+ const dual=dualEnabled(S);const list=magicEl('magicSpells'),defs=dual?S.spellLoadout.map(magicDef).filter(Boolean):RUNE_DEFS.filter(d=>magicAllowed(d.id)),key=(academyActive()?'academy:':S.sandbox?'sandbox:':'campaign:')+defs.map(d=>d.id).join(',');
  if(key!==magicHudKey||list.children.length!==defs.length){
-  list.innerHTML=defs.map(d=>{const tag=S.sandbox&&!academyActive()?'button':'span',data=S.sandbox&&!academyActive()?' type="button" data-magic-quick="'+d.id+'" title="Sandbox: aim '+d.name+' without drawing"':'';return '<'+tag+data+' class="magic-spell" data-magic-id="'+d.id+'" style="--rune-color:'+d.color+'">'+runeGlyph(d)+'<span><b>'+d.name+'</b><small></small></span></'+tag+'>';}).join('');
+  list.innerHTML=defs.map(d=>{const tag=(dual||S.sandbox&&!academyActive())?'button':'span',data=(dual||S.sandbox&&!academyActive())?' type="button" data-magic-quick="'+d.id+'" title="Aim '+d.name+' without drawing"':'';return '<'+tag+data+' class="magic-spell" data-magic-id="'+d.id+'" style="--rune-color:'+d.color+'">'+(dual?'<kbd>'+(S.spellLoadout.indexOf(d.id)+1)+'</kbd>':'')+runeGlyph(d)+'<span><b>'+d.name+'</b><small></small></span></'+tag+'>';}).join('');
   magicHudKey=key;
  }
- for(const el of list.children){const id=el.dataset.magicId,d=SPELL_DATA[id],cd=m.noCooldown?0:m.cooldowns[id],ready=magicAvailable(id);el.classList.toggle('ready',ready);el.querySelector('small').textContent='T'+masteryTier(id)+' · '+d.mana+' MP · '+(cd>0?cd.toFixed(1)+'s':'Ready')+(d.implemented?'':' · Preview');if(S.sandbox){el.disabled=!ready||!magicCanInteract()||(!active&&now<magicReadyAt);el.setAttribute('aria-pressed',String(active&&magicRune===id));}}
- resonanceRender();if(S.sandbox)magicRenderSandbox();
+ for(const el of list.children){const id=el.dataset.magicId,d=SPELL_DATA[id],cd=m.noCooldown?0:m.cooldowns[id],ready=magicAvailable(id,'quick');el.classList.toggle('ready',ready);el.classList.toggle('combo-ready',dual&&loadoutComboReady(id));el.querySelector('small').textContent='T'+masteryTier(id)+' · '+d.mana+' MP · '+(cd>0?cd.toFixed(1)+'s':'Ready')+(d.implemented?'':' · Preview');if(dual||S.sandbox){el.disabled=!ready||!magicCanInteract()||(!active&&now<magicReadyAt);el.setAttribute('aria-pressed',String(active&&magicRune===id));}}
+ loadoutFillRender();const equip=document.getElementById('spellLabEquip');if(equip)equip.disabled=S.phase!=='prep';resonanceRender();if(S.sandbox)magicRenderSandbox();
 }
 function magicRenderSandbox(){
  if(!S?.sandbox||!heroUsesMagic(S))return;const m=magicData();
@@ -141,6 +142,7 @@ function initMagicControls(){
  magicEl('magicSpells').addEventListener('click',e=>{const b=e.target.closest('[data-magic-quick]');if(b&&!b.disabled)magicQuickSelect(b.dataset.magicQuick);});
  magicEl('magicSandbox').addEventListener('click',e=>{const b=e.target.closest('[data-sb-magic]');if(b&&!b.disabled&&sandboxCanEdit())magicSandboxAction(b.dataset.sbMagic);});
  document.addEventListener('keydown',e=>{
+  if(dualEnabled(S)&&!menuOpen&&!e.target.closest?.('input,select,textarea,[contenteditable],dialog')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^Digit[1-6]$/.test(e.code)){const i=Number(e.code.slice(-1))-1;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.shiftKey){if(magicActive())magicCancel();if(['prep','fight'].includes(S.phase)&&$('#ov').hidden&&$('#ov2').hidden)useCard(i);}else if(i<5&&S.phase==='fight'&&S.spellLoadout[i])magicQuickSelect(S.spellLoadout[i]);return;}
   if(!magicActive()&&e.key.toLowerCase()!=='q')return;
   if(!magicActive()&&(e.target.closest?.('input,select,textarea,[contenteditable]')||e.ctrlKey||e.metaKey||e.altKey||!magicCanInteract()))return;
   if(e.key==='Escape'&&magicActive()){e.preventDefault();e.stopImmediatePropagation();magicCancel();return;}
@@ -150,7 +152,7 @@ function initMagicControls(){
  document.addEventListener('pointerdown',e=>{if(magicActive()&&e.target!==cv&&!e.target.closest?.('#magicCast,[data-magic-quick]'))magicCancel('Conjuration canceled.');},true);
  const consume=e=>{e.preventDefault();e.stopImmediatePropagation();};
  cv.addEventListener('pointerdown',e=>{
-  if(!magicActive())return;consume(e);if(e.button!==0&&e.pointerType==='mouse')return;
+  if(!magicActive())return;consume(e);if(e.button!==0&&e.pointerType==='mouse'){if(e.button===2)magicCancel();return;}
   const now=performance.now();if(now>=magicDeadline){magicCancel('Conjuration expired.');return;}
   const p=magicWorld(magicPoint(e));
   if(magicMode==='aim'){magicConfirm(p,now);return;}

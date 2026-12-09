@@ -454,7 +454,7 @@ function newGame(sandbox=false,heroId='sorcerer',build=null,maxWaves=DEFAULT_CAM
   };
   balContext=null;S.progression=progression;
   if(!sandbox){S.runId=sessionRunId;S.campaign=CampaignSave.metadata(sessionRunId,{id:sessionRunId,routeEconomy:maxWaves===5?2:1,emberEconomy:1,maxWaves,difficulty,challenge:{version:1,failed:false}});}
-  setResult('Choose your relic', '');
+  loadoutInitRun(S);setResult('Choose your relic', '');
   renderUI();
   showOv(`<h2>Defend ${biomeDef(S).name}</h2>
   <p>Hero: <b>${heroClass(S).name}</b>. Humans march toward the Altar. Summon guardians, match symbols and prepare your defense.</p>
@@ -1243,7 +1243,7 @@ function loop(now){
   heroAimTick();magicFrame(now);
   if (S && !menuOpen && !document.hidden) {
     feelStep(dt);
-    if(magicActive())dt*=MAGIC_SLOW;
+    if(magicActive()&&!(dualEnabled(S)&&magicCastStyle==='quick'))dt*=MAGIC_SLOW;
     else {if (S.aim !== null && S.phase === 'fight') dt *= 0.2;dt *= S.speed;}
     for (let i = 0; i < S.speed; i++) update(dt / S.speed);
     const fdt = dt / Math.max(1, S.speed);
@@ -1285,7 +1285,7 @@ function renderBuyCard(){
 function renderHand(){
   const fight = S.phase === 'fight';
   const inspect=!!window.infernalCardInspector;
-  $('#handTitle').innerHTML = 'YOUR HAND ('+S.hand.filter(c=>!c.used).length+')<small>'+ (inspect ? 'Inspect hand · paused view' : fight ? 'Click a card to cast' : 'Combat cards activate during battle')+'</small>';
+  $('#handTitle').innerHTML = 'YOUR HAND ('+S.hand.filter(c=>!c.used).length+')<small>'+ (inspect ? 'Inspect hand · paused view' : fight ? (dualEnabled(S)?'Click or Shift+1–6 to cast':'Click a card to cast') : 'Combat cards activate during battle')+'</small>';
   $('#deckLink').textContent = `View deck (${S.deck.length})`;
   $('#relic').innerHTML = S.relic ? `<span class="medal" tabindex="0" data-hud-info="relic" aria-label="${escapeHTML(S.relic.n+' — '+S.relic.d)}" title="${escapeHTML(S.relic.n+' — '+S.relic.d)}">${relicArt(S.relic)}</span><span class="rn">${S.relic.n}</span><span class="rd">${S.relic.d}</span>` : '';
   const canBuy = buyable().length > 0 && S.gold >= cardCost();
@@ -1392,6 +1392,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.aim !== null) { S.aim = null; renderHand(); return; }
   if (e.key === 'Escape' && tacticalClose()) { e.preventDefault(); return; }
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&S.phase==='prep'){e.preventDefault();prepUndo();return;}
+  if(dualEnabled(S)&&/^Digit[1-6]$/.test(e.code)){if(e.shiftKey)useCard(Number(e.code.slice(-1))-1);return;}
   if (/^[1-6]$/.test(e.key)) { useCard(+e.key - 1); return; }
   if (S.phase === 'prep' && e.code === 'Space' && !e.target.closest('button')) { e.preventDefault(); spin(); }
 });
@@ -1453,7 +1454,7 @@ function restore(v){
  s.offer=s.offer.map(o=>{const legacyNames={"Ectoplasma":"Ectoplasm","Carne dura":"Tough Flesh","Fuego antiguo":"Ancient Fire","Cosecha de almas":"Soul Harvest","Luna llena":"Full Moon","Garras firmes":"Steady Claws","Altar reforzado":"Fortified Altar","Necromancia":"Necromancy","Rugido del dragón":"Dragon Roar","Manos de la tierra":"Earth Hands","Lluvia de huesos":"Bone Rain","Festín":"Feast","Aullido":"Howl","Ofrenda":"Offering","Niebla":"Mist","Temblor":"Earthquake","Murciélagos":"Bats","Cripta ampliada":"Expanded Crypt","Cosecha":"Harvest","Lago maldito":"Cursed Lake","Colina":"Hill","Pantano":"Swamp","Bendición":"Blessing","Carta para esta partida":"Card for this run","Carta":"Card"};o={...o,n:legacyNames[o.n]||o.n,kind:legacyNames[o.kind]||o.kind};let b=BLESS.find(b=>b.n===o.n);if(o.kind==='Blessing'&&b)return {...b,kind:o.kind};let id=Object.keys(CARDS).find(id=>CARDS[id].n===o.n);if(!id && ['Cursed Lake','Hill','Swamp'].includes(o.n))id='cripta';if(!id)throw Error('Invalid reward');return {n:CARDS[id].n,ic:CARDS[id].ic,d:CARDS[id].d(s.wave),kind:o.kind,a:()=>S.deck.push(id)};});
  if(v.profileState)campaignImportProfile(v.profileState);
  savedWorldWidth=Number.isFinite(v.worldWidth)&&v.worldWidth>=420?v.worldWidth:null;
- resonanceRestore(s);S=s;labPlan=null;if(S.phase==='fight')balBegin(S,true);knowledgeFromSave(v,true);talentFromSave(v,true);sessionRunId=v.runId;runName=String(v.name||'Anonymous').slice(0,20);hideOv();$('#ov2').hidden=true;closeFront();renderUI();
+ resonanceRestore(s);S=s;labPlan=null;if(S.phase==='fight')balBegin(S,true);knowledgeFromSave(v,true);loadoutInitRun(S);talentFromSave(v,true);sessionRunId=v.runId;runName=String(v.name||'Anonymous').slice(0,20);hideOv();$('#ov2').hidden=true;closeFront();renderUI();
  // Keep the original logical battlefield width across displays; pointer mapping uses the same scale.
  resize();
  if(reconcileNecromancyStacks())renderUI();
@@ -1550,7 +1551,7 @@ setInterval(()=>{if(!menuOpen&&!document.hidden)persist();},5000);
 savePrefs();audio68Install();
 initSandboxControls();academyInit();campaignMapInit();
 initMagicControls();
-initHeroControls();talentInitUI();momentumInit();resonanceInit();
+initHeroControls();talentInitUI();momentumInit();resonanceInit();loadoutInit();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
  knowledgeInit();talentInit();campaignProfileInit();
