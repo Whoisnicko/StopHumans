@@ -1,0 +1,13 @@
+/* Compact optional overlay inside the battlefield; no command dock sizing changes. */
+#battleViewport{position:relative}
+#formationPlanner[hidden],#formationPlanner [hidden]{display:none!important}
+#formationPlanner{position:absolute;top:6px;left:8px;z-index:5;display:flex;align-items:flex-start;gap:6px;max-width:calc(100% - 16px);pointer-events:none;font:600 11px/1.25 system-ui,sans-serif;color:#eff7fc}
+#formationToggle{pointer-events:auto;min-height:27px;padding:4px 9px;background:#13202de8;border:1px solid #8f8a7a;border-radius:4px;color:#e6dbc3;white-space:nowrap;font:700 11px system-ui;cursor:pointer}
+#formationToggle[aria-pressed=true]{border-color:#e5fbff;color:#f4fdff;background:radial-gradient(ellipse,#227b9e,#192b3c);box-shadow:0 0 8px #59dbff88,inset 0 0 0 1px #e5fbff}
+#formationToggle:focus-visible{outline:2px solid #e5fbff;outline-offset:2px}
+#formationInfo{display:grid;gap:3px;min-width:0}
+#formationStatus,#formationLegend{background:#111b27e8;border-radius:4px;padding:3px 6px;width:fit-content;max-width:100%}
+#formationLegend{display:flex;gap:7px;flex-wrap:wrap;font-size:10px}
+#formationLegend span{white-space:nowrap}
+#formationLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;background:var(--fc)}
+@media(max-width:620px){#formationPlanner{top:4px;left:4px;gap:3px;font-size:10px}#formationToggle{padding:3px 5px;font-size:10px}#formationLegend{display:none!important}}
