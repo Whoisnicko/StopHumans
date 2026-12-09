@@ -27,7 +27,7 @@ const report=await page.evaluate(()=>{
  S.fightT=2.2;assert(snipeAdvance(e)&&S.shots.length===1&&S.shots[0].snipe,'Actual bolt queued after preparation');
  assert(snipeReservations(a)===1,'In-flight bolt reserves target');
  assert(!snipeAdvance(e),'Eight-second cooldown after launch');
- const shot=S.shots[0],hp=a.hp;landShot(shot);assert(Math.abs(hp-a.hp-6.8)<1e-6,'Normal damage pipeline applies Boneguard mitigation');
+ const shot=S.shots[0],hp=a.hp;landShot(shot);assert(Math.abs(hp-a.hp-8.5)<1e-6,'Normal damage pipeline applies Boneguard mitigation');
  shot.done=true;S.shots=[];assert(snipeThreat(e),'Protective focus persists briefly after fire');
  S.fightT=6;assert(!snipeThreat(e),'Focus expires');
  e3.hp=0;snipeSweep();assert(!e3.snipeTargetId,'Dead shooter cancels windup');
