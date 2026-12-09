@@ -1,0 +1,72 @@
+name: GAME.2B.1 Resonance Feedback
+on:
+  push:
+    branches: [preview-game2b1-feedback]
+    paths:
+      - '.github/workflows/game2b1-feedback.yml'
+      - 'tools/balance/build-game2b1.cjs'
+      - 'tools/balance/test-game2b-resonance.cjs'
+      - 'tools/balance/test-game2b1-browser.cjs'
+      - 'engine/arcane-resonance.js'
+      - 'engine/resonance-runtime.js'
+permissions:
+  contents: write
+concurrency:
+  group: game2b-resonance
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and pure rules tests
+        run: |
+          test "$GITHUB_REF" = refs/heads/preview-game2b1-feedback
+          node tools/balance/build-game2b1.cjs
+          for f in engine/{arcane-resonance,resonance-runtime,balance-bal6b,game,spell-effects,magic,sandbox}.js; do node --check "$f"; done
+          node tools/balance/test-game2b-resonance.cjs
+          node tools/balance/test-game2a-momentum.cjs
+          node tools/balance/test-hybrid-game1-high.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game2b-test playwright
+          /tmp/game2b-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real browser integration both heroes
+        env:
+          NODE_PATH: /tmp/game2b-test/node_modules
+        run: |
+          node tools/balance/test-game2b1-browser.cjs
+          node tools/balance/test-game2a-browser.cjs
+      - name: Commit verified experimental runtime
+        run: |
+          git config user.name "StopHumans GAME2B CI"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add engine/spell-effects.js engine/magic.js index.html
+          git commit -m "GAME.2B.1 verified resonance feedback runtime"
+          git fetch origin preview-game2b1-feedback
+          git rebase origin/preview-game2b1-feedback
+          git push origin HEAD:refs/heads/preview-game2b1-feedback
+      - name: Package
+        run: |
+          mkdir -p /tmp/game2b-site
+          git archive HEAD | tar -x -C /tmp/game2b-site
+          rm -rf /tmp/game2b-site/.github /tmp/game2b-site/docs /tmp/game2b-site/tools /tmp/game2b-site/tests
+          (cd /tmp/game2b-site && zip -qr "$GITHUB_WORKSPACE/StopHumans-GAME2B1.zip" .)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game2b1-browser-evidence
+          path: |
+            game2a-browser-evidence/
+            game2b1-browser-evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME2B1
+          path: StopHumans-GAME2B1.zip
