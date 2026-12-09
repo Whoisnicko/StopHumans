@@ -1,0 +1,5 @@
+# GAME.3B Playbook
+Production unchanged: https://stophumans.pages.dev/
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/preview-game3b-guardian-synergies
+Candidate preview alias, not verified: https://preview-game3b-guardian-synergies.stophumans.pages.dev/
+Comparison: same preview with ?guardianSynergies=off. Sandbox: place Dragon and Wraith within 105 px, spawn grouped and separate enemies, watch Wraith retarget when fireball is imminent. For Grave Escort place Necromancer near Zombie and kill human close to both; skeleton appears on corpse and patrols from defensive anchor. Inspect guardian via existing Bestiary to see rules. Move source away, kill it, repeat; no extra damage, summons or cooldown. Check both heroes, UI, cards and existing saves. No promotion before CI and human approval.

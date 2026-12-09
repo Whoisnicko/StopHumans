@@ -856,6 +856,7 @@ function update(dt){
     let tgt = null, best = 1e9;
     for (const e of alive) { if(e.hp<=0&&u.lvl===3&&ascensionEnabled())continue;const d = dist(e, u) - e.r - radius(u); if (d < best) { best = d; tgt = e; } }
     if (!tgt || best > frostRange(u,st.range)) continue;
+    tgt=synergyCrossfire(u,tgt,frostRange(u,st.range));
     if(visual)visual.target=tgt;
     u.cd -= dt * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
     if (u.cd > 0) continue;
@@ -980,10 +981,10 @@ function update(dt){
           const k=makeUnit('K',1);k.temp=true;k.nl=n.lvl;refreshHp(k);
           k.x=clamp(e.x,WALL_X+20,worldW()-20);k.y=fieldY(e.y,20,WORLD_H-20);
           if(j){const kr=radius(k),offset=kr*2+4;let pos=null;for(const [dx,dy] of [[0,offset],[0,-offset],[offset,0],[-offset,0]]){const x=clamp(e.x+dx,WALL_X+kr,worldW()-kr),y=fieldY(e.y+dy,kr,WORLD_H-kr);if(S.units.every(o=>o.down||o.hp<=0||Math.hypot(o.x-x,o.y-y)>=radius(o)+kr+2)){pos={x,y};break;}}if(!pos)break;Object.assign(k,pos);if(!ascensionRaiseCommit(n))break;}
-          k.hx=k.x;k.hy=k.y;S.units.push(k);if(typeof animMark==='function')animMark(k,'summon');n.skels=(n.skels||0)+1;
+          const escort=synergyGraveEscort(n,e);k.hx=escort?.x??k.x;k.hy=escort?.y??k.y;S.units.push(k);if(typeof animMark==='function')animMark(k,'summon');n.skels=(n.skels||0)+1;
           S.fx.push({k:'ring',x:k.x,y:k.y,r:30,c:'leaf',t:.6,T:.6});burst(k.x,k.y,'leaf',12,90);
           S.fx.push({k:'line',x1:n.x,y1:n.y,x2:k.x,y2:k.y,c:'leaf',t:.35,T:.35});
-          if(j)ascensionFx('N',k.x,k.y,34);floatText(k.x,k.y-24,'Skeleton!','leaf',11);
+          if(j)ascensionFx('N',k.x,k.y,34);floatText(k.x,k.y-24,escort?'Grave Escort':'Skeleton!','leaf',11);
         }
         n.cd=stats('N',n.lvl,n).cd*synergyFactor(n,'raiseCooldown');sfx('raise');tip('raise');
       }
