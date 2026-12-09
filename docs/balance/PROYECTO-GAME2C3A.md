@@ -6,3 +6,6 @@ User confirmed all nine checks, UI/UX 7/10; card art perfect. Requested manual l
 
 ## GAME.2C.3B — Ice Selection UX
 User requested visual control icons and white-edge cyan-center selected states across precombat menus. Added scoped selection tokens, SVG control pictograms, explicit selected label, and preserved illustrated backgrounds. Gold ornament/title palette unchanged; red keypress indicators unchanged. Existing attack/movement preferences stay independent. Fixed autoplay timing using wall clock and scripted movement. No combat HUD change. CI pending; production remains on backup base until verified.
+
+## Acceptance — GAME.2C.3B
+User approved all six visual checks and explicitly authorized production. Previous run 48393417851 failed to observe a transient automatic strike. Preview uses a visible-only timer and persistent strike counters for browser verification; no combat engine changes. Release requires passing regression suite.
