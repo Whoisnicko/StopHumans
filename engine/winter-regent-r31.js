@@ -102,7 +102,7 @@ function strength(){return .85*(typeof prefs!=='undefined'&&prefs.effects==='sof
 function ageOf(r,t){return Number.isFinite(r?.at)&&t>=r.at?t-r.at:Infinity;}
 function selection(h,t,still=false,preview=false,descending=false){
  if(still||preview||descending)return {key:'guard',frame:0,age:Infinity,lift:0};
- const r=record(h,t),age=ageOf(r,t),m=h.martial||{};
+ const r=record(h,t),synced=r.id==='basic'&&typeof WarlordPrecision!=='undefined'?WarlordPrecision.poseAge(h):null,age=synced??ageOf(r,t),m=h.martial||{};
  if(m.storm){const elapsed=clamp(2-(Number(m.storm.left)||0),0,2);return images.storm?{key:'storm',frame:Math.min(23,Math.floor((elapsed%.5)*48)),age:elapsed,lift:0}:{key:'guard',frame:SlashStudy.frameAt(elapsed%.5),age:elapsed,lift:0};}
  if(m.charge){const d=r.id==='charge'?r.duration:.22;const q=clamp(1-(Number(m.charge.left)||0)/d,0,1)*.22;const p=ChargeBody.sample(q);return images.charge?{key:'charge',frame:p.frame,age:q,lift:p.lift}:{key:'guard',frame:0,age:q,lift:0};}
  if(r.id==='charge'&&age>=r.duration&&age<r.duration+.14&&!h.moving&&!(h.lunge>0)&&images.charge){const p=ChargeBody.sample(.22+age-r.duration);return {key:'charge',frame:p.frame,age:p.age,lift:0};}
