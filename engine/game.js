@@ -1317,7 +1317,7 @@ function renderPay(){
 const FOE_NOTE = { sol:'Melee', bal:'Range: 150 px', cab:'Armor reduces damage per hit', jin:'Very fast', cle:'Heals nearby humans', ant:'Ignores monsters, ×3 Altar damage', com:'Armored boss',...Object.fromEntries(Object.entries(REGIONAL_ENEMIES).map(([id,d])=>[id,d.description])) };
 function renderIntel(){if(S){tacticalWave();tacticalTick(performance.now(),true);}}
 function renderUI(){
-  formationSync();
+  formationSync();mergeGuideSync();
   if(sandboxActive())sandboxRefill();
   renderChips(); renderHand(); renderIntel(); renderArtifactShelf();
   const prep = S.phase === 'prep';
