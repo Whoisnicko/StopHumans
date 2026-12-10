@@ -158,7 +158,7 @@ function initHeroControls(){
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive()){if(e.button===0&&heroActive()&&heroCanControl()&&WarlordControls.manual()&&!e.shiftKey&&heroValidLanding(point(e))){e.preventDefault();e.stopImmediatePropagation();audioInit();WarlordPrecision.strike(point(e));return;}if(e.button===2&&heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===0&&heroActive()&&heroCanControl()&&WarlordControls.manual()&&!e.shiftKey&&S.aim===null&&point(e).y>=0&&point(e).y<=WORLD_H){e.preventDefault();e.stopImmediatePropagation();audioInit();WarlordPrecision.strike();return;}if(e.button===2&&heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
@@ -223,7 +223,7 @@ function heroRender(){
  heroXpHudRender(S);
  const h=S.hero,d=talentHeroStats(h),button=document.getElementById('heroDeploy');
  panel.dataset.mouseCombat=h.mouseCombat?'true':'false';panel.dataset.controlMode=WarlordControls.mode();
- heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(WarlordControls.mouse()?'Right click move · S stop':'WASD / arrows · right click lock')+(WarlordControls.manual()?' · Left click strike':' · Auto attack'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
+ heroSetText('heroHudStatus',h.status==='fallen'?'Defeated · returns next wave':h.status==='active'?(WarlordControls.mouse()?'Right click move · S stop':'WASD / arrows · right click lock')+(WarlordControls.manual()?' · Left click: strike facing direction':' · Auto attack'):h.status==='descending'?'Descending · impact incoming':heroAimActive()?'Click battlefield · Esc / right click to cancel':'On the throne · choose landing with Q');
  heroSetText('heroHpText',Math.ceil(h.hp)+' / '+d.maxHp+' HP');
  {const fill=document.getElementById('heroHpFill'),w=(100*h.hp/d.maxHp)+'%';if(fill.style.width!==w)fill.style.width=w;}
  {const off=!heroCanControl()||h.status!=='throne';if(button.disabled!==off)button.disabled=off;}const label=h.status==='fallen'?'Warrior Fallen':h.status==='active'?'Warrior Summoned':h.status==='descending'?'Summoning Warrior…':heroAimActive()?'Cancel Summon':'Summon Warrior';const action='<span>'+label+'</span>'+(h.status==='throne'?'<kbd>Q</kbd>':'');if(button.innerHTML!==action)button.innerHTML=action;if(button.title!==label)button.title=label;martialRender(h);momentumRender(h);
