@@ -129,6 +129,7 @@ function draw(){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   animDrawCorpses();
   if(typeof WR31_LAYERS!=='undefined'){WR31_LAYERS.begin();WR31_LAYERS.throne(ctx,t,worldW(),WORLD_H);WR31_LAYERS.area(ctx,false);}
+  if(typeof SUMMONER_R8!=='undefined')SUMMONER_R8.draw(ctx,t,W,WORLD_H,S,{effects:prefs.effects,reduced:t===0});
   if(typeof WINTER_REGENT!=='undefined'&&S?.phase==='fight')WINTER_REGENT.fallen(S.hero,t,ctx);
   const ents = [...S.units.map(u => ({ u })), ...S.bench.filter(Boolean).map(u => ({ u })), ...S.enemies.map(e => ({ e })),...(heroActive()?[{hero:S.hero}]:[])].sort((a, b) => (a.u || a.e || a.hero).y - (b.u || b.e || b.hero).y);
   for (const it of ents) {
