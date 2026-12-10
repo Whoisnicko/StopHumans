@@ -1,0 +1,40 @@
+name: GAME.4C.6 Micro Lunge
+on:
+  push:
+    branches: [main, release-game4c6-micro-lunge]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and combo unit regression
+        run: |
+          node --check engine/warlord-combo.js
+          node --check engine/warlord-precision.js
+          node --check tools/balance/test-game4c6.cjs
+          node tests/warlord-e5e1.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4c6 playwright
+          /tmp/game4c6/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real combat lunge and previous gameplay
+        env:
+          NODE_PATH: /tmp/game4c6/node_modules
+        run: |
+          node tools/balance/test-game4c6.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4c6-evidence
+          path: |
+            game4c6-evidence/
+            game4b-evidence/
+            warlord-g5-evidence/
