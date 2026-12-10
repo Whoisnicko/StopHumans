@@ -1,0 +1,41 @@
+name: GAME.3F.5 G.5 Integration
+on:
+  push:
+    branches: [review-game3f5-visual-g5-sync]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          node --check engine/game.js
+          node --check engine/merge-guide.js
+          node --check engine/warlord-combo-live.js
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/gamesync playwright
+          /tmp/gamesync/node_modules/.bin/playwright install chromium --with-deps
+      - name: Integrated gameplay and visual regressions
+        env:
+          NODE_PATH: /tmp/gamesync/node_modules
+        run: |
+          node tools/balance/test-game3f5-guide.cjs
+          node tools/balance/test-game3f3a.cjs
+          node tools/balance/test-warlord-g5.cjs
+          node tools/balance/test-game2c2k1-proportions.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game3f5-g5-sync-evidence
+          path: |
+            game3f5-guide-evidence/
+            game3f3a-evidence/
+            warlord-g5-evidence/

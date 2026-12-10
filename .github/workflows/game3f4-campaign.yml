@@ -1,0 +1,58 @@
+name: GAME.3F.4 Full Campaign Simulation
+on:
+  push:
+    branches: [preview-game3f4-full-campaign]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  campaign:
+    name: ${{ matrix.region }} / ${{ matrix.difficulty }}
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        region: [valley, forest, frozen, ashen, cathedral]
+        difficulty: [normal, veteran, nightmare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          node --check tools/balance/campaign-game3f4.cjs
+          node --check tools/balance/campaign-game3f4-report.cjs
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/game3f4 playwright
+          /tmp/game3f4/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real campaign matrix shard
+        env:
+          NODE_PATH: /tmp/game3f4/node_modules
+        run: node tools/balance/campaign-game3f4.cjs ${{ matrix.region }} ${{ matrix.difficulty }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game3f4-${{ matrix.region }}-${{ matrix.difficulty }}
+          path: game3f4-evidence/
+  aggregate:
+    needs: campaign
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: game3f4-*
+          path: game3f4-collected
+      - name: Aggregate paired results
+        run: node tools/balance/campaign-game3f4-report.cjs game3f4-collected
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game3f4-full-report
+          path: game3f4-report/

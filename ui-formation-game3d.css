@@ -18,3 +18,5 @@
 #formationApply:disabled{opacity:.45;cursor:not-allowed}
 #formationArrangeStatus:not(:empty){background:#111b27e8;border-radius:4px;padding:3px 5px}
 @media(max-width:620px){#formationPreset,#formationApply{font-size:10px;min-height:25px}#formationArrangeStatus{flex-basis:100%}}
+
+#mergeGuide{pointer-events:auto;flex:0 1 auto;min-height:27px;padding:4px 7px;border:1px solid #c3a15f;border-radius:4px;background:#31271de8;color:#ffdfa3;font:700 11px/1.25 system-ui;cursor:pointer;white-space:nowrap}#mergeGuide:focus-visible{outline:2px solid #ffe8b5;outline-offset:2px}#mergeGuide:hover{background:#53432b}@media(max-width:620px){#mergeGuide{font-size:10px;padding:3px 4px;white-space:normal;max-width:108px}}

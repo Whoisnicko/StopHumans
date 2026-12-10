@@ -17,7 +17,7 @@ await page.evaluate(()=>WR31_COMBO_LIVE.prepare());
 await page.waitForFunction(()=>WR31_COMBO_LIVE.ready(),{},{timeout:90000});
 const report=await page.evaluate(()=>{
  const out=[],a=(v,m)=>{if(!v)throw Error(m);out.push(m);},near=(x,y)=>Math.abs(x-y)<1e-7;
- a(document.querySelector('meta[name="game-version"]').content==='GAME.3F.3A Perfect Defense','Latest gameplay retained');
+ a(document.querySelector('meta[name="game-version"]').content==='GAME.3F.5 Merge Guidance','Latest gameplay retained');
  a(document.querySelector('meta[name="warlord-visual-version"]').content==='VIS.UI.1D.G.5','Visual build marker');
  a(WR31_COMBO_LIVE.status().cells===137&&WR31_COMBO_LIVE.status().particles===196,'Actual baked sprites and approved frost ready');
  closeFront();sessionRunId=uid();runName='G.5 QA';newGame(false,'warlord',null,5,'valley','normal');startRun(2);S.spinsLeft=0;startFight();S.queue=[];S.spawnT=999;S.altarCd=999;S.units=[];S.enemies=[];
