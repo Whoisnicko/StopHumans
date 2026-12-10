@@ -41,7 +41,7 @@ const feedback=await page.evaluate(()=>{
  {
  S.spellLoadout=['fire','lightning','barrier','frost'];magicRender();const f=masterySpell('fire'),p={x:250,y:130};
  const enemy=(x,y)=>({kind:'sol',x,y,r:10,hp:10000,maxHp:10000,sp:0,dmg:0,cd:999,range:150,armor:0,root:0,flash:0,kbv:0});
- const one=enemy(p.x+f.r-10,p.y),two=enemy(p.x+f.r+8,p.y),three=enemy(p.x+f.r+17,p.y);S.enemies=[one,two,three];
+ const one=enemy(p.x+f.r-10,p.y),two=enemy(p.x+f.r+13,p.y),three=enemy(p.x+f.r+27,p.y);S.enemies=[one,two,three];
  const raw=magicPlan('fire',p,true),smart=magicPlan('fire',p);ok(raw.hits.length===1&&smart.hits.length===3,'Bounded area improves real targets');ok(Math.hypot(smart.target.x-p.x,smart.target.y-p.y)<=24.001,'Area adjustment cap');ok(smart.hits.every(e=>spellArea(smart.target,f.r).includes(e)),'Preview matches actual area');
  const beforeHP=S.enemies.map(e=>e.hp);m.mana=100;m.cooldowns.fire=0;magicReadyAt=0;ok(magicQuickSelect('fire'),'Real quick cast aim');magicAim=p;magicDraw(performance.now());ok(magicConfirm(p),'Confirm assisted fire');ok(S.enemies.every((e,i)=>e.hp<beforeHP[i]),'All previewed targets damaged');ok(m.mana===75&&m.cooldowns.fire===8,'Original mana and cooldown');
  const a=enemy(300,130),b2=enemy(365,130),c=enemy(430,130);S.enemies=[a,b2,c];const chain=magicPlan('lightning',{x:300,y:130});ok(chain.target.entity===a&&chain.hits.length===3,'Direct lightning and exact chain');ok(magicPlan('lightning',{x:200,y:130})===null,'No distant auto-target');
