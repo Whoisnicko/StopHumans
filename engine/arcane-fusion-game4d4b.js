@@ -21,7 +21,7 @@ function fusionConfirm(p,now){const c=magicFusion,reason=fusionReason(c);if(reas
 }
 function fusionGuideLines(){if(!fusionEnabled()||!magicCanInteract())return null;
  if(magicActive()&&magicMode==='aim'){
-  if(magicFusion){const c=magicFusion,d=CataclysmRules.defs[c.id],reason=fusionReason(c);return {color:d.color,title:d.name,keys:[fusionKey(c.mark),fusionKey(c.attack)],lines:[ArcaneFusion.cost(c,SPELL_DATA)+' MP · '+nexusScope(c),reason||'CLICK TO CAST · ESC CANCEL']};}
+  if(magicFusion){const c=magicFusion,d=CataclysmRules.defs[c.id],reason=fusionReason(c);return {color:d.color,title:d.name,keys:[fusionKey(c.mark),fusionKey(c.attack)],lines:[ArcaneFusion.cost(c,SPELL_DATA)+' MP · '+nexusScope(c),reason||'CLICK TO CAST · RESELECT TO CANCEL']};}
   const id=magicRune,d=magicDef(id),opts=magicCastStyle==='quick'?fusionOptions(id).filter(o=>!fusionReason(o.recipe)):[];return {color:d?.color||'#bdefff',title:d?.name||'',keys:[fusionKey(id)],lines:[SPELL_DATA[id].mana+' MP · CLICK TO CAST',...(opts.length?['FUSE: '+opts.map(o=>'['+fusionKey(o.id)+'] '+NEXUS_SHORT[o.id]).join('  /  ')]:[])]};
  }
  if(magicActive())return null;const ready=(S.spellLoadout||[]).flatMap(id=>loadoutComboReady(id)?loadoutComboOptions(id).map(c=>({id,c})):[]);if(!ready.length)return null;
