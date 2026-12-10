@@ -1,0 +1,8 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const c={};vm.createContext(c);vm.runInContext(['warlord-combo-choreography','warlord-ground-slam','warlord-combo-polish','warlord-aurora-vfx'].map(n=>fs.readFileSync('visual-lab/'+n+'.js','utf8')).join('\n')+'\n;globalThis.A=WR31_AURORA;',c);const A=c.A;
+assert.equal(Object.keys(A.themes).length,3);assert.equal(A.stages.length,3);
+for(let n=1;n<=3;n++){const s=A.stages[n-1];assert.equal(s.contact,[.072,.09,.12][n-1]);assert.equal(A.sample(n,s.contact-.001).flash,0);assert.equal(A.sample(n,s.contact).flash,1);assert.equal(A.sample(n,.8),null);assert.equal(A.particle(n,0,s.contact-.001),null);for(let i=0;i<s.count;i++)for(let t=0;t<.8;t+=.02){const p=A.particle(n,i,t);if(p){assert.ok([p.x,p.y,p.alpha,p.size].every(Number.isFinite));assert.ok(p.alpha>=0&&p.alpha<=1);assert.ok(p.age>=0);}}}
+let depth=0,gradients=0,images=0;const gradient=()=>{gradients++;return {addColorStop(){}}},ctx=new Proxy({save(){depth++;},restore(){depth--;},drawImage(){images++;},createRadialGradient:gradient,createLinearGradient:gradient},{get:(o,k)=>o[k]??(()=>{})});
+for(const theme of Object.keys(A.themes))for(let n=1;n<=3;n++)for(let i=0;i<=80;i++){A.draw(ctx,{guard:{},rend:{},counter:{},ice:{}},n,i/100,true,null,theme,1);assert.equal(depth,0);}
+const count=gradients;A.draw(ctx,{guard:{}},3,.2,false);assert.equal(gradients,count);assert.equal(depth,0);A.draw(ctx,{},3,.2,true,null,'unknown',2);assert.equal(depth,0);assert.ok(images>0);assert.ok(gradients>0);
+console.log('G.3.1 Aurora color, contact, particles and fallback checks passed');
