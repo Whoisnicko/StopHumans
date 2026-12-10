@@ -42,21 +42,21 @@ function triangle(c,img,src,dst){
  c.save();try{const cx=(p[0]+q[0]+v[0])/3,cy=(p[1]+q[1]+v[1])/3;c.beginPath();for(let i=0;i<3;i++){const z=dst[i],x=z[0]+(z[0]-cx)*.035,y=z[1]+(z[1]-cy)*.035;i?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();c.clip();c.transform(A,B,D,E,p[0]-A*a[0]-D*a[1],p[1]-B*a[0]-E*a[1]);c.drawImage(img,0,0);}finally{c.restore();}return true;
 }
 function build(images,create,onProgress=()=>{},schedule=f=>setTimeout(f,0)){
- const atlases=timelines.map(a=>create(cols*CW,Math.ceil(a.length/cols)*CH)),sources=new Map(),counts=timelines.map(a=>a.length),total=counts.reduce((a,b)=>a+b,0);let done=0,n=1,i=0,failed=0;
+ const atlases=timelines.map(a=>create(cols*CW,Math.ceil(a.length/cols)*CH)),sources=new Map(),counts=timelines.map(a=>a.length),total=counts.reduce((a,b)=>a+b,0);let done=0,n=1,i=0,failed=0,warpedCount=0,originalCount=0,largeJumpCount=0;
  function src(m){const key=m.key+':'+m.frame;if(!images[m.key])return null;if(!sources.has(key)){const c=create(W,H),x=c.getContext('2d');x.drawImage(images[m.key],m.frame%4*W,Math.floor(m.frame/4)*H,W,H,0,0,W,H);sources.set(key,c);}return sources.get(key);}
- return new Promise(resolve=>{
-  function step(){let quota=2;while(quota--&&n<=3){const t=timelines[n-1][i],m=motion(n,t),im=src(m),c=atlases[n-1].getContext('2d'),x=i%cols*CW,y=Math.floor(i/cols)*CH;
+ return new Promise((resolve,reject)=>{
+  function step(){try{let quota=2;while(quota--&&n<=3){const t=timelines[n-1][i],m=motion(n,t),im=src(m),c=atlases[n-1].getContext('2d'),x=i%cols*CW,y=Math.floor(i/cols)*CH;
    c.save();try{c.translate(x,y);c.beginPath();c.rect(0,0,CW,CH);c.clip();c.scale(.5,.5);c.imageSmoothingEnabled=true;
-    if(im){const delta=m.source.reduce((a,v,j)=>a+Math.abs(v-m.target[j]),0);if(delta<.01||Math.abs(m.target[0]-m.source[0])+Math.abs(m.target[1]-m.source[1])>115)c.drawImage(im,0,0);else{
+    if(im){const delta=m.source.reduce((a,v,j)=>a+Math.abs(v-m.target[j]),0);if(delta<.01){originalCount++;c.drawImage(im,0,0);}else if(Math.abs(m.target[0]-m.source[0])+Math.abs(m.target[1]-m.source[1])>115){largeJumpCount++;c.drawImage(im,0,0);}else{
      // Validate all triangle orientations before painting; no holes if a warp would fold.
      const warped=mesh.map(tr=>tr.map(([u,v])=>warpPoint(m,u,v)));
      const valid=warped.every(tr=>((tr[1][0]-tr[0][0])*(tr[2][1]-tr[0][1])-(tr[1][1]-tr[0][1])*(tr[2][0]-tr[0][0]))>14);
-     if(valid){for(let j=0;j<mesh.length;j++)triangle(c,im,mesh[j],warped[j]);}else{failed++;c.drawImage(im,0,0);}
+     if(valid){warpedCount++;for(let j=0;j<mesh.length;j++)triangle(c,im,mesh[j],warped[j]);}else{failed++;c.drawImage(im,0,0);}
     }}else{failed++;c.fillStyle='#53677c';c.fillRect(170,74,55,150);}
    }finally{c.restore();}
    done++;i++;if(i===counts[n-1]){n++;i=0;}}
-   onProgress(done,total);if(n<=3)schedule(step);else resolve({atlases,counts,total,failed});
-  }schedule(step);
+   onProgress(done,total);if(n<=3)schedule(step);else resolve({atlases,counts,total,failed,warpedCount,originalCount,largeJumpCount});
+  }catch(e){reject(e);}}schedule(step);
  });
 }
 function body(c,images,n,t,cache){const m=motion(n,t);c.save();try{c.translate(m.x,24+m.y);c.rotate(m.lean);c.translate(0,-24);c.imageSmoothingEnabled=true;
@@ -87,7 +87,7 @@ function spike(c,q,t,fade){const u=ease((t-q.delay)/.085);if(u<=0)return;const h
 function fxSample(t){const age=t-.12;if(age<0||age>=.57||!Number.isFinite(age))return null;return {age,fade:1-ease((age-.34)/.23),wave:ease(age/.23),flash:1-ease(age/.075)};}
 function ground(c,images,q){
  const a=q.age,x=impact[0],y=24,w=8+45*q.wave;c.save();try{
- c.globalAlpha=q.fade*.48;const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#d0f2ff');g.addColorStop(.42,'#69b6e6');g.addColorStop(1,'rgba(39,91,144,0)');c.save();c.translate(x+4*q.wave,y);c.scale(w,3+21*q.wave);c.fillStyle=g;oval(c,0,0,1,1);c.fill();c.restore();
+ c.globalAlpha=q.fade*.48;c.save();try{c.translate(x+4*q.wave,y);c.scale(w,3+21*q.wave);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'#d0f2ff');g.addColorStop(.42,'#69b6e6');g.addColorStop(1,'rgba(39,91,144,0)');c.fillStyle=g;oval(c,0,0,1,1);c.fill();}finally{c.restore();}
  // Cracked frost surface and two low shockwave fronts, projected on the ground.
  for(let j=0;j<2;j++){const z=clamp((a-j*.045)/.22);if(z<=0)continue;c.globalAlpha=(1-z)*.8*q.fade;c.strokeStyle=j?'#69b9e7':'#d0f2ff';c.lineWidth=j?1.4:2.2;c.beginPath();c.ellipse(x+5*z,y,5+43*ease(z),2+19*ease(z),0,-Math.PI*.56,Math.PI*.56);c.stroke();}
  for(let i=0;i<11;i++){const ang=-Math.PI*.48+i*Math.PI*.096,dx=Math.cos(ang),dy=Math.sin(ang),r=(22+i%4*9)*q.wave;c.globalAlpha=q.fade*.60;c.strokeStyle='#84c6e9';c.lineWidth=.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+dx*r*.36,y+dy*r*.17);c.lineTo(x+dx*r*.66,y+dy*r*.34+Math.sin(i*4)*2);c.lineTo(x+dx*r,y+dy*r*.42);c.stroke();}
