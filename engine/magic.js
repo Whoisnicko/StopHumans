@@ -25,9 +25,9 @@ function magicCanInteract(){return heroUsesMagic(S)&&S.phase==='fight'&&!menuOpe
 function magicAvailable(id,style=magicCastStyle){const m=magicData(),d=SPELL_DATA[id];return !!(m&&d&&magicAllowed(id)&&(dualEnabled(S)&&style==='ritual'||m.infinite||m.mana+1e-6>=d.mana)&&(m.noCooldown||m.cooldowns[id]<=1e-6));}
 function magicRelease(){if(magicPointer!==null){if(typeof cv!=='undefined'&&cv.hasPointerCapture?.(magicPointer))cv.releasePointerCapture(magicPointer);magicPointer=null;}}
 function magicSetMessage(message){magicMessage=message;magicRender();}
-function magicCancel(message='Conjuration canceled.'){
+function magicCancel(message='Conjuration canceled.',toggle=false){
  if(magicMode==='idle')return false;
- magicMode='idle';magicRelease();magicStroke=[];magicAim=null;magicRune=null;magicFusion=null;magicDeadline=0;magicReadyAt=performance.now()+(dualEnabled(S)&&magicCastStyle==='quick'?DualCasting.quickRecovery:MAGIC_RECOVERY_MS);
+ magicMode='idle';magicRelease();magicStroke=[];magicAim=null;magicRune=null;magicFusion=null;magicDeadline=0;magicReadyAt=toggle?0:performance.now()+(dualEnabled(S)&&magicCastStyle==='quick'?DualCasting.quickRecovery:MAGIC_RECOVERY_MS);
  if(S){S.aimP=null;cv.style.cursor='default';}
  magicSetMessage(message);return true;
 }
@@ -62,6 +62,7 @@ function magicRecognize(now){
 // Sandbox-only direct targeting, leaving normal Q and recognition unchanged.
 function magicQuickSelect(id,now=performance.now()){
  magicSync();if((!dualEnabled(S)&&!S?.sandbox)||academyActive()||!magicCanInteract()||!magicAllowed(id)||now<magicReadyAt)return false;
+ if(magicActive()&&magicMode==='aim'&&magicCastStyle==='quick'&&(magicRune===id||magicFusion?.mark===id||magicFusion?.attack===id)){magicCancel('Selection cleared.',true);return true;}
  if(magicActive()&&magicMode==='aim'&&magicCastStyle==='quick'&&!magicFusion&&magicRune!==id&&now<magicDeadline&&fusionEnabled()){
   const c=fusionRecipe(magicRune,id);if(c){const reason=fusionReason(c);if(reason){magicSetMessage(reason+' · '+magicDef(magicRune).name+' still selected.');return false;}return nexusSelect(c.id,now);}
  }
@@ -92,7 +93,7 @@ function magicConfirm(p,now=performance.now(),exact=false){
  if(id==='barrier'&&!plan.shields.length){magicSetMessage('Stronger shields already active. Choose another guardian.');return false;}
  const m=magicData();if(!m.infinite&&!(dualEnabled(S)&&magicCastStyle==='ritual'))m.mana=Math.max(0,m.mana-d.mana);m.cooldowns[id]=m.noCooldown?0:d.cd;
 
- const outcome=spellExecute(id,target);
+ const outcome=spellExecute(id,target);if(!outcome.includes(' · '+(CataclysmRules.defs[S.resonance?.last]?.name||'__none__'))&&!nexusHasRecentEvent(target))nexusFieldEvent('cast',magicDef(id).name,target,magicDef(id).color,outcome.split(' · ')[0]);
  if(d.implemented&&typeof championRelease==='function')championRelease('spell',id,target.x,target.y,d.r);
  if(!d.implemented){magicPulse={id,x:target.x,y:target.y,start:now,end:now+650};sfx('card');}
  const name=magicDef(id).name;magicCancel(name+' · '+(dualEnabled(S)&&magicCastStyle==='ritual'?'Ritual · 0 MP · ':'')+outcome);persist();return true;
@@ -105,7 +106,7 @@ function magicFrame(now){
 }
 function magicRender(now=performance.now()){
  const hud=magicEl('magicHud');if(!hud)return;
- const visible=heroUsesMagic(S)&&['prep','fight'].includes(S.phase);hud.hidden=!visible;if(!visible)return;
+ const visible=heroUsesMagic(S)&&['prep','fight'].includes(S.phase);hud.hidden=!visible;if(!visible){nexusRender(now);return;}
  const m=magicData(),value=Math.floor(m.mana+1e-6),cast=magicEl('magicCast'),active=magicActive();
  magicEl('magicManaText').textContent=m.infinite?'∞':value+' / '+MAGIC_MAX;const regen=magicEl('magicManaRegen');if(regen)regen.textContent=m.infinite?'Infinite MP': '+'+MAGIC_REGEN+' MP/s'+(active&&magicCastStyle==='ritual'?' · ritual time ×0.3':'');
  magicEl('magicManaFill').style.width=(m.infinite?100:m.mana)+'%';hud.querySelector('.magic-meter').setAttribute('aria-valuenow',String(m.infinite?100:value));
@@ -119,7 +120,7 @@ function magicRender(now=performance.now()){
   list.innerHTML=defs.map(d=>{const tag=(dual||S.sandbox&&!academyActive())?'button':'span',data=(dual||S.sandbox&&!academyActive())?' type="button" data-magic-quick="'+d.id+'" title="Aim '+d.name+' without drawing"':'';return '<'+tag+data+' class="magic-spell" data-magic-id="'+d.id+'" style="--rune-color:'+d.color+'">'+(dual?'<kbd>'+(S.spellLoadout.indexOf(d.id)+1)+'</kbd>':'')+runeGlyph(d)+'<span><b>'+d.name+'</b><small></small></span></'+tag+'>';}).join('');
   magicHudKey=key;
  }
- for(const el of list.children){const id=el.dataset.magicId,d=SPELL_DATA[id],cd=m.noCooldown?0:m.cooldowns[id],ready=magicAvailable(id,'quick');el.classList.toggle('ready',ready);const options=dual?loadoutComboOptions(id):[],combo=dual&&ready&&magicCanInteract()&&(active||now>=magicReadyAt)&&options.length>0;el.classList.remove('combo-ready');el.dataset.comboReady=String(combo);el.title=magicDef(id).name+' · '+d.mana+' MP · '+d.cd+'s'+(options.length?' · '+options.map(x=>x.name+' '+Math.ceil(x.left)+'s').join(' / '):'');el.querySelector('small').textContent='T'+masteryTier(id)+' · '+d.mana+' MP'+(cd>0?' · ':ready?'':' · ')+(cd>0?cd.toFixed(1)+'s':ready?'':'Need Mana')+(d.implemented?'':' · Preview');if(dual||S.sandbox){el.disabled=!ready||!magicCanInteract()||(!active&&now<magicReadyAt);el.setAttribute('aria-pressed',String(active&&(magicRune===id||magicFusion?.mark===id||magicFusion?.attack===id)));}}
+ for(const el of list.children){const id=el.dataset.magicId,d=SPELL_DATA[id],cd=m.noCooldown?0:m.cooldowns[id],ready=magicAvailable(id,'quick');el.classList.toggle('ready',ready);const options=dual?loadoutComboOptions(id):[],combo=dual&&ready&&magicCanInteract()&&(active||now>=magicReadyAt)&&options.length>0;el.classList.remove('combo-ready');el.dataset.comboReady=String(combo);el.title=magicDef(id).name+' · '+d.mana+' MP · '+d.cd+'s'+(options.length?' · '+options.map(x=>x.name+' '+Math.ceil(x.left)+'s').join(' / '):'');el.querySelector('small').textContent='T'+masteryTier(id)+' · '+d.mana+' MP'+(cd>0?' · ':ready?'':' · ')+(cd>0?cd.toFixed(1)+'s':ready?'':'Need Mana')+(d.implemented?'':' · Preview');if(dual||S.sandbox){const selected=active&&magicMode==='aim'&&magicCastStyle==='quick'&&(magicRune===id||magicFusion?.mark===id||magicFusion?.attack===id);el.disabled=(!ready&&!selected)||!magicCanInteract()||(!active&&now<magicReadyAt);el.setAttribute('aria-pressed',String(active&&(magicRune===id||magicFusion?.mark===id||magicFusion?.attack===id)));}}
  loadoutFillRender();const equip=document.getElementById('spellLabEquip');if(equip)equip.disabled=S.phase!=='prep';resonanceRender();nexusRender(now);if(S.sandbox)magicRenderSandbox();
 }
 function magicRenderSandbox(){
@@ -136,7 +137,7 @@ function magicSandboxAction(a){
  magicRenderSandbox();magicRender();
 }
 function magicDraw(now){
- if(!magicActive()&&!magicPulse){fusionGuideDraw();return;}
+ if(!magicActive()&&!magicPulse){fusionGuideDraw();nexusFieldDraw(now);return;}
  ctx.save();ctx.beginPath();ctx.rect(0,0,worldW(),WORLD_H);ctx.clip();
  const ring=(x,y,r,c,alpha=.85)=>{ctx.save();ctx.globalAlpha=alpha*.14;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;ctx.strokeStyle=c;ctx.lineWidth=1.8;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);ctx.restore();};
  if(magicActive()){
@@ -158,7 +159,7 @@ function magicDraw(now){
   }
  }
  if(magicPulse){const a=Math.max(0,(magicPulse.end-now)/(magicPulse.end-magicPulse.start)),d=SPELL_DATA[magicPulse.id];ring(magicPulse.x,magicPulse.y,d.r*(prefs.reduced?1:1+.12*(1-a)),magicDef(magicPulse.id).color,a);}
- ctx.restore();fusionGuideDraw();
+ ctx.restore();fusionGuideDraw();nexusFieldDraw(now);
 }
 function initMagicControls(){
  nexusInit();
