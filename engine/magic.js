@@ -20,7 +20,7 @@ function magicSync(){
  if(heroUsesMagic(S))S.magic=magicNewData(S.magic||{},!!S.sandbox);
 }
 function magicActive(){return heroUsesMagic(S)&&magicOwner===S&&magicMode!=='idle'&&S.phase==='fight';}
-function magicAllowed(id){return heroUsesMagic(S)&&(!!S.sandbox||knowledgeLearned(id))&&(!dualEnabled(S)||S.spellLoadout?.includes(id));}
+function magicAllowed(id){return heroUsesMagic(S)&&(!!S.sandbox||knowledgeLearned(id))&&(!loadoutLimited(S)||S.spellLoadout?.slice(0,DualCasting.max).includes(id));}
 function magicCanInteract(){return heroUsesMagic(S)&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;}
 function magicAvailable(id,style=magicCastStyle){const m=magicData(),d=SPELL_DATA[id];return !!(m&&d&&magicAllowed(id)&&(dualEnabled(S)&&style==='ritual'||m.infinite||m.mana+1e-6>=d.mana)&&(m.noCooldown||m.cooldowns[id]<=1e-6));}
 function magicRelease(){if(magicPointer!==null){if(typeof cv!=='undefined'&&cv.hasPointerCapture?.(magicPointer))cv.releasePointerCapture(magicPointer);magicPointer=null;}}
@@ -54,7 +54,7 @@ function magicRecognize(now){
  const result=recognizeRune(magicStroke);magicRelease();
  if(!result.accepted){magicCancel(runeFeedbackText(result));return false;}
  const id=result.id,d=magicDef(id);
- if(!magicAllowed(id)){magicCancel(d.name+(dualEnabled(S)&&!S.spellLoadout.includes(id)?' is not equipped.':' is sealed. '+knowledgeHint(id)));return false;}
+ if(!magicAllowed(id)){magicCancel(d.name+(loadoutLimited(S)&&!S.spellLoadout.slice(0,DualCasting.max).includes(id)?' is not equipped.':' is sealed. '+knowledgeHint(id)));return false;}
  if(!magicAvailable(id)){magicCancel(d.name+' is unavailable: mana or cooldown.');return false;}
  magicRune=id;magicMode='aim';magicDeadline=now+MAGIC_AIM_MS;magicAim=null;magicStroke=[];magicSetMessage(d.name+' recognized · choose a target.');return true;
 }
@@ -101,9 +101,9 @@ function magicRender(now=performance.now()){
  cast.disabled=!active&&(!magicCanInteract()||now<magicReadyAt||!Object.keys(SPELL_DATA).some(id=>magicAvailable(id,'ritual')));cast.setAttribute('aria-pressed',String(active));const action=active?'<span>Cancel Spell</span><kbd>Q / Esc</kbd>':'<span>Cast Spells</span><kbd>Q</kbd>';if(cast.innerHTML!==action)cast.innerHTML=action;
  hud.dataset.mode=active?magicMode:'idle';
  magicEl('magicTimer').textContent=active?(dualEnabled(S)&&magicCastStyle==='quick'?'QUICK AIM · ':'TIME ×0.3 · ')+Math.max(0,(magicDeadline-now)/1000).toFixed(1)+'s':now<magicReadyAt?'Recovery '+((magicReadyAt-now)/1000).toFixed(1)+'s':'';
- const msg=S.phase==='prep'?'Magic ready for battle.':magicMessage;if(magicEl('magicMessage').textContent!==msg)magicEl('magicMessage').textContent=msg;
+ const msg=S.phase==='prep'?(S.spellLoadoutMigration?.length?'Four-slot update: '+S.spellLoadoutMigration.map(id=>magicDef(id).name).join(', ')+' unequipped; knowledge retained.':'Magic ready for battle.'):magicMessage;if(magicEl('magicMessage').textContent!==msg)magicEl('magicMessage').textContent=msg;
  const lab=magicEl('magicSandbox');lab.hidden=!S.sandbox;
- const dual=dualEnabled(S);const list=magicEl('magicSpells'),defs=dual?S.spellLoadout.map(magicDef).filter(Boolean):RUNE_DEFS.filter(d=>magicAllowed(d.id)),key=(academyActive()?'academy:':S.sandbox?'sandbox:':'campaign:')+defs.map(d=>d.id).join(',');
+ const dual=dualEnabled(S);const list=magicEl('magicSpells'),defs=dual?S.spellLoadout.slice(0,DualCasting.max).map(magicDef).filter(Boolean):RUNE_DEFS.filter(d=>magicAllowed(d.id)),key=(academyActive()?'academy:':S.sandbox?'sandbox:':'campaign:')+defs.map(d=>d.id).join(',');
  if(key!==magicHudKey||list.children.length!==defs.length){
   list.innerHTML=defs.map(d=>{const tag=(dual||S.sandbox&&!academyActive())?'button':'span',data=(dual||S.sandbox&&!academyActive())?' type="button" data-magic-quick="'+d.id+'" title="Aim '+d.name+' without drawing"':'';return '<'+tag+data+' class="magic-spell" data-magic-id="'+d.id+'" style="--rune-color:'+d.color+'">'+(dual?'<kbd>'+(S.spellLoadout.indexOf(d.id)+1)+'</kbd>':'')+runeGlyph(d)+'<span><b>'+d.name+'</b><small></small></span></'+tag+'>';}).join('');
   magicHudKey=key;
@@ -142,7 +142,7 @@ function initMagicControls(){
  magicEl('magicSpells').addEventListener('click',e=>{const b=e.target.closest('[data-magic-quick]');if(b&&!b.disabled)magicQuickSelect(b.dataset.magicQuick);});
  magicEl('magicSandbox').addEventListener('click',e=>{const b=e.target.closest('[data-sb-magic]');if(b&&!b.disabled&&sandboxCanEdit())magicSandboxAction(b.dataset.sbMagic);});
  document.addEventListener('keydown',e=>{
-  if(dualEnabled(S)&&!menuOpen&&!e.target.closest?.('input,select,textarea,[contenteditable],dialog')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^Digit[1-6]$/.test(e.code)){const i=Number(e.code.slice(-1))-1;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.shiftKey){if(magicActive())magicCancel();if(['prep','fight'].includes(S.phase)&&$('#ov').hidden&&$('#ov2').hidden)useCard(i);}else if(i<5&&S.phase==='fight'&&S.spellLoadout[i])magicQuickSelect(S.spellLoadout[i]);return;}
+  if(dualEnabled(S)&&!menuOpen&&!e.target.closest?.('input,select,textarea,[contenteditable],dialog')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^Digit[1-6]$/.test(e.code)){const i=Number(e.code.slice(-1))-1;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(e.shiftKey){if(magicActive())magicCancel();if(['prep','fight'].includes(S.phase)&&$('#ov').hidden&&$('#ov2').hidden)useCard(i);}else if(i<DualCasting.max&&S.phase==='fight'&&S.spellLoadout[i])magicQuickSelect(S.spellLoadout[i]);return;}
   if(!magicActive()&&e.key.toLowerCase()!=='q')return;
   if(!magicActive()&&(e.target.closest?.('input,select,textarea,[contenteditable]')||e.ctrlKey||e.metaKey||e.altKey||!magicCanInteract()))return;
   if(e.key==='Escape'&&magicActive()){e.preventDefault();e.stopImmediatePropagation();magicCancel();return;}

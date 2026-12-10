@@ -1,0 +1,43 @@
+name: GAME.4B Grimoire Release
+on:
+  push:
+    branches: [preview-game4b-grimoire-refinement]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and cap
+        run: |
+          node --check engine/hero-chambers.js
+          node --check engine/spell-loadout.js
+          node --check engine/magic.js
+          node -e "const d=require('./engine/dual-casting.js');if(d.max!==4||d.normalize(null,d.order).length!==4)process.exit(1)"
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game4b playwright
+          /tmp/game4b/node_modules/.bin/playwright install chromium --with-deps
+      - name: UX and actual spell limit regression
+        env:
+          NODE_PATH: /tmp/game4b/node_modules
+        run: |
+          node tools/balance/test-game4a.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-game3f5-guide.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4b-browser-evidence
+          path: |
+            game4a-evidence/
+            game4b-evidence/
+            game3f5-guide-evidence/
+            warlord-g5-evidence/
