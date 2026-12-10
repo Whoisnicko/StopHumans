@@ -795,7 +795,7 @@ function startFight(){
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
   S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
-  ascensionReset();snipeReset();
+  ascensionReset();snipeReset();perfectDefenseBegin(S);
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
   S.altarCd = 0;
@@ -1001,6 +1001,7 @@ function update(dt){
       if(relicOnFall(u))return;
       floatText(u.x, u.y - 10, u.temp ? `✝ ${NAMES[u.type]}` : `${NAMES[u.type]} fell`, 'red');
       S.fx.push({ k:'ring', x:u.x, y:u.y, r:24, c:'red', t:.5, T:.5 }); burst(u.x, u.y, UCOL[u.type], 14, 120);
+      perfectDefenseFall(u,S);
       if (u.temp) u.gone = true; else { u.down = true; u.hp = 0; }   // los monsters propios quedan en el piso y vuelven la próxima oleada
     });
     S.shake = Math.max(S.shake, 2);
@@ -1071,6 +1072,7 @@ function landShot(s){
 function endWave(){
   labPlan=null;delete S.balLedger;heroResetWave();magicResetWave();
   if(sandboxActive()){sandboxResetBattle('Wave completed. Ready to repeat.');return;}
+  perfectDefenseAward(S);
   S.units = S.units.filter(u => !u.temp);
   // Los caídos se levantan y todos vuelven a su puesto con la vida completa.
   S.units.forEach(u => { if (u.down) { u.down = false; floatText(u.hx ?? u.x, (u.hy ?? u.y) - 26, 'Revived!', 'leaf', 11); } if (u.hx != null) { u.x = u.hx; u.y = u.hy; } refreshHp(u); });
@@ -1099,7 +1101,7 @@ function endWave(){
   genTerrain();
   drawHand();
   S.nextQueue = balQueue(rollWave(S.wave,biomeId(S),campaignDifficulty(S),typeof invasionVersion==='function'?invasionVersion(S):0),S);
-  setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}${emberNote}${xpNote}`);
+  setResult(`Wave ${done} survived`, `${routeEconomyActive()?"Choose a destination for your travel reward.":"+3 souls."} You have ${S.spinsLeft} spins and new cards.${knowledgeNote}${valorNote}${emberNote}${xpNote}${perfectDefenseNotice(done)}`);
   if (done % 2 === 0) {
     S.phase = 'reward';
     const blessings = shuffle(BLESS.filter(b => !b.ok || b.ok())).slice(0, 2).map(b => ({ ...b, kind:'Blessing' }));
@@ -1115,7 +1117,7 @@ function endRun(won){
   S.endOffer = [...new Set(shuffle(notOwned).concat(shuffle(Object.keys(CARDS))))].slice(0, 3);
   const head = won ? `<h2>The Valley stands!</h2><p>You survived all ${campaignLimit()} waves and defeated <b>${S.kills}</b> humans.</p>`
                    : `<h2>The Altar has fallen</h2><p>You reached wave <b>${S.wave}</b> of ${campaignLimit()} and defeated <b>${S.kills}</b> humans.</p>`;
-  showOv(`${head}<p><b>Reward:</b> Choose 1 permanent card copy to add to your collection for future runs.</p>
+  showOv(`${head}${won&&perfectDefenseNotice(campaignLimit())?'<p class="perfect-defense-reward">Perfect Defense · +2 souls</p>':''}<p><b>Reward:</b> Choose 1 permanent card copy to add to your collection for future runs.</p>
   <div class="cards-row">${S.endOffer.map((id, i) => cardHTML(id, `data-act="endcard" data-i="${i}"`)).join('')}</div>`);
 }
 

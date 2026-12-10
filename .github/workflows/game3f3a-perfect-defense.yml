@@ -1,0 +1,39 @@
+name: GAME.3F.3A Perfect Defense
+on:
+  push:
+    branches: [preview-game3f3-perfect-defense]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          node --check engine/perfect-defense.js
+          node --check engine/game.js
+          node --check engine/journey.js
+          node --check tools/balance/test-game3f3a.cjs
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game3f3a playwright
+          /tmp/game3f3a/node_modules/.bin/playwright install chromium --with-deps
+      - name: Perfect Defense and integrated combat regression
+        env:
+          NODE_PATH: /tmp/game3f3a/node_modules
+        run: |
+          node tools/balance/test-game3f3a.cjs
+          node tools/balance/test-warlord-vis1df.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game3f3a-evidence
+          path: |
+            game3f3a-evidence/
+            warlord-release-evidence/
