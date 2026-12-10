@@ -1,0 +1,24 @@
+# VIS.UI.2A — Summoner Visual Development / audit and art direction
+Base: GAME.4B, 2097806f188cada2f95ebdba1e86696a174d445e. Audit only; no gameplay or production changes.
+
+## Source findings
+- engine/heroes.js: internal id sorcerer, name The Sorcerer, Mana 100; heroNew sets status throne, no combat coordinates/HP/movement; heroActive and renderer entity list admit only Warlord as a physical hero. Summoner is a battlefield architect behind the army, not a targetable unit.
+- index.html / engine/ui-art.js: class selection uses an SVG emblem and six runes generated from RUNE_DEFS, not a character portrait/animated combat body. Hero Chambers uses rune glyphs and four slots. hero selection text in heroes.js still says 1–5, while DualCasting.max=4 and index loadout says 1–4. Naming Summoner / The Sorcerer differs; keep internal id stable.
+- engine/magic.js: idle/draw/aim/confirm, quick selection; 4s rune drawing, 2s aim, 3s ritual recovery or 500ms quick recovery where dual casting enabled. Actual spellExecute on valid confirmation, no artificial damage delay. Quick consumes mana, dual ritual costs 0 MP; shared per-spell cooldowns. Preserve unlocks, recognition, target validation, cancel and wave resets.
+- engine/runes.js: six canonical shapes (triangle, circle, bolt, V, square, spiral); never alter recognition geometry for ornament.
+- engine/spell-effects.js: Canvas rings, gradients, polygons, pixel particles, chain endpoints, persistent shields, burn, status marks. Actual gameplay and visual emission coexist; split display adapters, not mechanics. Preserve target/radius/state and all mastery variants.
+- engine/cataclysm-rules.js / cataclysm-runtime.js / resonance-runtime.js: five reaction definitions, 10s mark window, 8s lock, max 4 procs; visuals use saved zones. Frozen Cataclysm map frost, Infernal Maelstrom orbit/pull, Event Horizon pull, Soul Nova, Frozen Citadel shield wall. Do not change rules.
+- engine/champion-motion.js: generic spell release rune/outline, life .42s. Potential duplication with spellEvent. Audit layering before replacing.
+- engine/renderer.js: illustrated regional altar backgrounds, existing Warlord layers and sorted entities. No changes to backdrop or altar collision. engine/audio-approved-v4.js: approved arcaneFire revA / arcaneFrost revB; spellExecute triggers distinct audio keys. Preserve sounds; audit remaining mapping later.
+- Source-level findings only: no exhaustive repository binary inventory or real-browser captures in this phase. No new artwork or performance measurements.
+
+## Proposed direction — The Ashen Arcanist (working title)
+Mature gothic occult scholar, not a colorful cartoon wizard: charcoal/ink hood and layered robes, aged bronze and bone/silver detail, restrained cold violet/teal accents, physical grimoire and restrained ritual inscriptions. Taller narrow silhouette vs broad armored Winter Regent. No giant hat or neon outline. Portrait, selection and optional non-interactive visual presence beside altar; not targetable, no HP, collision, aggro, new controls, or movement. Final placement must be tested against current regional altar art. If no safe placement, keep avatar in UI. Character name unchanged pending approval.
+- Visual grammar: fire amber/soot; barrier cool pale blue; lightning white-blue branching; grasp dark violet skeletal hands; frost pale gray-blue shards and white pixels; harvest muted green/spectral threads. Keep existing rune IDs and shapes. Recognizable before color. No palette overlay across whole field unless existing effect requires it.
+- Reactions: visually distinct from base spells; geometry follows actual state, radius, duration, wall HP. No extra hazards implied.
+- Author dedicated sprite sequences, no reused Warlord poses. Stable pivot, consistent lighting, purposeful timing, 60fps target and reduced-motion fallback. Ritual cast stages driven by current input states; quick release cosmetic only, no added latency. No movement animation unless purely cosmetic and justified.
+- Plan shared asset manifest and preloader; fallback to existing render path; additive adapter with feature toggle; no renderer writes to combat state; bounded sprites/particles and cached textures. Full/soft/off and reduced motion preserve necessary targeting/status readability.
+## Phases
+2A audit / proposal (this document); 2B actual master sprite alternatives in real Visual Lab, approve identity/placement; 2C idle/breathing, book and gestures (replace locomotion milestone because no physical hero); 2D casting transitions, quick/ritual; 2E six base spell VFX one group at a time; 2F five cataclysms and audiovisual sync; 2G performance, integration, regression, release with latest main.
+## Acceptance
+Approve serious gothic style, optional purely visual avatar, source names and canonical runes, updated roadmap. No game behavior altered. No production integration authorized by this phase.
