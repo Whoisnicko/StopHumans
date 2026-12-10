@@ -9,7 +9,7 @@ const HeavyBlade=(()=>{
  function resetChain(h){if(h)chains.delete(h);}
  function chainEnabled(h){return (typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h)||active())&&settings().chain;}
  function next(h){if(!chainEnabled(h))return 1;const c=chains.get(h);return c&&S.fightT>=c.at&&S.fightT-c.at<=2.5?c.stage%3+1:1;}
- function complete(h,stage,hit){if(!hit){resetChain(h);return;}if(chainEnabled(h))chains.set(h,{stage,at:S.fightT});}
+ function complete(h,stage,hit){const combo=typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h);if(!hit&&!combo){resetChain(h);return;}if(chainEnabled(h))chains.set(h,{stage,at:S.fightT});}
  function timing(h){const stage=next(h),c=active()?settings():defaults;return {stage,contact:chainEnabled(h)?[.072,.09,.12][stage-1]:.072,hold:active()?c.hold/1000:.045,heavy:chainEnabled(h)&&stage===3};}
  function kind(e){return e.hp<=0?'kill':e.boss?'boss':e.armor?'armor':'light';}
  function impact(h,e,before,stage){if(!active()||before<=Math.max(0,e.hp))return;const c=settings(),type=kind(e);chains.set(h,{stage,at:S.fightT});let pushed=0;
