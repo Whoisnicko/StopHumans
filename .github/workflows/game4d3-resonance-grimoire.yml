@@ -1,0 +1,32 @@
+name: GAME.4D.3 Resonance and Grimoire
+on:
+  push:
+    branches: [main, release-game4d3-resonance-grimoire]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in engine/heroes.js engine/warlord-controls.js engine/magic.js engine/spell-loadout.js engine/resonance-runtime.js engine/hero-chambers.js engine/arcane-demo-game4d3.js tools/balance/test-game4d3.cjs; do node --check "$f" || exit 1; done
+          node tests/game4d2-smart-casting.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4d3 playwright
+          /tmp/game4d3/node_modules/.bin/playwright install chromium --with-deps
+      - name: Hold, resonance, grimoire demonstrations
+        env:
+          NODE_PATH: /tmp/game4d3/node_modules
+        run: node tools/balance/test-game4d3.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d3-evidence
+          path: game4d3-evidence/
