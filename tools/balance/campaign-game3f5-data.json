@@ -1,0 +1,35 @@
+{
+  "regions": [
+    "valley",
+    "forest",
+    "frozen",
+    "ashen",
+    "cathedral"
+  ],
+  "difficulties": [
+    "normal",
+    "veteran",
+    "nightmare"
+  ],
+  "heroes": [
+    "warlord",
+    "sorcerer"
+  ],
+  "policies": [
+    "none",
+    "H",
+    "M",
+    "F",
+    "HM",
+    "HF",
+    "MF",
+    "HMF"
+  ],
+  "seeds": [
+    13,
+    47,
+    103
+  ],
+  "step": 0.05,
+  "timeout": 180
+}
