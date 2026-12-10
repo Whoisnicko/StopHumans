@@ -1,0 +1,40 @@
+{
+  "version": "VIS.UI.2D A5",
+  "cell": [
+    64,
+    64
+  ],
+  "columns": 12,
+  "rows": 3,
+  "fps": 18,
+  "files": [
+    {
+      "file": "a5-fire.png",
+      "rows": [
+        "flame",
+        "meteor",
+        "smoke"
+      ]
+    },
+    {
+      "file": "a5-frost-lightning.png",
+      "rows": [
+        "ice",
+        "snow",
+        "burst"
+      ]
+    },
+    {
+      "file": "a5-arcane.png",
+      "rows": [
+        "hex",
+        "chain",
+        "soul"
+      ]
+    }
+  ],
+  "frames": 108,
+  "burst": "one-shot",
+  "others": "loop",
+  "license": "Original procedural pixel artwork for Stop Humans!"
+}
