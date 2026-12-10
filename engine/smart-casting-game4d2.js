@@ -1,16 +1,20 @@
 /* GAME.4D.2 — bounded, deterministic targeting. No writes to simulation state. */
 const SmartCasting=(()=>{
 'use strict';
-const rules=Object.freeze({areaShift:24,enemyAssist:32,allyAssist:36,nearLimit:12,epsilon:.0001});
+const rules=Object.freeze({areaShift:24,enemyAssist:32,allyAssist:36,nearLimit:12,lightningContact:20,epsilon:.0001});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const living=e=>!!e&&e.hp>0&&!e.down&&!e.gone&&Number.isFinite(e.x)&&Number.isFinite(e.y);
+const bodyRadius=e=>Math.max(0,Number.isFinite(e?.r)?e.r:0);
+const touches=(p,r,e)=>dist(p,e)<=r+bodyRadius(e);
+// Only marked bodies touching an actual bolt impact qualify; no extra direct damage.
+function lightningContacts(chain,enemies,eligible){if(!chain.length)return [];return enemies.filter(e=>living(e)&&eligible(e)&&(chain.includes(e)||chain.some(p=>touches(p,rules.lightningContact,e))));}
 function area(p,d,enemies,valid,exact=false){
- const live=enemies.filter(living),hits=c=>live.filter(e=>dist(c,e)<=d.r),base=hits(p);
+ const live=enemies.filter(living),hits=c=>live.filter(e=>touches(c,d.r,e)),base=hits(p);
  let best={point:p,hits:base,shift:0};if(exact)return best;
- const near=live.filter(e=>dist(e,p)<=d.r+rules.areaShift).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,rules.nearLimit);
+ const near=live.filter(e=>dist(e,p)<=d.r+bodyRadius(e)+rules.areaShift).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,rules.nearLimit);
  function candidate(x,y){const dx=x-p.x,dy=y-p.y,len=Math.hypot(dx,dy),k=len?Math.min(1,rules.areaShift/len):0,c={x:p.x+dx*k,y:p.y+dy*k};if(!valid(c))return;const shift=dist(c,p),found=hits(c);if(found.length>best.hits.length||found.length===best.hits.length&&shift+rules.epsilon<best.shift)best={point:c,hits:found,shift};}
  for(let i=0;i<16;i++){const a=i*Math.PI/8;candidate(p.x+Math.cos(a)*rules.areaShift,p.y+Math.sin(a)*rules.areaShift);candidate(p.x+Math.cos(a)*rules.areaShift/2,p.y+Math.sin(a)*rules.areaShift/2);}
- for(const e of near){const len=dist(e,p),step=Math.max(0,len-d.r+.5);if(len&&step<=rules.areaShift)candidate(p.x+(e.x-p.x)*step/len,p.y+(e.y-p.y)*step/len);candidate(e.x,e.y);}
+ for(const e of near){const len=dist(e,p),step=Math.max(0,len-d.r-bodyRadius(e)+.5);if(len&&step<=rules.areaShift)candidate(p.x+(e.x-p.x)*step/len,p.y+(e.y-p.y)*step/len);candidate(e.x,e.y);}
  if(near.length)candidate(near.reduce((s,e)=>s+e.x,0)/near.length,near.reduce((s,e)=>s+e.y,0)/near.length);
  return best;
 }
@@ -36,6 +40,6 @@ function resolve(id,p,d,api,exact=false){
  const e=pick.entity,target={x:e.x,y:e.y,entity:e},shields=d.target==='ally'?api.barrier(e,d):[],hits=d.target==='enemy'?api.chain(e,d):[];
  return {target,hits,shields,assisted:!pick.direct,origin:p};
 }
-return Object.freeze({rules,area,entity,resolve});
+return Object.freeze({rules,touches,bodyRadius,lightningContacts,area,entity,resolve});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=SmartCasting;
