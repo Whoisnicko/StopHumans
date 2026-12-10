@@ -1,0 +1,37 @@
+name: GAME.4C.2 Combat Control
+on:
+  push:
+    branches: [main, release-game4c2-combat-control]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          for f in engine/combat-status-game4c2.js engine/martial-skills.js engine/warlord-talents.js engine/campaign-save.js engine/warlord-skill-mastery-v8d2.js engine/winter-regent-r31.js engine/game.js engine/renderer.js; do node --check "$f" || exit 1; done
+      - run: |
+          npm install --prefix /tmp/game4c2 playwright
+          /tmp/game4c2/node_modules/.bin/playwright install chromium --with-deps
+      - name: Browser tests
+        env:
+          NODE_PATH: /tmp/game4c2/node_modules
+        run: |
+          node tools/balance/test-game4c2.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4c2-evidence
+          path: |
+            game4c2-evidence/
+            game4b-evidence/
+            warlord-g5-evidence/
