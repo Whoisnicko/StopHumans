@@ -86,6 +86,19 @@ const feedback=await page.evaluate(()=>{
  S.enemies=[];S.units=[];
  }
 
+ return true;
+});assert.equal(feedback,true);
+// Measure actual catalog on live Summoner with three equipped recipes at desktop and compact resolutions.
+await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=['sol'];S.spawnT=999;magicRender();});
+for(const [width,height] of [[1440,900],[1366,768],[844,390]]){await page.setViewportSize({width,height});await page.waitForFunction(()=>{const r=document.getElementById('arcaneNexus');return !r.hidden&&r.querySelectorAll('button').length===3;});await page.waitForTimeout(180);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus'),r=n.getBoundingClientRect(),c=cv.getBoundingClientRect(),boxes=[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {ok:n.parentElement.id==='lane'&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=c.top+2&&boxes.every(b=>b.width>25&&b.height>20&&b.left>=r.left-1&&b.right<=r.right+1&&b.bottom<=r.bottom+1),r:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},canvasTop:c.top,boxes:boxes.map(b=>({x:b.x,y:b.y,w:b.width,h:b.height}))};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/nexus-'+width+'x'+height+'.png'});}
+await page.setViewportSize({width:1440,height:900});checks.push('All fusion cards visible outside playable canvas at three resolutions');
+
+const warlordFeedback=await page.evaluate(()=>{
+ const ok=(c,m)=>{if(!c)throw Error(m);};
+ const overlay=b=>b.querySelector('.ability-cooldown-overlay');
+ const visible=(el,what)=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();ok(s.display!=='none'&&s.visibility==='visible'&&s.clipPath==='none'&&r.width>8&&r.height>8,what+' visible');};
+ const verify=(b,n)=>{ok(b.dataset.abilityFeedback==='cooling','cooldown state');ok(overlay(b).lastElementChild.textContent===n,'numeric countdown');visible(overlay(b),'overlay');visible(overlay(b).lastElementChild,'count');const shade=overlay(b).querySelector('.ability-cooldown-shade');visible(shade,'radial shade');ok(getComputedStyle(shade).backgroundImage.includes('conic-gradient'),'real radial paint');};
+ const readyVisible=b=>{visible(overlay(b),'recharged overlay');const ring=overlay(b).querySelector('.ability-ready-ring');visible(ring,'white ring');ok(getComputedStyle(ring).animationName==='ability-recharged-white','One shot white animation');ok(getComputedStyle(ring).borderTopColor==='rgb(255, 255, 255)','White perimeter');ring.dispatchEvent(new AnimationEvent('animationend',{animationName:'ability-recharged-white',bubbles:true}));ok(getComputedStyle(overlay(b)).display==='none','No persistent ready overlay');};
  sessionRunId=uid();runName='Warlord Feedback';newGame(false,'warlord',null,5,'valley','normal');startRun(2);S.spinsLeft=0;startFight();S.queue=[];S.spawnT=999;
  const h=S.hero;h.status='active';h.hp=h.maxHp;h.martial.rage=100;
  const slot=['cleave','storm','charge','cry','skin'].find(s=>skillForSlot(h,s)==='rend')||['cleave','storm','charge','cry','skin'].find(s=>MARTIAL_SKILLS[skillForSlot(h,s)]);
@@ -137,11 +150,7 @@ const feedback=await page.evaluate(()=>{
  WarlordControls.attack('auto');WarlordPrecision.clear(h);h.status='throne';S.enemies=[back];S.aimP={x:back.x,y:back.y};tacticalAllowHover();ok(tacticalHovered()===back,'Enemy hover still works before deployment');
  showHome();
  return true;
-});assert.equal(feedback,true);checks.push('Both cooldown overlays follow simulation, show time, and gate readiness by resource');
-// Measure actual catalog on live Summoner with three equipped recipes at desktop and compact resolutions.
-await page.evaluate(()=>{closeFront();newGame(false,'sorcerer',null,5,'valley','normal');startRun(0);S.spellLoadout=['frost','lightning','barrier','harvest'];S.spinsLeft=0;startFight();S.queue=[];S.spawnT=999;magicRender();});
-for(const [width,height] of [[1440,900],[1366,768],[844,390]]){await page.setViewportSize({width,height});await page.waitForFunction(()=>{const r=document.getElementById('arcaneNexus');return !r.hidden&&r.querySelectorAll('button').length===3;});await page.waitForTimeout(180);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus'),r=n.getBoundingClientRect(),c=cv.getBoundingClientRect(),boxes=[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {ok:n.parentElement.id==='lane'&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=c.top+2&&boxes.every(b=>b.width>25&&b.height>20&&b.left>=r.left-1&&b.right<=r.right+1&&b.bottom<=r.bottom+1),r:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},canvasTop:c.top,boxes:boxes.map(b=>({x:b.x,y:b.y,w:b.width,h:b.height}))};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/nexus-'+width+'x'+height+'.png'});}
-await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>{showHome();});checks.push('All fusion cards visible outside playable canvas at three resolutions');
+});assert.equal(warlordFeedback,true);checks.push('Both cooldown overlays follow simulation, show time, and gate readiness by resource');
 await page.evaluate(()=>{localStorage.setItem('qa-real-profile-marker','wrong');});page.on('dialog',d=>d.accept());await page.locator('#testModeToggle').click();await page.waitForURL(u=>!u.searchParams.has('testMode'));await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
 assert.equal(await page.locator('#testModeToggle').textContent(),'TEST MODE · OFF');assert.equal(await page.evaluate(()=>localStorage.getItem('qa-real-profile-marker')),'preserve');assert.equal(await page.evaluate(()=>knowledgeLearned('harvest')),false);const restored=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])));for(const [k,v] of Object.entries(original))if(k!=='gs14.settings')assert.equal(restored[k],v,'real storage changed: '+k);checks.push('OFF restores untouched real profile; no test unlock or save leaks');
 // Real isolated spell/combination demo, including return to grimoire.
