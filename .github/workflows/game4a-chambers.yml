@@ -1,0 +1,37 @@
+name: GAME.4A Hero Chambers
+on:
+  push:
+    branches: [preview-game4a-hero-chambers]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: node --check engine/hero-chambers.js
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game4a playwright
+          /tmp/game4a/node_modules/.bin/playwright install chromium --with-deps
+      - name: Hero chambers and existing gameplay
+        env:
+          NODE_PATH: /tmp/game4a/node_modules
+        run: |
+          node tools/balance/test-game4a.cjs
+          node tools/balance/test-game3f5-guide.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4a-browser-evidence
+          path: |
+            game4a-evidence/
+            game3f5-guide-evidence/
+            warlord-g5-evidence/
