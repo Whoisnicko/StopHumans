@@ -38,6 +38,7 @@ const feedback=await page.evaluate(()=>{
  m.cooldowns[id]=0;magicRender();ok(spell.dataset.abilityFeedback==='ready','Summoner ready');readyVisible(spell);
  m.mana=0;magicRender();ok(spell.dataset.abilityFeedback==='idle','No false mana readiness');
  // Six-spell prediction and real confirmation with the same target plan.
+ {
  S.spellLoadout=['fire','lightning','barrier','frost'];magicRender();const f=masterySpell('fire'),p={x:250,y:130};
  const enemy=(x,y)=>({kind:'sol',x,y,r:10,hp:10000,maxHp:10000,sp:0,dmg:0,cd:999,range:150,armor:0,root:0,flash:0,kbv:0});
  const one=enemy(p.x+f.r-10,p.y),two=enemy(p.x+f.r+8,p.y),three=enemy(p.x+f.r+17,p.y);S.enemies=[one,two,three];
@@ -47,6 +48,8 @@ const feedback=await page.evaluate(()=>{
  const guardian={kind:'W',x:250,y:130,hp:10,maxHp:100,down:false};const healthy={...guardian,x:285,hp:100};S.units=[guardian,healthy];const shield=magicPlan('barrier',{x:250,y:130});ok(shield.target.entity===guardian&&shield.shields.some(z=>z.ally===guardian),'Direct guardian honored and actual shield list');
  const status=magicPlan('frost',{x:300,y:130});ok(status.hits.every(e=>spellArea(status.target,masterySpell('frost').r).includes(e)),'Frost actual targets');
  ok(magicPlan('fire',{x:-10,y:130})===null,'Invalid field rejected');
+ S.enemies=[];S.units=[];
+ }
 
  sessionRunId=uid();runName='Warlord Feedback';newGame(false,'warlord',null,5,'valley','normal');startRun(2);S.spinsLeft=0;startFight();S.queue=[];S.spawnT=999;
  const h=S.hero;h.status='active';h.hp=h.maxHp;h.martial.rage=100;
