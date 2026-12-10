@@ -15,7 +15,7 @@
 
 /* GAME.4C.3: the production compact HUD intentionally clips direct text spans.
    Explicitly exempt the presentation overlay, including its ready frame. */
-html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay,
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback]>span.ability-cooldown-overlay,
 html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay{
  position:absolute!important;inset:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;clip-path:none!important;overflow:hidden!important;padding:0!important;margin:0!important;z-index:20!important;pointer-events:none!important;display:none!important;
 }
