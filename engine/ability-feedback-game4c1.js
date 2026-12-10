@@ -5,10 +5,11 @@
  function paint(el,id,left,total,ready){
   if(!el)return;
   let layer=el.querySelector(':scope > .ability-cooldown-overlay');
-  if(!layer){layer=document.createElement('span');layer.className='ability-cooldown-overlay';layer.setAttribute('aria-hidden','true');layer.innerHTML='<span class="ability-cooldown-shade"></span><span class="ability-cooldown-count"></span>';el.append(layer);}
+  if(!layer){layer=document.createElement('span');layer.className='ability-cooldown-overlay';layer.setAttribute('aria-hidden','true');layer.innerHTML='<span class="ability-ready-ring"></span><span class="ability-cooldown-shade"></span><span class="ability-cooldown-count"></span>';el.append(layer);}
   const cooling=Number.isFinite(left)&&left>.001&&Number.isFinite(total)&&total>0;
   ready=!!ready&&!cooling;
   const old=prior.get(el);
+  if(el.dataset.abilityId!==String(id||''))el.dataset.abilityId=id||'';
   const state=cooling?'cooling':ready?'ready':'idle';
   if(el.dataset.abilityFeedback!==state)el.dataset.abilityFeedback=state;
   const turn=(cooling?Math.max(0,Math.min(1,left/total))*360:0).toFixed(2)+'deg';
@@ -38,8 +39,11 @@
   for(const slot of ['cleave','storm','charge','cry','skin']){
    const el=document.getElementById('heroSkill-'+slot),id=skillForSlot(h,slot),def=MARTIAL_SKILLS[id];
    if(!el)continue;
+   const art={cleave:'cleave',storm:'storm',charge:'charge',cry:'cry',skin:'skin',rend:'cleave',pulse:'storm',provoke:'taunt',retaliation:'storm'}[id];
+   const url=art?'url(assets/ui/command-deck/skill-'+art+'.svg)':'none';if(el.style.getPropertyValue('--skill-art')!==url)el.style.setProperty('--skill-art',url);
    if(!def||el.hidden||el.dataset.passive||el.dataset.treeLocked){paint(el,id,0,0,false);continue;}
    paint(el,id,lab?.noCooldown?0:h.martial.cooldowns[id],talentSkill(id,h).cd,!el.disabled);
+   const name=talentSkill(id,h).name;el.setAttribute('aria-label',name+' · '+document.getElementById('heroSkillState-'+slot).textContent);
   }
   return result;
  };
