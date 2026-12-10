@@ -1,0 +1,40 @@
+name: GAME.4C.3 HUD Visibility Hotfix
+on:
+  push:
+    branches: [main, release-game4c3-hud-hotfix]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check engine/ability-feedback-game4c1.js
+          node --check engine/test-mode.js
+          node --check engine/campaign-save.js
+          node --check engine/warlord-skill-mastery-v8d2.js
+          node --check tools/balance/test-game4c3.cjs
+      - run: |
+          npm install --prefix /tmp/game4c3 playwright
+          /tmp/game4c3/node_modules/.bin/playwright install chromium --with-deps
+      - name: Actual HUD visibility and combat regression
+        env:
+          NODE_PATH: /tmp/game4c3/node_modules
+        run: |
+          node tools/balance/test-game4c3.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4c3-evidence
+          path: |
+            game4c3-evidence/
+            game4b-evidence/
+            warlord-g5-evidence/
