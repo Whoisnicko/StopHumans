@@ -3,10 +3,11 @@ function cataclysmEnabled(){return resonanceEnabled(S)&&S.phase==='fight';}
 function cataclysmZones(){return S.cataclysmZones||[];}
 function cataclysmClear(s){s.cataclysmZones=[];s.cataclysmDamage=0;}
 function cataclysmRestore(s){const now=s.fightT||0;s.cataclysmZones=(Array.isArray(s.cataclysmZones)?s.cataclysmZones:[]).filter(z=>CataclysmRules.defs[z?.id]&&[z.x,z.y,z.until,z.start].every(Number.isFinite)&&z.until>now&&z.until<=now+CataclysmRules.defs[z.id].duration).slice(-4).map(z=>({...z,hp:Math.max(0,Math.min(z.maxHp||0,z.hp||0)),hits:{}}));s.cataclysmDamage=Number.isFinite(s.cataclysmDamage)?Math.max(0,s.cataclysmDamage):0;}
-function cataclysmTrigger(id,records,point){const d=CataclysmRules.defs[id],now=S.fightT;
- const x=clamp(point.x,WALL_X+25,worldW()-25),y=fieldY(point.y,20,WORLD_H-20);
+function cataclysmPlacement(id,point,direct=false){let x=clamp(point.x,WALL_X+25,worldW()-25),y=fieldY(point.y,20,WORLD_H-20);if(id==='citadel')x=clamp(x+(direct?0:65),WALL_X+45,worldW()-45);return {x,y};}
+function cataclysmTrigger(id,records,point,options={}){const d=CataclysmRules.defs[id],now=S.fightT;
+ const {x,y}=cataclysmPlacement(id,point,!!options.direct);
  const z={id,x,y,start:now,until:now+d.duration};
- if(id==='citadel'){z.x=clamp(x+65,WALL_X+45,worldW()-45);z.maxHp=z.hp=Math.max(100,Math.round((labPlan?.soldierHP||100)*d.wallHP));z.hits={};}
+ if(id==='citadel'){z.maxHp=z.hp=Math.max(100,Math.round((labPlan?.soldierHP||100)*d.wallHP));z.hits={};}
  S.cataclysmZones=[...cataclysmZones().filter(a=>a.until>now&&a.id!==id),z].slice(-4);
  const enemies=S.enemies.filter(e=>e.hp>0&&(d.scope==='map'||d.radius&&Math.hypot(e.x-x,e.y-y)<=d.radius));const dmg=CataclysmRules.damage(id,enemies,labPlan?.normalVitality||enemies.reduce((n,e)=>n+e.maxHp,0),labPlan?.soldierHP||100);
  let dealt=0;for(let i=0;i<enemies.length;i++){const e=enemies[i],before=e.hp;if(dmg[i]>0){damage(e,dmg[i],{pierce:true,directAbility:true});burst(e.x,e.y,'soul',5,75);}dealt+=Math.max(0,before-Math.max(0,e.hp));if(id==='frozen'&&e.hp>0)e.arcaneFreezeUntil=Math.max(e.arcaneFreezeUntil||0,now+(e.boss?d.bossFreeze:d.freeze));}
