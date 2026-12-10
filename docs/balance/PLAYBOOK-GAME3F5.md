@@ -1,4 +1,7 @@
 # GAME.3F.5 Playbook
 Production: https://stophumans.pages.dev/
-GitHub: https://github.com/Whoisnicko/StopHumans/tree/preview-game3f5-integrated-balance
-Run node tools/balance/campaign-game3f5.cjs valley normal with Playwright and Chromium installed. All 15 CI shards then aggregate report and raw trial data. Check 720 rows and matched policies, verify actions executed (not only planned), compare win and progression differences within seed/hero/region/difficulty. No runtime gameplay changes until evidence.
+Full matrix: https://github.com/Whoisnicko/StopHumans/actions/runs/48458751314/artifacts/16360117153
+Candidate tested: https://github.com/Whoisnicko/StopHumans/tree/preview-game3f5-merge-guide
+Candidate URL (unverified): https://preview-game3f5-merge-guide.stophumans.pages.dev/
+Guide validation: https://github.com/Whoisnicko/StopHumans/actions/runs/48459060693
+Review available merge during prep; confirm/cancel, Undo, no combat button, compact layout. Continue with Hero Chambers after approval. Production unchanged.

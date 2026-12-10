@@ -1,0 +1,649 @@
+{
+  "campaigns": 720,
+  "waves": 3047,
+  "summary": [
+    {
+      "policy": "none",
+      "n": 90,
+      "wins": 0,
+      "losses": 90,
+      "timeouts": 0,
+      "meanCleared": 2.511,
+      "meanFalls": 21.111,
+      "meanBonus": 0.356,
+      "meanPreBossRank3": 0,
+      "meanPreBossGold": 9.125,
+      "meanWave2Rank2": 0,
+      "meanMergeActions": 0,
+      "meanHeldCells": 0,
+      "formationAttempts": 316,
+      "formationApplied": 0,
+      "meanSeconds": 41.998,
+      "failures": [
+        0,
+        1,
+        50,
+        31,
+        8
+      ]
+    },
+    {
+      "policy": "H",
+      "n": 90,
+      "wins": 0,
+      "losses": 90,
+      "timeouts": 0,
+      "meanCleared": 3.033,
+      "meanFalls": 26.411,
+      "meanBonus": 0.556,
+      "meanPreBossRank3": 0,
+      "meanPreBossGold": 17.474,
+      "meanWave2Rank2": 0,
+      "meanMergeActions": 0,
+      "meanHeldCells": 22.067,
+      "formationAttempts": 363,
+      "formationApplied": 0,
+      "meanSeconds": 43.022,
+      "failures": [
+        0,
+        0,
+        16,
+        55,
+        19
+      ]
+    },
+    {
+      "policy": "M",
+      "n": 90,
+      "wins": 55,
+      "losses": 35,
+      "timeouts": 0,
+      "meanCleared": 4.111,
+      "meanFalls": 10.878,
+      "meanBonus": 0.667,
+      "meanPreBossRank3": 1.667,
+      "meanPreBossGold": 17.587,
+      "meanWave2Rank2": 1.333,
+      "meanMergeActions": 12.567,
+      "meanHeldCells": 0,
+      "formationAttempts": 405,
+      "formationApplied": 0,
+      "meanSeconds": 48.61,
+      "failures": [
+        0,
+        0,
+        18,
+        9,
+        8
+      ]
+    },
+    {
+      "policy": "F",
+      "n": 90,
+      "wins": 0,
+      "losses": 90,
+      "timeouts": 0,
+      "meanCleared": 2.456,
+      "meanFalls": 20.933,
+      "meanBonus": 0.178,
+      "meanPreBossRank3": 0,
+      "meanPreBossGold": 12.2,
+      "meanWave2Rank2": 0,
+      "meanMergeActions": 0,
+      "meanHeldCells": 0,
+      "formationAttempts": 311,
+      "formationApplied": 311,
+      "meanSeconds": 41.633,
+      "failures": [
+        0,
+        1,
+        52,
+        32,
+        5
+      ]
+    },
+    {
+      "policy": "HM",
+      "n": 90,
+      "wins": 86,
+      "losses": 4,
+      "timeouts": 0,
+      "meanCleared": 4.922,
+      "meanFalls": 9.122,
+      "meanBonus": 1.489,
+      "meanPreBossRank3": 2.667,
+      "meanPreBossGold": 23.23,
+      "meanWave2Rank2": 1.667,
+      "meanMergeActions": 22.511,
+      "meanHeldCells": 29.089,
+      "formationAttempts": 447,
+      "formationApplied": 0,
+      "meanSeconds": 47.287,
+      "failures": [
+        0,
+        0,
+        0,
+        3,
+        1
+      ]
+    },
+    {
+      "policy": "HF",
+      "n": 90,
+      "wins": 0,
+      "losses": 90,
+      "timeouts": 0,
+      "meanCleared": 2.989,
+      "meanFalls": 26.022,
+      "meanBonus": 0.333,
+      "meanPreBossRank3": 0,
+      "meanPreBossGold": 14.278,
+      "meanWave2Rank2": 0,
+      "meanMergeActions": 0,
+      "meanHeldCells": 21.778,
+      "formationAttempts": 359,
+      "formationApplied": 359,
+      "meanSeconds": 43.063,
+      "failures": [
+        0,
+        0,
+        19,
+        53,
+        18
+      ]
+    },
+    {
+      "policy": "MF",
+      "n": 90,
+      "wins": 57,
+      "losses": 33,
+      "timeouts": 0,
+      "meanCleared": 4.089,
+      "meanFalls": 11.511,
+      "meanBonus": 0.778,
+      "meanPreBossRank3": 1.517,
+      "meanPreBossGold": 17.7,
+      "meanWave2Rank2": 1.333,
+      "meanMergeActions": 12.233,
+      "meanHeldCells": 0,
+      "formationAttempts": 401,
+      "formationApplied": 401,
+      "meanSeconds": 48.542,
+      "failures": [
+        0,
+        0,
+        19,
+        11,
+        3
+      ]
+    },
+    {
+      "policy": "HMF",
+      "n": 90,
+      "wins": 82,
+      "losses": 8,
+      "timeouts": 0,
+      "meanCleared": 4.856,
+      "meanFalls": 8.233,
+      "meanBonus": 2.244,
+      "meanPreBossRank3": 2.588,
+      "meanPreBossGold": 23.529,
+      "meanWave2Rank2": 1.667,
+      "meanMergeActions": 22.189,
+      "meanHeldCells": 29.133,
+      "formationAttempts": 445,
+      "formationApplied": 445,
+      "meanSeconds": 46.797,
+      "failures": [
+        0,
+        0,
+        0,
+        5,
+        3
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "factor": "H",
+      "n": 360,
+      "improved": 63,
+      "worsened": 7,
+      "winDelta": 0.156,
+      "clearedDelta": 0.658,
+      "fallDelta": 1.339
+    },
+    {
+      "factor": "M",
+      "n": 360,
+      "improved": 280,
+      "worsened": 0,
+      "winDelta": 0.778,
+      "clearedDelta": 1.747,
+      "fallDelta": -13.683
+    },
+    {
+      "factor": "F",
+      "n": 360,
+      "improved": 8,
+      "worsened": 10,
+      "winDelta": -0.006,
+      "clearedDelta": -0.047,
+      "fallDelta": -0.206
+    }
+  ],
+  "difficulties": [
+    {
+      "difficulty": "normal",
+      "policies": [
+        {
+          "policy": "none",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 3.033
+        },
+        {
+          "policy": "H",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 3.367
+        },
+        {
+          "policy": "M",
+          "wins": 20,
+          "n": 30,
+          "meanCleared": 4.333
+        },
+        {
+          "policy": "F",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.867
+        },
+        {
+          "policy": "HM",
+          "wins": 30,
+          "n": 30,
+          "meanCleared": 5
+        },
+        {
+          "policy": "HF",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 3.333
+        },
+        {
+          "policy": "MF",
+          "wins": 22,
+          "n": 30,
+          "meanCleared": 4.4
+        },
+        {
+          "policy": "HMF",
+          "wins": 30,
+          "n": 30,
+          "meanCleared": 5
+        }
+      ],
+      "effects": [
+        {
+          "factor": "H",
+          "n": 120,
+          "improved": 18,
+          "worsened": 0,
+          "winDelta": 0.15,
+          "clearedDelta": 0.517,
+          "fallDelta": 0.083
+        },
+        {
+          "factor": "M",
+          "n": 120,
+          "improved": 102,
+          "worsened": 0,
+          "winDelta": 0.85,
+          "clearedDelta": 1.533,
+          "fallDelta": -16.05
+        },
+        {
+          "factor": "F",
+          "n": 120,
+          "improved": 2,
+          "worsened": 0,
+          "winDelta": 0.017,
+          "clearedDelta": -0.033,
+          "fallDelta": -0.983
+        }
+      ]
+    },
+    {
+      "difficulty": "veteran",
+      "policies": [
+        {
+          "policy": "none",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.467
+        },
+        {
+          "policy": "H",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 3.1
+        },
+        {
+          "policy": "M",
+          "wins": 21,
+          "n": 30,
+          "meanCleared": 4.267
+        },
+        {
+          "policy": "F",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.4
+        },
+        {
+          "policy": "HM",
+          "wins": 29,
+          "n": 30,
+          "meanCleared": 4.933
+        },
+        {
+          "policy": "HF",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.8
+        },
+        {
+          "policy": "MF",
+          "wins": 20,
+          "n": 30,
+          "meanCleared": 4.133
+        },
+        {
+          "policy": "HMF",
+          "wins": 28,
+          "n": 30,
+          "meanCleared": 4.933
+        }
+      ],
+      "effects": [
+        {
+          "factor": "H",
+          "n": 120,
+          "improved": 18,
+          "worsened": 2,
+          "winDelta": 0.133,
+          "clearedDelta": 0.625,
+          "fallDelta": 1.458
+        },
+        {
+          "factor": "M",
+          "n": 120,
+          "improved": 98,
+          "worsened": 0,
+          "winDelta": 0.817,
+          "clearedDelta": 1.875,
+          "fallDelta": -13.792
+        },
+        {
+          "factor": "F",
+          "n": 120,
+          "improved": 2,
+          "worsened": 4,
+          "winDelta": -0.017,
+          "clearedDelta": -0.125,
+          "fallDelta": -0.842
+        }
+      ]
+    },
+    {
+      "difficulty": "nightmare",
+      "policies": [
+        {
+          "policy": "none",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.033
+        },
+        {
+          "policy": "H",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.633
+        },
+        {
+          "policy": "M",
+          "wins": 14,
+          "n": 30,
+          "meanCleared": 3.733
+        },
+        {
+          "policy": "F",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.1
+        },
+        {
+          "policy": "HM",
+          "wins": 27,
+          "n": 30,
+          "meanCleared": 4.833
+        },
+        {
+          "policy": "HF",
+          "wins": 0,
+          "n": 30,
+          "meanCleared": 2.833
+        },
+        {
+          "policy": "MF",
+          "wins": 15,
+          "n": 30,
+          "meanCleared": 3.733
+        },
+        {
+          "policy": "HMF",
+          "wins": 24,
+          "n": 30,
+          "meanCleared": 4.633
+        }
+      ],
+      "effects": [
+        {
+          "factor": "H",
+          "n": 120,
+          "improved": 27,
+          "worsened": 5,
+          "winDelta": 0.183,
+          "clearedDelta": 0.833,
+          "fallDelta": 2.475
+        },
+        {
+          "factor": "M",
+          "n": 120,
+          "improved": 80,
+          "worsened": 0,
+          "winDelta": 0.667,
+          "clearedDelta": 1.833,
+          "fallDelta": -11.208
+        },
+        {
+          "factor": "F",
+          "n": 120,
+          "improved": 4,
+          "worsened": 6,
+          "winDelta": -0.017,
+          "clearedDelta": 0.017,
+          "fallDelta": 1.208
+        }
+      ]
+    }
+  ],
+  "heroes": [
+    {
+      "hero": "warlord",
+      "policies": [
+        {
+          "policy": "none",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.711
+        },
+        {
+          "policy": "H",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 3.156
+        },
+        {
+          "policy": "M",
+          "wins": 26,
+          "n": 45,
+          "meanCleared": 4.156
+        },
+        {
+          "policy": "F",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.689
+        },
+        {
+          "policy": "HM",
+          "wins": 43,
+          "n": 45,
+          "meanCleared": 4.933
+        },
+        {
+          "policy": "HF",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 3.067
+        },
+        {
+          "policy": "MF",
+          "wins": 28,
+          "n": 45,
+          "meanCleared": 4.133
+        },
+        {
+          "policy": "HMF",
+          "wins": 40,
+          "n": 45,
+          "meanCleared": 4.822
+        }
+      ],
+      "effects": [
+        {
+          "factor": "H",
+          "n": 180,
+          "improved": 32,
+          "worsened": 3,
+          "winDelta": 0.161,
+          "clearedDelta": 0.572,
+          "fallDelta": 0.5
+        },
+        {
+          "factor": "M",
+          "n": 180,
+          "improved": 137,
+          "worsened": 0,
+          "winDelta": 0.761,
+          "clearedDelta": 1.606,
+          "fallDelta": -13.456
+        },
+        {
+          "factor": "F",
+          "n": 180,
+          "improved": 7,
+          "worsened": 8,
+          "winDelta": -0.006,
+          "clearedDelta": -0.061,
+          "fallDelta": -0.367
+        }
+      ]
+    },
+    {
+      "hero": "sorcerer",
+      "policies": [
+        {
+          "policy": "none",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.311
+        },
+        {
+          "policy": "H",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.911
+        },
+        {
+          "policy": "M",
+          "wins": 29,
+          "n": 45,
+          "meanCleared": 4.067
+        },
+        {
+          "policy": "F",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.222
+        },
+        {
+          "policy": "HM",
+          "wins": 43,
+          "n": 45,
+          "meanCleared": 4.911
+        },
+        {
+          "policy": "HF",
+          "wins": 0,
+          "n": 45,
+          "meanCleared": 2.911
+        },
+        {
+          "policy": "MF",
+          "wins": 29,
+          "n": 45,
+          "meanCleared": 4.044
+        },
+        {
+          "policy": "HMF",
+          "wins": 42,
+          "n": 45,
+          "meanCleared": 4.889
+        }
+      ],
+      "effects": [
+        {
+          "factor": "H",
+          "n": 180,
+          "improved": 31,
+          "worsened": 4,
+          "winDelta": 0.15,
+          "clearedDelta": 0.744,
+          "fallDelta": 2.178
+        },
+        {
+          "factor": "M",
+          "n": 180,
+          "improved": 143,
+          "worsened": 0,
+          "winDelta": 0.794,
+          "clearedDelta": 1.889,
+          "fallDelta": -13.911
+        },
+        {
+          "factor": "F",
+          "n": 180,
+          "improved": 1,
+          "worsened": 2,
+          "winDelta": -0.006,
+          "clearedDelta": -0.033,
+          "fallDelta": -0.044
+        }
+      ]
+    }
+  ]
+}
