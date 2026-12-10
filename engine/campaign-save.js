@@ -88,7 +88,7 @@ const TREE_NODES=Object.freeze(Object.fromEntries([
  ['mounted','Mounted Charge','mobility','mobility',5,2,['charge'],false,'Mouse-directed mounted attack.'],
  ['descent','Infernal Descent','mobility','active',7,3,['mounted'],false,'Targeted leap and area impact.'],
  ['hardened','Hardened Armor','defense','passive',2,1,[],false,'10% damage reduction.'],
- ['provoke',"Death's Challenge",'defense','active',3,1,[],true,'Taunt nearby enemies for 4s (bosses 2s); independent of War Cry.'],
+ ['provoke',"Death's Challenge · Taunt",'defense','active',3,1,[],true,'Taunt nearby enemies for 4s (bosses 2s); independent of War Cry.'],
  ['whirlwind','Whirlwind Counter','defense','passive',5,2,['hardened'],false,'Chance to counter in a 360-degree area on hit.'],
  ['thorn','Thorn Armor','defense','passive',7,2,['whirlwind'],false,'Reactive area damage on hit.'],
  ['iron','Iron Skin','defense','active',8,2,['provoke'],false,'Stationary defense; reactive passives remain active.'],
