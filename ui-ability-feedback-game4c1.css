@@ -1,0 +1,14 @@
+/* GAME.4C.1 — cooldown and compact drag feedback; no layout changes */
+@property --ability-cooldown-turn { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+:is(#magicSpells .magic-spell,#heroHud .hero-skill){position:relative;isolation:isolate}
+.ability-cooldown-overlay{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;border-radius:inherit;display:none}
+[data-ability-feedback="cooling"]>.ability-cooldown-overlay{display:grid;place-items:center}
+.ability-cooldown-shade{position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(5,9,19,.78) 0deg var(--ability-cooldown-turn),rgba(5,9,19,.10) var(--ability-cooldown-turn) 360deg);transition:--ability-cooldown-turn .12s linear}
+.ability-cooldown-count{position:relative;font:800 clamp(15px,1.6vw,23px)/1 system-ui;color:#fff5df;text-shadow:0 2px 3px #000,0 0 5px #000;background:#111827a8;border-radius:5px;padding:2px 5px;font-variant-numeric:tabular-nums}
+#magicSpells .magic-spell[data-ability-feedback="cooling"],#heroHud .hero-skill[data-ability-feedback="cooling"]{opacity:1!important}
+#magicSpells .magic-spell[data-ability-feedback="ready"],#heroHud .hero-skill[data-ability-feedback="ready"]{outline:1px solid #c5e4b9;outline-offset:-1px;box-shadow:inset 0 0 7px #a9dd9440,0 0 5px #9edba32e}
+.ability-just-ready::after{content:"";position:absolute;inset:0;z-index:9;border-radius:inherit;pointer-events:none;animation:ability-ready-flash .42s ease-out both}
+@keyframes ability-ready-flash{0%{box-shadow:inset 0 0 14px 3px #e7ffbddd;opacity:1}100%{box-shadow:inset 0 0 0 0 #e7ffbd00;opacity:0}}
+.ability-drag-ghost{position:fixed;top:0;left:-100px;width:46px;height:46px;box-sizing:border-box;padding:3px;display:grid;place-items:center;pointer-events:none;z-index:100001;background:#202635;border:1px solid #a4d6f2;border-radius:8px;box-shadow:0 3px 8px #0009}
+.ability-drag-ghost>svg,.ability-drag-ghost>.tree-ux-icon{display:block;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;flex:none;margin:0!important;background-size:contain}
+@media(prefers-reduced-motion:reduce){.ability-cooldown-shade{transition:none}.ability-just-ready::after{animation:none}}
