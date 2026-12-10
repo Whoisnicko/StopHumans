@@ -1,0 +1,4 @@
+# GAME.3F.4 Playbook
+Production: https://stophumans.pages.dev/
+Repository: https://github.com/Whoisnicko/StopHumans/tree/preview-game3f4-full-campaign
+No experimental playable UI needed; same production gameplay. Run a shard with playwright and Chromium installed: node tools/balance/campaign-game3f4.cjs valley normal. CI workflow .github/workflows/game3f4-campaign.yml runs all 15 region/difficulty shards and aggregates artifacts. Compare paired seeds, same hero/policy, Perfect Defense on/off; review actual earned bonus, survival, timeouts, reached boss and conditional preboss stats, flag underpowered fresh-profile regions. Read game3f4-full-report artifact report.json and trials.json; avoid interpreting a three-seed cell as a statistical win probability. Production unchanged.
