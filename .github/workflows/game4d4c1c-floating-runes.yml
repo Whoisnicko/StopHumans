@@ -1,0 +1,34 @@
+name: GAME.4D.4C.1C Floating Rune Guide
+on:
+  push:
+    branches: [main, release-game4d4c1c-floating-runes]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in engine/arcane-nexus-game4d4c1.js engine/arcane-fusion-game4d4b.js tools/balance/test-game4d4c1c.cjs; do node --check "$f" || exit 1; done
+          node tests/game4d4c1-nexus.test.cjs
+          node tests/game4d4b-fusion.test.cjs
+          node tests/game4d4a-contact.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4d4c1c playwright
+          /tmp/game4d4c1c/node_modules/.bin/playwright install chromium --with-deps
+      - name: Rune instructions and invariant canvas dimensions
+        env:
+          NODE_PATH: /tmp/game4d4c1c/node_modules
+        run: node tools/balance/test-game4d4c1c.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d4c1c-evidence
+          path: game4d4c1c-evidence/
