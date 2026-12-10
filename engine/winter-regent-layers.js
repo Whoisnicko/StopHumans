@@ -3,7 +3,7 @@ const WR31_LAYERS=(()=>{
 'use strict';
 const defs=Object.freeze({blood:['assets/visual-lab/winter-regent-r31-counter-blood-vortex.webp',1024,768],light:['assets/visual-lab/winter-regent-r31-descent-light.webp',1024,768],idle:['assets/visual-lab/winter-regent-r31-idle-throne.webp',1536,768],throne:['assets/visual-lab/winter-regent-r31-throne-empty.webp',480,450]});
 const assets=Object.create(null),failures=Object.create(null),origins=new WeakMap(),skinTimes=new WeakMap();
-let variant='a',breakThrone=true,throneEffect='portal';try{const q=new URLSearchParams(location.search);variant=q.get('throne')||'a';breakThrone=q.get('thronebreak')!=='off';throneEffect=q.get('thronefx')==='shatter'?'shatter':'portal';}catch(_){}
+let variant='a',breakThrone=true,throneEffect='portal2';try{const q=new URLSearchParams(location.search);variant=q.get('throne')||'a';breakThrone=q.get('thronebreak')!=='off';const fx=q.get('thronefx');throneEffect=fx==='shatter'||fx==='portal'?fx:'portal2';}catch(_){}
 let enabled=true,started=false,owner=null,hero=null,events=[],seen=new WeakSet(),lastClock=-Infinity,lastWave=null;
 try{const q=new URLSearchParams(location.search);enabled=q.get('warlord')!=='legacy'&&q.get('stance')!=='original'&&q.get('wr31')!=='off'&&q.get('wr31layers')!=='off';}catch(_){}
 const state=()=>typeof S!=='undefined'?S:null,now=()=>Number(state()?.fightT)||0;
@@ -29,7 +29,11 @@ function throne(c,t,width,height){
   if(h.status!=='descending'||typeof prefs!=='undefined'&&prefs.effects==='off')return false;
   const duration=Number(heroClass(s).descentDuration)||.65,age=Math.max(0,Math.min(1,Number(h.descentProgress)||0))*duration;
   const reduced=typeof feelReduced==='function'&&feelReduced(),L=WR31_THRONE_LAYOUT;
-  if(throneEffect==='portal'&&!failures.thronePortal&&L.portalSample(age)){
+  if(throneEffect==='portal2'&&!failures.thronePortal2&&L.portalSample(age)){
+   const ok=safe(c,'thronePortal2',()=>{c.beginPath();c.rect(0,0,width,height);c.clip();L.drawAbsorptionV2(c,p,assets,age,strength()*(reduced?.65:1),reduced);});
+   if(ok)return true;
+  }
+  if((throneEffect==='portal'||throneEffect==='portal2'&&failures.thronePortal2)&&!failures.thronePortal&&L.portalSample(age)){
    const ok=safe(c,'thronePortal',()=>{c.beginPath();c.rect(0,0,width,height);c.clip();L.drawAbsorption(c,p,assets,age,strength()*(reduced?.65:1),reduced);});
    if(ok)return true;
   }

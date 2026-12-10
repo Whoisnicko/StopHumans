@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const src=['engine/winter-regent-throne-layout.js','engine/winter-regent-lab-fx.js','engine/winter-regent-layers.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n');
-function setup(search='',missing=''){
+function setup(search='?thronefx=portal',missing=''){
  const s={phase:'fight',fightT:1,hero:{status:'throne',wave:1,descentProgress:0,martial:{}},fx:[]},prefs={effects:'full'};
  const calls=[],ops=[];let depth=0,reduced=false,throwOnce=false;
  const ctx=new Proxy({save(){depth++},restore(){depth--},drawImage(...a){calls.push(a)},clip(){ops.push('clip')},fillRect(){ops.push('rect')},ellipse(...a){if(throwOnce){throwOnce=false;throw Error('portal render fault');}ops.push('ellipse');assert.ok(a.slice(0,4).every(Number.isFinite));},translate(...a){assert.ok(a.every(Number.isFinite));}},{get:(o,k)=>o[k]??(()=>{})});

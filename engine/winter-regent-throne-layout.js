@@ -1,4 +1,4 @@
-/* VIS.UI.1D.E.5C.4 — shared data and renderer for game and real asset comparison lab. */
+/* VIS.UI.1D.E.5C.5 — shared data and renderer for game and real asset comparison lab. */
 const WR31_THRONE_LAYOUT=(()=>{
 'use strict';
 const maps=Object.freeze({"valley":{"name":"Valley of Souls","map":"assets/battlefield-full-v19.webp","crystal":[0.07181818181818182,0.396,0.27],"a":[0.185,0.27,0.66],"b":[0.22,0.33,0.76],"c":[0.15,0.22,0.53]},"forest":{"name":"Cursed Forest","map":"assets/battlefield-forest-v39.webp","crystal":[0.08,0.415,0.09],"a":[0.172,0.27,0.64],"b":[0.22,0.34,0.74],"c":[0.15,0.2,0.51]},"frozen":{"name":"Frozen Wasteland","map":"assets/battlefield-frozen-v38.webp","crystal":[0.078,0.32,0.18],"a":[0.18,0.26,0.66],"b":[0.22,0.34,0.76],"c":[0.15,0.2,0.53]},"ashen":{"name":"Ashen Kingdom","map":"assets/battlefield-ashen-v43.webp","crystal":[0.089,0.43,0.29],"a":[0.18,0.32,0.64],"b":[0.23,0.37,0.74],"c":[0.15,0.26,0.51]},"cathedral":{"name":"The Fallen Cathedral","map":"assets/battlefield-cathedral-v44.webp","crystal":[0.079,0.37,0.2],"a":[0.195,0.32,0.64],"b":[0.25,0.39,0.74],"c":[0.15,0.26,0.51]}});
@@ -116,5 +116,76 @@ function drawAbsorption(c,p,assets,age,intensity=1,reduced=false){
  rift(c,q,s,true);
  }finally{c.restore();}return true;
 }
-return Object.freeze({maps,options,map,valid,origin,draw,drawShatter,breakSample,breakDuration,drawAbsorption,portalSample,portalDuration,absorptionPose,fragmentCount:fragments.length});
+/* E.5C.5 — heavy texture slabs cross a floor occlusion plane; no mid-air dissolve. */
+const floorY=22, slabSites=Object.freeze([[-15,-64],[23,-64],[-34,-34],[30,-30],[0,-30],[-31,-4],[29,-3],[0,5],[-26,19],[25,18]]);
+function cutPoly(poly,nx,ny,d){
+ const result=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=a[0]*nx+a[1]*ny-d,db=b[0]*nx+b[1]*ny-d;
+  if(da<=1e-8)result.push(a);
+  if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);result.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+ }return result;
+}
+const slabs=Object.freeze(slabSites.map(([x,y],i)=>{
+ let pts=[[-56,-81],[56,-81],[56,24],[-56,24]];
+ for(let j=0;j<slabSites.length;j++){if(i===j)continue;const [u,v]=slabSites[j];pts=cutPoly(pts,u-x,v-y,(u*u+v*v-x*x-y*y)/2);}
+ const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+ return Object.freeze({pts:Object.freeze(pts.map(Object.freeze)),x:cx,y:cy,radius:Math.max(...pts.map(([u,v])=>Math.hypot(u-cx,v-cy))),height:unit((24-cy)/105),spin:(i%2?1:-1)*(.14+(i%3)*.09)});
+}));
+function slabPose(f,i,age){
+ // Low stone base crosses first; the high blades/crystals are the last to be swallowed.
+ const delay=.055+f.height*.075,end=.405+f.height*.115,u=unit((age-delay)/(end-delay)),
+ drop=Math.pow(u,1.55),pull=smooth(u),separate=Math.sin(Math.PI*u)*3.8;
+ const side=f.x<0?-1:1;
+ return {x:f.x*(1-.88*pull)+side*separate,y:f.y+(floorY+f.radius+5-f.y)*drop-2.4*Math.sin(Math.PI*u),
+ scale:1-.18*smooth((u-.58)/.42),rotation:f.spin*Math.sin(Math.PI*u),alpha:1,u,
+ swallowed:u>=1,delay,end};
+}
+function chipPose(i,age){
+ const delay=.095+(i%5)*.019,u=unit((age-delay)/(.415-delay));
+ const side=i%2?1:-1,x0=side*(22+i%4*8),y0=-6-i%6*9;
+ const pull=Math.pow(u,1.45),x=x0*(1-.94*pull)+side*5*Math.sin(Math.PI*u),y=y0+(floorY+6-y0)*pull-6*Math.sin(Math.PI*u);
+ return {x,y,u,visible:age>=delay&&u<1,size:(2.1+i%4*.85)*(1-.25*pull),rotation:side*(i*.61+u*2.2),ice:i%4!==0};
+}
+function texturedSlab(c,f,v,assets){
+ if(v.swallowed)return;c.save();try{
+ c.translate(v.x,v.y);c.rotate(v.rotation);c.scale(v.scale,v.scale);c.translate(-f.x,-f.y);c.globalAlpha=1;
+ c.beginPath();f.pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ if(assets.throne){c.imageSmoothingEnabled=true;c.drawImage(assets.throne,-56,-81,112,105);}else{c.fillStyle='#526d85';c.fillRect(-56,-81,112,105);}
+ }finally{c.restore();}
+}
+function drawChip(c,v,i,s){
+ c.save();try{c.translate(v.x,v.y);c.rotate(v.rotation);const n=v.size;c.globalAlpha=s*Math.min(1,v.u*9);
+ // Irregular five-sided chip with separate lit and shaded faces, instead of flat confetti triangles.
+ c.beginPath();c.moveTo(-n*.75,-n*.4);c.lineTo(-n*.20,-n*1.15);c.lineTo(n*.80,-n*.65);c.lineTo(n*.62,n*.52);c.lineTo(-n*.38,n*.88);c.closePath();
+ c.fillStyle=v.ice?'#4381b5':'#4a515d';c.fill();c.strokeStyle=v.ice?'#9ed9fa':'#929aa4';c.lineWidth=.45;c.stroke();
+ c.beginPath();c.moveTo(-n*.75,-n*.4);c.lineTo(-n*.20,-n*1.15);c.lineTo(n*.80,-n*.65);c.lineTo(0,n*.20);c.closePath();c.fillStyle=v.ice?'#b8e8ff':'#a3adb7';c.fill();
+ c.beginPath();c.moveTo(0,n*.20);c.lineTo(n*.80,-n*.65);c.lineTo(n*.62,n*.52);c.lineTo(-n*.38,n*.88);c.closePath();c.fillStyle=v.ice?'#24527d':'#323a44';c.fill();
+ }finally{c.restore();}
+}
+function drawAbsorptionV2(c,p,assets,age,intensity=1,reduced=false){
+ const q=portalSample(age);if(!q||intensity<=0)return false;
+ if(reduced)return drawAbsorption(c,p,assets,age,intensity,true);
+ const s=unit(intensity);c.save();try{
+ c.translate(p.x,p.y);c.scale(p.scale,p.scale);rift(c,q,s,false);
+ if(age<.52){
+  if(age<.055){ // Keep the silhouette solid during portal activation; no grid seams.
+   c.save();try{c.globalAlpha=1;if(assets.throne)c.drawImage(assets.throne,-56,-81,112,105);else{c.fillStyle='#526d85';c.fillRect(-56,-81,112,105);}}finally{c.restore();}
+  }else{
+   c.save();try{c.beginPath();c.rect(-116,-145,232,145+floorY);c.clip();
+   const poses=slabs.map((f,i)=>({f,v:slabPose(f,i,age)})).sort((a,b)=>a.v.y-b.v.y);
+   for(const {f,v} of poses)texturedSlab(c,f,v,assets);
+   for(let i=0;i<16;i++){const v=chipPose(i,age);if(!v.visible)continue;
+    // Short tapered suction streak, derived from the same trajectory; always behind its shard.
+    const prev=chipPose(i,Math.max(0,age-.035));c.globalAlpha=.38*s*Math.min(1,v.u*8);
+    c.strokeStyle=v.ice?'#90cce9':'#838b97';c.lineWidth=.65+i%3*.28;c.beginPath();c.moveTo(prev.x,prev.y);c.quadraticCurveTo((prev.x+v.x)*.5,(prev.y+v.y)*.5,v.x,v.y);c.stroke();
+    drawChip(c,v,i,s);
+   }
+   }finally{c.restore();}
+  }
+  // Low, inward streams of frost dust read against the dark opening rather than flying upward.
+  for(let i=0;i<10;i++){const u=unit((age-.12-(i%3)*.025)/.33);if(u<=0||u>=1)continue;const ang=i*2.399+.7*u,r=(42+i%3*7)*(1-u),x=Math.cos(ang)*r,y=floorY+Math.sin(ang)*r*.24;c.globalAlpha=.32*s*Math.sin(Math.PI*u);c.fillStyle='#b0d9ec';ellipsePath(c,x,y,1.6+(1-u)*1.8,.65);c.fill();}
+ }
+ rift(c,q,s,true);
+ }finally{c.restore();}return true;
+}
+return Object.freeze({maps,options,map,valid,origin,draw,drawShatter,breakSample,breakDuration,drawAbsorption,portalSample,portalDuration,absorptionPose,fragmentCount:fragments.length,drawAbsorptionV2,slabPose,chipPose,slabs,floorY});
 })();
