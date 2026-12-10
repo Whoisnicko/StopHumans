@@ -1,7 +1,7 @@
 /* VIS.UI.1D.E.5E.1 — experimental Warlord basic attacks. Data-driven, no new assets. */
 const WR31_COMBO=(()=>{
 'use strict';
-const rules=Object.freeze({rangeBonus:18,timeout:2.5,assist:Object.freeze({maxTurn:25*Math.PI/180,maxCandidateAngle:85*Math.PI/180,angleWeight:.65,distanceWeight:.35}),normalPct:.08,bossPct:.02,normalCap:.75,bossCap:.40,stages:Object.freeze([
+const rules=Object.freeze({rangeBonus:18,timeout:2.5,assist:Object.freeze({maxTurn:25*Math.PI/180,maxCandidateAngle:85*Math.PI/180,angleWeight:.65,distanceWeight:.35}),lunge:Object.freeze({maxDistance:18,edgeMargin:2,maxAngle:45*Math.PI/180,maxDuration:.12}),normalPct:.08,bossPct:.02,normalCap:.75,bossCap:.40,stages:Object.freeze([
  Object.freeze({name:'Frost Sweep',contact:.072,arc:130*Math.PI/180,maxTargets:3,splash:.60,body:'guard'}),
  Object.freeze({name:'Iron Return',contact:.09,arc:155*Math.PI/180,maxTargets:4,splash:.65,body:'counter'}),
  Object.freeze({name:'Winter Rupture',contact:.12,arc:180*Math.PI/180,maxTargets:5,splash:.70,body:'rend'})
@@ -22,6 +22,22 @@ function assistedDirection(h,enemies,d,input){
   if(score<bestScore){bestScore=score;best=delta;}
  }
  if(best===null)return v;const turn=Math.max(-a.maxTurn,Math.min(a.maxTurn,best));return {x:Math.cos(base+turn),y:Math.sin(base+turn)};
+}
+// Only the first strike can bridge a small gap. Existing in-range targets always win.
+function approach(h,enemies,d,input,n){
+ if(n!==1)return null;
+ const v=direction(h,input),cfg=rules.lunge,assist=rules.assist,base=Math.atan2(v.y,v.x);
+ if(targets(h,enemies,d,assistedDirection(h,enemies,d,v),n).length)return null;
+ let best=null,bestScore=Infinity;
+ for(const e of enemies){
+  if(!e||!(e.hp>0))continue;
+  const x=e.x-h.x,y=e.y-h.y,len=Math.hypot(x,y);if(!Number.isFinite(len)||len<1e-6)continue;
+  const gap=len-(e.r||0)-d.radius-d.range,angle=Math.atan2(v.x*y-v.y*x,v.x*x+v.y*y),dist=gap+cfg.edgeMargin;
+  if(gap<=1e-6||dist>cfg.maxDistance+1e-6||Math.abs(angle)>cfg.maxAngle)continue;
+  const score=dist/cfg.maxDistance*.65+Math.abs(angle)/cfg.maxAngle*.35;
+  if(score<bestScore){const turn=Math.max(-assist.maxTurn,Math.min(assist.maxTurn,angle));bestScore=score;best={enemy:e,distance:dist,move:{x:x/len,y:y/len},dir:{x:Math.cos(base+turn),y:Math.sin(base+turn)}};}
+ }
+ return best;
 }
 function targets(h,enemies,d,dir,n,primary=null){
  const cfg=stage(n),v=direction(h,dir),cos=Math.cos(cfg.arc/2),candidates=[],seen=new Set();
@@ -44,5 +60,5 @@ function draw(c,fx,now){
  }finally{c.restore();}
  }
 }
-return Object.freeze({rules,active,stage,direction,assistedDirection,targets,bonus,entries,draw});
+return Object.freeze({rules,active,stage,direction,assistedDirection,approach,targets,bonus,entries,draw});
 })();
