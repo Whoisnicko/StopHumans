@@ -15,7 +15,7 @@ function cataclysmTrigger(id,records,point,options={}){const d=CataclysmRules.de
  let mana=0;if(d.mana){const m=magicData(),before=m.mana;if(!m.infinite)m.mana=Math.min(MAGIC_MAX,m.mana+d.mana);mana=m.mana-before;S.resonance.manaRefunded+=mana;}
  S.shake=Math.max(S.shake,id==='frozen'?5:3);sfx(id==='frozen'||id==='citadel'?'arcaneFrost':id==='soul'?'arcaneSoul':id==='prison'?'arcaneFire':'arcaneGrasp');
  const detail=id==='citadel'?'ICE WALL · '+Math.round(z.hp)+' HP · 9s':id==='frozen'?'BATTLEFIELD FROZEN · 5s':id==='prison'?'FIRE VORTEX · 4s':id==='horizon'?'GRAVITY WELL · 4s':'SOUL BURST · +'+Math.round(mana)+' MANA';
- resonanceNotice(d.name.toUpperCase(),detail+' · '+Math.round(dealt)+' DMG','reaction',id);return ' · '+d.name;
+ nexusFieldEvent('reaction',d.name.toUpperCase(),{x:z.x,y:z.y},d.color,detail);resonanceNotice(d.name.toUpperCase(),detail+' · '+Math.round(dealt)+' DMG','reaction',id);return ' · '+d.name;
 }
 function cataclysmStep(dt){if(!cataclysmEnabled())return;S.cataclysmZones=cataclysmZones().filter(z=>z.until>S.fightT&&(z.id!=='citadel'||z.hp>0));for(const z of S.cataclysmZones){if(z.id!=='horizon'&&z.id!=='prison')continue;for(const e of S.enemies){if(e.hp<=0||e.boss)continue;const v=CataclysmRules.vector(z.id,z.x-e.x,z.y-e.y,dt,e.boss);if(!v.x&&!v.y)continue;e.x=clamp(e.x+v.x,WALL_X+e.r+4,worldW()-e.r);e.y=fieldY(e.y+v.y,e.r,WORLD_H-e.r);frostClearMotion(e);e.kbv=0;}}}
 function cataclysmSpeed(e){if(!cataclysmEnabled())return 1;return cataclysmZones().some(z=>z.id==='frozen'&&z.until>S.fightT)?(e.boss?CataclysmRules.defs.frozen.bossSlow:CataclysmRules.defs.frozen.slow):1;}
