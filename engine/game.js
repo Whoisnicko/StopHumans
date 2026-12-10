@@ -912,7 +912,7 @@ function update(dt){
     if(cataclysmWallContact(e))continue;
     if (bossAdvance(e,dt)){if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);frostClearMotion(e);continue;}
     if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
-    let sp = spellEnemyRooted(e) ? 0 : e.sp * spellEnemySpeedFactor(e)*catSpeed(e)*ascensionSlow(e);
+    let sp = spellEnemyRooted(e) ? 0 : e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
 
     const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
     const lonelyCleric = e.kind === 'cle' && !S.queue.some(q => q.kind !== 'cle') && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
@@ -1443,7 +1443,7 @@ function restore(v){
  s.artifacts=Array.isArray(s.artifacts)?[...new Set(s.artifacts.filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id)))]:[];
  for(const u of [...s.units,...s.bench.filter(Boolean)])if(!BASE[u.type]||!Number.isFinite(u.x)||!Number.isFinite(u.hp))throw Error('Invalid unit');
  for(const u of [...s.units,...s.bench.filter(Boolean)])infusionNormalize(u);
- for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');bossNormalize(e);}
+ for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');bossNormalize(e);if(!Number.isFinite(e.dazeUntil)||e.dazeUntil<=s.fightT||e.dazeUntil>s.fightT+3||e.boss||KIND[e.kind]?.boss)delete e.dazeUntil;}
  if(!Array.isArray(s.hand)||!Array.isArray(s.deck)||!s.hand.every(c=>Object.hasOwn(CARDS,c.id)||RETIRED_TERRAIN_CARDS.has(c.id))||!s.deck.every(id=>Object.hasOwn(CARDS,id)||RETIRED_TERRAIN_CARDS.has(id)))throw Error('Invalid cards');
  // Preserve hand-to-deck indices when removing disabled terrain cards.
  const indexMap=new Map(),activeDeck=[];
