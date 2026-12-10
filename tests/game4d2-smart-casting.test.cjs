@@ -1,0 +1,11 @@
+'use strict';const assert=require('node:assert/strict'),S=require('../engine/smart-casting-game4d2.js');
+const p={x:100,y:100},valid=q=>q.x>=0&&q.y>=0&&q.x<=400&&q.y<=300,e=(x,y,hp=100)=>({x,y,hp,maxHp:100,r:10});
+const targets=[e(165,100),e(180,100),e(190,100)],d={target:'area',r:72};
+const a=S.area(p,d,targets,valid);assert.equal(a.hits.length,3);assert.ok(a.shift<=24.0001);assert.equal(S.area(p,d,targets,valid,true).hits.length,1);
+assert.equal(S.area(p,d,[e(110,100)],valid).shift,0);assert.equal(S.area(p,d,[e(210,100)],valid).shift,0);assert.equal(S.area(p,d,[e(175,100,0)],valid).hits.length,0);
+const l=e(100,100),n=e(130,100),chain=x=>x===n?[n,l]:[l];const pick=S.entity(p,{target:'enemy'},[l,n],x=>x.r,chain,()=>[],false);assert.equal(pick.entity,l);
+assert.equal(S.entity({x:300,y:100},{target:'enemy'},[l,n],x=>x.r,chain,()=>[],false),null);
+const low=e(135,100,5),high=e(100,100),barrier=x=>[{ally:x,n:50}];
+assert.equal(S.entity(p,{target:'ally'},[low,high],x=>x.r,()=>[],barrier).entity,high);assert.equal(S.entity({x:119,y:100},{target:'ally'},[low,high],x=>x.r,()=>[],barrier).entity,low);
+assert.equal(S.entity({x:180,y:100},{target:'ally'},[low,high],x=>x.r,()=>[],barrier,true),null);
+console.log('GAME.4D.2 deterministic targeting tests passed');
