@@ -1,0 +1,34 @@
+name: GAME.3F.3 Economy Audit
+on:
+  push:
+    branches: [preview-game3f3-economy-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  economy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Conditional ledger reproduction
+        run: |
+          node --check tools/balance/economy-game3f3-progression.cjs
+          mkdir -p game3f3-progression
+          node tools/balance/economy-game3f3-conditional.cjs > game3f3-progression/conditional.json
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game3f3 playwright
+          /tmp/game3f3/node_modules/.bin/playwright install chromium --with-deps
+      - name: Linked campaign economy
+        env:
+          NODE_PATH: /tmp/game3f3/node_modules
+        run: node tools/balance/economy-game3f3-progression.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game3f3-economy-evidence
+          path: game3f3-progression/
