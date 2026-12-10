@@ -24,3 +24,13 @@ html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud #magicSpells[dat
 html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud #magicSpells[data-nexus="true"] .magic-spell[data-nexus-selected="true"],html body .wrap #magicHud #magicSpells[data-nexus="true"] .magic-spell[data-nexus-selected="true"]{border:2px solid #b9efff!important;box-shadow:inset 0 0 11px #a7deff55,0 0 5px #a0e9ff!important}
 html.hudq.interior-ready.compact-art-ready .wrap.hud3 #magicHud #magicSpells[data-nexus="true"] .magic-spell[data-nexus-partner="true"],html body .wrap #magicHud #magicSpells[data-nexus="true"] .magic-spell[data-nexus-partner="true"]{border:2px solid #ecc2ff!important;box-shadow:inset 3px 0 8px #54dbff77,inset -3px 0 8px #dc83ff77!important}
 @media(max-width:850px){#arcaneNexus .nexus-pair{display:none}#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr) auto;min-height:34px}#arcaneNexus .nexus-copy b{font-size:10px}#arcaneNexus .nexus-status{font-size:9px}#arcaneNexus kbd{font-size:10px;padding:2px}#arcaneNexus #nexusHint{font-size:9px}}
+
+/* Keep the full panel reachable even in the fixed-height command deck. */
+html.hudq body .wrap.hud3 .table>.hud-class-status:has(#arcaneNexus:not([hidden])){overflow-y:auto!important;overflow-x:hidden!important;justify-content:flex-start!important;scrollbar-width:thin}
+html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #magicHud #magicSpells[data-nexus="true"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;align-items:stretch!important}
+html.hudq.interior-ready.compact-art-ready body .wrap.hud3 #magicHud #magicSpells[data-nexus="true"] .magic-spell:not([hidden]),html.hud-clarity-k body .wrap.hud3 .table #magicHud #magicSpells[data-nexus="true"] .magic-spell:not([hidden]){width:100%!important;max-width:none!important;min-height:46px!important;max-height:none!important;height:auto!important;aspect-ratio:auto!important;padding:7px 2px 12px!important}
+html body .wrap #magicHud #magicSpells[data-nexus="true"] .magic-spell kbd{top:1px!important;left:1px!important;right:auto!important;bottom:auto!important;font:800 11px/1 system-ui!important;min-width:12px!important;padding:2px!important;z-index:21!important;background:#101821!important;border:1px solid #8098b1!important;border-radius:3px!important}
+#arcaneNexus .nexus-recipe{min-height:32px;padding:3px 4px}
+#arcaneNexus .nexus-glyph{width:17px;height:17px}
+#arcaneNexus .nexus-glyph svg{width:14px!important;height:14px!important}
+@media(max-height:780px){#arcaneNexus .nexus-pair{display:none}#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr) auto;min-height:29px}#arcaneNexus .nexus-head{gap:1px}#arcaneNexus{gap:3px!important;padding:3px!important}}
