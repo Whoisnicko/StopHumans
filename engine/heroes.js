@@ -39,7 +39,9 @@ function heroTargets(){return heroActive()?S.units.concat(S.hero):S.units;}
 function heroRefs(state){return heroClass(state).id==='warlord'&&state.hero?[state.hero]:[];}
 function heroIsTarget(u){return !!S?.hero&&u===S.hero&&heroClass(S).id==='warlord';}
 const heroKeys=new Set(),heroMoveKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight']);
-function heroClearKeys(){heroKeys.clear();}
+let heroHeldStrike=null;
+function heroReleaseStrike(){heroHeldStrike=null;}
+function heroClearKeys(){heroKeys.clear();heroReleaseStrike();}
 function heroStopMove(h=typeof S==='undefined'?null:S?.hero){if(h?.classId==='warlord'){h.moveTarget=null;h.moving=false;frostClearMotion(h);}}
 function heroMoveOrder(p){if(!heroActive()||!WarlordControls.mouse()||!heroCanControl()||!heroValidLanding(p))return false;S.hero.moveTarget=heroClampLanding(p);return !!S.hero.moveTarget;}
 function heroMoveStep(h,dt,speed){const p=h.moveTarget;if(!p)return false;const dx=p.x-h.x,dy=p.y-h.y,len=Math.hypot(dx,dy);if(len<=.5){heroStopMove(h);return false;}const step=Math.min(len,Math.max(0,speed*dt));h.martial.direction=martialDirection(dx,dy,h.facing);const v=frostWalkVector(h,dx/len*step,dy/len*step,dt),before={x:h.x,y:h.y};const travel=Math.hypot(v.dx,v.dy);if(travel>len&&v.dx*dx+v.dy*dy>0){v.dx*=len/travel;v.dy*=len/travel;}const moved=martialMove(h,v.dx,v.dy);if(Math.hypot(p.x-h.x,p.y-h.y)<=.5||(p.x-before.x)*(p.x-h.x)+(p.y-before.y)*(p.y-h.y)<=0){heroStopMove(h);}else if(!moved&&travel>.001){heroStopMove(h);}return moved||!!h.moveTarget;}
@@ -55,7 +57,7 @@ function heroCancelAim(render=true){
  if(typeof cv!=='undefined')cv.style.cursor='default';
  if(render)heroRender();return true;
 }
-function heroAimTick(){if(heroAimOwner&&(!heroAimActive()||!heroCanControl()))heroCancelAim();}
+function heroAimTick(){if(heroAimOwner&&(!heroAimActive()||!heroCanControl()))heroCancelAim();if(heroHeldStrike&&(!heroActive()||!heroCanControl()||!WarlordControls.manual()||heroHeldStrike.state!==S||heroHeldStrike.hero!==S.hero))heroReleaseStrike();}
 function heroClampLanding(p,width=worldW()){
  if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return null;
  width=Number.isFinite(width)?Math.max(420,width):420;
@@ -114,7 +116,8 @@ function heroAdvance(dt){
  const {dx,dy,len}=martialMovement();
  if(len){h.martial.direction=martialDirection(dx,dy,h.facing);const factor=biomeWalkFactor(h),v=frostWalkVector(h,dx/len*d.moveSpeed*dt*factor,dy/len*d.moveSpeed*dt*factor,dt);martialMove(h,v.dx,v.dy);}else if(biomeId(S)==='frozen'&&Number.isFinite(h.iceVX)){const v=frostWalkVector(h,0,0,dt);martialMove(h,v.dx,v.dy);}
  }
- if(busy==='storm'||WarlordControls.manual())return;
+ if(busy==='storm')return;
+ if(WarlordControls.manual()){if(heroHeldStrike?.state===S&&heroHeldStrike.hero===h&&heroCanControl())WarlordPrecision.strike();return;}
  let target=locked||null,best=Infinity;
  if(!locked)for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
  if(target&&h.cd<=0&&WarlordPrecision.gap(h,target,d)<=d.range){if(WarlordPrecision.enabled())WarlordPrecision.begin(h,target,d);else{h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);heroBasicImpact(h,target,d);}}
@@ -158,14 +161,17 @@ function initHeroControls(){
  const point=e=>{const p=toWorld(e),cam=feelCamera();return {x:p.x-cam.x,y:p.y-cam.y};};
  cv.addEventListener('pointermove',e=>{if(!heroAimActive())return;e.stopImmediatePropagation();const p=point(e);heroAimPoint=heroValidLanding(p)?heroClampLanding(p):null;cv.style.cursor=heroAimPoint?'crosshair':'not-allowed';},true);
  cv.addEventListener('pointerdown',e=>{
-  if(!heroAimActive()){if(e.button===0&&heroActive()&&heroCanControl()&&WarlordControls.manual()&&!e.shiftKey&&S.aim===null&&point(e).y>=0&&point(e).y<=WORLD_H){e.preventDefault();e.stopImmediatePropagation();audioInit();WarlordPrecision.strike();return;}if(e.button===2&&heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
+  if(!heroAimActive()){if(e.button===0&&heroActive()&&heroCanControl()&&WarlordControls.manual()&&!e.shiftKey&&S.aim===null&&point(e).y>=0&&point(e).y<=WORLD_H){e.preventDefault();e.stopImmediatePropagation();audioInit();heroHeldStrike={state:S,hero:S.hero,pointer:e.pointerId};WarlordPrecision.strike();return;}if(e.button===2&&heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){heroReleaseStrike();e.preventDefault();e.stopImmediatePropagation();if(heroCanControl()){const p=point(e);if(WarlordPrecision.enabled())WarlordPrecision.order(p);else heroMoveOrder(p);}}return;}e.preventDefault();e.stopImmediatePropagation();
   if(e.button===2){heroSuppressContext=true;heroCancelAim();return;}
   if(e.button!==0&&e.pointerType==='mouse')return;
   audioInit();heroConfirmDescent(point(e));
  },true);
  cv.addEventListener('contextmenu',e=>{if(heroActive()&&(WarlordControls.mouse()||WarlordPrecision.enabled())){e.preventDefault();heroSuppressContext=false;return;}if(heroSuppressContext||heroAimActive()){e.preventDefault();heroSuppressContext=false;heroCancelAim();}});
  cv.addEventListener('pointerleave',()=>{heroAimPoint=null;});
- cv.addEventListener('pointercancel',()=>heroCancelAim());
+ cv.addEventListener('pointercancel',()=>{heroReleaseStrike();heroCancelAim();});
+ document.addEventListener('pointerup',e=>{if(heroHeldStrike?.pointer===e.pointerId&&e.button===0)heroReleaseStrike();},true);
+ document.addEventListener('pointercancel',e=>{if(heroHeldStrike?.pointer===e.pointerId)heroReleaseStrike();},true);
+ document.addEventListener('pointermove',e=>{if(heroHeldStrike?.pointer===e.pointerId&&!(e.buttons&1))heroReleaseStrike();},true);
  document.addEventListener('pointerdown',e=>{if(e.button!==2)heroSuppressContext=false;if(heroAimActive()&&e.target!==cv&&!e.target.closest?.('#heroDeploy'))heroCancelAim();},true);
  window.addEventListener('blur',()=>{heroClearKeys();heroStopMove();heroCancelAim();});document.addEventListener('visibilitychange',()=>{heroClearKeys();heroStopMove();heroCancelAim();});
  window.addEventListener('resize',()=>heroCancelAim());
