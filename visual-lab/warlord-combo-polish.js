@@ -98,10 +98,10 @@ function ground(c,images,q){
 function debris(c,q,front){for(let i=0;i<36;i++){const a=q.age-(i%7)*.009;if(a<=0||a>.40)continue;const theta=-Math.PI*.49+(i*2.399)% (Math.PI*.98),side=Math.sin(theta);if((side>=0)!==front)continue;const v=43+(i%9)*9,z=Math.max(0,(62+i%6*15)*a-230*a*a),x=impact[0]+Math.cos(theta)*v*a,y=24+side*v*a*.45;if(z===0&&a>.08)continue;
  const size=1.1+(i%5)*.55,alpha=q.fade*(1-ease((a-.21)/.19));c.save();try{c.translate(x,y-z);c.rotate(i*1.9+a*(i%2?-7:7));c.globalAlpha=alpha;shape(c,[[-size,-size*.35],[0,-size*1.6],[size*.8,-size*.3],[size*.5,size],[-size*.4,size*.6]],'#4385b2','#c4eaff');shape(c,[[0,-size*1.6],[size*.8,-size*.3],[0,size*.3],[-size,-size*.35]],'#c8efff');}finally{c.restore();}
  }}
-function draw(c,images,n,t,effects=true,cache=null){const q=n===3&&effects?fxSample(t):null;c.save();try{
- if(q){ground(c,images,q);for(const s of shards)if(!s.front)spike(c,s,q.age,q.fade);debris(c,q,false);}
+function draw(c,images,n,t,effects=true,cache=null,style=null){const q=n===3&&effects?fxSample(t):null,crystal=style?.spike||spike,particles=style?.debris||debris;c.save();try{
+ if(q){ground(c,images,q);for(const s of shards)if(!s.front)crystal(c,s,q.age,q.fade,images);particles(c,q,false,images);}
  if(effects)ribbon(c,n,t);body(c,images,n,t,cache);
- if(q){for(const s of shards)if(s.front)spike(c,s,q.age,q.fade);debris(c,q,true);if(q.flash>0){c.globalAlpha=q.flash*.82;c.fillStyle='#f1fbff';oval(c,impact[0],24,3+q.flash*7,2+q.flash*2);c.fill();}}
+ if(q){for(const s of shards)if(s.front)crystal(c,s,q.age,q.fade,images);particles(c,q,true,images);if(q.flash>0){c.globalAlpha=q.flash*.82*(style?.flashScale??1);c.fillStyle='#f1fbff';oval(c,impact[0],24,3+q.flash*7,2+q.flash*2);c.fill();}}
  }finally{c.restore();}}
 return Object.freeze({sheet,tracks,timelines,motion,world,warpPoint,nearest,build,draw,fxSample,impact,shards,cols,CW,CH});
 })();
