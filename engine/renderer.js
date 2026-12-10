@@ -128,6 +128,7 @@ function draw(){
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   animDrawCorpses();
+  if(typeof WR31_LAYERS!=='undefined'){WR31_LAYERS.begin();WR31_LAYERS.throne(ctx,t,worldW(),WORLD_H);WR31_LAYERS.area(ctx,false);}
   if(typeof WINTER_REGENT!=='undefined'&&S?.phase==='fight')WINTER_REGENT.fallen(S.hero,t,ctx);
   const ents = [...S.units.map(u => ({ u })), ...S.bench.filter(Boolean).map(u => ({ u })), ...S.enemies.map(e => ({ e })),...(heroActive()?[{hero:S.hero}]:[])].sort((a, b) => (a.u || a.e || a.hero).y - (b.u || b.e || b.hero).y);
   for (const it of ents) {
@@ -358,4 +359,4 @@ function hybridFX(){
  ctx.restore();}
 
 }
-function renderFrame(){draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();heroDrawLanding();martialDraw();heroDrawAim();heroDrawDescent(performance.now()/1000);WarlordAttackFeel.draw();WarlordPrecision.draw();HeavyBlade.draw();ctx.restore();}
+function renderFrame(){const probe=typeof WR31_PERF!=='undefined'&&WR31_PERF.enabled?WR31_PERF:null,start=probe?performance.now():0;try{draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();if(typeof WR31_LAYERS!=='undefined')WR31_LAYERS.area(ctx,true);heroDrawLanding();martialDraw();if(typeof WR31_COMBO!=='undefined')WR31_COMBO.draw(ctx,S.fx,S.fightT);heroDrawAim();heroDrawDescent(performance.now()/1000);WarlordAttackFeel.draw();WarlordPrecision.draw();HeavyBlade.draw();ctx.restore();}finally{if(probe)probe.record(start,performance.now());}}

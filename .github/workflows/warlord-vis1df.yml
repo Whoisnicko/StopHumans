@@ -1,0 +1,35 @@
+name: Warlord Visual Release
+on:
+  push:
+    branches: [release-warlord-vis1df, main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Warlord regression suites
+        run: |
+          for f in tests/warlord-e5*.test.cjs; do node "$f" || exit 1; done
+          for f in engine/warlord-combo.js engine/warlord-precision.js engine/heroes.js engine/renderer.js engine/winter-regent-r31.js engine/winter-regent-layers.js engine/game.js; do node --check "$f" || exit 1; done
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/warlord-release playwright
+          /tmp/warlord-release/node_modules/.bin/playwright install chromium --with-deps
+      - name: Combined campaign and gameplay smoke tests
+        env:
+          NODE_PATH: /tmp/warlord-release/node_modules
+        run: |
+          node tools/balance/test-warlord-vis1df.cjs
+          node tools/balance/test-game3c.cjs
+          node tools/balance/test-game3e1.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warlord-release-evidence
+          path: warlord-release-evidence/

@@ -1,0 +1,460 @@
+{
+  "phase": "VIS.UI.1D.E.5A",
+  "base": "2e3cab2435a3a7a83823da536d2fe9d2f677d2ed",
+  "branch": "dev/warlord-integration",
+  "runtimeActivated": false,
+  "assets": [
+    {
+      "id": "cry-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-cry-atlas.webp",
+      "sha": "60d1cf9975581e5d0b90230fda1066e0c6690dd4",
+      "width": 1536,
+      "height": 960,
+      "cellWidth": 384,
+      "cellHeight": 320,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-warcry",
+      "labOnly": false
+    },
+    {
+      "id": "skin-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-skin-atlas.webp",
+      "sha": "af1fc3206de97c7e23173c2d557628d0a821785f",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-ironskin",
+      "labOnly": false
+    },
+    {
+      "id": "rend-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-rend-atlas.webp",
+      "sha": "fef25ea4eb29c74d92e53948cc92880cae1b85cf",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-soulrend",
+      "labOnly": false
+    },
+    {
+      "id": "pulse-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-pulse-atlas.webp",
+      "sha": "5300a8eab3f3ef533cebebeff107ba732f8edca1",
+      "width": 1536,
+      "height": 960,
+      "cellWidth": 384,
+      "cellHeight": 320,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-dreadpulse",
+      "labOnly": false
+    },
+    {
+      "id": "taunt-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-taunt-atlas.webp",
+      "sha": "38f29dba5775a1e3ab3cfd7e8350e6c794113cb6",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-deathchallenge",
+      "labOnly": false
+    },
+    {
+      "id": "counter-atlas",
+      "path": "assets/visual-lab/winter-regent-r31-counter-atlas.webp",
+      "sha": "eb2d405266cf9f606c373faab75d092bf1a4c67f",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-retaliation",
+      "labOnly": false
+    },
+    {
+      "id": "counter-blood-vortex",
+      "path": "assets/visual-lab/winter-regent-r31-counter-blood-vortex.webp",
+      "sha": "978fdd68c6a8912f9f8a56de67de53564d0e466d",
+      "width": 1024,
+      "height": 768,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-retaliation",
+      "labOnly": false
+    },
+    {
+      "id": "descent-body",
+      "path": "assets/visual-lab/winter-regent-r31-descent-body.webp",
+      "sha": "f65284d5078e277778a831d57912eb7d79cf1e64",
+      "width": 1536,
+      "height": 1536,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 24,
+      "source": "dev/warlord-descent",
+      "labOnly": false
+    },
+    {
+      "id": "descent-light",
+      "path": "assets/visual-lab/winter-regent-r31-descent-light.webp",
+      "sha": "7a2195732033af404dc22b528ae7777e7afb58fc",
+      "width": 1024,
+      "height": 768,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-descent",
+      "labOnly": false
+    },
+    {
+      "id": "descent-dark",
+      "path": "assets/visual-lab/winter-regent-r31-descent-dark.webp",
+      "sha": "f35a8c1ebd440fe759da638eeb7d9c088f80b728",
+      "width": 1024,
+      "height": 768,
+      "cellWidth": 256,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-descent",
+      "labOnly": true
+    },
+    {
+      "id": "idle-throne",
+      "path": "assets/visual-lab/winter-regent-r31-idle-throne.webp",
+      "sha": "727c26d729b86356a261324602fe94170524e0c3",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-guardian",
+      "labOnly": false
+    },
+    {
+      "id": "throne-empty",
+      "path": "assets/visual-lab/winter-regent-r31-throne-empty.webp",
+      "sha": "7ef9605afb13298720ac680fd7016f74ef0e18e4",
+      "width": 480,
+      "height": 450,
+      "cellWidth": 480,
+      "cellHeight": 450,
+      "columns": 1,
+      "frames": 1,
+      "source": "dev/warlord-guardian",
+      "labOnly": false
+    },
+    {
+      "id": "idle-sentinel",
+      "path": "assets/visual-lab/winter-regent-r31-idle-sentinel.webp",
+      "sha": "274ba62e5951a671a3bae2f79c5b26c78d70d3fb",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-guardian",
+      "labOnly": true
+    },
+    {
+      "id": "idle-dormant",
+      "path": "assets/visual-lab/winter-regent-r31-idle-dormant.webp",
+      "sha": "e82b748d28a3d93348c559830052c4de7ff5a03b",
+      "width": 1536,
+      "height": 768,
+      "cellWidth": 384,
+      "cellHeight": 256,
+      "columns": 4,
+      "frames": 12,
+      "source": "dev/warlord-guardian",
+      "labOnly": true
+    }
+  ],
+  "existing": [
+    [
+      "assets/visual-lab/winter-regent-r31-guard.png",
+      "3c2aa9dd60b7ed1e48a2e722ed76caba47a7d9de"
+    ],
+    [
+      "assets/winter-regent-r31-walk-atlas.png",
+      "fc914c2ea6068e69a9db8375013daebd1d45e512"
+    ],
+    [
+      "assets/visual-lab/winter-regent-r31-storm-extended.webp",
+      "2c35203618b0e62127a7b939cba13e0ea158546f"
+    ],
+    [
+      "assets/visual-lab/winter-regent-r31-charge-atlas.webp",
+      "ed240f3bf4fe066cd3edcd14de30574fea9619a0"
+    ],
+    [
+      "assets/visual-lab/warlord-vfx-r31-lab.webp",
+      "edcd6e7ef063b8509760bddeb708653e3bbb0b08"
+    ]
+  ],
+  "sources": [
+    {
+      "branch": "dev/warlord-warcry",
+      "phase": "4E",
+      "script": "visual-lab/winter-regent-cry-1de4e.js",
+      "jsSha": "2f4f141966ce53d06bfe03d5e6b076e166a02749",
+      "lab": "winter-regent-cry-lab.html",
+      "htmlSha": "6e8df144f01901c96df46122fb41772047b02f05",
+      "doc": "docs/VIS.UI.1D.E.4E-PROJECT.md",
+      "docSha": "5b16b365a31da6779e5f406d6286e2f337fb985d",
+      "ahead": 2,
+      "behind": 145,
+      "checks": 7
+    },
+    {
+      "branch": "dev/warlord-ironskin",
+      "phase": "4F.2",
+      "script": "visual-lab/winter-regent-skin-1de4f2.js",
+      "jsSha": "155a859a61950a6e0d0a73077db02d538fdd75ff",
+      "lab": "winter-regent-skin-orbit-lab.html",
+      "htmlSha": "c394a26b2cfd1dd4845ba49860b753a2af3a623d",
+      "doc": "docs/VIS.UI.1D.E.4F.2-PROJECT.md",
+      "docSha": "516e955dab0c969c2ebc74dee7dd44864c2bfe58",
+      "ahead": 3,
+      "behind": 145,
+      "checks": 6
+    },
+    {
+      "branch": "dev/warlord-soulrend",
+      "phase": "4G",
+      "script": "visual-lab/winter-regent-rend-1de4g.js",
+      "jsSha": "798d8ba9351eb73d78860f2421496e587fa9f6c8",
+      "lab": "winter-regent-rend-lab.html",
+      "htmlSha": "edc62d3f9c9a68ea7877e339865f047ec40ddf7f",
+      "doc": "docs/VIS.UI.1D.E.4G-PROJECT.md",
+      "docSha": "4af52deb43e7746659d9f9996fd338b6e9814503",
+      "ahead": 2,
+      "behind": 132,
+      "checks": 8
+    },
+    {
+      "branch": "dev/warlord-dreadpulse",
+      "phase": "4H",
+      "script": "visual-lab/winter-regent-pulse-1de4h.js",
+      "jsSha": "1bf3650d5eb65117943c24b278294769fb2f3ef3",
+      "lab": "winter-regent-pulse-lab.html",
+      "htmlSha": "55de67e1e1264b70599d5019df1e9e5987ac3a61",
+      "doc": "docs/VIS.UI.1D.E.4H-PROJECT.md",
+      "docSha": "ab62163cdf5184aa51958022f1ae9dd08b8c871b",
+      "ahead": 2,
+      "behind": 122,
+      "checks": 8
+    },
+    {
+      "branch": "dev/warlord-deathchallenge",
+      "phase": "4I",
+      "script": "visual-lab/winter-regent-taunt-1de4i.js",
+      "jsSha": "dcb1fb94ef6d903573b866ddfbf1bbfdf5906fdf",
+      "lab": "winter-regent-taunt-lab.html",
+      "htmlSha": "96db410af2a1cbed5135c22e64e164cedafdad9b",
+      "doc": "docs/VIS.UI.1D.E.4I-PROJECT.md",
+      "docSha": "288d36013e1fe255e3cc91083301195ed9602818",
+      "ahead": 2,
+      "behind": 112,
+      "checks": 8
+    },
+    {
+      "branch": "dev/warlord-retaliation",
+      "phase": "4J.2",
+      "script": "visual-lab/winter-regent-counter-1de4j2.js",
+      "jsSha": "7751d5e8a91b1e95b1efd1b5da409a63048d76c6",
+      "lab": "winter-regent-counter-blood-lab.html",
+      "htmlSha": "644b2b0d76f6c78f8179ea5ab7c32ab8969f9b89",
+      "doc": "docs/VIS.UI.1D.E.4J.2-PROJECT.md",
+      "docSha": "749510a5fee4f79662aec43e0cebc97d8e8f3918",
+      "ahead": 3,
+      "behind": 112,
+      "checks": 6
+    },
+    {
+      "branch": "dev/warlord-descent",
+      "phase": "4K.3",
+      "script": "visual-lab/winter-regent-descent-1de4k3.js",
+      "jsSha": "16df89d53a2ba569c8ea73f104900c8c1843aa",
+      "lab": "winter-regent-launch-lab.html",
+      "htmlSha": "22d10609d7c6b8b3ce6013d7a530bf7ccf2556f0",
+      "doc": "docs/VIS.UI.1D.E.4K.3-PROJECT.md",
+      "docSha": "b55d04cc0c4c1062f4c362c619b1b9f11911a4cb",
+      "ahead": 4,
+      "behind": 35,
+      "checks": 7
+    },
+    {
+      "branch": "dev/warlord-guardian",
+      "phase": "4L",
+      "script": "visual-lab/winter-regent-guardian-1de4l.js",
+      "jsSha": "fe08b19cff8ddd7551298692f7e19330af24d8c4",
+      "lab": "winter-regent-guardian-lab.html",
+      "htmlSha": "c48e1bbce7e634e574b0b496f2030a4b4e29619b",
+      "doc": "docs/VIS.UI.1D.E.4L-PROJECT.md",
+      "docSha": "8f129ae767628adf9c0e2010ad1d45f08b6e8499",
+      "ahead": 6,
+      "behind": 35,
+      "checks": 8
+    }
+  ],
+  "protectedFiles": {
+    "index.html": "22c0a00627b6616c50c538c489cbc04424f2e587",
+    "engine/winter-regent-r31.js": "28580825c1902416fb0247c998bd36c9223d0d2c",
+    "engine/winter-regent.js": "67eb8a55ccadc31f8d545fe3a11963c96d8ced66",
+    "engine/heroes.js": "22a0cf87d62444cb56f0555af51b27fa0c6c3d90",
+    "engine/renderer.js": "ec7b33be2e33466aa01fea202f7cf7b90b59e5fc",
+    "engine/martial-skills.js": "2ce70d3d648e3c1b90af88c040b2b1edad605060",
+    "engine/audio-approved-v4.js": "ad9987ec6df786c425456cec5bcb514e2e04619c",
+    "engine/audio-data.js": "a6d6fcbe0dda6338b76157ff6efd05aa1633f826",
+    "engine/audio-runtime.js": "1d9ec8a5d68484b4ab73e951f9d00b3012443940",
+    "engine/heavy-blade.js": "fba5b1e970fd8327c00a61ebf606e325e194afee",
+    "engine/warlord-precision.js": "c4b19d8b6440547dd14e2f4cbc883e1f58e2fa59"
+  },
+  "timingsMs": {
+    "cry": {
+      "duration": 820,
+      "frames": [
+        0,
+        45,
+        90,
+        140,
+        190,
+        240,
+        300,
+        420,
+        510,
+        590,
+        660,
+        730
+      ]
+    },
+    "skin": {
+      "duration": 700,
+      "frames": [
+        0,
+        35,
+        75,
+        125,
+        180,
+        240,
+        320,
+        390,
+        450,
+        510,
+        570,
+        630
+      ],
+      "orbit": 1800,
+      "shields": 3,
+      "radius": 37,
+      "burst": 480,
+      "expiry": 350
+    },
+    "rend": {
+      "duration": 430,
+      "impact": 112,
+      "frames": [
+        0,
+        25,
+        50,
+        75,
+        94,
+        112,
+        132,
+        156,
+        190,
+        240,
+        300,
+        360
+      ]
+    },
+    "pulse": {
+      "duration": 600,
+      "impact": 160,
+      "fx": 580,
+      "frames": [
+        0,
+        40,
+        80,
+        120,
+        160,
+        190,
+        230,
+        280,
+        340,
+        400,
+        460,
+        520
+      ]
+    },
+    "taunt": {
+      "duration": 800,
+      "impact": 240,
+      "frames": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        240,
+        310,
+        400,
+        500,
+        580,
+        650,
+        720
+      ]
+    },
+    "counter": {
+      "duration": 340,
+      "impact": 85,
+      "bloodEnd": 485,
+      "frames": [
+        0,
+        22,
+        44,
+        65,
+        85,
+        105,
+        125,
+        150,
+        185,
+        220,
+        255,
+        290
+      ]
+    },
+    "descent": {
+      "flight": 650,
+      "aimPreview": 360,
+      "recovery": 470,
+      "residue": 1200,
+      "launch": 200
+    },
+    "standby": {
+      "cycle": 2000,
+      "frames": 12,
+      "variant": "B",
+      "throneWidth": 112,
+      "throneHeight": 105
+    }
+  }
+}

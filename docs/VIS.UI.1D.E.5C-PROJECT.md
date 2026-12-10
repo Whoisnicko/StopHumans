@@ -1,0 +1,3 @@
+# VIS.UI.1D.E.5C — Visual Effects & Throne
+2026-12-09. E.5B approved by Nicko: Sí, todo ok. Experimental only.
+Ported approved orbiting shields (actual skinLeft), counter blood depth, launch debris, comet, ice and black lightning from the original labs. World/body layers and independent visual lifetimes; gameplay damage and cooldowns untouched. Frozen Throne uses biome-relative origin locked at confirmation; 80ms rise within existing flight. Existing gold/steel feedback particles intentionally preserved. Reduced motion and per-effect fallback; wr31layers=off restores E.5B. Restore without a captured origin uses original takeoff and no throne. Manual browser rendering, deployment and performance pending. Next E.5D audio after approval.

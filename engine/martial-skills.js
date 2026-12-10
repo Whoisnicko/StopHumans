@@ -57,7 +57,7 @@ function martialRetaliate(h,random=Math.random){
  if(random()*100>=m.retaliationChance){m.retaliationChance=Math.min(d.maxChance,m.retaliationChance+d.increment);return false;}
  m.retaliationChance=d.chance;m.retaliationCd=d.cd;m.counterFlash=.32;h.lunge=.20;if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'counter');
  if(labPlan)labBatch('retaliation',martialNearby(h,d.radius).map(e=>({e,d:classDamage(d.damage,h.wave),c:'steel',o:{kb:0,directAbility:true}})));else for(const e of martialNearby(h,d.radius))hitEnemy(e,classDamage(d.damage,h.wave),'steel',{kb:0,directAbility:true});
- martialEvent('counter',h.x,h.y,{r:d.radius,t:.40,T:.40});floatText(h.x,h.y-44,'Retaliation!','gold',11);sfx('heroCounter');return true;
+ martialEvent('counter',h.x,h.y,{r:d.radius,t:.40,T:.40});floatText(h.x,h.y-44,'Retaliation!','gold',11);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('counter',h);else sfx('heroCounter');return true;
 }
 function martialAvailability(id){
  if(S?.hero&&frostFrozen(S.hero))return 'Frozen';
@@ -91,22 +91,22 @@ function martialCast(id){
   if(labPlan){const targets=martialCleaveTargets(h,dir);labBatch('cleave',targets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of targets)heroImpactPush(e,h,35);}else for(const e of martialCleaveTargets(h,dir)){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,35);}
   martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc});sfx('heroCleave');
  }else if(id==='rend'){
-  h.lunge=.20;m.direction=dir;if(labPlan)labBatch('rend',[{e:rendTarget,d:Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),c:'steel',o:{kb:0,directAbility:true}}]);else hitEnemy(rendTarget,Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),'steel',{kb:0,directAbility:true});martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc*.45,visualSkill:'rend'});sfx('heroCleave');
+  h.lunge=.20;m.direction=dir;if(labPlan)labBatch('rend',[{e:rendTarget,d:Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),c:'steel',o:{kb:0,directAbility:true}}]);else hitEnemy(rendTarget,Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),'steel',{kb:0,directAbility:true});martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc*.45,visualSkill:'rend'});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('rend',h);else sfx('heroCleave');
  }else if(id==='pulse'){
   if(labPlan){labBatch('pulse',pulseTargets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of pulseTargets)heroImpactPush(e,h,d.knockback);}else for(const e of pulseTargets){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,d.knockback);}
-  S.fx.push({k:'ring',visualSkill:'pulse',x:h.x,y:h.y,r:d.radius,c:'soul',t:.45,T:.45});sfx('heroCounter');
+  S.fx.push({k:'ring',visualSkill:'pulse',x:h.x,y:h.y,r:d.radius,c:'soul',t:.45,T:.45});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('pulse',h);else sfx('heroCounter');
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
  }else if(id==='charge'){
   if(WarlordControls.mouse())heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
  }else if(id==='skin'){
-  m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});sfx('heroSkin');
+  m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('skin',h);else sfx('heroSkin');
  }else if(id==='cry'&&talentHas(h,'juggernaut',1)){
   const targets=martialNearby(h,d.radius);for(const e of targets)e.heroTauntUntil=Math.max(e.heroTauntUntil||0,S.fightT+(e.boss?d.bossDuration:d.duration));
-  martialEvent('taunt',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'Challenge · '+targets.length+' taunted','gold',12);sfx('heroTaunt');
+  martialEvent('taunt',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'Challenge · '+targets.length+' taunted','gold',12);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('taunt',h);else sfx('heroTaunt');
  }else if(id==='cry'){
   const targets=martialCryTargets(h,d);for(const u of targets)u.warCryUntil=Math.max(u.warCryUntil||0,S.fightT+d.duration);const count=targets.length;
-  martialEvent('cry',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'War Cry · '+count+' allies','gold',12);sfx('heroCry');
+  martialEvent('cry',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'War Cry · '+count+' allies','gold',12);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('cry',h);else sfx('heroCry');
  }
  heroRender();persist();return true;
 }
