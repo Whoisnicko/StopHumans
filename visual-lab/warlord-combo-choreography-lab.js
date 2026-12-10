@@ -10,6 +10,7 @@ for(const q of C.tracks){const el=document.createElement('div');el.className='st
 function render(canvas,pose,newVersion){const n=pose.n,a=pose.age;const c=canvas.getContext('2d'),zoom=+$('zoom').value,face=$('mirror').checked?-1:1;c.setTransform(2,0,0,2,0,0);c.imageSmoothingEnabled=false;c.fillStyle='#31474c';c.fillRect(0,0,W,H);c.save();c.translate(W/2,H/2);c.scale(zoom,zoom);c.translate(-W/2,-H/2);if(map)c.drawImage(map,0,0,W,H);
  c.translate(W/2,H/2);c.scale(face,1);c.fillStyle='rgba(10,18,25,.5)';c.beginPath();c.ellipse(0,17,19,5,0,0,Math.PI*2);c.fill();c.strokeStyle='#d9b77b';c.lineWidth=1;c.beginPath();c.ellipse(0,14,20,7,0,0,Math.PI*2);c.stroke();
  if(newVersion)Q.draw(c,images,pose,$('effects').checked,$('interpolate').checked?cache:null,$('frost').checked);
+ else if($('baseline').value==='g33')Q.draw(c,images,pose,$('effects').checked,$('interpolate').checked?cache:null,$('frost').checked,Q.originalCount);
  else if($('baseline').value==='g32')I.draw(c,images,n,a,$('effects').checked,$('interpolate').checked?cache:null);
  else if($('baseline').value==='g3')P.draw(c,images,n,a,$('effects').checked,$('interpolate').checked?cache:null);
  else if($('baseline').value==='g2'){if(n===3)G.draw(c,images,a,$('effects').checked);else C.draw(c,images,n,a,$('effects').checked);}
@@ -18,7 +19,7 @@ function render(canvas,pose,newVersion){const n=pose.n,a=pose.age;const c=canvas
  c.restore();
 }
 function frame(now){if(prev===null)prev=now;if(playing){const delta=Math.min(100,now-prev)*.001*(+$('speed').value);time=(time+delta)%(solo?Q.original:Q.cycle);}prev=now;
- const old=Q.sample(time,false,solo),fresh=Q.sample(time,true,solo);render($('old'),old,false);render($('new'),fresh,true);
+ const old=Q.sample(time,$('baseline').value==='g33',solo),fresh=Q.sample(time,true,solo);render($('old'),old,false);render($('new'),fresh,true);
  $('time').value=Math.floor((solo?2*Q.original+time:time)*1000);
  $('readout').textContent=Math.floor(time*1000)+' ms · '+(fresh.cooling?'Recuperación': 'Golpe '+fresh.n);
  $('oldTime').textContent='A · '+(old.cooling?'Recuperación':'Golpe '+old.n)+' · '+Math.round(old.elapsed*1000)+' ms';
@@ -27,6 +28,6 @@ function frame(now){if(prev===null)prev=now;if(playing){const delta=Math.min(100
  const st=WINTER_REGENT_R31.status(),ready=!!map&&!!images.guard&&!!images.rend&&!!images.counter&&st.ready&&st.body.assets.includes('counter')&&st.body.assets.includes('rend'),status=ready?'Recursos corporales cargados · '+bakeState+(images.throneIce?' · hielo original cargado':' · hielo de respaldo'):failures.length?'Respaldo activo: '+failures.join(' / '):'Cargando sprites originales…';if(status!==lastStatus){$('status').textContent=status;lastStatus=status;}
  requestAnimationFrame(frame);}
 function toggle(v){playing=v;$('play').textContent=v?'Pausar':'Reproducir';}
-$('atlas').onclick=()=>{$('atlasPanel').hidden=!$('atlasPanel').hidden;};$('play').onclick=()=>toggle(!playing);$('restart').onclick=()=>{solo=false;time=0;toggle(true);};$('finisher').onclick=()=>{solo=true;time=0;toggle(true);};$('baseline').onchange=()=>{$('baselineTitle').textContent=$('baseline').value==='g32'?'A · G.3.2 anterior':$('baseline').value==='g3'?'A · G.3 anterior':$('baseline').value==='g2'?'A · G.2 impacto anterior':$('baseline').value==='g1'?'A · G.1 ascendente':'A · Producción actual';};$('time').oninput=()=>{solo=false;toggle(false);time=+$('time').value/1000;};$('copy').onclick=async()=>{const v='Playtest VIS.UI.1D.G.3.3 — Quick Combo & White Frost\nObservaciones: '+$('notes').value;try{await navigator.clipboard.writeText(v);$('copied').textContent='Copiado.';}catch{$('notes').value=v;}};
+$('atlas').onclick=()=>{$('atlasPanel').hidden=!$('atlasPanel').hidden;};$('play').onclick=()=>toggle(!playing);$('restart').onclick=()=>{solo=false;time=0;toggle(true);};$('finisher').onclick=()=>{solo=true;time=0;toggle(true);};$('baseline').onchange=()=>{$('baselineTitle').textContent=$('baseline').value==='g33'?'A · G.3.3 · 112 partículas':$('baseline').value==='g32'?'A · G.3.2 anterior':$('baseline').value==='g3'?'A · G.3 anterior':$('baseline').value==='g2'?'A · G.2 impacto anterior':$('baseline').value==='g1'?'A · G.1 ascendente':'A · Producción actual';};$('time').oninput=()=>{solo=false;toggle(false);time=+$('time').value/1000;};$('copy').onclick=async()=>{const v='Playtest VIS.UI.1D.G.3.3.1 — White Frost Density\nObservaciones: '+$('notes').value;try{await navigator.clipboard.writeText(v);$('copied').textContent='Copiado.';}catch{$('notes').value=v;}};
 requestAnimationFrame(frame);
 })();
