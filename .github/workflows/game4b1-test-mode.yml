@@ -1,0 +1,43 @@
+name: GAME.4B.1 Test Mode and Drag
+on:
+  push:
+    branches: [preview-game4b1-test-mode-drag]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          node --check engine/test-mode-bootstrap.js
+          node --check engine/test-mode.js
+          node --check engine/chamber-drag.js
+          node --check engine/game.js
+          node --check engine/hero-chambers.js
+          node --check engine/warlord-skill-mastery-v8d2.js
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/game4b1 playwright
+          /tmp/game4b1/node_modules/.bin/playwright install chromium --with-deps
+      - name: Isolation, drag and regressions
+        env:
+          NODE_PATH: /tmp/game4b1/node_modules
+        run: |
+          node tools/balance/test-game4b1.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4b1-browser-evidence
+          path: |
+            game4b1-evidence/
+            game4b-evidence/
+            warlord-g5-evidence/
