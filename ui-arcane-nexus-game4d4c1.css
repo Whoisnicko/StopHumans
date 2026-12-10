@@ -34,3 +34,19 @@ html body .wrap #magicHud #magicSpells[data-nexus="true"] .magic-spell kbd{top:1
 #arcaneNexus .nexus-glyph{width:17px;height:17px}
 #arcaneNexus .nexus-glyph svg{width:14px!important;height:14px!important}
 @media(max-height:780px){#arcaneNexus .nexus-pair{display:none}#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr) auto;min-height:29px}#arcaneNexus .nexus-head{gap:1px}#arcaneNexus{gap:3px!important;padding:3px!important}}
+
+/* C.1B — dedicated full-width row, no scrolling, no overlay over playable canvas. */
+html.hudq .wrap.hud3.v82-field>.lane:has(>#arcaneNexus:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr)!important}
+html.hudq .wrap.hud3.v82-field>.lane:has(>#arcaneNexus:not([hidden]))>#battleViewport{grid-row:4!important}
+#lane>#arcaneNexus:not([hidden]){grid-column:1;grid-row:3;position:relative;z-index:8;display:flex!important;align-items:center;gap:8px;padding:4px 8px;min-width:0;box-sizing:border-box;background:linear-gradient(90deg,#121c29,#202c40,#121c29);border-block:1px solid #60788c;font-family:system-ui,sans-serif;overflow:visible}
+#lane>#arcaneNexus .nexus-head{flex:0 0 124px;min-width:0;display:flex;flex-direction:column}
+#lane>#arcaneNexus .nexus-head b{font-size:11px}
+#lane>#arcaneNexus #nexusHint{font-size:10px}
+#lane>#arcaneNexus #nexusList{display:flex;flex:1;min-width:0;gap:5px}
+#lane>#arcaneNexus .nexus-recipe{flex:1 1 0;min-width:0;min-height:38px;max-width:290px;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;padding:4px 6px}
+#lane>#arcaneNexus .nexus-pair{display:flex}
+#lane>#arcaneNexus .nexus-copy b{font-size:12px}
+#lane>#arcaneNexus .nexus-status{font-size:10px}
+#lane>#arcaneNexus kbd{font-size:12px}
+@media(max-width:900px){#lane>#arcaneNexus{gap:4px;padding:3px 4px}#lane>#arcaneNexus .nexus-head{flex:0 0 76px}#lane>#arcaneNexus .nexus-head b{font-size:9px}#lane>#arcaneNexus #nexusHint{font-size:8px}#lane>#arcaneNexus .nexus-pair{display:none}#lane>#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr) auto;gap:2px;padding:3px;min-height:36px}#lane>#arcaneNexus .nexus-copy b{font-size:10px}#lane>#arcaneNexus .nexus-status{font-size:9px}#lane>#arcaneNexus kbd{font-size:10px;padding:1px 2px}}
+@media(max-width:480px){#lane>#arcaneNexus{flex-direction:column;align-items:stretch}#lane>#arcaneNexus .nexus-head{flex:0 0 auto;flex-direction:row;justify-content:space-between}#lane>#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr);gap:2px}#lane>#arcaneNexus .nexus-keypair{justify-content:flex-start}}
