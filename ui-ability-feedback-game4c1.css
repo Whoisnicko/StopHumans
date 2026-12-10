@@ -35,3 +35,14 @@ html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldo
 @keyframes ability-ready-ring-flash{0%{border-color:#fffbd1;box-shadow:inset 0 0 20px 6px #d4ffb7cc}100%{border-color:#c0efae;box-shadow:inset 0 0 10px 2px #b8f7a866}}
 html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]{opacity:1!important;filter:none!important}
 @media(prefers-reduced-motion:reduce){[data-ability-feedback="ready"].ability-just-ready>.ability-cooldown-overlay>.ability-ready-ring{animation:none}}
+
+/* GAME.4C.4 — stronger ready feedback: single bright sweep, then sustained luminous ring. */
+html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]{
+ outline:2px solid #b9ff9b!important;outline-offset:-2px!important;box-shadow:0 0 10px 2px #87ef75a0,inset 0 0 10px 2px #b1ff9466!important;filter:brightness(1.12)!important;
+}
+[data-ability-feedback="ready"]>.ability-cooldown-overlay>.ability-ready-ring{
+ border:3px solid #e2ffba!important;box-shadow:inset 0 0 12px 3px #a3ff7dbb,inset 0 0 2px 1px #fff!important;background:radial-gradient(ellipse at center,transparent 38%,#9bff6540 90%);
+}
+[data-ability-feedback="ready"].ability-just-ready>.ability-cooldown-overlay>.ability-ready-ring{animation:ability-ready-flash-strong .72s ease-out both}
+@keyframes ability-ready-flash-strong{0%{background-color:#fff9d8db;filter:brightness(1.85)}35%{background-color:#c4ff8d70;filter:brightness(1.35)}100%{background-color:transparent;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){[data-ability-feedback="ready"].ability-just-ready>.ability-cooldown-overlay>.ability-ready-ring{animation:none}}
