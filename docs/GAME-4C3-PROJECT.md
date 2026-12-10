@@ -1,0 +1,2 @@
+# GAME.4C.3 — production HUD hotfix
+Player validated drag, Dread Pulse, Daze, buffs/debuffs, test mode, fluidity. Cooldowns not visible: compact-art CSS clips direct spans. Override clipping and display with matching specificity; ready ring inside overlay; dynamic Warlord skill art and explicit Taunt label. TEST mode seeds Provoke into formerly empty fourth slot; persistent profile unchanged. New browser tests check computed styles and dimensions, actual visible Defense skill. Production requested directly.
