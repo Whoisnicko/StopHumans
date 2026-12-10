@@ -139,6 +139,11 @@ function selection(h,t,still=false,preview=false,descending=false){
  if(m.charge){const d=r.id==='charge'?r.duration:.22;const q=clamp(1-(Number(m.charge.left)||0)/d,0,1)*.22;const p=ChargeBody.sample(q);return images.charge?{key:'charge',frame:p.frame,age:q,lift:p.lift}:{key:'guard',frame:0,age:q,lift:0};}
  if(r.id==='charge'&&age>=r.duration&&age<r.duration+.14&&!h.moving&&!(h.lunge>0)&&images.charge){const p=ChargeBody.sample(.22+age-r.duration);return {key:'charge',frame:p.frame,age:p.age,lift:0};}
  const precision=typeof WarlordPrecision!=='undefined'?WarlordPrecision.poseAge(h):null;
+ if(typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h)&&Number.isFinite(precision)&&precision>=0&&precision<.28&&(r.id==='basic'||r.bodyId==='counter')){
+  const stage=WarlordPrecision.stage(h);
+  if(stage>1){const key=WR31_COMBO.stage(stage).body,mark=stage===2?.085:.112,total=bodyTimings[key][0],age=precision<.072?precision*mark/.072:mark+(precision-.072)*(total-mark)/(.28-.072),p=bodyPose(key,Math.min(age,total-1e-6));if(p)return {...p,basicCombo:true};}
+  return {key:'guard',frame:SlashStudy.frameAt(precision),age:precision,lift:0,basic:true};
+ }
  if(r.bodyId==='counter'&&Number.isFinite(precision)&&precision>=0&&precision<.28)return {key:'guard',frame:SlashStudy.frameAt(precision),age:precision,lift:0,basic:true};
  const gesture=bodyPose(r.bodyId,t-r.bodyAt);if(gesture)return gesture;
  if(!(Number.isFinite(r.at)&&age<.28)&&!(h.lunge>0)){const landing=descentPose(h,t,false);if(landing)return landing;}
@@ -155,7 +160,7 @@ function draw(h,t,descending,c,preview,still){
   }
   const im=images[p.key]||images.guard,cols=manifest[p.key][3],f=p.frame;
  c.save();try{c.translate(0,-(p.lift||0));c.translate(-57.6,24-67.2);c.scale(.3,.3);c.imageSmoothingEnabled=false;
- if(p.basic&&effectOn()){const stage=typeof HeavyBlade!=='undefined'&&!preview&&HeavyBlade.active()?WarlordPrecision.stage(h):1;SlashStudy.trail(c,p.age,SlashStudy.variants[stage===2?1:2],strength()*(stage===3?1.1:1),typeof prefs==='undefined'||prefs.effects!=='soft');}
+ if(p.basic&&effectOn()){const stage=typeof HeavyBlade!=='undefined'&&!preview&&(HeavyBlade.active()||typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h))?WarlordPrecision.stage(h):1;SlashStudy.trail(c,p.age,SlashStudy.variants[stage===2?1:2],strength()*(stage===3?1.1:1),typeof prefs==='undefined'||prefs.effects!=='soft');}
  c.drawImage(im,(f%cols)*384,Math.floor(f/cols)*256,384,256,0,0,384,256);
  }finally{c.restore();}return true;
  }catch(e){failures.draw=String(e?.message||e);delete images.guard;return false;}

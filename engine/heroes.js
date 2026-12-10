@@ -119,7 +119,18 @@ function heroAdvance(dt){
  if(!locked)for(const e of S.enemies){if(e.hp<=0)continue;const gap=Math.hypot(e.x-h.x,e.y-h.y)-e.r-d.radius;if(gap<=d.range&&gap<best){best=gap;target=e;}}
  if(target&&h.cd<=0&&WarlordPrecision.gap(h,target,d)<=d.range){if(WarlordPrecision.enabled())WarlordPrecision.begin(h,target,d);else{h.cd=d.attackInterval;h.lunge=.20;h.facing=target.x<h.x?-1:1;h.martial.direction=martialDirection(target.x-h.x,target.y-h.y,h.facing);if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,'basic',h.martial.direction);heroBasicImpact(h,target,d);}}
 }
-function heroBasicImpact(h,target,d,stage=1){const wasAlive=target.hp>0,basicHpBefore=target.hp;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});WarlordAttackFeel.note(h,target,basicHpBefore);HeavyBlade.impact(h,target,basicHpBefore,stage);martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',wr31Basic:true,x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});const sound=HeavyBlade.sound(target,stage);if(sound)sfx(sound);
+function heroBasicImpact(h,target,d,stage=1,dir=h.martial.direction){
+ if(typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h)){
+  const v=WR31_COMBO.direction(h,dir),list=WR31_COMBO.targets(h,S.enemies,d,v,stage,target),entries=WR31_COMBO.entries(list,d,stage),before=list.map(e=>e.hp);
+  if(entries.length){if(labPlan)labBatch('basic',entries);else for(const a of entries)hitEnemy(a.e,a.d,a.c,a.o);}
+  let hit=false,first=null;for(let i=0;i<list.length;i++){const e=list[i];if(!(before[i]>Math.max(0,e.hp)))continue;hit=true;if(!first){first=e;HeavyBlade.impact(h,e,before[i],stage);}WarlordAttackFeel.note(h,e,before[i]);if(typeof armoryBasicKill==='function')armoryBasicKill(h,true,e);}
+  HeavyBlade.complete(h,stage,hit);
+  if(hit)martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));
+  S.fx.push({k:'wr31Combo',x:h.x,y:h.y,r:d.range+d.radius,angle:Math.atan2(v.y,v.x),stage,at:S.fightT,t:.24,T:.24});
+  if(hit){const sound=HeavyBlade.sound(first,stage);if(sound)sfx(sound);if(stage===3)floatText(h.x,h.y-45,'Winter Rupture','gold',11);}
+  return hit;
+ }
+const wasAlive=target.hp>0,basicHpBefore=target.hp;if(labPlan)labBatch('basic',[{e:target,d:d.damage,c:'steel',o:{kb:0}}]);else hitEnemy(target,d.damage,'steel',{kb:0});WarlordAttackFeel.note(h,target,basicHpBefore);HeavyBlade.impact(h,target,basicHpBefore,stage);martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));if(typeof armoryBasicKill==='function')armoryBasicKill(h,wasAlive,target);S.fx.push({k:'sword',wr31Basic:true,x:(h.x+target.x)/2,y:(h.y+target.y)/2,angle:Math.atan2(target.y-h.y,target.x-h.x),t:.24,T:.24});const sound=HeavyBlade.sound(target,stage);if(sound)sfx(sound);
 }
 function heroDamageTarget(u,amount){
  if(labPlan&&heroIsTarget(u))amount*=labPlan.incomingHero;

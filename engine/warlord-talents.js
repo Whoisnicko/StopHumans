@@ -42,6 +42,7 @@ function talentHeroStats(h){
  if(talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
  if(talentHas(h,'juggernaut',1))d.maxHp=Math.round(d.maxHp*1.2);
  d.maxHp=Math.round(d.maxHp*classHealthFactor(h?.wave));d.damage=classDamage(d.damage,h?.wave);d.descentDamage=classDamage(d.descentDamage,h?.wave);
+ if(typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h))d.range+=WR31_COMBO.rules.rangeBonus;
  return balHeroStats(typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d,h);
 }
 function talentSkill(id,h=S?.hero){
