@@ -1,0 +1,3 @@
+'use strict';const assert=require('node:assert/strict'),S=require('../engine/smart-casting-game4d2.js');const p={x:100,y:100},e=(x,y,r=10,hp=100)=>({x,y,r,hp}),valid=()=>true;
+const edge=e(182,100),outside=e(182.01,100);assert.equal(S.touches(p,72,edge),true);assert.equal(S.touches(p,72,outside),false);assert.deepEqual(S.area(p,{r:72},[edge,outside],valid,true).hits,[edge]);
+const a=e(100,100),b=e(130,100),far=e(130.01,100),unmarked=e(115,100),dead=e(112,100,10,0);assert.deepEqual(S.lightningContacts([a],[a,b,far,unmarked,dead],x=>x!==unmarked),[a,b]);assert.deepEqual(S.lightningContacts([],[b],()=>true),[]);console.log('Body contact, bounded halo and no remote trigger passed');
