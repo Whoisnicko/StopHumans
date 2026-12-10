@@ -29,7 +29,7 @@ function heroNormalize(state,width=420){
  if(old.status==='active'&&Number.isFinite(old.x)&&Number.isFinite(old.y)&&Number.isFinite(old.hp)){
   h.status=old.hp>0?'active':'fallen';h.down=h.status==='fallen';h.hp=Math.max(0,Math.min(d.maxHp,old.hp*(Number.isFinite(old.maxHp)&&old.maxHp>0?d.maxHp/old.maxHp:1)));
   h.x=Math.max(WALL_X+d.radius,Math.min(Math.max(420,width)-d.radius,old.x));h.y=Math.max(d.radius,Math.min(WORLD_H-d.radius,old.y));
-  h.cd=Number.isFinite(old.cd)?Math.max(0,Math.min(d.attackInterval,old.cd)):0;h.facing=old.facing===-1?-1:1;h.martial=martialNormalize(old.martial,h.facing,h);h.martial.momentum=CombatMomentum.normalize(old.martial?.momentum,state.fightT||0);if(biomeId(state)==='frozen')for(const k of ['frostUntil','frostChillUntil','frostChillStrength','iceVX','iceVY'])if(Number.isFinite(old[k]))h[k]=old[k];if(biomeId(state)==='ashen')for(const k of ['ashBurnUntil','ashBurnNext','ashBurnRate'])if(Number.isFinite(old[k]))h[k]=old[k];if(biomeId(state)==='cathedral'&&Number.isFinite(old.catSlowUntil))h.catSlowUntil=old.catSlowUntil;if(h.down){h.martial.storm=null;h.martial.charge=null;}
+  h.cd=Number.isFinite(old.cd)?Math.max(0,Math.min(d.attackInterval*(typeof WR31_COMBO_LIVE!=='undefined'&&WR31_COMBO_LIVE.active(h)?3:1),old.cd)):0;h.facing=old.facing===-1?-1:1;h.martial=martialNormalize(old.martial,h.facing,h);h.martial.momentum=CombatMomentum.normalize(old.martial?.momentum,state.fightT||0);if(biomeId(state)==='frozen')for(const k of ['frostUntil','frostChillUntil','frostChillStrength','iceVX','iceVY'])if(Number.isFinite(old[k]))h[k]=old[k];if(biomeId(state)==='ashen')for(const k of ['ashBurnUntil','ashBurnNext','ashBurnRate'])if(Number.isFinite(old[k]))h[k]=old[k];if(biomeId(state)==='cathedral'&&Number.isFinite(old.catSlowUntil))h.catSlowUntil=old.catSlowUntil;if(h.down){h.martial.storm=null;h.martial.charge=null;}
  }
  return h;
 }
@@ -126,7 +126,8 @@ function heroBasicImpact(h,target,d,stage=1,dir=h.martial.direction){
   let hit=false,first=null;for(let i=0;i<list.length;i++){const e=list[i];if(!(before[i]>Math.max(0,e.hp)))continue;hit=true;if(!first){first=e;HeavyBlade.impact(h,e,before[i],stage);}WarlordAttackFeel.note(h,e,before[i]);if(typeof armoryBasicKill==='function')armoryBasicKill(h,true,e);}
   HeavyBlade.complete(h,stage,hit);
   if(hit)martialGain(MARTIAL_RULES.basicRage+(talentHas(h,'berserker',2)?2:0));
-  S.fx.push({k:'wr31Combo',x:h.x,y:h.y,r:d.range+d.radius,angle:Math.atan2(v.y,v.x),stage,at:S.fightT,t:.24,T:.24});
+  const flowVisual=typeof WR31_COMBO_LIVE==='undefined'?null:WR31_COMBO_LIVE.impactEvent(h,stage),life=flowVisual&&stage===3?Math.max(.7,flowVisual.factor*.8):.24;
+  S.fx.push({k:'wr31Combo',x:h.x,y:h.y,r:d.range+d.radius,angle:Math.atan2(v.y,v.x),stage,flowVisual,at:S.fightT,t:life,T:life});
   if(hit){const sound=HeavyBlade.sound(first,stage);if(sound)sfx(sound);if(stage===3)floatText(h.x,h.y-45,'Winter Rupture','gold',11);}
   return hit;
  }

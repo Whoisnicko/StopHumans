@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={};vm.createContext(ctx);vm.runInContext(['warlord-combo-choreography','warlord-ground-slam','warlord-combo-polish','warlord-serious-ice','warlord-quick-combo'].map(n=>fs.readFileSync('visual-lab/'+n+'.js','utf8')).join('\n')+'\n;globalThis.Q=WR31_QUICK_COMBO;',ctx);const Q=ctx.Q;
+assert.equal(Q.step,Q.original*.5);assert.equal(Q.active+Q.recovery,Q.cycle);assert.equal(Q.grains.length,196);assert.equal(Q.originalCount,112);assert.equal(Q.denseCount,196);
+for(let n=1;n<=3;n++){assert.equal(Q.sample((n-1)*.4,true).n,n);assert.equal(Q.sample((n-1)*.8,false).n,n);assert.ok(Math.abs(Q.sample((n-1)*.4+Q.contacts[n-1],true).age-[.072,.09,.12][n-1])<1e-9);}
+assert.equal(Q.sample(1.19,true).cooling,false);assert.equal(Q.sample(1.21,true).cooling,true);assert.equal(Q.sample(1.6,true).age,.8);assert.ok(Math.abs(Q.sample(1.6,true).remaining-.8)<1e-9);assert.equal(Q.sample(2.39,false).cooling,false);assert.equal(Q.sample(.1,true,true).n,3);assert.equal(Q.sample(.5,true,true).cooling,true);
+let visible=0;for(let i=0;i<Q.grains.length;i++){assert.equal(Q.grain(i,.059),null);assert.equal(Q.grain(i,.6),null);for(let t=.06;t<.6;t+=.01){const q=Q.grain(i,t);if(!q)continue;visible++;assert.ok(Number.isInteger(q.x)&&Number.isInteger(q.y));assert.ok(q.size===1||q.size===2);assert.ok(q.z>=0&&q.alpha>=0&&q.alpha<=1);}}assert.ok(visible>100);
+let depth=0,white=0;const grad=()=>({addColorStop(){}}),c=new Proxy({save(){depth++;},restore(){depth--;},drawImage(){},fillRect(x,y,w,h){if((this.fillStyle==='#ffffff'||this.fillStyle==='#e3eff5')&&w<=2&&h<=2)white++;},createRadialGradient:grad,createLinearGradient:grad},{get:(o,k)=>o[k]??(()=>{})});
+const images={guard:{},rend:{},counter:{},ice:{},throneIce:{}};
+for(let t=0;t<2.4;t+=.01){Q.draw(c,images,Q.sample(t),true);assert.equal(depth,0);}assert.ok(white>0);const before=white;Q.draw(c,images,Q.sample(.95),false);Q.draw(c,images,Q.sample(.95),true,null,false);assert.equal(white,before);assert.equal(depth,0);
+Q.draw(c,{},Q.sample(.95),true);assert.equal(depth,0);
+console.log('G.3.3 cadence, white pixel frost and recovery checks passed');

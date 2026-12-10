@@ -21,7 +21,7 @@ function targets(h,enemies,d,dir,n,primary=null){
 function bonus(base,hp,boss,n){return n===3?Math.min(Math.max(0,hp)*(boss?rules.bossPct:rules.normalPct),Math.max(0,base)*(boss?rules.bossCap:rules.normalCap)):0;}
 function entries(list,d,n){return list.map((e,i)=>{const base=d.damage*(i?stage(n).splash:1);return {e,d:base+bonus(base,e.hp,!!e.boss,n),c:'steel',o:{kb:0}};});}
 function draw(c,fx,now){
- for(const f of fx||[]){if(f.k!=='wr31Combo')continue;const t=now-f.at;if(t<0||t>=.23)continue;
+ for(const f of fx||[]){if(f.k!=='wr31Combo')continue;const t=now-f.at;if(t<0)continue;if(typeof WR31_COMBO_LIVE!=='undefined'&&f.flowVisual){try{if(WR31_COMBO_LIVE.drawImpact(c,f,t))continue;}catch(_){/* legacy effect */}}if(t>=.23)continue;
  const u=Math.min(1,t/.23),alpha=(1-u)*(typeof prefs!=='undefined'&&prefs.effects==='soft'?.55:1);if(typeof prefs!=='undefined'&&prefs.effects==='off')continue;
  c.save();try{c.translate(f.x,f.y);c.rotate(f.angle);const cfg=stage(f.stage),r=f.r,half=cfg.arc/2;
  c.globalAlpha=alpha*.16;c.fillStyle='#77c8ef';c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-half,half);c.closePath();c.fill();

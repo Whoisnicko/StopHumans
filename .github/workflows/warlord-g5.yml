@@ -1,0 +1,40 @@
+name: Warlord G.5 Release
+on:
+  push:
+    branches: [release-warlord-g5, main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and regression suites
+        run: |
+          for f in tests/warlord-e5*.test.cjs tests/warlord-g*.test.cjs; do node "$f" || exit 1; done
+          for f in engine/warlord-combo-live.js engine/warlord-precision.js engine/heroes.js engine/winter-regent-r31.js engine/warlord-combo.js; do node --check "$f" || exit 1; done
+      - name: Install Chromium
+        run: |
+          npm install --prefix /tmp/warlord-g5 playwright
+          /tmp/warlord-g5/node_modules/.bin/playwright install chromium --with-deps
+      - name: Actual combat and latest gameplay
+        env:
+          NODE_PATH: /tmp/warlord-g5/node_modules
+        run: |
+          node tools/balance/test-warlord-g5.cjs
+          node tools/balance/test-game3f3a.cjs
+          node tools/balance/test-warlord-vis1df.cjs
+          node tools/balance/test-game3c.cjs
+          node tools/balance/test-game3e1.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warlord-g5-evidence
+          path: |
+            warlord-g5-evidence/
+            game3f3a-evidence/
+            warlord-release-evidence/

@@ -154,6 +154,7 @@ function selection(h,t,still=false,preview=false,descending=false){
 }
 function draw(h,t,descending,c,preview,still){
  if(!enabled||!images.guard)return false;
+ if(typeof WR31_COMBO_LIVE!=='undefined'&&WR31_COMBO_LIVE.active(h)){try{if(!preview&&!descending&&WR31_COMBO_LIVE.drawBody(c,h,preview,still,descending))return true;}catch(_){/* retain approved legacy renderer */}}
  try{const p=selection(h,clock(),still,preview,descending);if(p.body){const def=bodyManifest[p.key],im=bodyImages[p.key],cols=def[3],ch=def[4],pivot=def[5],f=p.frame;
    try{c.save();try{c.imageSmoothingEnabled=false;c.drawImage(im,(f%cols)*384,Math.floor(f/cols)*ch,384,ch,-57.6,24-pivot*.3,115.2,ch*.3);}finally{c.restore();}return true;}
    catch(e){bodyFailures[p.key]=String(e?.message||e);delete bodyImages[p.key];return draw(h,t,descending,c,preview,still);}
