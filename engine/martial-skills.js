@@ -11,12 +11,13 @@ const MARTIAL_SKILLS=Object.freeze({
  charge:Object.freeze({name:'Shadow Charge',key:'Space',code:'Space',cost:10,cd:5,distance:100,duration:.22}),
  cry:Object.freeze({name:'War Cry',key:'F',code:'KeyF',cost:30,cd:15,radius:100,duration:6,damageBonus:.25,speedBonus:.20}),
  rend:Object.freeze({name:'Soul Rend',cost:30,cd:8,radius:76,arc:Math.PI*2/3,damage:55,bossMultiplier:1.30}),
- pulse:Object.freeze({name:'Dread Pulse',cost:25,cd:10,radius:78,damage:20,knockback:115}),
+ pulse:Object.freeze({name:'Dread Pulse',cost:25,cd:10,radius:78,damage:20,knockback:115,dazeDuration:3,dazeSlow:.35}),
+ provoke:JUGGERNAUT_RULES.taunt,
  skin:JUGGERNAUT_RULES.skin
 });
 const martialClamp=(v,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):min;
 function martialDirection(x,y,facing=1){const n=Math.hypot(x,y);return Number.isFinite(n)&&n>.0001?{x:x/n,y:y/n}:{x:facing===-1?-1:1,y:0};}
-function martialNew(h=null){return {momentum:CombatMomentum.fresh(),rage:typeof armoryStartRage==='function'?armoryStartRage(h):MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0,rend:0,pulse:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
+function martialNew(h=null){return {momentum:CombatMomentum.fresh(),rage:typeof armoryStartRage==='function'?armoryStartRage(h):MARTIAL_RULES.startRage,cooldowns:{cleave:0,storm:0,charge:0,cry:0,skin:0,rend:0,pulse:0,provoke:0},direction:{x:1,y:0},storm:null,charge:null,retaliationChance:15,retaliationCd:0,skinLeft:0,counterFlash:0};}
 function martialNormalize(raw,facing=1,h=null){
  const m=martialNew(h);if(!raw||typeof raw!=='object')return m;
  m.rage=Number.isFinite(raw.rage)?martialClamp(raw.rage,0,typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage):m.rage;
@@ -45,11 +46,12 @@ function martialMove(h,dx,dy){const p=heroClampLanding({x:h.x+dx,y:h.y+dy});if(!
 function martialNearby(h,r){return S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-h.x,e.y-h.y)<=r+(e.r||0));}
 function martialCleaveTargets(h,dir,id='cleave'){const d=talentSkill(id,h);return martialNearby(h,d.radius).filter(e=>{const x=e.x-h.x,y=e.y-h.y,n=Math.hypot(x,y);return n<.001||(x*dir.x+y*dir.y)/n>=Math.cos(d.arc/2);});}
 function martialRendTarget(h,dir){return martialCleaveTargets(h,dir,'rend').sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0]||null;}
-function martialGuardBuff(u){return !!S&&heroClass(S).id==='warlord'&&!talentHas(S.hero,'juggernaut',1)&&S.phase==='fight'&&!u.down&&u.hp>0&&Number.isFinite(u.warCryUntil)&&u.warCryUntil>S.fightT;}
-function martialResetWave(){if(S){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)])delete u.warCryUntil;for(const e of S.enemies||[])delete e.heroTauntUntil;}}
+function martialGuardBuff(u){return !!S&&heroClass(S).id==='warlord'&&!martialLegacyTaunt(S.hero)&&S.phase==='fight'&&!u.down&&u.hp>0&&Number.isFinite(u.warCryUntil)&&u.warCryUntil>S.fightT;}
+function martialResetWave(){if(S){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)])delete u.warCryUntil;for(const e of S.enemies||[]){delete e.heroTauntUntil;delete e.dazeUntil;}}}
 function martialInvulnerable(){return heroActive()&&!!S.hero.martial.charge;}
 function martialSkinActive(h=S?.hero){return talentHas(h,'juggernaut',3)&&(!h?.mouseCombat||skillEquipped(h,'skin'))&&(h.martial?.skinLeft||0)>0;}
-function martialTaunted(e){return heroActive()&&talentHas(S.hero,'juggernaut',1)&&e.hp>0&&Number.isFinite(e.heroTauntUntil)&&e.heroTauntUntil>S.fightT;}
+function martialLegacyTaunt(h){return !h?.mouseCombat&&talentHas(h,'juggernaut',1);}
+function martialTaunted(e){return heroActive()&&e.hp>0&&Number.isFinite(e.heroTauntUntil)&&e.heroTauntUntil>S.fightT;}
 function martialRetaliate(h,random=Math.random){
  if(!heroActive()||!talentHas(h,'juggernaut',2)||h.mouseCombat&&!skillEquipped(h,'retaliation')||h.hp<=0)return false;
  const d=JUGGERNAUT_RULES.retaliation,m=h.martial;
@@ -64,7 +66,7 @@ function martialAvailability(id){
  if(!Object.hasOwn(MARTIAL_SKILLS,id)||(typeof skillEquipped==='function'&&!skillEquipped(S?.hero,id))||!heroActive()||!heroCanControl()||id==='skin'&&!talentHas(S.hero,'juggernaut',3))return 'Unavailable';
  const d=talentSkill(id,S.hero);
  const m=S.hero.martial,lab=martialLab();
- if(m.charge||m.storm&&id!=='skin'&&!(id==='cry'&&talentHas(S.hero,'juggernaut',1)))return 'Busy';
+ if(m.charge||m.storm&&id!=='skin'&&!(id==='provoke'||id==='cry'&&martialLegacyTaunt(S.hero)))return 'Busy';
  if(id==='skin'&&martialSkinActive())return 'Active';
  if(!lab?.noCooldown&&m.cooldowns[id]>.001)return m.cooldowns[id].toFixed(1)+'s';
  if(!lab?.infinite&&m.rage+1e-7<d.cost)return 'Need Rage';
@@ -81,11 +83,11 @@ function martialCast(id){
  if(martialAvailability(id)!=='Ready')return false;
  const h=S.hero,m=h.martial,d=talentSkill(id,h),lab=martialLab(),input=martialMovement(),dir=input.len?martialDirection(input.dx,input.dy,h.facing):m.direction;
  if(id==='charge'){const end=heroClampLanding({x:h.x+dir.x*d.distance,y:h.y+dir.y*d.distance});if(!end||Math.hypot(end.x-h.x,end.y-h.y)<1)return false;}
- if(id==='cry'&&!(talentHas(h,'juggernaut',1)?martialNearby(h,d.radius):martialCryTargets(h,d)).length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
+ if((id==='cry'||id==='provoke')&&!(id==='provoke'||martialLegacyTaunt(h)?martialNearby(h,d.radius):martialCryTargets(h,d)).length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
  const rendTarget=id==='rend'?martialRendTarget(h,dir):null,pulseTargets=id==='pulse'?martialNearby(h,d.radius):[];
  if(id==='rend'&&!rendTarget||id==='pulse'&&!pulseTargets.length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
  WarlordPrecision.cancelSwing(h);if(id==='charge')WarlordPrecision.clear(h);if(!lab?.infinite)m.rage=Math.max(0,m.rage-d.cost);m.cooldowns[id]=lab?.noCooldown?0:d.cd;
- if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,id,dir,d);
+ if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,id==='provoke'?'taunt':id,dir,d);
  if(id==='cleave'){
   m.direction=dir;if(Math.abs(dir.x)>.01)h.facing=Math.sign(dir.x);h.lunge=.20;
   if(labPlan){const targets=martialCleaveTargets(h,dir);labBatch('cleave',targets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of targets)heroImpactPush(e,h,35);}else for(const e of martialCleaveTargets(h,dir)){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,35);}
@@ -94,6 +96,7 @@ function martialCast(id){
   h.lunge=.20;m.direction=dir;if(labPlan)labBatch('rend',[{e:rendTarget,d:Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),c:'steel',o:{kb:0,directAbility:true}}]);else hitEnemy(rendTarget,Math.round(d.damage*(rendTarget.boss?d.bossMultiplier:1)),'steel',{kb:0,directAbility:true});martialEvent('cleave',h.x,h.y,{r:d.radius,angle:Math.atan2(dir.y,dir.x),arc:d.arc*.45,visualSkill:'rend'});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('rend',h);else sfx('heroCleave');
  }else if(id==='pulse'){
   if(labPlan){labBatch('pulse',pulseTargets.map(e=>({e,d:d.damage,c:'steel',o:{kb:0,directAbility:true}})));for(const e of pulseTargets)heroImpactPush(e,h,d.knockback);}else for(const e of pulseTargets){hitEnemy(e,d.damage,'steel',{kb:0,directAbility:true});heroImpactPush(e,h,d.knockback);}
+  for(const e of pulseTargets)if(e.hp>0&&!e.boss&&!KIND[e.kind]?.boss)e.dazeUntil=Math.max(e.dazeUntil||0,S.fightT+d.dazeDuration);
   S.fx.push({k:'ring',visualSkill:'pulse',x:h.x,y:h.y,r:d.radius,c:'soul',t:.45,T:.45});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('pulse',h);else sfx('heroCounter');
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
@@ -101,7 +104,7 @@ function martialCast(id){
   if(WarlordControls.mouse())heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
  }else if(id==='skin'){
   m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('skin',h);else sfx('heroSkin');
- }else if(id==='cry'&&talentHas(h,'juggernaut',1)){
+ }else if(id==='provoke'||id==='cry'&&martialLegacyTaunt(h)){
   const targets=martialNearby(h,d.radius);for(const e of targets)e.heroTauntUntil=Math.max(e.heroTauntUntil||0,S.fightT+(e.boss?d.bossDuration:d.duration));
   martialEvent('taunt',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'Challenge · '+targets.length+' taunted','gold',12);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('taunt',h);else sfx('heroTaunt');
  }else if(id==='cry'){
@@ -154,7 +157,7 @@ function martialRender(h){
   el('heroSkillState-'+slot).textContent=id==='skin'&&martialSkinActive(h)?m.skinLeft.toFixed(1)+'s active':state;
   el('heroSkillCost-'+slot).textContent=v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
   b.querySelector?.('b')?.replaceChildren(v.name);
-  b.title=id==='rend'?'Single frontal target · '+v.damage+' damage · +30% against bosses':id==='pulse'?'Radial pulse · '+v.damage+' damage · knockback':id==='cleave'?'Front arc · '+v.damage+' physical damage':id==='storm'?v.pulses+' pulses of '+v.damage+' damage · '+v.duration+'s':id==='charge'?v.distance+'px dash · '+v.duration.toFixed(2)+'s immunity':id==='skin'?'60% damage reduction · 5s':talentHas(h,'juggernaut',1)?'Taunt radius 130 · 4s · bosses 2s':'+'+Math.round(v.damageBonus*100)+'% damage · +'+Math.round(v.speedBonus*100)+'% attack rate · '+v.duration+'s';
+  b.title=id==='rend'?'Single frontal target · '+v.damage+' damage · +30% against bosses':id==='pulse'?'Radial pulse · '+v.damage+' damage · knockback · Daze: 35% slow for 3s (common enemies)':id==='cleave'?'Front arc · '+v.damage+' physical damage':id==='storm'?v.pulses+' pulses of '+v.damage+' damage · '+v.duration+'s':id==='charge'?v.distance+'px dash · '+v.duration.toFixed(2)+'s immunity':id==='skin'?'60% damage reduction · 5s':(id==='provoke'||id==='cry'&&martialLegacyTaunt(h))?'Taunt radius 130 · 4s · bosses 2s':'+'+Math.round(v.damageBonus*100)+'% damage · +'+Math.round(v.speedBonus*100)+'% attack rate · '+v.duration+'s';
  }
  const passive=el('heroRetaliation');passive.hidden=!!h.mouseCombat||!talentHas(h,'juggernaut',2);passive.textContent='RETALIATION · '+classDamage(JUGGERNAUT_RULES.retaliation.damage,h.wave)+' damage · '+m.retaliationChance+'%'+(m.retaliationCd>0?' · '+m.retaliationCd.toFixed(2)+'s recovery':' · Next eligible hit');
  el('heroLab').hidden=!lab;el('heroLabRage').textContent='Infinite rage: '+(lab?.infinite?'ON':'OFF');el('heroLabCd').textContent='No cooldown: '+(lab?.noCooldown?'ON':'OFF');
@@ -169,7 +172,7 @@ function martialDraw(){
  const wr=typeof WINTER_REGENT_R31!=='undefined'?WINTER_REGENT_R31:null,wrActive=heroActive()&&wr?wr.persistent(ctx,S.hero):{};
  for(const u of S.units){if(!martialGuardBuff(u))continue;ctx.strokeStyle='#e9a956';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(u.x,u.y+radius(u)*.7,radius(u)+4,5,0,0,Math.PI*2);ctx.stroke();}
  if(heroActive()&&martialSkinActive()&&!wrActive.skin){const h=S.hero;ctx.fillStyle='rgba(158,204,230,.15)';ctx.strokeStyle='#b6e4f8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(h.x,h.y-7,25,33,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
- for(const e of S.enemies||[]){if(!martialTaunted(e))continue;ctx.strokeStyle='#eab86d';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f6d49d';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('!',e.x,e.y-e.r-8);}
+ for(const e of S.enemies||[]){if(!martialTaunted(e))continue;ctx.strokeStyle='#eab86d';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(e.x,e.y,e.r+3,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ff8f80';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('!',e.x,e.y-e.r-8);}
  for(const f of S.fx){if(f.k!=='martial')continue;if(wrActive[f.kind]||wr?.event(ctx,f))continue;const a=Math.max(0,f.t/f.T),p=1-a;ctx.save();ctx.globalAlpha=a;
   if(f.kind==='cleave'){ctx.fillStyle='rgba(246,160,87,.23)';ctx.strokeStyle='#ffe1a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,f.angle-f.arc/2,f.angle+f.arc/2);ctx.closePath();ctx.fill();ctx.stroke();}
   if(f.kind==='storm'){ctx.strokeStyle='#ec726e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.65+.35*p),p*6,p*6+Math.PI*1.65);ctx.stroke();ctx.strokeStyle='#ffd4b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.x,f.y,f.r*.8,p*6+Math.PI,p*6+Math.PI*2.6);ctx.stroke();}
