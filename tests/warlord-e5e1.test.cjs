@@ -4,7 +4,7 @@ const h={classId:'warlord',x:0,y:0,facing:1,martial:{direction:{x:1,y:0}}},S={he
 const ctx={S,URLSearchParams,location:{search:''},WarlordControls:{manual:()=>false,mouse:()=>false},prefs:{effects:'full'},feelReduced:()=>false,frostFrozen:()=>false,heroBasicImpact:(h,e,d,stage,dir)=>{const targets=ctx.C.targets(h,S.enemies,d,dir,stage,e);ctx.H.complete(h,stage,targets.length>0);return targets.length>0;},martialDirection:(x,y,f)=>ctx.C.direction({facing:f},{x,y})};
 vm.createContext(ctx);vm.runInContext(source+'\n'+heavy+'\n'+precision+'\n;globalThis.C=WR31_COMBO;globalThis.H=HeavyBlade;globalThis.P=WarlordPrecision;',ctx);
 const {C,H,P}=ctx;
-assert.ok(C.active(h));assert.ok(!C.active({classId:'sorcerer'}));assert.equal(C.rules.rangeBonus,12);assert.equal(P.enabled(),true);
+assert.ok(C.active(h));assert.ok(!C.active({classId:'sorcerer'}));assert.equal(C.rules.rangeBonus,18);assert.deepEqual(Array.from(C.rules.stages.map(s=>Math.round(s.arc*180/Math.PI))),[130,155,180]);assert.equal(P.enabled(),true);
 const e=(x,y,hp=100,boss=false)=>({x,y,r:8,hp,boss}),a=e(60,0),b=e(38,20),c=e(38,-20),side=e(10,50),rear=e(-20,0),far=e(80,0),dead=e(15,0,0);
 S.enemies=[a,b,c,side,rear,far,dead];
 const dir={x:1,y:0};assert.deepEqual(Array.from(C.targets(h,S.enemies,d,dir,1,a).map(x=>x.x)),[60,38,38]);assert.equal(C.targets(h,S.enemies,d,dir,2,a).length,3);assert.equal(C.targets(h,S.enemies,d,dir,3,a).length,4);
@@ -14,7 +14,7 @@ assert.ok(Math.abs(C.entries([a,b],d,1)[1].d-10.8)<1e-9);assert.equal(C.entries(
 assert.equal(H.timing(h).stage,1);P.begin(h,a,d);assert.equal(P.stage(h),1);P.step(h,d,.071);assert.equal(H.timing(h).stage,1);P.step(h,d,.001);assert.equal(H.timing(h).stage,2);
 S.fightT=.8;P.begin(h,a,d);assert.equal(P.stage(h),2);P.step(h,d,.09);assert.equal(H.timing(h).stage,3);
 S.fightT=1.6;P.begin(h,a,d);assert.equal(P.stage(h),3);P.step(h,d,.12);assert.equal(H.timing(h).stage,1);
-H.complete(h,1,true);S.fightT=4.2;assert.equal(H.timing(h).stage,1);H.complete(h,1,true);S.enemies=[];P.begin(h,a,d);P.step(h,d,.09);assert.equal(H.timing(h).stage,1);
+H.complete(h,1,true);S.fightT=4.2;assert.equal(H.timing(h).stage,1);H.complete(h,1,true);S.enemies=[];P.begin(h,a,d);P.step(h,d,.09);assert.equal(H.timing(h).stage,3);P.begin(h,a,d);P.step(h,d,.12);assert.equal(H.timing(h).stage,1);
 H.complete(h,1,true);P.begin(h,a,d);P.cancelSwing(h);assert.equal(H.timing(h).stage,1);
 const crowd=Array.from({length:20},(_,i)=>e(30+i*.2,i*.1));for(let i=1;i<=3;i++)assert.equal(C.targets(h,crowd,d,dir,i).length,i+2);
 assert.equal(C.targets(h,[a,a,a],d,dir,3).length,1);
