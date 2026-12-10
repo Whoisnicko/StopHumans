@@ -12,3 +12,26 @@
 .ability-drag-ghost{position:fixed;top:0;left:-100px;width:46px;height:46px;box-sizing:border-box;padding:3px;display:grid;place-items:center;pointer-events:none;z-index:100001;background:#202635;border:1px solid #a4d6f2;border-radius:8px;box-shadow:0 3px 8px #0009}
 .ability-drag-ghost>svg,.ability-drag-ghost>.tree-ux-icon{display:block;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;flex:none;margin:0!important;background-size:contain}
 @media(prefers-reduced-motion:reduce){.ability-cooldown-shade{transition:none}.ability-just-ready::after{animation:none}}
+
+/* GAME.4C.3: the production compact HUD intentionally clips direct text spans.
+   Explicitly exempt the presentation overlay, including its ready frame. */
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay,
+html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay{
+ position:absolute!important;inset:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;clip-path:none!important;overflow:hidden!important;padding:0!important;margin:0!important;z-index:20!important;pointer-events:none!important;display:none!important;
+}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]>.ability-cooldown-overlay,
+html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]>.ability-cooldown-overlay,
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]>.ability-cooldown-overlay,
+html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]>.ability-cooldown-overlay{
+ display:grid!important;place-items:center!important;
+}
+html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay>*{clip-path:none!important;visibility:visible!important;max-width:none!important;max-height:none!important}
+.ability-cooldown-overlay>.ability-cooldown-shade{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;display:block!important}
+.ability-cooldown-overlay>.ability-cooldown-count{display:block!important;position:relative!important;width:auto!important;height:auto!important;z-index:2!important;font:900 clamp(17px,2vw,26px)/1 system-ui!important;color:#fff!important;text-shadow:0 2px 4px #000,0 0 4px #000!important;background:#0a0e19c9!important;padding:2px 4px!important;border-radius:4px!important}
+.ability-ready-ring{position:absolute;inset:0;display:none;box-sizing:border-box;border:2px solid #c0efae;box-shadow:inset 0 0 10px 2px #b8f7a866;pointer-events:none}
+[data-ability-feedback="ready"]>.ability-cooldown-overlay>.ability-ready-ring{display:block!important}
+[data-ability-feedback="ready"]>.ability-cooldown-overlay>:is(.ability-cooldown-shade,.ability-cooldown-count){display:none!important}
+[data-ability-feedback="ready"].ability-just-ready>.ability-cooldown-overlay>.ability-ready-ring{animation:ability-ready-ring-flash .5s ease-out}
+@keyframes ability-ready-ring-flash{0%{border-color:#fffbd1;box-shadow:inset 0 0 20px 6px #d4ffb7cc}100%{border-color:#c0efae;box-shadow:inset 0 0 10px 2px #b8f7a866}}
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]{opacity:1!important;filter:none!important}
+@media(prefers-reduced-motion:reduce){[data-ability-feedback="ready"].ability-just-ready>.ability-cooldown-overlay>.ability-ready-ring{animation:none}}
