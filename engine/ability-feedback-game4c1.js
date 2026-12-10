@@ -16,11 +16,12 @@
   if(layer.style.getPropertyValue('--ability-cooldown-turn')!==turn)layer.style.setProperty('--ability-cooldown-turn',turn);
   const number=cooling?(left>=1?String(Math.ceil(left)):left.toFixed(1)):'';
   const count=layer.lastElementChild;if(count.textContent!==number)count.textContent=number;
-  if(old?.id===id&&old.state!=='ready'&&state==='ready'){
+  if(old?.id===id&&old.state==='cooling'&&!cooling){
    el.classList.remove('ability-just-ready');void el.offsetWidth;el.classList.add('ability-just-ready');
-  }else if(state!=='ready'||old?.id!==id)el.classList.remove('ability-just-ready');
+  }else if(cooling||old?.id!==id)el.classList.remove('ability-just-ready');
   prior.set(el,{id,state});
  }
+ document.addEventListener('animationend',e=>{if(e.animationName==='ability-recharged-white')e.target.closest('[data-ability-feedback]')?.classList.remove('ability-just-ready');});
  const oldMagic=magicRender;
  magicRender=function(now){const result=oldMagic.apply(this,arguments);
   if(!S||!heroUsesMagic(S)||!['prep','fight'].includes(S.phase))return result;
@@ -43,7 +44,7 @@
    const url=art?'url(assets/ui/command-deck/skill-'+art+'.svg)':'none';if(el.style.getPropertyValue('--skill-art')!==url)el.style.setProperty('--skill-art',url);
    if(!def||el.hidden||el.dataset.passive||el.dataset.treeLocked){paint(el,id,0,0,false);continue;}
    paint(el,id,lab?.noCooldown?0:h.martial.cooldowns[id],talentSkill(id,h).cd,!el.disabled);
-   const name=talentSkill(id,h).name;el.setAttribute('aria-label',name+' · '+document.getElementById('heroSkillState-'+slot).textContent);
+   const name=talentSkill(id,h).name;el.setAttribute('aria-label',name+' · '+(document.getElementById('heroSkillState-'+slot).textContent||(!el.disabled?'Available':'Unavailable')));
   }
   return result;
  };
