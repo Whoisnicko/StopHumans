@@ -1,0 +1,37 @@
+name: GAME.4C.4 Facing Combat
+on:
+  push:
+    branches: [main, release-game4c4-facing-combat]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax
+        run: |
+          for f in engine/warlord-precision.js engine/heroes.js engine/tactical-ui.js engine/warlord-controls.js tools/balance/test-game4c4.cjs; do node --check "$f" || exit 1; done
+      - run: |
+          npm install --prefix /tmp/game4c4 playwright
+          /tmp/game4c4/node_modules/.bin/playwright install chromium --with-deps
+      - name: Facing attacks, tooltip suppression and actual HUD visibility
+        env:
+          NODE_PATH: /tmp/game4c4/node_modules
+        run: |
+          node tools/balance/test-game4c4.cjs
+          node tools/balance/test-game4b.cjs
+          node tools/balance/test-warlord-g5.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4c4-evidence
+          path: |
+            game4c4-evidence/
+            game4b-evidence/
+            warlord-g5-evidence/
