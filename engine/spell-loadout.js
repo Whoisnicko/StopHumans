@@ -16,7 +16,7 @@ function loadoutComboOptions(id){
  const now=S.fightT,r=ArcaneResonance.normalize(S.resonance,now);if(r.procs>=CataclysmRules.max||r.lockUntil>now)return [];
  const allies=id==='barrier'?S.units.filter(u=>!u.down&&u.hp>0&&!u.gone&&u.y<WORLD_H&&spellBarrierPlan(u,masterySpell(id)).length):[];
  return CataclysmRules.combos.filter(c=>c.attack===id&&magicAllowed(c.mark)).map(c=>{
-  const targets=S.enemies.filter(e=>e.hp>0&&resonanceMarks(e,now)[c.mark]&&(id!=='barrier'||allies.some(u=>Math.hypot(u.x-e.x,u.y-e.y)<=180)));
+  const targets=S.enemies.filter(e=>e.hp>0&&resonanceMarks(e,now)[c.mark]&&(id!=='barrier'||allies.some(u=>SmartCasting.touches(u,180,e))));
   return {combo:c.id,name:CataclysmRules.defs[c.id].name,left:Math.max(0,...targets.map(e=>resonanceMarks(e,now)[c.mark]-now))};
  }).filter(c=>c.left>0);
 }
