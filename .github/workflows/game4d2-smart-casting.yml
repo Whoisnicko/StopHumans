@@ -1,0 +1,37 @@
+name: GAME.4D.2 Smart Casting
+on:
+  push:
+    branches: [main, release-game4d2-smart-casting]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check engine/magic.js
+          node --check engine/smart-casting-game4d2.js
+          node --check tools/balance/test-game4d2.cjs
+          node tests/game4d2-smart-casting.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4d2 playwright
+          /tmp/game4d2/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real spell targeting and Warlord regressions
+        env:
+          NODE_PATH: /tmp/game4d2/node_modules
+        run: |
+          node tools/balance/test-game4d2.cjs
+          node tools/balance/test-game4c6.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d2-evidence
+          path: |
+            game4d2-evidence/
+            game4c6-evidence/
