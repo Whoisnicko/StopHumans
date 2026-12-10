@@ -165,5 +165,5 @@ function warm(){
  if(pending.length)schedule(next);
 }
 if(typeof window!=='undefined')window.addEventListener('load',warm,{once:true});
-return Object.freeze({selection,music,enabled,play,warm,originalVariant:id=>enabled&&selection[id]==='original'?0:null});
+return Object.freeze({selection,music,enabled,play,warm,pcmFor:id=>enabled?render(id)?.slice()||null:null,originalVariant:id=>enabled&&selection[id]==='original'?0:null});
 })();

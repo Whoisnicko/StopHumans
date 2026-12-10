@@ -74,7 +74,7 @@ function heroDeploy(){
 function heroConfirmDescent(p){
  if(!heroAimActive()||!heroCanControl()||!heroValidLanding(p))return false;
  const h=S.hero;if(typeof WR31_LAYERS!=='undefined')WR31_LAYERS.lockOrigin(h,worldW(),WORLD_H);h.descentTarget=heroClampLanding(p);heroCancelAim(false);h.status='descending';h.descentProgress=0;h.cd=0;h.down=false;heroClearKeys();
- sfx('heroLeap');heroRender();persist();return true;
+ if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('launch',h);else sfx('heroLeap');heroRender();persist();return true;
 }
 function heroLandingPoint(width=worldW()){return heroClampLanding(S?.hero?.descentTarget,width)||heroDefaultLanding(width);}
 function heroDescentPose(progress,width=worldW()){
