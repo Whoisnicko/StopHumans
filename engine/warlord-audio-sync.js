@@ -18,6 +18,8 @@ let enabled=true;try{const q=new URLSearchParams(location.search);enabled=q.get(
 const cache=new Map(),buffers=new WeakMap();
 const env=(t,a,d)=>t<0?0:(1-Math.exp(-t/a))*Math.exp(-t/d);
 const bump=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
+const launchCracks=Object.freeze([.055,.12,.18,.235,.31,.385]),skinCracks=Object.freeze([.055,.125,.18,.24,.32]);
+const ring=(z,f,dec)=>Math.sin(TAU*f*z)*env(z,.0015,dec);
 function seed(id){let s=2166136261;for(const c of id)s=Math.imul(s^c.charCodeAt(0),16777619);return s>>>0||1;}
 function pcm(id){
  if(cache.has(id))return cache.get(id);const d=cues[id];if(!d)throw Error('Unknown Warlord cue');
@@ -31,7 +33,6 @@ function pcm(id){
   for(let i=0;i<x.length;i++){
    const t=i/rate;state^=state<<13;state^=state>>>17;state^=state<<5;const n=(state>>>0)/2147483648-1;
    fast+=.24*(n-fast);slow+=.041*(n-slow);low+=.009*(n-low);const high=n-fast,mid=fast-slow,body=slow-low;
-   const ring=(z,f,dec)=>Math.sin(TAU*f*z)*env(z,.0015,dec);
    const crack=(z,f)=>.44*high*env(z,.001,.016)+.24*mid*env(z,.002,.045)+.18*ring(z,f,.032);
    const thump=(z,f)=>.58*ring(z,f,.075)+.25*body*env(z,.002,.095);
    let v=0;
@@ -39,12 +40,12 @@ function pcm(id){
     const u=Math.min(1,t/.65);phase+=TAU*(118+220*bump(t,.095,.073)-68*u)/rate;
     v=.22*Math.sin(phase)*env(t,.008,.095)+(.31*mid+.11*high)*bump(t,.085,.065);
     // Staggered real-time fracture accents; gritty stone, ice and inward suction.
-    for(const [j,z] of [.055,.12,.18,.235,.31,.385].entries())v+=crack(t-z,620+j*217)*(.78-j*.085)+.12*thump(t-z,70+j*9);
+    for(let j=0;j<launchCracks.length;j++){const z=launchCracks[j];v+=crack(t-z,620+j*217)*(.78-j*.085)+.12*thump(t-z,70+j*9);}
     const suck=bump(t,.32,.14)*(1-Math.min(1,Math.max(0,(t-.50)/.12)));v+=suck*(.39*body+.28*mid+.09*high+.16*Math.sin(TAU*(54*t+50*t*t)));
     v+=.28*thump(t-.52,61);
    }else if(id==='skin'){
     v=.16*body*env(t,.035,.24)+.20*ring(t,128,.25);
-    for(const [j,z] of [.055,.125,.18,.24,.32].entries())v+=crack(t-z,660+j*341)*.6+.13*ring(t-z,1040+j*260,.072);
+    for(let j=0;j<skinCracks.length;j++){const z=skinCracks[j];v+=crack(t-z,660+j*341)*.6+.13*ring(t-z,1040+j*260,.072);}
    }else if(id==='cry'||id==='taunt'){
     const mark=id==='taunt'?.24:.19,base=id==='taunt'?88:111;
     phase+=TAU*(base*(1+.12*Math.sin(t*19))*(1-.25*t))/rate;

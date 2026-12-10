@@ -357,4 +357,4 @@ function hybridFX(){
  ctx.restore();}
 
 }
-function renderFrame(){draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();if(typeof WR31_LAYERS!=='undefined')WR31_LAYERS.area(ctx,true);heroDrawLanding();martialDraw();heroDrawAim();heroDrawDescent(performance.now()/1000);WarlordAttackFeel.draw();WarlordPrecision.draw();HeavyBlade.draw();ctx.restore();}
+function renderFrame(){const probe=typeof WR31_PERF!=='undefined'&&WR31_PERF.enabled?WR31_PERF:null,start=probe?performance.now():0;try{draw();ctx.save();const camera=feelCamera();ctx.translate(camera.x,camera.y);hybridFX();spellDraw();championDrawFX();if(typeof WR31_LAYERS!=='undefined')WR31_LAYERS.area(ctx,true);heroDrawLanding();martialDraw();heroDrawAim();heroDrawDescent(performance.now()/1000);WarlordAttackFeel.draw();WarlordPrecision.draw();HeavyBlade.draw();ctx.restore();}finally{if(probe)probe.record(start,performance.now());}}

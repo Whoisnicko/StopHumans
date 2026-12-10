@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('engine/warlord-perf.js','utf8')+'\n;globalThis.api=WR31_PERF;',ctx);
+const P=ctx.api;assert.equal(P.enabled,false);assert.equal(P.report(),null);
+const s=P.sampler(),k={};assert.equal(s.snapshot().samples,0);assert.equal(s.sample(0,4,k),false);
+for(let i=1;i<=700;i++)assert.equal(s.sample(i*16,4,k),true);
+let r=s.snapshot();assert.equal(r.samples,600);assert.equal(r.fps,62.5);assert.equal(r.p95RenderMs,4);assert.equal(r.p95FrameMs,16);assert.equal(r.over50ms,0);
+assert.equal(s.sample(700*16+60,30,k),true);r=s.snapshot();assert.equal(r.over50ms,1);assert.equal(r.worstFrameMs,60);
+assert.equal(s.sample(700*16+1200,5,k),false);assert.equal(s.snapshot().samples,0);
+assert.equal(s.sample(13000,5,{}),false);assert.equal(s.sample(NaN,4,k),false);s.reset();assert.equal(s.snapshot().fps,null);
+console.log('E.5E bounded telemetry checks passed');
