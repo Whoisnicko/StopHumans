@@ -76,7 +76,7 @@ function magicTarget(id,p,exact=false){return magicPlan(id,p,exact)?.target||nul
 function magicPotentialReaction(id,plan){
  if(!plan||!resonanceEnabled(S)||S.phase!=='fight')return '';
  const now=S.fightT,r=ArcaneResonance.normalize(S.resonance,now);if(r.procs>=CataclysmRules.max||now<r.lockUntil)return '';
- const pool=id==='barrier'&&plan.shields.length?spellArea(plan.target,180):plan.hits;
+ const pool=id==='barrier'?(plan.shields.length?spellArea(plan.target,180):[]):id==='lightning'?spellLightningContacts(plan.hits):plan.hits;
  const match=CataclysmRules.match(id,pool.map(e=>({damage:1,marks:resonanceMarks(e,now),used:e.resonanceUsed||{}})),now);
  return match?CataclysmRules.defs[match.combo].name:'';
 }
@@ -144,7 +144,7 @@ function magicDraw(now){
    ring(p.x,p.y,d.target==='ally'&&t?radius(t.entity)+9:d.target==='enemy'&&t?t.entity.r+8:d.r,c);
    if(plan?.assisted){ctx.strokeStyle='#e0f5ff';ctx.globalAlpha=.7;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(magicAim.x,magicAim.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
    if(plan){
-    if(magicRune==='lightning'&&plan.hits.length){ctx.strokeStyle=c;ctx.setLineDash([3,5]);ctx.lineWidth=1.5;ctx.beginPath();plan.hits.forEach((e,i)=>i?ctx.lineTo(e.x,e.y):ctx.moveTo(e.x,e.y));ctx.stroke();ctx.setLineDash([]);}
+    if(magicRune==='lightning'&&plan.hits.length){ctx.strokeStyle=c;ctx.setLineDash([3,5]);ctx.lineWidth=1.5;ctx.beginPath();plan.hits.forEach((e,i)=>i?ctx.lineTo(e.x,e.y):ctx.moveTo(e.x,e.y));ctx.stroke();ctx.setLineDash([]);for(const e of plan.hits)ring(e.x,e.y,SmartCasting.rules.lightningContact,c,.65);for(const e of spellLightningContacts(plan.hits)){ctx.strokeStyle='#e7f7ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+5,0,Math.PI*2);ctx.stroke();}}
     for(const e of plan.hits){ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.6,e.r+4,Math.max(4,e.r*.4),0,0,Math.PI*2);ctx.stroke();}
     for(const {ally,n} of plan.shields){const r=radius(ally);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(ally.x,ally.y,r+5,0,Math.PI*2);ctx.stroke();ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillStyle='#e7fbff';ctx.fillText('+'+n,ally.x,ally.y-r-10);}
    }
