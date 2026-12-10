@@ -124,7 +124,9 @@ function updateBestiary(){
 }
 function tacticalHovered(){
  if(!S||menuOpen||document.hidden||bestiaryDialog().open||!$('#ov').hidden||!$('#ov2').hidden||S.drag||S.aim!==null||tacSuppressed||!S.aimP)return null;
- return unitAt(S.aimP)||mineAt(S.aimP)||enemyAt(S.aimP);
+ const enemy=enemyAt(S.aimP);
+ if(heroActive()&&enemy)return null;
+ return unitAt(S.aimP)||mineAt(S.aimP)||enemy;
 }
 // Keep the entire card above the reserve band, inside the visible battlefield.
 // Prefer a side of the inspected unit; avoid covering other deployed units where possible.
