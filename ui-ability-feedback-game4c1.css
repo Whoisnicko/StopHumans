@@ -19,9 +19,9 @@ html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#
 html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)>.ability-cooldown-overlay{
  position:absolute!important;inset:0!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;clip-path:none!important;overflow:hidden!important;padding:0!important;margin:0!important;z-index:20!important;pointer-events:none!important;display:none!important;
 }
-html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]>.ability-cooldown-overlay,
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]>span.ability-cooldown-overlay,
 html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="cooling"]>.ability-cooldown-overlay,
-html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]>.ability-cooldown-overlay,
+html.hudq.interior-ready.compact-art-ready .wrap.hud3 :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]>span.ability-cooldown-overlay,
 html body .wrap :is(#heroHud .hero-skill,#magicHud .magic-spell)[data-ability-feedback="ready"]>.ability-cooldown-overlay{
  display:grid!important;place-items:center!important;
 }
