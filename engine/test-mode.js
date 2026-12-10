@@ -4,7 +4,7 @@ function testModeSeed(){
  const regions=['valley','forest','frozen','ashen','cathedral'],p=progressionNormalize(undefined);
  const receipts=Array.from({length:60},(_,i)=>'x2:test-xp-'+i+':5:nightmare:5');
  const t={receipts,unlocked:Object.keys(SKILL_LEARN),legacyUnlocked:[],revision:1,slots:SKILL_DEFAULT.slice()};
- t.tree={version:1,legacy:true,revision:1,learned:Object.values(TREE_NODES).filter(d=>d.ready&&d.cost>0&&!['storm','cry','charge',...t.unlocked].includes(d.id)).map(d=>d.id),slots:['cleave','storm','cry','charge'],entrance:'standard',combatSlots:['cleave','storm','cry',null,'charge']};
+ t.tree={version:1,legacy:true,revision:1,learned:Object.values(TREE_NODES).filter(d=>d.ready&&d.cost>0&&!['storm','cry','charge',...t.unlocked].includes(d.id)).map(d=>d.id),slots:['cleave','storm','cry','charge'],entrance:'standard',combatSlots:['cleave','storm','cry','provoke','charge']};
  p.training=skillTrainingNormalize(t);
  p.receipts=Object.entries(PROGRESSION_CATALOG).filter(([,d])=>d.kind==='equipment').map(([id,d])=>(d.armory?'p3:':'p1:')+id+':1');
  const profile=campaignProfileNormalize({version:2,progression:p,baseDeck:Object.keys(CARDS).flatMap(id=>Array(deckCopyCap(id)).fill(id)),claims:[],emberReceipts:Array.from({length:240},(_,i)=>'boss:test-ember-'+i),emberPurchases:[],forestUnlocked:true,frozenUnlocked:true,ashenUnlocked:true,cathedralUnlocked:true,regionalRewards:regions,regionalSeals:Object.keys(REGIONAL_CHALLENGES),mastery:Object.fromEntries(regions.map(id=>[id,3]))});
