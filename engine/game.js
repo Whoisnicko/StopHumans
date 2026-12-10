@@ -914,7 +914,7 @@ function update(dt){
     if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
     let sp = spellEnemyRooted(e) ? 0 : e.sp * spellEnemySpeedFactor(e)*catSpeed(e)*ascensionSlow(e);
 
-    const forcedHero=martialTaunted(e)?S.hero:null;
+    const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
     const lonelyCleric = e.kind === 'cle' && !S.queue.some(q => q.kind !== 'cle') && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
     if (S.charge) sp *= 1.5;
     if (e.kind === 'cle' && !forcedHero && !lonelyCleric && !S.charge) {
@@ -926,15 +926,15 @@ function update(dt){
         S.enemies.forEach(o => { if (o.kind !== 'cle' && o.hp > 0 && o.hp < o.maxHp && dist(o, e) <= 100) { const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);feelNumber(o.x,o.y-o.r-10,o.hp-before,'heal');feelImpact(o.x,o.y,'heal'); any = true; } });
         if (any) S.fx.push({ k:'ring', x:e.x, y:e.y, r:100, c:'gold', t:.5, T:.5 });
       }
-      const near = heroTargets().some(u => !u.down&&u.hp>0&&dist(u, e) < 170);
+      const near = (typeof warlordEnemyTargets==='function'?warlordEnemyTargets(e,'support'):heroTargets()).some(u => !u.down&&u.hp>0&&dist(u, e) < 170);
       if (!near && e.x > zoneMax() + 50) moveHuman(e, -sp * dt, 0,dt);
       continue;
     }
     if (enemyRanged(e)) {
       if(snipeAdvance(e))continue;
       let tgt = null, best = 1e9; const rng = frostRange(e,e.range);
-      const targets=forcedHero?[forcedHero]:heroTargets();
-      const cover=regionalRangerCover(e,targets,forcedHero,Wd);
+      const targets=forcedHero?[forcedHero]:(typeof warlordEnemyTargets==='function'?warlordEnemyTargets(e,'ranged'):heroTargets());
+      const cover=regionalRangerCover(e,forcedHero?targets:targets.filter(u=>!heroIsTarget(u)),forcedHero,Wd);
       if(cover&&sp>0){const d=dist(e,cover),step=Math.min(d,sp*dt);moveHuman(e,(cover.x-e.x)/d*step,(cover.y-e.y)/d*step,dt);continue;}
       for (const u of targets) { if (u.down||u.hp<=0||infusionHidden(u)) continue; const d = dist(e, u); if (d <= rng && d < best) { best = d; tgt = u; } }
       const altarInRange = false; // Altar segments: humans must reach it to breach.
@@ -952,7 +952,7 @@ function update(dt){
     let tgt = forcedHero;
     if (!tgt && e.kind !== 'ant') {
       let best = 1e9;
-      for (const u of heroTargets()) {
+      for (const u of (typeof warlordEnemyTargets==='function'?warlordEnemyTargets(e,'melee'):heroTargets())) {
         if (u.down||u.hp<=0||infusionHidden(u)) continue;
         const dx = e.x - u.x, dy = Math.abs(u.y - e.y),hero=heroIsTarget(u);
         if ((hero?Math.abs(dx)>150:dx < -10 || dx > 150) || dy > 60) continue;
@@ -975,7 +975,7 @@ function update(dt){
       if(e.catResurrected){burst(e.x,e.y,'red',10,110);feelImpact(e.x,e.y,'death');return;}
       catRememberCorpse(e);
       const bonus=spellHarvestDeath(e);
-      burst(e.x, e.y, 'red', 10, 110); burst(e.x, e.y, 'soul', 4, 50); floatText(e.x, e.y - 16, bonus?'+2 souls':' +1 soul', 'soul', 11);feelImpact(e.x,e.y,'death');feelSoul(e.x,e.y);
+      burst(e.x, e.y, 'red', 10, 110); burst(e.x, e.y, 'soul', 4, 50); floatText(e.x, e.y - 16, typeof invasionSoulLabel==='function'?invasionSoulLabel(bonus):bonus?'+2 souls':' +1 soul', 'soul', 11);feelImpact(e.x,e.y,'death');feelSoul(e.x,e.y);
       // Necromancer: levanta un esqueleto aliado de cada humano que cae en su área
       const n = S.units.find(u => u.type === 'N' && !u.down && u.hp > 0 && !frostFrozen(u) && u.cd <= 0 && (u.skels || 0) < skelCap(u.lvl) && dist(u, e) <= stats('N', u.lvl, u).range);
       if (n) {
@@ -993,7 +993,7 @@ function update(dt){
       }
     });
     S.enemies = S.enemies.filter(e => e.hp > 0);
-    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += rewarded; sfx('grunt');
+    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += typeof invasionKillReward==='function'?invasionKillReward(rewarded):rewarded; sfx('grunt');
   }
   const dead = S.units.filter(u => u.hp <= 0 && !u.down);
   if (dead.length) {

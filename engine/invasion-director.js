@@ -1,5 +1,5 @@
 /* Data-driven queue construction. No per-unit stat or economy modifications. */
-function invasionRequested(sandbox,maxWaves){return new URLSearchParams(location.search).get('invasion')==='director'&&(sandbox||maxWaves===5)?1:0;}
+function invasionRequested(sandbox,maxWaves){const mode=new URLSearchParams(location.search).get('invasion');if(mode==='legacy'||mode==='off')return 0;return sandbox?(mode==='director'?1:0):(maxWaves===5?1:0);}
 function invasionVersion(state=S){return state?.invasionVersion===1&&!state.momentumLab&&!state.resonanceLab&&!(typeof academyActive==='function'&&academyActive())?1:0;}
 function invasionBuild(w,region,difficulty){
  const recipe=INVASION_RECIPES[w-1];if(!recipe)return null;
@@ -28,3 +28,8 @@ function invasionGroupMarkup(state){
  const labels=[...groups].map(([id,g])=>' <span>'+id+' · '+g.name+' ('+g.n+')</span>');
  return '<div class="invasion-plan"><strong>Assault groups</strong>'+labels.join('')+'</div>';
 }
+
+/* Whole-currency ledger: carry a half across waves and saved games. No rounding loss. */
+function invasionSoulRate(state=S){return invasionVersion(state)===1?.5:1;}
+function invasionKillReward(count,state=S){if(invasionSoulRate(state)===1)return count;const halves=(state.soulHalfCarry===1?1:0)+count;state.soulHalfCarry=halves%2;return Math.floor(halves/2);}
+function invasionSoulLabel(bonus,state=S){return '+'+(invasionSoulRate(state)+bonus)+' soul'+(invasionSoulRate(state)+bonus===1?'':'s');}

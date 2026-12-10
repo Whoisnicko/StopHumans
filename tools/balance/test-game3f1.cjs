@@ -34,7 +34,7 @@ const report=await page.evaluate(()=>{
  update(.05);a(S.enemies[0]?.invasionGroup===1&&S.spawnT===1.05,'Actual scheduler honors interval');
  S.phase='prep';return out;
 });checks.push(...report);await page.screenshot({path:dir+'/invasion.png'});
-await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});assert.ok(await page.evaluate(()=>invasionRequested(false,5)===0&&rollWave(1).length===9));checks.push('Default URL remains legacy');
+await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});assert.ok(await page.evaluate(()=>invasionRequested(false,5)===1&&invasionRequested(false,10)===0&&invasionRequested(true,5)===0&&rollWave(1).length===9));checks.push('Default new regional uses director; classic and default sandbox legacy');
 assert.equal(errors.length,0,errors.join('\n'));console.log(JSON.stringify({checks,errors}));
 }finally{fs.writeFileSync(dir+'/results.json',JSON.stringify({checks,errors},null,2));await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});
