@@ -1,0 +1,83 @@
+name: WORLD.UI.2C Summoner Chamber
+on:
+  push:
+    branches: ['menu-lab']
+    paths: ['menu-lab.html','ui-world2c-summoner.css','tools/world-ui/summoner-chamber-lab.js','.github/workflows/world-ui-2c-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: world-ui-2c-menu-lab
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source and install browser
+        run: |
+          node --check tools/world-ui/summoner-chamber-lab.js
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          npm install --prefix /tmp/summoner-ui-test playwright
+          /tmp/summoner-ui-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Verify real assets, shared viewport and interactions
+        env:
+          NODE_PATH: /tmp/summoner-ui-test/node_modules
+        run: |
+          python -m http.server 8765 >/tmp/summoner-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+          (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          fs.mkdirSync('summoner-ui-evidence',{recursive:true});
+          try{for(const [width,height] of [[1366,768],[1920,1080],[2560,1440],[3440,1440],[390,844]]){
+           const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+           await p.goto('http://127.0.0.1:8765/menu-lab.html');
+           await p.locator('#homeView.world-art-ready').waitFor();
+           const home=await p.locator('#homeView .world-stage').boundingBox();
+           await p.locator('#homeView [data-chamber="summoner"]').click();
+           const stage=p.locator('#world2cStage');await stage.waitFor();
+           await p.waitForFunction(()=>document.querySelectorAll('#hcSpellList .w2c-art').length===6);
+           assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
+           assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
+           const back=p.locator('#worldSharedBack');await back.waitFor();
+           const bb=await back.boundingBox();assert.equal(Math.round(bb.x),16);assert.equal(Math.round(bb.y),16);
+           assert.ok(await stage.locator('.ember-wallet .currency-icon img').evaluate(e=>e.complete&&e.naturalWidth>0&&e.src.includes('currency-ember-v75e1b.svg')));
+           assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
+           if(width>850){const b=await stage.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(b[k]-home[k])<=2,'viewport mismatch '+k+': '+JSON.stringify({b,home}));assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow')}
+           await p.screenshot({path:'summoner-ui-evidence/'+width+'x'+height+'.png'});
+           await p.locator('[data-hc-filter="Control"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),2);
+           await p.locator('[data-hc-filter="all"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
+           await p.locator('[data-hc-slot="0"]').click();
+           await p.locator('#hcSpellList [data-spell="grasp"] summary').click();
+           await p.locator('[data-lab-equip="grasp"]').click();assert.ok((await p.locator('[data-hc-slot="0"]').innerText()).includes("Death's Grasp"));
+           await p.locator('#hcResetLoadout').click();
+           await back.click();await p.locator('#homeView').waitFor();
+           await p.locator('#homeView [data-chamber="warlord"]').click();await p.locator('#warlordChamberView.world2b-ready').waitFor();
+           assert.equal(await stage.isVisible(),false);await back.click();await p.locator('#homeView').waitFor();
+           assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.length),0);await p.close();console.log(width+'x'+height+' PASS');
+          }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Summoner-Chamber-R1-evidence
+          path: summoner-ui-evidence/
+      - name: Verify Cloudflare file identity
+        run: |
+          set -eu
+          url=https://menu-lab.stophumans.pages.dev
+          for i in $(seq 1 15); do
+            ok=1
+            for asset in menu-lab.html ui-world2c-summoner.css tools/world-ui/summoner-chamber-lab.js assets/visual-lab/summoner-tier3/fire.png; do
+              if ! curl -fsSL --max-time 15 "$url/$asset?v=$GITHUB_SHA" -o /tmp/summoner-live || ! cmp -s "$asset" /tmp/summoner-live; then
+                ok=0; echo "Waiting for $asset"; break
+              fi
+            done
+            if [ "$ok" = 1 ]; then echo "VERIFIED_SUMMONER=$url/menu-lab"; exit 0; fi
+            sleep 8
+          done
+          exit 1
