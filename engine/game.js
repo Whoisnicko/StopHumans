@@ -961,7 +961,7 @@ function update(dt){
     }
     if (tgt) {
       const d = dist(e, tgt);
-      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const dealt=heroDamageTarget(tgt,ashEnemyAttack(e)); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
+      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if(typeof HumanAnimation!=='undefined')HumanAnimation.windup(S,e,tgt,Math.max(0,e.cd),S.fightT); if (e.cd <= 0) { e.cd = 1; const dealt=heroDamageTarget(tgt,ashEnemyAttack(e));if(typeof HumanAnimation!=='undefined')HumanAnimation.contact(S,e,tgt,S.fightT); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
       else moveHuman(e, (tgt.x - e.x) / d * sp * dt, (tgt.y - e.y) / d * sp * dt,dt);
     } else if (e.x <= WALL_X + e.r + 2) altarBreach(e);
     else moveHuman(e, -sp * dt, 0,dt);
@@ -1016,7 +1016,7 @@ function update(dt){
 }
 function damage(e, d, o = {}){
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);e.hp -= d; if (!o.quiet) {
+  d=catMitigate(e,d,o);e.hp -= d;if(typeof HumanAnimation!=='undefined')HumanAnimation.hit(S,e,d,!!o.quiet,S.fightT); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }

@@ -1,0 +1,76 @@
+name: WORLD.UI.1R Approved Menu Production Gate
+on:
+  push:
+    branches: ['dev/visual-world']
+    paths: ['.github/workflows/world-ui-1r-release.yml', 'ui-world-approved.css', 'tools/world-ui/test-approved.cjs']
+permissions:
+  contents: write
+concurrency:
+  group: world-ui-1r-production
+  cancel-in-progress: false
+jobs:
+  verify-and-release:
+    if: github.ref == 'refs/heads/dev/visual-world'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test
+        run: |
+          node --check engine/world-approved.js
+          node --check tools/world-ui/test-approved.cjs
+          npm install --prefix /tmp/world-ui-test playwright
+          /tmp/world-ui-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Validate native controls and responsive menu
+        env:
+          NODE_PATH: /tmp/world-ui-test/node_modules
+        run: node tools/world-ui/test-approved.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-ui-1r-evidence
+          path: world-ui-1r-evidence/
+      - name: Verify candidate and preserve current production history
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/dev/visual-world
+          git fetch origin main dev/visual-world
+          test "$(git rev-parse origin/dev/visual-world)" = "$GITHUB_SHA"
+          old=$(git rev-parse origin/main)
+          git merge-base --is-ancestor "$old" HEAD
+          test "$old" = 583c115e75d6d55278c5ceb067dfcb0067aabfe8
+          git diff --name-only "$old" HEAD
+          git diff --quiet "$old" HEAD -- engine ':!engine/world-approved.js'
+          test "$(git rev-parse HEAD:assets/ui/world-approved-menu.png)" = ff1aaa7f3466923390e9bcdb2c601b822e1ee9eb
+          git push origin "$old:refs/heads/backup-production-before-world-ui1r-${old:0:8}"
+          git push origin HEAD:refs/heads/main
+          echo "PRODUCTION_COMMIT=$GITHUB_SHA"
+      - name: Verify live Cloudflare or deploy approved production commit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          url=https://stophumans.pages.dev/
+          verify() {
+            curl -fsSL --max-time 20 "$url?worldui=$GITHUB_SHA" -o /tmp/world-live.html &&
+            cmp -s index.html /tmp/world-live.html &&
+            curl -fsSL --max-time 20 "${url}assets/ui/world-approved-menu.png?worldui=$GITHUB_SHA" -o /tmp/world-live.png &&
+            cmp -s assets/ui/world-approved-menu.png /tmp/world-live.png
+          }
+          for i in 1 2 3 4; do if verify; then echo "VERIFIED_PRODUCTION=$url"; exit 0; fi; sleep 5; done
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::error::Main promoted, but Cloudflare deployment not verified."; exit 1; fi
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          mkdir -p /tmp/world-ui-site
+          git archive HEAD | tar -x -C /tmp/world-ui-site
+          rm -rf /tmp/world-ui-site/.github /tmp/world-ui-site/docs /tmp/world-ui-site/tools /tmp/world-ui-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/world-ui-site --project-name stophumans --branch main --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do if verify; then echo "VERIFIED_PRODUCTION=$url"; exit 0; fi; sleep 5; done
+          echo "::error::Main promoted, live Cloudflare identity not verified."
+          exit 1

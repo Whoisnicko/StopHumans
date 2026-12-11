@@ -3,7 +3,8 @@ const ArcaneFusion=(()=>{
 'use strict';
 const aimMs=4000;
 function recipe(a,b,combos){return a!==b?combos.find(c=>(c.mark===a&&c.attack===b)||(c.mark===b&&c.attack===a))||null:null;}
-function cost(c,spells){return spells[c.mark].mana+spells[c.attack].mana;}
+const directCostFactor=.8;
+function cost(c,spells){return Math.round((spells[c.mark].mana+spells[c.attack].mana)*directCostFactor);}
 function eligible(c,api){if(!c||!api.enabled)return 'Fusion unavailable';if(!api.allowed(c.mark)||!api.allowed(c.attack))return 'Equip both spells';if(api.procs>=api.max)return 'Wave resonance limit';if(api.lockUntil>api.now)return 'Resonance recovering';if(!api.available(c.mark)||!api.available(c.attack))return 'Spell unavailable';if(!api.infinite&&api.mana+1e-6<cost(c,api.spells))return 'Need '+cost(c,api.spells)+' MP';return '';}
 return Object.freeze({aimMs,recipe,cost,eligible});
 })();
@@ -13,7 +14,7 @@ function fusionRecipe(a,b){return ArcaneFusion.recipe(a,b,CataclysmRules.combos)
 function fusionReason(c){if(!fusionEnabled())return 'Fusion unavailable';const m=magicData(),now=S.fightT,r=ArcaneResonance.normalize(S.resonance,now);return ArcaneFusion.eligible(c,{enabled:true,allowed:magicAllowed,available:id=>magicAvailable(id,'quick'),procs:r.procs,max:CataclysmRules.max,lockUntil:r.lockUntil,now,infinite:m.infinite,mana:m.mana,spells:SPELL_DATA});}
 function fusionKey(id){const i=S.spellLoadout?.indexOf(id)??-1;return i>=0?String(i+1):'?';}
 function fusionOptions(id){if(!fusionEnabled())return [];return (S.spellLoadout||[]).slice(0,DualCasting.max).filter(x=>x!==id).map(x=>({id:x,recipe:fusionRecipe(id,x)})).filter(x=>x.recipe);}
-function fusionPlan(c,p){if(!c||!p||!magicInField(p))return null;const d=CataclysmRules.defs[c.id],target=cataclysmPlacement(c.id,p,true);return {target,d,hits:d.scope==='map'?S.enemies.filter(e=>e.hp>0):d.radius?S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<=d.radius):[]};}
+function fusionPlan(c,p){if(!c||!p||!magicInField(p))return null;const d=CataclysmRules.defs[c.id],target=cataclysmPlacement(c.id,p,true);return {target,d,hits:CataclysmRules.targets(c.id,target,S.enemies)};}
 function fusionConfirm(p,now){const c=magicFusion,reason=fusionReason(c);if(reason||!magicCanInteract()){magicCancel(reason||'Fusion interrupted.');return false;}const plan=fusionPlan(c,p);if(!plan){magicSetMessage('Aim inside the battlefield.');return false;}
  const m=magicData(),cost=ArcaneFusion.cost(c,SPELL_DATA),r=ArcaneResonance.normalize(S.resonance,S.fightT);if(!m.infinite)m.mana=Math.max(0,m.mana-cost);for(const id of [c.mark,c.attack])m.cooldowns[id]=m.noCooldown?0:SPELL_DATA[id].cd;
  S.resonance=r;r.procs++;r.lockUntil=S.fightT+CataclysmRules.lock;r.last=c.id;

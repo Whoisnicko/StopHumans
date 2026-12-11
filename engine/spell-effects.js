@@ -84,13 +84,13 @@ function spellExecute(id,target){
   const resonanceBefore=resonanceCapture(targets,true);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
-  spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r});
+  spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r,tier:d.tier});
   burst(target.x,target.y,'m',24,140);burst(target.x,target.y,'gold',15,110);S.shake=Math.max(S.shake,3);
   sfx('arcaneFire');return targets.length+' enemies hit.'+(d.burnDuration?' Burning field '+d.burnDuration+'s.':'')+resonanceAfter('fire',resonanceBefore,target);
  }
  if(id==='barrier'){
   const u=target.entity,capacity=Math.max(1,Math.round(u.maxHp*d.hpFraction));
-  const apply=(ally,n)=>{if((ally.arcaneShield||0)>n&&ally.arcaneShieldTime>0)return false;ally.arcaneShield=n;ally.arcaneShieldMax=n;ally.arcaneShieldTime=d.duration;ally.arcaneShieldToken=token;spellEvent('arcaneShield',ally.x,ally.y,.55,{r:radius(ally)+9});floatText(ally.x,ally.y-radius(ally)-16,'+'+n+' shield','soul',12);return true;};
+  const apply=(ally,n)=>{if((ally.arcaneShield||0)>n&&ally.arcaneShieldTime>0)return false;ally.arcaneShield=n;ally.arcaneShieldMax=n;ally.arcaneShieldTime=d.duration;ally.arcaneShieldToken=token;spellEvent('arcaneShield',ally.x,ally.y,.55,{r:radius(ally)+9,tier:d.tier});floatText(ally.x,ally.y-radius(ally)-16,'+'+n+' shield','soul',12);return true;};
   let nearby=0,primary=false;for(const {ally,n} of spellBarrierPlan(u,d))if(apply(ally,n)){if(ally===u)primary=true;else nearby++;}
   const reaction=primary||nearby?resonanceAfter('barrier',resonanceCapture(spellArea(u,180),true),u):'';sfx('arcaneShield');return (primary?capacity+' shield HP · '+d.duration+'s.':'Stronger primary shield retained.')+(nearby?' '+nearby+' nearby guardians shielded.':'')+reaction;
  }
@@ -100,7 +100,7 @@ function spellExecute(id,target){
   const points=chain.map(e=>({x:e.x,y:e.y}));
   const contacts=spellLightningContacts(chain),resonanceBefore=resonanceCapture(contacts,true);
   const power=masteryLightningDamage(d,S.wave);if(labPlan){labBatch('lightning',chain.map((e,i)=>({e,d:power[i],c:'soul',o:{pierce:true,kb:0,directAbility:true}})));for(const e of chain)burst(e.x,e.y,'soul',8,80);}else chain.forEach((e,i)=>{hitEnemy(e,power[i],'soul',{pierce:true,kb:0,directAbility:true});burst(e.x,e.y,'soul',8,80);});
-  if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points,contactRadius:SmartCasting.rules.lightningContact});}
+  if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points,contactRadius:SmartCasting.rules.lightningContact,tier:d.tier});}
   sfx('arcaneLightning');return chain.length+' enemies struck.'+resonanceAfter('lightning',resonanceBefore);
  }
  if(id==='grasp'||id==='frost'||id==='harvest'){
@@ -108,13 +108,13 @@ function spellExecute(id,target){
   if(id==='grasp'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneGraspUntil||0)){effective=true;foe.arcaneGraspUntil=until;}if(d.afterDuration)foe.arcaneAfterSlowUntil=Math.max(foe.arcaneAfterSlowUntil||0,foe.arcaneGraspUntil+d.afterDuration);}if(effective)masteryCredit('grasp',token);
    resonancePrime('grasp',targets);
-  spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
+  spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r,tier:d.tier});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
    return targets.length+' enemies rooted · '+d.duration+'s.';
   }
   if(id==='frost'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneFrostUntil||0)){effective=true;foe.arcaneFrostUntil=until;}if(d.freezeDuration){const end=(S.fightT||0)+(foe.boss?d.bossFreezeDuration:d.freezeDuration);if(end>(foe.arcaneFreezeUntil||0))effective=true;foe.arcaneFreezeUntil=Math.max(foe.arcaneFreezeUntil||0,end);}}if(effective)masteryCredit('frost',token);
    resonancePrime('frost',targets);
-  spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
+  spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r,tier:d.tier});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
    return targets.length+' enemies slowed · '+Math.round(d.slow*100)+'% · '+d.duration+'s.';
   }
   if(targets.length){
@@ -123,7 +123,7 @@ function spellExecute(id,target){
    for(const foe of targets){foe.arcaneHarvestId=castId;foe.arcaneHarvestUntil=until;}
   }
   resonancePrime('harvest',targets);
-  spellEvent('arcaneHarvest',target.x,target.y,.8,{r:d.r});burst(target.x,target.y,'leaf',14,90);sfx('arcaneHarvest');
+  spellEvent('arcaneHarvest',target.x,target.y,.8,{r:d.r,tier:d.tier});burst(target.x,target.y,'leaf',14,90);sfx('arcaneHarvest');
   return targets.length+' marked · up to '+d.bonusCap+' bonus souls in '+d.duration+'s.';
  }
  return 'preview only.';
@@ -194,5 +194,6 @@ function spellDraw(){
   }
   ctx.restore();
  }
+ if(typeof SUMMONER_A9_FX!=='undefined')SUMMONER_A9_FX.draw(ctx,S,{width:worldW(),height:WORLD_H,off:minimal,soft,reduced});
  ctx.restore();
 }

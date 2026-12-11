@@ -1,0 +1,63 @@
+name: HUMAN.BATCH B0 real game QA
+on:
+  push:
+    branches: [human-army-animation]
+    paths: ['engine/human-animation*.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.ref == 'refs/heads/human-army-animation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and regression
+        run: |
+          node --check engine/human-animation.js
+          node --check engine/game.js
+          node --check engine/renderer.js
+          node --check engine/advanced-motion.js
+          node tests/human-b0-unit.cjs
+          node tests/game4d4b-fusion.test.cjs
+          node tests/game4d5a-mechanics.test.cjs
+          node tests/game4d4a-contact.test.cjs
+          node tests/game4d4c1-nexus.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - name: Browser and actual combat
+        run: |
+          npm install --prefix /tmp/humanb0 playwright
+          /tmp/humanb0/node_modules/.bin/playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/humanb0-server.log 2>&1 &
+          export NODE_PATH=/tmp/humanb0/node_modules
+          node tests/human-b0-browser.cjs
+          node tests/human1-browser.cjs
+          node tests/human1-soldier-r2.cjs
+          node tests/human1-soldier-idle-r6.cjs
+          node tests/human1-soldier-attack-r7.cjs
+          node tools/balance/test-game4d5a.cjs
+          node tools/world-ui/test-approved.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-b0-real-game
+          path: |
+            human-b0-combat.png
+            human1-*-evidence.png
+            game4d7a-regression-evidence/
+            world-ui-1r-evidence/
+      - name: Verify GitHub-triggered experimental game
+        run: |
+          set -eu
+          url=https://human-army-animation.stophumans.pages.dev
+          verify() {
+            for file in index.html engine/human-animation.js engine/human-animation-data.js engine/game.js engine/renderer.js engine/advanced-motion.js; do
+              curl -fsSL --max-time 15 "$url/$file?humanb0=$GITHUB_SHA" -o /tmp/humanb0-live || return 1
+              cmp -s "$file" /tmp/humanb0-live || return 1
+            done
+          }
+          if verify; then echo "VERIFIED_EXPERIMENTAL=$url"; else echo "::warning::GitHub preview not yet verified; no direct Cloudflare publish and no production push."; fi

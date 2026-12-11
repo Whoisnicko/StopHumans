@@ -1,0 +1,33 @@
+name: Summoner Tier III preview
+on:
+  push:
+    branches: [dev/summoner-tier3-atlases, release/summoner-default-fx-20261211, release/summoner-150-cast-runes-20261211, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check engine/summoner-r8.js
+          node --check engine/summoner-a9-fx.js
+          node --check engine/spell-effects.js
+          node tests/summoner-tier3.test.cjs
+          node tests/game4d5a-mechanics.test.cjs
+          node tests/game4d4a-contact.test.cjs
+      - name: Deploy isolated preview if configured
+        if: github.ref == 'refs/heads/dev/summoner-tier3-atlases'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "No direct deployment credentials; rely on Git integration."; exit 0; fi
+          mkdir -p /tmp/summoner-t3-site
+          git archive HEAD | tar -x -C /tmp/summoner-t3-site
+          rm -rf /tmp/summoner-t3-site/.github /tmp/summoner-t3-site/docs /tmp/summoner-t3-site/tools /tmp/summoner-t3-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/summoner-t3-site --project-name stophumans --branch dev-summoner-tier3-atlases --commit-hash "$GITHUB_SHA"

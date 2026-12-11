@@ -23,6 +23,7 @@ function animProfile(u){return u.type?ANIM_PROFILES[u.type]||ANIM_PROFILES.W:u.b
 function animMark(u,kind){animSync(S);if(!u||feelReduced()||!feelEnabled())return;animMarks.set(u,{kind,at:feelClock});}
 function animCorpse(e){
  animSync(S);if(!e||feelReduced()||!feelEnabled())return;
+ if(typeof HumanAnimation!=='undefined'&&HumanAnimation.death(S,e,S.fightT,feelClock,feelReduced()))return;
  if(animCorpses.length>=32)animCorpses.shift();
  animCorpses.push({name:enemySprite(e),x:e.x,y:e.y,size:(e.r*2+14)*1.28*(e.kind==='jin'?1.15:1),at:feelClock,life:e.boss?.72:.48,sign:e.x%2<1?-1:1});
 }
