@@ -13,3 +13,6 @@ Drive del juego: https://drive.google.com/drive/folders/1TxAeu0S7SySTQlCC9HuMsQh
 5. No fusionar a producción sin autorización explícita, revisión de diff y regresiones.
 ## Estado
 WORLD.UI.0: rama creada en el commit base, comparada idéntica antes de documentación. Auditoría estática en WORLD.UI.0.md; no código de juego modificado. No se han ejecutado pruebas ni publicado preview. Siguiente: WORLD.UI.1.
+
+## WORLD.UI.1
+Preview objetivo: https://dev-visual-world.stophumans.pages.dev/ (pendiente de verificación). Workflow: https://github.com/Whoisnicko/StopHumans/actions/workflows/world-ui-preview.yml. Candidato corregido y ejecución https://github.com/Whoisnicko/StopHumans/actions/runs/48692830900. No usar main para probar. Si las pruebas o la identidad del preview fallan, no aprobar. Ver WORLD.UI.1.md.
