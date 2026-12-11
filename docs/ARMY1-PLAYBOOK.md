@@ -1,0 +1,6 @@
+# ARMY.1 — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Production (unchanged): https://stophumans.pages.dev/
+Expected Cloudflare preview (not verified): https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html
+Open dedicated lab, enter Free Sandbox via existing launchpad, choose Warlord or Summoner, add guardians (include dragon for Dragon Hunter, Banshee/Necromancer for Exorcist), open Sandbox panel, choose specialist, wave, 0–4 escorts, Load specialist, then Fight. Real damage enabled. Test interrupt button applies a debug root; also test normal hero abilities. Try compact and dispersed layouts for Blight. Frost and Captain need escorts. For Phoenix allow release and check combat log for 3 HP lost; Sandbox resets HP on battle end, last result persists in lab panel during session. Repeat using both heroes. Use standard sandbox restart or reload; no persistent campaign changes.
+Checklist: lab loads, both heroes function, six scenarios, fire shield, no duplicate nexus damage, effects expire, no campaign writes, ordinary sandbox unaffected, FPS/animation and UX inspected. No production merge until user approval. If preview absent, deploy this branch via Cloudflare Pages preview settings (not main). No verified deployment or browser QA yet.
