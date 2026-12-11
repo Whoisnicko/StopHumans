@@ -20,7 +20,7 @@ const HUNTSMAN_CONFIG=Object.freeze({
 function huntsmanOwns(e,s){return bossLabSession(s)&&!s.momentumLab&&!s.resonanceLab&&e?.bossId==='huntsman';}
 function huntsmanArenaActive(s){return !!s?.sandbox&&s.phase==='fight'&&!s.momentumLab&&!s.resonanceLab&&(s.sandboxEncounter?.bossId==='huntsman'||s.enemies?.some(e=>e.bossId==='huntsman'&&e.hp>0));}
 function huntsmanArenaY(y,min,max){const c=HUNTSMAN_CONFIG.arena,lo=Math.min(max,Math.max(min,WORLD_H*c.top)),hi=Math.max(lo,Math.min(max,WORLD_H*c.bottom));return Math.max(lo,Math.min(hi,y));}
-function huntsmanClamp(e,boss=false){const r=radius(e),side=boss?HUNTSMAN_CONFIG.arena.side:0;e.y=huntsmanArenaY(e.y,r,WORLD_H-r);e.x=Math.max(WALL_X+r+(boss?side:0),Math.min(worldW()-r-side,e.x));}
+function huntsmanClamp(e,boss=false){const r=boss?e.r:radius(e),side=boss?HUNTSMAN_CONFIG.arena.side:0;e.y=huntsmanArenaY(e.y,r,WORLD_H-r);e.x=Math.max(WALL_X+r+(boss?side:0),Math.min(worldW()-r-side,e.x));}
 function huntsmanRay(x,y,dx,dy){
  const len=Math.hypot(dx,dy)||1,ux=dx/len||(!dy?-1:0),uy=dy/len;
  const tx=ux>0?(worldW()-x)/ux:ux<0?-x/ux:Infinity,ty=uy>0?(WORLD_H-y)/uy:uy<0?-y/uy:Infinity;
