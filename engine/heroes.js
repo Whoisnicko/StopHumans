@@ -106,6 +106,7 @@ function heroAdvance(dt){
  }
  if(!heroActive()){heroClearKeys();return;}
  const h=S.hero,d=talentHeroStats(h);h.flash=Math.max(0,h.flash-dt);h.lunge=Math.max(0,h.lunge-dt);h.cd=Math.max(0,h.cd-dt*catAttackRate(h));h.moving=false;
+ if(huntsmanStunned(h,S)){WarlordPrecision.cancelSwing(h);frostClearMotion(h);heroStopMove(h);martialAdvance(h,dt);return;}
  if(frostFrozen(h)){WarlordPrecision.cancelSwing(h);frostClearMotion(h);return;}
  if(!heroCanControl()){heroClearKeys();WarlordPrecision.clear(h,false);heroStopMove(h);}
  if(bossLabPushStep(h,dt)){martialAdvance(h,dt);return;}
