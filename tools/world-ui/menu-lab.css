@@ -1,0 +1,10 @@
+/* Menu Lab controls are deliberately outside the game UI. */
+#labToolbar{position:fixed;right:12px;bottom:12px;z-index:110000;max-width:calc(100vw - 24px);color:#eadbbd;background:#141720ed;border:1px solid #9d865e;border-radius:5px;padding:8px 10px;font:12px system-ui,sans-serif;box-shadow:0 4px 18px #000a}
+#labToolbar summary{cursor:pointer;font-weight:700;letter-spacing:.07em}
+#labToolbar .lab-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+#labToolbar select,#labToolbar button{font:12px system-ui;background:#222735;border:1px solid #73664f;color:#f1dfbd;padding:7px 8px;border-radius:4px;cursor:pointer;max-width:100%}
+#labMessage{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);z-index:110001;max-width:85vw;background:#161923;color:#f2dfb8;border:1px solid #7e725b;padding:10px 14px;border-radius:4px;font:13px system-ui;pointer-events:none}
+#labMessage:empty{display:none}
+.lab-placeholder{padding:20px;border:1px dashed #72674e;background:#161923;color:#c6bba6;font:13px system-ui;min-width:0}
+body.world2-nav-active #testModeToggle{bottom:68px!important}
+#front{min-width:0}#front .front-view{min-width:0}
