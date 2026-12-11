@@ -62,6 +62,7 @@ function martialRetaliate(h,random=Math.random){
  martialEvent('counter',h.x,h.y,{r:d.radius,t:.40,T:.40});floatText(h.x,h.y-44,'Retaliation!','gold',11);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('counter',h);else sfx('heroCounter');return true;
 }
 function martialAvailability(id){
+ if(S?.hero&&huntsmanStunned(S.hero,S))return 'Stunned';
  if(S?.hero&&frostFrozen(S.hero))return 'Frozen';
  if(!Object.hasOwn(MARTIAL_SKILLS,id)||(typeof skillEquipped==='function'&&!skillEquipped(S?.hero,id))||!heroActive()||!heroCanControl()||id==='skin'&&!talentHas(S.hero,'juggernaut',3))return 'Unavailable';
  const d=talentSkill(id,S.hero);
@@ -158,7 +159,7 @@ function martialRender(h){
   b.hidden=!h.mouseCombat&&id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
   el('heroSkillState-'+slot).textContent=id==='skin'&&martialSkinActive(h)?m.skinLeft.toFixed(1)+'s active':state==='Ready'?'':state;
   const huntParry=id==='charge'&&bossLabParryCandidate(S,h,martialMovement())?.bossId==='huntsman';
-  el('heroSkillCost-'+slot).textContent=huntParry?'0 Rage · 1.8s parry recovery':v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
+  el('heroSkillCost-'+slot).textContent=huntParry?'0 Rage · Perfect: 1s recovery':v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
   b.querySelector?.('b')?.replaceChildren(huntParry?'Parry':v.name);
   b.title=id==='rend'?'Single frontal target · '+v.damage+' damage · +30% against bosses':id==='pulse'?'Radial pulse · '+v.damage+' damage · knockback · Daze: 35% slow for 3s (common enemies)':id==='cleave'?'Front arc · '+v.damage+' physical damage':id==='storm'?v.pulses+' pulses of '+v.damage+' damage · '+v.duration+'s':id==='charge'?v.distance+'px dash · '+v.duration.toFixed(2)+'s immunity':id==='skin'?'60% damage reduction · 5s':(id==='provoke'||id==='cry'&&martialLegacyTaunt(h))?'Taunt radius 130 · 4s · bosses 2s':'+'+Math.round(v.damageBonus*100)+'% damage · +'+Math.round(v.speedBonus*100)+'% attack rate · '+v.duration+'s';
  }
