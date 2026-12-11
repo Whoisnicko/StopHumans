@@ -1,0 +1,45 @@
+name: Verify Summoner R3 original reference
+on:
+  push:
+    branches: ['menu-lab']
+    paths:
+      - 'summoner-reference.html'
+      - 'assets/ui/summoner-reference/**'
+      - 'tools/world-ui/summoner-chamber-lab.js'
+      - '.github/workflows/verify-summoner-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    if: github.ref == 'refs/heads/menu-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify source bytes and navigation
+        run: |
+          set -eu
+          cat assets/ui/summoner-reference/r3-*.b64 | base64 -d > /tmp/reference.png
+          echo '4ed197b595efd0500d90a311865d075484729a7c2a7d36dbc132c55aaf2ae55d  /tmp/reference.png' | sha256sum -c -
+          grep -F "reference.href='summoner-reference.html'" tools/world-ui/summoner-chamber-lab.js
+          node --check tools/world-ui/summoner-chamber-lab.js
+          node tools/world-ui/pack-menu-lab.cjs
+          test -f menu-lab-dist/summoner-reference.html
+          test "$(find menu-lab-dist/assets/ui/summoner-reference -name '*.b64' | wc -l)" -eq 13
+      - name: Verify exact live preview files
+        run: |
+          set -eu
+          base=https://menu-lab.stophumans.pages.dev
+          for i in $(seq 1 18); do
+            if curl -fsSL --max-time 8 "$base/summoner-reference.html?v=$GITHUB_SHA" -o /tmp/live-reference.html && cmp -s summoner-reference.html /tmp/live-reference.html; then
+              break
+            fi
+            sleep 8
+          done
+          cmp summoner-reference.html /tmp/live-reference.html
+          for f in assets/ui/summoner-reference/r3-*.b64; do
+            curl -fsSL --retry 2 --max-time 15 "$base/$f?v=$GITHUB_SHA" -o /tmp/live-part
+            cmp "$f" /tmp/live-part
+          done
+          echo "Verified all live reference bytes at $base/summoner-reference.html"
