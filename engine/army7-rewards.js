@@ -9,7 +9,7 @@ function sync(checkpoint){
  const v=J.validate(checkpoint),plan=J.rewardPlan(v.run);
  if(!plan.embers.length)return true;
  const disk=campaignProfileDisk(),p=disk?campaignProfileMerge(disk,campaignProfileInit()):campaignProfileInit();
- const pr=progressionNormalize(p.progression),receipts=skillReceipts(pr.training.receipts,plan.xp),emberReceipts=emberMergeReceipts(p.emberReceipts,plan.embers),won=new Set([...normalizeRegionalRewards(p),...plan.regionsWon]),mastery=mergeMastery(p,{mastery:plan.mastery});
+ const pr=progressionNormalize(p.progression),receipts=skillReceipts(pr.training.receipts,plan.xp),emberReceipts=emberMergeReceipts(p.emberReceipts,plan.embers.filter(raw=>!raw.startsWith('first:')||!normalizeRegionalRewards(p).includes(raw.split(':')[1]))),won=new Set([...normalizeRegionalRewards(p),...plan.regionsWon]),mastery=mergeMastery(p,{mastery:plan.mastery});
  const next={...p,emberReceipts,progression:{...pr,training:{...pr.training,receipts}},regionalRewards:[...won],mastery,forestUnlocked:p.forestUnlocked||won.has('valley'),frozenUnlocked:p.frozenUnlocked||won.has('forest'),ashenUnlocked:p.ashenUnlocked||won.has('frozen'),cathedralUnlocked:p.cathedralUnlocked||won.has('ashen')};
  const changed=JSON.stringify(campaignProfileNormalize(next))!==JSON.stringify(campaignProfileNormalize(p));
  if(changed&&!campaignProfileCommit(next))return false;
