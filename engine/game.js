@@ -792,6 +792,7 @@ function startFight(){
     renderUI(); return;
   }
   if (S.drag) { cancelDrag(); }
+  if(globalThis.ArmyLab?.beforeFight&&!globalThis.ArmyLab.beforeFight())return;
   prepUndoClear();
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
