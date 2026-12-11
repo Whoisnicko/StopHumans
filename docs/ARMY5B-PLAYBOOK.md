@@ -1,0 +1,5 @@
+# ARMY.5B — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Expected preview (unverified): https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html?testMode=on
+Production unchanged by phase: https://stophumans.pages.dev/
+Free Sandbox → ARMY.5B panel → Full campaign → Easy → Start full campaign → Fight; clear 25 waves and 5 bosses. Normal and Hard options unlock sequentially. Regional trials remain separate and award no full campaign progress. With testMode=on, browser storage is in-memory and unlocks are temporary across page reload. Without testMode, experimental progress uses a distinct storage key; legacy data untouched by ARMY.5B. Keep hero fixed and temporary between-region nexus restoration until ARMY.5C. Run node tests/army5b-progress.cjs; node tests/army5b-runtime.cjs; node tests/army5a-director.cjs; node tests/army5a-progression.cjs; node tests/army4-regression.cjs. Fast Track: no mandatory user playtest per phase; final pre-release verification and fetch compare merge push required. Drive sync pending.
