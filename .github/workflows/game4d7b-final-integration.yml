@@ -35,7 +35,7 @@ jobs:
         run: |
           npm install --prefix /tmp/game4d7b playwright
           /tmp/game4d7b/node_modules/.bin/playwright install chromium --with-deps
-      - name: Real candidate combat and menu regression
+      - name: Real candidate combat and current approved menu regression
         env:
           NODE_PATH: /tmp/game4d7b/node_modules
         run: |
