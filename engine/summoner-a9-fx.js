@@ -1,3 +1,57 @@
+/* VIS.T3.1 — user-supplied, irregular RGBA sprite atlases. Presentation only.
+   Source rectangles are explicit; do not treat these sheets as uniform grids. */
+const SUMMONER_T3_FX=(()=>{
+'use strict';
+const clamp=v=>Math.max(0,Math.min(1,v)), smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+const paths=Object.freeze({fire:'fire',frost:'frost',lightning:'lightning',barrier:'barrier',grasp:'grasp',harvest:'harvest'});
+const frames=Object.freeze({
+ fire:{serpent:[795,729,741,247],impact:[0,680,510,344],residual:[498,785,290,239]},
+ frost:{ground:[[0,781,125,208],[126,785,124,208],[251,775,189,218],[441,741,221,249],[663,739,340,257],[1005,784,279,212],[1285,803,251,193]],storm:[929,0,607,716]},
+ lightning:{storm:[1007,180,529,695],bolt:[727,219,268,347],ground:[507,564,259,179]},
+ barrier:{build:[[0,277,264,247],[265,277,243,247],[509,277,239,247],[749,277,258,247],[1008,277,256,247]],hero:[884,509,652,515],end:[610,625,270,278]},
+ grasp:{build:[[0,351,192,169],[193,350,172,170],[366,350,177,170],[544,330,170,190],[715,320,171,201]],hero:[885,302,651,554],end:[1071,875,260,139]},
+ harvest:{build:[[0,355,213,167],[214,540,211,205],[426,530,247,215],[674,531,262,214]],vortex:[713,293,220,224],hero:[936,232,600,578],end:[1066,850,246,150]}
+});
+const images=Object.create(null),requested=new Set(),warmed=new WeakSet(),origins=new WeakMap();
+function prime(id){if(!paths[id]||requested.has(id))return;requested.add(id);try{const im=new Image();im.onload=()=>{if(im.naturalWidth===1536&&im.naturalHeight===1024)images[id]=im;};im.onerror=()=>{};im.src='assets/visual-lab/summoner-tier3/'+paths[id]+'.png';}catch(_){}}
+function warm(state){if(!state||warmed.has(state))return;warmed.add(state);for(const id of Object.keys(paths)){try{if(typeof masteryTier==='function'&&masteryTier(id)===3)prime(id);}catch(_){}}}
+function sprite(c,id,rect,x,y,width,alpha,anchor=.84,angle=0){const im=images[id];if(!im||!rect||!(width>0)||!(alpha>.005))return;const [sx,sy,sw,sh]=rect,h=width*sh/sw;c.save();try{c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha);c.imageSmoothingEnabled=true;c.drawImage(im,sx,sy,sw,sh,-width*.5,-h*anchor,width,h);}finally{c.restore();}}
+function sequence(c,id,seq,q,x,y,w,a,anchor=.86){const z=clamp(q)*(seq.length-1),i=Math.floor(z),j=Math.min(seq.length-1,i+1),blend=smooth(z-i);sprite(c,id,seq[i],x,y,w,a*(1-blend),anchor);if(j!==i)sprite(c,id,seq[j],x,y,w,a*blend,anchor);}
+function draw(c,f,id,p,age,soft,state,width,height){
+ if(f.tier!==3||!paths[id])return false;
+ prime(id);if(!images[id])return false;
+ p=clamp(p);const s=frames[id],x=f.x,y=f.y,r=Math.max(12,Math.min(180,Number(f.r)||28)),fade=1-smooth((p-.57)/.43),a=(soft?.66:1)*fade,appear=smooth(p/.08);
+ if(id==='fire'){
+  let o=origins.get(f);if(!o){try{o=typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin?SUMMONER_R8.castOrigin(state,width,height):null;}catch(_){}if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y))o={x:x-r,y};origins.set(f,o);}
+  const dx=x-o.x,dy=y-o.y,ang=Math.atan2(dy,dx);
+  if(!soft&&p<.36){const q=smooth(p/.36);sprite(c,id,s.serpent,o.x+dx*q-Math.cos(ang)*r*.44,o.y+dy*q-Math.sin(ang)*r*.44,r*(1.65+.5*q),smooth(p/.055)*(1-smooth((p-.18)/.18)),.5,ang);}
+  // Damage already happened. The impact starts immediately, not after the decorative flight.
+  sprite(c,id,s.impact,x,y+r*.31,r*(1.65+.55*smooth(p/.16)),a*Math.max(.28,appear)*(1-smooth((p-.31)/.38)),.87);
+  sprite(c,id,s.residual,x,y+r*.31,r*1.72,a*smooth((p-.21)/.28),.88);
+ }else if(id==='frost'){
+  sequence(c,id,s.ground,p,x,y+r*.28,r*1.92,a*Math.max(.18,appear),.86);
+  if(!soft&&p>.12&&p<.72)sprite(c,id,s.storm,x,y+r*.20,r*1.65,a*.64*smooth((p-.12)/.14)*(1-smooth((p-.45)/.27)),.91);
+ }else if(id==='lightning'){
+  const points=(Array.isArray(f.points)&&f.points.length?f.points:[f]).filter(pt=>Number.isFinite(pt.x)&&Number.isFinite(pt.y)).slice(0,5);
+  points.forEach((pt,i)=>{const w=soft?36:i===0?76:42,alpha=a*(i===0?1:.77);sprite(c,id,i===0&&!soft?s.storm:s.bolt,pt.x,pt.y+5,w,alpha*Math.max(.36,appear)*(1-smooth((p-.46)/.36)),.91);sprite(c,id,s.ground,pt.x,pt.y+5,w*.83,alpha*smooth(p/.1),.73);});
+ }else if(id==='barrier'){
+  sequence(c,id,s.build,p/.55,x,y+r*.72,r*2.10,a*(1-smooth((p-.43)/.20)),.90);
+  sprite(c,id,s.hero,x,y+r*.72,r*2.10,a*smooth((p-.25)/.25)*(1-smooth((p-.68)/.25)),.90);
+  sprite(c,id,s.end,x,y+r*.72,r*2.10,a*smooth((p-.68)/.22),.88);
+ }else if(id==='grasp'){
+  sequence(c,id,s.build,p/.53,x,y+r*.38,r*1.45,a*(1-smooth((p-.40)/.27)),.90);
+  sprite(c,id,s.hero,x,y+r*.36,r*1.96,a*smooth((p-.18)/.30)*(1-smooth((p-.64)/.25)),.88);
+  sprite(c,id,s.end,x,y+r*.30,r*1.62,a*.55*smooth((p-.55)/.25),.78);
+ }else if(id==='harvest'){
+  sequence(c,id,s.build,p/.55,x,y+r*.35,r*1.65,a*(1-smooth((p-.38)/.25)),.88);
+  sprite(c,id,s.vortex,x,y-r*.20,r*1.04,a*.65*smooth((p-.10)/.25)*(1-smooth((p-.58)/.25)),.50,p*.65);
+  sprite(c,id,s.hero,x,y+r*.33,r*1.95,a*smooth((p-.21)/.28)*(1-smooth((p-.67)/.23)),.89);
+  sprite(c,id,s.end,x,y+r*.31,r*1.62,a*.50*smooth((p-.56)/.24),.78);
+ }
+ return true;
+}
+return Object.freeze({draw,warm,prime,frames,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
+})();
 /* VIS.UI.2D A9 — additive, presentation-only integration of the original A5 and R3 atlases.
    Existing spell events remain authoritative for damage, hit timing, radius and status. */
 const SUMMONER_A9_FX=(()=>{
@@ -54,7 +108,8 @@ function draw(c,state,opt={}){
  if(!c||!state||state.hero?.classId!=='sorcerer'||state.phase!=='fight'||opt.off||opt.reduced)return;
  const events=(state.fx||[]).filter(f=>f&&kinds[f.k]&&f.t>0&&f.T>0&&Number.isFinite(f.x)&&Number.isFinite(f.y)).slice(-(opt.soft?3:8));
  preload(events.some(f=>f.k==='arcaneFire'));
- c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(f.k==='arcaneFire')fire(c,f,p,age,opt.soft,state,opt.width,opt.height);else other(c,f,kinds[f.k],p,age,opt.soft);}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
+ SUMMONER_T3_FX.warm(state);
+ c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(!SUMMONER_T3_FX.draw(c,f,kinds[f.k],p,age,opt.soft,state,opt.width,opt.height)){if(f.k==='arcaneFire')fire(c,f,p,age,opt.soft,state,opt.width,opt.height);else other(c,f,kinds[f.k],p,age,opt.soft);}}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
 }
 return Object.freeze({draw,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
 })();
