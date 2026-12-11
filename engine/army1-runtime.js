@@ -298,7 +298,7 @@ function mount(){
 }
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
-const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.army5Run){delete S.army5Run;if(!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}}return oldLoad(enc,...a);};
+const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(managed()&&!S.army5Run.finished&&!enc?.army5Run)return false;if(S?.army1&&!enc?.army5Run){delete S.army5Run;if(!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}}return oldLoad(enc,...a);};
 window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,saveCheckpoint,resumeCampaign};
 if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest('[data-army5route],[data-army5hero],[data-army5save]');if(!b||!managed())return;let ok;if(b.dataset.army5route)ok=chooseRoute(b.dataset.army5route);else if(b.dataset.army5hero)ok=chooseHero(b.dataset.army5hero);else ok=saveCheckpoint();if(!ok&&el('army5notice'))el('army5notice').textContent='Could not save this decision. Retry; no reward was applied.';});
 mount();
