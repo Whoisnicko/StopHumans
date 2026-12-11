@@ -20,7 +20,7 @@ function magicSync(){
  if(heroUsesMagic(S))S.magic=magicNewData(S.magic||{},!!S.sandbox);
 }
 function magicActive(){return heroUsesMagic(S)&&magicOwner===S&&magicMode!=='idle'&&S.phase==='fight';}
-function magicAllowed(id){return heroUsesMagic(S)&&(!!S.sandbox||knowledgeLearned(id))&&(!loadoutLimited(S)||S.spellLoadout?.slice(0,DualCasting.max).includes(id));}
+function magicAllowed(id){return heroUsesMagic(S)&&((!!S.sandbox&&!S.army5Run?.journeyVersion)||knowledgeLearned(id))&&(!loadoutLimited(S)||S.spellLoadout?.slice(0,DualCasting.max).includes(id));}
 function magicCanInteract(){return heroUsesMagic(S)&&S.phase==='fight'&&!menuOpen&&!document.hidden&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open;}
 function magicAvailable(id,style=magicCastStyle){const m=magicData(),d=SPELL_DATA[id];return !!(m&&d&&magicAllowed(id)&&(dualEnabled(S)&&style==='ritual'||m.infinite||m.mana+1e-6>=d.mana)&&(m.noCooldown||m.cooldowns[id]<=1e-6));}
 function magicRelease(){if(magicPointer!==null){if(typeof cv!=='undefined'&&cv.hasPointerCapture?.(magicPointer))cv.releasePointerCapture(magicPointer);magicPointer=null;}}
@@ -114,7 +114,7 @@ function magicRender(now=performance.now()){
  hud.dataset.mode=active?magicMode:'idle';
  magicEl('magicTimer').textContent=active?(dualEnabled(S)&&magicCastStyle==='quick'?'QUICK AIM · ':'TIME ×0.3 · ')+Math.max(0,(magicDeadline-now)/1000).toFixed(1)+'s':now<magicReadyAt?'Recovery '+((magicReadyAt-now)/1000).toFixed(1)+'s':'';
  const msg=S.phase==='prep'?(S.spellLoadoutMigration?.length?'Four-slot update: '+S.spellLoadoutMigration.map(id=>magicDef(id).name).join(', ')+' unequipped; knowledge retained.':'Magic ready for battle.'):magicMessage;if(magicEl('magicMessage').textContent!==msg)magicEl('magicMessage').textContent=msg;
- const lab=magicEl('magicSandbox');lab.hidden=!S.sandbox;
+ const lab=magicEl('magicSandbox');lab.hidden=!S.sandbox||!!S.army5Run?.journeyVersion;
  const dual=dualEnabled(S);const list=magicEl('magicSpells'),defs=dual?S.spellLoadout.slice(0,DualCasting.max).map(magicDef).filter(Boolean):RUNE_DEFS.filter(d=>magicAllowed(d.id)),key=(academyActive()?'academy:':S.sandbox?'sandbox:':'campaign:')+defs.map(d=>d.id).join(',');
  if(key!==magicHudKey||list.children.length!==defs.length){
   list.innerHTML=defs.map(d=>{const tag=(dual||S.sandbox&&!academyActive())?'button':'span',data=(dual||S.sandbox&&!academyActive())?' type="button" data-magic-quick="'+d.id+'" title="Aim '+d.name+' without drawing"':'';return '<'+tag+data+' class="magic-spell" data-magic-id="'+d.id+'" style="--rune-color:'+d.color+'">'+(dual?'<kbd>'+(S.spellLoadout.indexOf(d.id)+1)+'</kbd>':'')+runeGlyph(d)+'<span><b>'+d.name+'</b><small></small></span></'+tag+'>';}).join('');
