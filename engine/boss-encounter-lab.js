@@ -1,14 +1,14 @@
-/* BOSS.1 R3 — experimental Crusader encounter. Free Sandbox only.
+/* BOSS.1 R4 — experimental Crusader encounter. Free Sandbox only.
    The campaign and all other enemies use the original engine. */
 const BOSS_LAB_CONFIG=Object.freeze({crusader:Object.freeze({
  id:'crusader', title:'The Last Bastion of Mankind', limit:45, limits:Object.freeze({easy:45,normal:45,veteran:35,hard:25,nightmare:25}), transform:.30,
  arrival:1.8, transformation:1.0, shieldDuration:2.2, shieldReduction:.55,
  attackInterval:.95, phase2Interval:.68, moveFactor:1.35, phase2Move:1.65, attackPower:1.20,
  sweep:Object.freeze({name:'Consecrated Sweep',windup:1.5,radius:68,damage:.8}),
- breaker:Object.freeze({name:'Shield Bash',windup:3,radius:42,damage:1.65,push:100,pushTime:.35,reach:75,phase1Period:15,phase2Period:10}),
+ breaker:Object.freeze({name:'Shield Bash',windup:3,radius:42,damage:0,push:100,pushTime:.35,reach:75,phase1Period:15,phase2Period:10}),
  lastSweep:Object.freeze({name:'Last Stand Sweep',windup:1.1,radius:80,damage:1.1}),
  interruptFraction:.08, interruptCooldown:3.5, abilityCooldown:3.8,
- siegeWindup:1.6, rageWindup:2.5, rageSpeed:260
+ siegeWindup:1.6, rageWindup:2.5, rageSpeed:260, parryWindow:.30
 })});
 function bossLabSession(s){return !!(s?.sandbox&&!(typeof academyActive==='function'&&academyActive()));}
 function bossLabSoloSession(s){return bossLabSession(s)&&s.sandboxEncounter?.bossId==='crusader';}
@@ -31,9 +31,27 @@ function bossLabBackline(e,s,excluded){
  const candidates=bossLabTargets(s).filter(u=>u!==s.hero&&u!==excluded&&!infusionHidden(u)&&['A','M','N','B'].includes(u.type));
  return bossLabNearest(e,candidates);
 }
-const bossLabPushes=new WeakMap();
+const bossLabPushes=new WeakMap(),bossLabParries=new WeakMap();
+function bossLabCastContains(c,u){return !!(c&&u&&Math.hypot(u.x-c.x,u.y-c.y)<=c.radius+radius(u));}
+function bossLabParryCandidate(s,h,input){
+ if(!bossLabSession(s)||!h||input?.len||h.moveTarget||!heroActive(s))return null;
+ return (s.enemies||[]).find(e=>bossLabOwns(e,s)&&e.hp>0&&e.bossLab?.cast&&bossLabCastContains(e.bossLab.cast,h)&&(e.bossLab.cast.name!==BOSS_LAB_CONFIG.crusader.breaker.name||e.bossLab.cast.target===h))||null;
+}
+function bossLabBeginParry(h,s,e){
+ if(!e?.bossLab?.cast)return false;
+ bossLabParries.set(h,{state:s,boss:e,cast:e.bossLab.cast,until:(s.fightT||0)+BOSS_LAB_CONFIG.crusader.parryWindow});
+ floatText(h.x,h.y-38,'PARRY','gold',11);S.fx.push({k:'ring',x:h.x,y:h.y,r:radius(h)+9,c:'steel',t:.30,T:.30});sfx('clank');return true;
+}
+function bossLabParryActive(h,s){
+ const p=bossLabParries.get(h);return !!(p&&p.state===s&&bossLabSession(s)&&s.phase==='fight'&&s.enemies.includes(p.boss)&&p.boss.hp>0&&p.boss.bossLab?.cast===p.cast&&(s.fightT||0)<=p.until);
+}
+function bossLabParryHit(e,c,h,s){
+ const p=bossLabParries.get(h);if(!p||p.state!==s||p.boss!==e||p.cast!==c||(s.fightT||0)>p.until)return false;
+ bossLabParries.delete(h);floatText(h.x,h.y-38,'PERFECT PARRY','gold',13);S.fx.push({k:'ring',x:h.x,y:h.y,r:radius(h)+15,c:'gold',t:.38,T:.38});sfx('clank');return true;
+}
 function bossLabPush(e,u,c){
- if(heroIsTarget(u)||u.hp<=0||u.down)return;
+ if(u.hp<=0||u.down||sandboxGod())return;
+ if(heroIsTarget(u)){heroStopMove(u);WarlordPrecision.clear(u);if(u.martial)u.martial.charge=null;}
  const rr=radius(u),minY=fieldY(rr,rr,WORLD_H-rr);
  const y=Math.max(minY,u.y-c.push),x=u.x;
  bossLabPushes.set(u,{boss:e,x0:u.x,y0:u.y,x,y,t:0,total:c.pushTime});
@@ -73,8 +91,8 @@ function bossLabAdvance(e,dt){
  const controlled=spellEnemyRooted(e)||ascensionControlled(e);
  if(b.cast){const cast=b.cast;if(cast.name!==c.breaker.name&&(controlled||cast.damage>=e.maxHp*c.interruptFraction)){bossLabInterrupt(e,c);return true;}cast.left-=dt;if(cast.left>0)return true;
   b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+c.abilityCooldown;
-  if(cast.name===c.breaker.name){const u=cast.target;if(bossLabTargets(S).includes(u)){bossLabStrike(e,u,cast.factor);bossLabPush(e,u,c.breaker);const back=bossLabBackline(e,S,u);if(back){b.target=back;bossLabAnnounce(e,'BREAKTHROUGH · BACKLINE TARGET');}}}
-  else for(const u of bossLabTargets(S))if(Math.hypot(u.x-cast.x,u.y-cast.y)<=cast.radius+radius(u))bossLabStrike(e,u,cast.factor);
+  if(cast.name===c.breaker.name){const u=cast.target;if(bossLabTargets(S).includes(u)){if(!bossLabCastContains(cast,u)){floatText(u.x,u.y-35,'DODGED','gold',11);}else if(!(heroIsTarget(u)&&bossLabParryHit(e,cast,u,S))){bossLabPush(e,u,c.breaker);e.lunge=.18;sfx('clank');const back=bossLabBackline(e,S,u);if(back){b.target=back;bossLabAnnounce(e,'BREAKTHROUGH · BACKLINE TARGET');}}}}
+  else for(const u of bossLabTargets(S))if(bossLabCastContains(cast,u)&&!(heroIsTarget(u)&&bossLabParryHit(e,cast,u,S)))bossLabStrike(e,u,cast.factor);
   S.fx.push({k:'ring',x:cast.x,y:cast.y,r:cast.radius,c:'gold',t:.45,T:.45});return true;
  }
  if(targets.length){
@@ -100,7 +118,7 @@ function bossLabAdvance(e,dt){
 function bossLabDraw(W){
  if(!bossLabSession(S)||S.phase!=='fight')return;
  for(const e of S.enemies){const b=e.bossLab;if(!b||e.hp<=0)continue;ctx.save();
-  if(b.cast){const c=b.cast;if(c.name===BOSS_LAB_CONFIG.crusader.breaker.name&&c.target&&c.target.hp>0){c.x=c.target.x;c.y=c.target.y;}const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
+  if(b.cast){const c=b.cast;const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
   if(b.shieldUntil>b.elapsed){ctx.strokeStyle='#d4c8a2';ctx.lineWidth=4;ctx.beginPath();const a=b.facing>0?0:Math.PI;ctx.arc(e.x,e.y,e.r+10,a-.95,a+.95);ctx.stroke();}
   if(b.phase===2||b.mode.startsWith('rage')){ctx.strokeStyle=b.mode.startsWith('rage')?'#ff482e':'#edb66e';ctx.lineWidth=2;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.5,e.r+9,e.r*.55,0,0,Math.PI*2);ctx.stroke();}
   if(b.mode.startsWith('rage')||b.mode==='siegeWindup'){ctx.globalAlpha=.7;ctx.strokeStyle='#ff6140';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(WALL_X,e.y);ctx.stroke();}
@@ -115,26 +133,29 @@ function bossLabHudData(e){
  const timer=remaining===null?'':b.mode.startsWith('rage')?'ENRAGED':'ENRAGE '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
  return {ratio,phase,timer,remaining,bash:b?.cast?.name===BOSS_LAB_CONFIG.crusader.breaker.name,cast:b?.cast?Math.max(0,Math.min(1,1-b.cast.left/b.cast.total)):null};
 }
+function bossLabHudMetrics(W){const w=Math.min(W*.56,430);return {w,x:(W-w)/2,y:4,height:31,castHeight:42};}
 function bossLabDrawHud(W){
  const e=bossLabHudEnemy(S);if(!e)return;
- const d=bossLabHudData(e),w=Math.min(W*.88,680),x=(W-w)/2,y=6;
+ const d=bossLabHudData(e),{w,x,y,height,castHeight}=bossLabHudMetrics(W);
  ctx.save();ctx.globalAlpha=1;ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='#110f18ed';ctx.fillRect(x-5,y,w+10,d.cast===null?53:67);
- ctx.fillStyle='#f5d8a3';ctx.font='bold 13px Rubik, sans-serif';ctx.fillText(enemyDisplayName(e).toUpperCase(),W/2,y+9,w-8);
- const by=y+20;ctx.fillStyle='#35232d';ctx.fillRect(x,by,w,16);
- ctx.fillStyle='#b83d3d';ctx.fillRect(x,by,w*d.ratio,16);ctx.strokeStyle='#c9a36c';ctx.lineWidth=1.5;ctx.strokeRect(x,by,w,16);
- if(e.bossLab){ctx.fillStyle='#ffe3ab';ctx.fillRect(x+w*.30-1,by,2,16);}
- ctx.font='bold 10px Rubik, sans-serif';ctx.fillStyle='#fff6e7';ctx.fillText(Math.ceil(e.hp)+' / '+Math.ceil(e.maxHp)+' · '+Math.round(d.ratio*100)+'%',W/2,by+8,w-10);
- ctx.font='bold 10px Rubik, sans-serif';ctx.textAlign='left';ctx.fillStyle='#f0ca87';ctx.fillText(d.phase,x+3,y+45,w*.68);
- ctx.textAlign='right';ctx.fillStyle=d.remaining!==null&&d.remaining<=15?'#ff805d':'#f0ca87';ctx.fillText(d.timer,x+w-3,y+45,w*.3);
- if(d.cast!==null){ctx.fillStyle='#40313b';ctx.fillRect(x,y+55,w,5);ctx.fillStyle='#ffbc66';ctx.fillRect(x,y+55,w*d.cast,5);if(d.bash){ctx.textAlign='center';ctx.font='bold 8px Rubik, sans-serif';ctx.fillStyle='#ffe7ad';ctx.fillText(S.hero?.classId==='warlord'?'INTERRUPT: PROVOKE':'INTERRUPT: LIGHTNING',W/2,y+64,w);}}
+ ctx.fillStyle='#15111bd9';ctx.fillRect(x-4,y,w+8,d.cast===null?height:castHeight);
+ ctx.strokeStyle='#957547';ctx.lineWidth=.7;ctx.strokeRect(x-4,y,w+8,d.cast===null?height:castHeight);
+ ctx.fillStyle='#f5d8a3';ctx.font='bold 10px Rubik, sans-serif';ctx.fillText(enemyDisplayName(e).toUpperCase(),W/2,y+5.5,w-8);
+ const by=y+12;ctx.fillStyle='#35232d';ctx.fillRect(x,by,w,8);
+ ctx.fillStyle='#b83d3d';ctx.fillRect(x,by,w*d.ratio,8);ctx.strokeStyle='#c9a36c';ctx.lineWidth=.8;ctx.strokeRect(x,by,w,8);
+ if(e.bossLab){ctx.fillStyle='#ffe3ab';ctx.fillRect(x+w*.30-.5,by,1,8);}
+ ctx.font='bold 6.8px Rubik, sans-serif';ctx.fillStyle='#fff6e7';ctx.fillText(Math.ceil(e.hp)+' / '+Math.ceil(e.maxHp)+' · '+Math.round(d.ratio*100)+'%',W/2,by+4,w-8);
+ ctx.font='bold 7.5px Rubik, sans-serif';ctx.textAlign='left';ctx.fillStyle='#f0ca87';ctx.fillText(d.phase,x+1,y+25.5,w*.70);
+ ctx.textAlign='right';ctx.fillStyle=d.remaining!==null&&d.remaining<=15?'#ff805d':'#f0ca87';ctx.fillText(d.timer,x+w-1,y+25.5,w*.29);
+ if(d.cast!==null){ctx.fillStyle='#40313b';ctx.fillRect(x,y+32,w,3);ctx.fillStyle='#ffbc66';ctx.fillRect(x,y+32,w*d.cast,3);if(d.bash){ctx.textAlign='center';ctx.font='bold 7px Rubik, sans-serif';ctx.fillStyle='#ffe7ad';const h=S.hero,marked=h?.classId==='warlord'&&e.bossLab?.cast?.target===h;ctx.fillText(h?.classId==='warlord'?(marked?'PROVOKE · DASH OUT / STATIONARY DASH PARRY':'INTERRUPT: PROVOKE'):'INTERRUPT: LIGHTNING',W/2,y+38.5,w);}}
  ctx.restore();
 }
+
 let bossLabUI=null;
 function bossLabBuildUI(){
  const panel=document.getElementById('sandboxPanel');if(!panel)return;
  const style=document.createElement('style');style.textContent='#bossLabControls[hidden]{display:none!important}#bossLabControls{padding:8px;border:1px solid #b99258;border-radius:6px;margin:6px 0;color:#f0d8ad}#bossLabControls button{margin:3px;font-size:11px;padding:5px 8px}#bossLabControls p{font-size:11px;margin:3px 0}';document.head.append(style);
- const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.1 R3 · CRUSADER ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="phase">Test Last Stand</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
+ const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.1 R4 · CRUSADER ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="phase">Test Last Stand</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
  const summary=panel.querySelector('summary');if(summary)summary.after(controls);else panel.prepend(controls);
  controls.addEventListener('click',ev=>{const action=ev.target.closest('[data-bl]')?.dataset.bl;if(!action||!sandboxCanEdit()||academyActive())return;if(action==='load'){sandboxPickBoss('crusader',false);return;}const e=S.enemies.find(x=>x.hp>0&&bossLabOwns(x,S));if(!e?.bossLab)return;if(action==='phase'&&e.bossLab.phase===1)e.hp=Math.min(e.hp,e.maxHp*.29);if(action==='bash'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.bashAt=e.bossLab.elapsed;if(action==='rage'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.elapsed=Math.max(e.bossLab.elapsed,e.bossLab.limit-5);});
  bossLabUI={controls,info:controls.querySelector('#bossLabInfo')};
