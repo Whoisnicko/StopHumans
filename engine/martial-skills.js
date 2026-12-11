@@ -68,6 +68,7 @@ function martialAvailability(id){
  const m=S.hero.martial,lab=martialLab();
  if(m.charge||m.storm&&id!=='skin'&&!(id==='provoke'||id==='cry'&&martialLegacyTaunt(S.hero)))return 'Busy';
  if(id==='skin'&&martialSkinActive())return 'Active';
+ if(id==='charge'){const p=bossLabParryCandidate(S,S.hero,martialMovement());if(p?.bossId==='huntsman'){const wait=huntsmanParryWait(S.hero,S);return wait>.001?'Parry '+wait.toFixed(1)+'s':'Ready';}}
  if(!lab?.noCooldown&&m.cooldowns[id]>.001)return m.cooldowns[id].toFixed(1)+'s';
  if(!lab?.infinite&&m.rage+1e-7<d.cost)return 'Need Rage';
  return 'Ready';
@@ -87,7 +88,7 @@ function martialCast(id){
  if((id==='cry'||id==='provoke')&&!(id==='provoke'||martialLegacyTaunt(h)?martialNearby(h,d.radius):martialCryTargets(h,d)).length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
  const rendTarget=id==='rend'?martialRendTarget(h,dir):null,pulseTargets=id==='pulse'?martialNearby(h,d.radius):[];
  if(id==='rend'&&!rendTarget||id==='pulse'&&!pulseTargets.length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
- WarlordPrecision.cancelSwing(h);if(id==='charge')WarlordPrecision.clear(h);if(!lab?.infinite)m.rage=Math.max(0,m.rage-d.cost);m.cooldowns[id]=lab?.noCooldown?0:d.cd;
+ WarlordPrecision.cancelSwing(h);if(id==='charge')WarlordPrecision.clear(h);const freeParry=parryBoss?.bossId==='huntsman';if(!freeParry){if(!lab?.infinite)m.rage=Math.max(0,m.rage-d.cost);m.cooldowns[id]=lab?.noCooldown?0:d.cd;}
  if(typeof WINTER_REGENT_R31!=='undefined')WINTER_REGENT_R31.note(h,id==='provoke'?'taunt':id,dir,d);
  if(id==='cleave'){
   m.direction=dir;if(Math.abs(dir.x)>.01)h.facing=Math.sign(dir.x);h.lunge=.20;
@@ -156,8 +157,9 @@ function martialRender(h){
   if(id===null){b.hidden=false;b.disabled=true;b.dataset.treeLocked='true';b.querySelector?.('b')?.replaceChildren('Locked');el('heroSkillState-'+slot).textContent='Locked';el('heroSkillCost-'+slot).textContent='Learn in Skill Mastery';b.title='Empty skill slot · learn and equip a skill in the Eternal Sanctum';b.setAttribute('aria-label',b.querySelector('kbd').textContent+' · Empty skill slot');continue;}delete b.dataset.treeLocked;b.removeAttribute('aria-label');const v=talentSkill(id,h),state=martialAvailability(id);
   b.hidden=!h.mouseCombat&&id==='skin'&&!talentHas(h,'juggernaut',3);b.disabled=state!=='Ready';
   el('heroSkillState-'+slot).textContent=id==='skin'&&martialSkinActive(h)?m.skinLeft.toFixed(1)+'s active':state==='Ready'?'':state;
-  el('heroSkillCost-'+slot).textContent=v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
-  b.querySelector?.('b')?.replaceChildren(v.name);
+  const huntParry=id==='charge'&&bossLabParryCandidate(S,h,martialMovement())?.bossId==='huntsman';
+  el('heroSkillCost-'+slot).textContent=huntParry?'0 Rage · 1.8s parry recovery':v.cost+' Rage · '+Number(v.cd.toFixed(2))+'s';
+  b.querySelector?.('b')?.replaceChildren(huntParry?'Parry':v.name);
   b.title=id==='rend'?'Single frontal target · '+v.damage+' damage · +30% against bosses':id==='pulse'?'Radial pulse · '+v.damage+' damage · knockback · Daze: 35% slow for 3s (common enemies)':id==='cleave'?'Front arc · '+v.damage+' physical damage':id==='storm'?v.pulses+' pulses of '+v.damage+' damage · '+v.duration+'s':id==='charge'?v.distance+'px dash · '+v.duration.toFixed(2)+'s immunity':id==='skin'?'60% damage reduction · 5s':(id==='provoke'||id==='cry'&&martialLegacyTaunt(h))?'Taunt radius 130 · 4s · bosses 2s':'+'+Math.round(v.damageBonus*100)+'% damage · +'+Math.round(v.speedBonus*100)+'% attack rate · '+v.duration+'s';
  }
  const passive=el('heroRetaliation');passive.hidden=!!h.mouseCombat||!talentHas(h,'juggernaut',2);passive.textContent='RETALIATION · '+classDamage(JUGGERNAUT_RULES.retaliation.damage,h.wave)+' damage · '+m.retaliationChance+'%'+(m.retaliationCd>0?' · '+m.retaliationCd.toFixed(2)+'s recovery':' · Next eligible hit');
