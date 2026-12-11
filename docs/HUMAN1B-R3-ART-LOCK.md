@@ -1,0 +1,4 @@
+# HUMAN.1B R3 — Art Identity Lock
+User rejected the R2 redesign: the soldier must match existing game art, not the generated kettle-helmet soldier with round shield.
+Canonical source: engine/baked-art.js, BAKED_ART.portraits.soldado and BAKED_ART.frames.soldado, blob e1b5d30ccbf398051a4af9780a8f8721502ff304 (same main and experimental). Original walk indices [185,187,185,187]. Sword, silver armor, red cape, no added shield. Crossbowman green hood and crossbow; Knight heavy silver armor and red-gold shield. Original assets are reference for all subsequent characters.
+R2 art archived in Git history, excluded from active lab. R3 is a reference correction, not a finished 12-frame animation. Eight movement headings, only lateral original sprite currently. Next: anatomical walk frames based on canonical art, approve lateral before other perspectives, maintain consistent helmet, weapon, palette, silhouette and pivot. No gameplay or main changes.
