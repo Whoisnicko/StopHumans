@@ -2,7 +2,7 @@ name: WORLD.UI.1R Approved Menu Production Gate
 on:
   push:
     branches: ['dev/visual-world']
-    paths: ['.github/workflows/world-ui-1r-release.yml']
+    paths: ['.github/workflows/world-ui-1r-release.yml', 'ui-world-approved.css', 'tools/world-ui/test-approved.cjs']
 permissions:
   contents: write
 concurrency:
