@@ -1,8 +1,8 @@
-name: HUMAN.BATCH B5.2h Pathfinder rig QA
+name: HUMAN.BATCH B5.2i Pathfinder quality pass
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-pathfinder-rig*.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','.github/workflows/human-b52h.yml']
+    paths: ['engine/human-pathfinder-rig*.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','tests/human-b52i*.cjs','.github/workflows/human-b52h.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +18,7 @@ jobs:
       - name: Rig and prior unit tests
         run: |
           node tests/human-b52h-unit.cjs
+          node tests/human-b52i-unit.cjs
           node tests/human-b0-unit.cjs
           node tests/human-b5-unit.cjs
           node tests/human-b52b-unit.cjs
@@ -28,16 +29,19 @@ jobs:
           /tmp/humanrig/node_modules/.bin/playwright install chromium --with-deps
           python3 -m http.server 8765 >/tmp/humanrig-server.log 2>&1 &
           NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52h-browser.cjs
+          NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52i-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: human-b52h-comparison
-          path: human-b52h-comparison.png
+          path: |
+            human-b52h-comparison.png
+            human-b52i-*.png
       - name: Preview byte verification
         run: |
           set -eu
           url=https://human-army-animation.stophumans.pages.dev
           for f in engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
-            curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || { echo "::warning::B52h preview not verified"; exit 0; }
+            curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || { echo "::warning::B52i preview not verified"; exit 0; }
           done
-          echo "VERIFIED_B52H=$url/human-art-b52.html"
+          echo "VERIFIED_B52I=$url/human-art-b52.html"
