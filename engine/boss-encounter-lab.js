@@ -38,7 +38,7 @@ const bossLabPushes=new WeakMap(),bossLabParries=new WeakMap();
 function bossLabCastContains(c,u){return !!(c&&u&&Math.hypot(u.x-c.x,u.y-c.y)<=c.radius+radius(u));}
 function bossLabParryCandidate(s,h,input){
  if(!bossLabCombatEnabled(s)||!h||input?.len||h.moveTarget||!heroActive(s))return null;
- return (s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&bossLabCastContains(e.bossLab.cast,h)&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
+ return (s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&e.bossLab.cast.name!=='Iron Trap'&&bossLabCastContains(e.bossLab.cast,h)&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
 }
 function bossLabBeginParry(h,s,e){
  if(!e?.bossLab?.cast)return false;
@@ -125,7 +125,7 @@ function bossLabAdvance(e,dt){
 function bossLabDraw(W){
  if(!bossLabCombatEnabled(S)||S.phase!=='fight')return;
  for(const e of S.enemies){const b=e.bossLab;if(!b||e.hp<=0)continue;if(typeof huntsmanOwns==='function'&&huntsmanOwns(e,S))huntsmanDraw(e);ctx.save();
-  if(b.cast){const c=b.cast;const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=c.name===BOSS_LAB_CONFIG.crusader.heavy.name&&c.left<=BOSS_LAB_CONFIG.crusader.parryWindow?'#fff2bd':'#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
+  if(b.cast){const c=b.cast;const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=c.name!=='Iron Trap'&&c.left<=BOSS_LAB_CONFIG.crusader.parryWindow?'#fff2bd':'#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
   if(b.shieldUntil>b.elapsed){ctx.strokeStyle='#d4c8a2';ctx.lineWidth=4;ctx.beginPath();const a=b.facing>0?0:Math.PI;ctx.arc(e.x,e.y,e.r+10,a-.95,a+.95);ctx.stroke();}
   if(b.phase===2||b.mode.startsWith('rage')){ctx.strokeStyle=b.mode.startsWith('rage')?'#ff482e':'#edb66e';ctx.lineWidth=2;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.5,e.r+9,e.r*.55,0,0,Math.PI*2);ctx.stroke();}
   if(b.mode.startsWith('rage')||b.mode==='siegeWindup'){ctx.globalAlpha=.7;ctx.strokeStyle='#ff6140';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(WALL_X,e.y);ctx.stroke();}
