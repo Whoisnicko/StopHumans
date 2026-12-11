@@ -1,4 +1,4 @@
-/* BOSS.1 R5 — experimental Crusader encounter. Free Sandbox only.
+/* BOSS.1 R6 — experimental Crusader encounter. Free Sandbox only.
    The campaign and all other enemies use the original engine. */
 const BOSS_LAB_CONFIG=Object.freeze({crusader:Object.freeze({
  id:'crusader', title:'The Last Bastion of Mankind', limit:45, limits:Object.freeze({easy:45,normal:45,veteran:35,hard:25,nightmare:25}), transform:.30,
@@ -7,7 +7,7 @@ const BOSS_LAB_CONFIG=Object.freeze({crusader:Object.freeze({
  sweep:Object.freeze({name:'Consecrated Sweep',windup:1.5,radius:68,damage:.8}),
  breaker:Object.freeze({name:'Shield Bash',windup:3,radius:42,damage:0,push:100,pushTime:.35,reach:75,phase1Period:15,phase2Period:10}),
  lastSweep:Object.freeze({name:'Last Stand Sweep',windup:1.1,radius:80,damage:1.1}),
- heavy:Object.freeze({name:'Crushing Blow',windup:2,radius:30,damage:3}),
+ heavy:Object.freeze({name:'Crushing Blow',windup:2,radius:30,damage:2.8,recovery:3.6,phase2Recovery:3.4}),
  interruptFraction:.08, interruptCooldown:3.5, abilityCooldown:3.8,
  siegeWindup:1.6, rageWindup:2.5, rageSpeed:260, parryWindow:.30
 })});
@@ -15,7 +15,7 @@ function bossLabSession(s){return !!(s?.sandbox&&!(typeof academyActive==='funct
 function bossLabSoloSession(s){return bossLabSession(s)&&s.sandboxEncounter?.bossId==='crusader';}
 function bossLabOwns(e,s){return bossLabSession(s)&&e?.bossId==='crusader';}
 function bossLabLimit(c,s){const key=typeof sbStressGet==='function'?sbStressGet(s).difficulty:s?.sbStress?.difficulty;return c.limits[key]||c.limit;}
-function bossLabNew(c,s){return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,abilityAt:c.arrival+.5,bashAt:c.breaker.phase1Period,cycle:0,warning:0,facing:-1,cast:null,shieldUntil:0,target:null};}
+function bossLabNew(c,s){return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,abilityAt:c.arrival+.5,bashAt:c.breaker.phase1Period,heavyAt:0,cycle:0,warning:0,facing:-1,cast:null,shieldUntil:0,target:null};}
 function bossLabTargets(s){const a=(s.units||[]).filter(u=>u.hp>0&&!u.down&&!u.gone);if(typeof heroActive==='function'&&heroActive()&&s.hero?.hp>0&&!s.hero.down)a.push(s.hero);return a;}
 function bossLabNearest(e,targets){let best=null,dist2=Infinity;for(const u of targets){const d=(u.x-e.x)**2+(u.y-e.y)**2;if(d<dist2){best=u;dist2=d;}}return best;}
 function bossLabChooseTarget(e,s,targets){
@@ -93,7 +93,7 @@ function bossLabAdvance(e,dt){
  if(b.cast){const cast=b.cast;if(cast.name!==c.breaker.name&&cast.name!==c.heavy.name&&(controlled||cast.damage>=e.maxHp*c.interruptFraction)){bossLabInterrupt(e,c);return true;}cast.left-=dt;if(cast.left>0)return true;
   b.cast=null;b.mode='hunt';if(cast.name!==c.heavy.name)b.abilityAt=b.elapsed+c.abilityCooldown;
   if(cast.name===c.breaker.name){const u=cast.target;if(bossLabTargets(S).includes(u)){if(!bossLabCastContains(cast,u)){floatText(u.x,u.y-35,'DODGED','gold',11);}else if(!(heroIsTarget(u)&&bossLabParryHit(e,cast,u,S))){bossLabPush(e,u,c.breaker);e.lunge=.18;sfx('clank');const back=bossLabBackline(e,S,u);if(back){b.target=back;bossLabAnnounce(e,'BREAKTHROUGH · BACKLINE TARGET');}}}}
-  else if(cast.name===c.heavy.name){const u=cast.target;e.cd=b.phase===2?c.phase2Interval:c.attackInterval;e.lunge=.18;if(bossLabTargets(S).includes(u)&&heroIsTarget(u)){if(!bossLabCastContains(cast,u)){floatText(u.x,u.y-35,'DODGED','gold',11);sfx('clash');}else if(!bossLabParryHit(e,cast,u,S)){bossLabStrike(e,u,cast.factor*(b.phase===2?1.15:1));}}}
+  else if(cast.name===c.heavy.name){const u=cast.target;b.heavyAt=b.elapsed+(b.phase===2?c.heavy.phase2Recovery:c.heavy.recovery);e.cd=b.phase===2?c.phase2Interval:c.attackInterval;e.lunge=.18;if(bossLabTargets(S).includes(u)&&heroIsTarget(u)){if(!bossLabCastContains(cast,u)){floatText(u.x,u.y-35,'DODGED','gold',11);sfx('clash');}else if(!bossLabParryHit(e,cast,u,S)){bossLabStrike(e,u,cast.factor*(b.phase===2?1.15:1));}}}
   else for(const u of bossLabTargets(S))if(bossLabCastContains(cast,u)&&!(heroIsTarget(u)&&bossLabParryHit(e,cast,u,S)))bossLabStrike(e,u,cast.factor);
   S.fx.push({k:'ring',x:cast.x,y:cast.y,r:cast.radius,c:'gold',t:.45,T:.45});return true;
  }
@@ -104,7 +104,7 @@ function bossLabAdvance(e,dt){
   if(Math.abs(target.x-e.x)>1)b.facing=Math.sign(target.x-e.x);
   if(b.elapsed>=b.bashAt&&d<=c.breaker.reach){bossLabStartCast(e,c,c.breaker,target.x,target.y,target);return true;}
   // Warlord melee exchanges use a repeatable heavy windup; Bash keeps priority.
-  if(heroIsTarget(target)&&d<=contact){e.cd=(e.cd||0)-dt;if(e.cd<=0)bossLabStartCast(e,c,c.heavy,target.x,target.y,target);return true;}
+  if(heroIsTarget(target)&&d<=contact){if(b.elapsed>=(b.heavyAt||0))bossLabStartCast(e,c,c.heavy,target.x,target.y,target);return true;}
   if(b.elapsed>=b.abilityAt&&d<=100&&b.bashAt-b.elapsed>2){
    b.cycle++;if(b.phase===1&&b.cycle%3===2){b.shieldUntil=b.elapsed+c.shieldDuration;b.abilityAt=b.elapsed+c.shieldDuration+.4;bossLabAnnounce(e,'SHIELD WALL');}
    else {const def=b.phase===2?c.lastSweep:c.sweep;if(def===c.sweep&&d>c.sweep.radius+radius(target)){b.cycle--; }else{bossLabStartCast(e,c,def,def===c.breaker?target.x:e.x,def===c.breaker?target.y:e.y,target);return true;}}
@@ -159,7 +159,7 @@ let bossLabUI=null;
 function bossLabBuildUI(){
  const panel=document.getElementById('sandboxPanel');if(!panel)return;
  const style=document.createElement('style');style.textContent='#bossLabControls[hidden]{display:none!important}#bossLabControls{padding:8px;border:1px solid #b99258;border-radius:6px;margin:6px 0;color:#f0d8ad}#bossLabControls button{margin:3px;font-size:11px;padding:5px 8px}#bossLabControls p{font-size:11px;margin:3px 0}';document.head.append(style);
- const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.1 R5 · CRUSADER ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="phase">Test Last Stand</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
+ const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.1 R6 · CRUSADER ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="phase">Test Last Stand</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
  const summary=panel.querySelector('summary');if(summary)summary.after(controls);else panel.prepend(controls);
  controls.addEventListener('click',ev=>{const action=ev.target.closest('[data-bl]')?.dataset.bl;if(!action||!sandboxCanEdit()||academyActive())return;if(action==='load'){sandboxPickBoss('crusader',false);return;}const e=S.enemies.find(x=>x.hp>0&&bossLabOwns(x,S));if(!e?.bossLab)return;if(action==='phase'&&e.bossLab.phase===1)e.hp=Math.min(e.hp,e.maxHp*.29);if(action==='bash'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.bashAt=e.bossLab.elapsed;if(action==='rage'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.elapsed=Math.max(e.bossLab.elapsed,e.bossLab.limit-5);});
  bossLabUI={controls,info:controls.querySelector('#bossLabInfo')};
