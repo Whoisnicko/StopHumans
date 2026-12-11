@@ -60,9 +60,11 @@ const RUNE_OUTER=Array.from({length:RUNE_LAYOUT.outer.count},(_,i)=>runePaths(RU
 const RUNE_INNER=Array.from({length:RUNE_LAYOUT.inner.count},(_,i)=>runePaths(RUNE_LAYOUT.inner,i));
 const RUNE_CENTER=RUNE_LAYOUT.central.map(stroke=>stroke.map(([x,y])=>[x,RUNE_LAYOUT.flatten*y]));
 const RUNE_RINGS=[oval(RUNE_LAYOUT.outerRadius),oval(RUNE_LAYOUT.dividerRadius),oval(RUNE_LAYOUT.innerRadius)];
-function ring(p,t,s,mode){
- const n=PRESET.neon/100,power=s*n*(.97+.03*Math.sin(t*.65)),v=color(0,mode),blue=color(1,mode);
- c.save();c.translate(p.x,p.y);
+// Cache the static ground seal at its exact original raster density. Its two
+// endpoint intensities are blended continuously; moving glyph highlights remain live.
+const ringCache=new Map(),ringRasterScale=SURFACE.dpr*D.height/84;
+function ringBase(power,mode){
+ const v=color(0,mode),blue=color(1,mode);
  c.fillStyle='rgba(8,8,18,.48)';ellipse(0,1,51,22);c.fill();
  groundGlow(56,24,v,power*.55);groundGlow(56,24,blue,power*.43);
  dualInk(RUNE_RINGS,power*.75,mode,.70,.55);
@@ -70,13 +72,30 @@ function ring(p,t,s,mode){
  dualInk(RUNE_OUTER.flat(),power*.70,mode,.59,.34);
  dualInk(RUNE_INNER.flat(),power*.63,mode,.53,.30);
  dualInk(RUNE_CENTER,power*.87,mode,.84,.50);
- // Adjacent symbols brighten together in both colors; no separate color tracks.
+ }
+}
+function ringTexture(power,mode){
+ const key=mode+':'+power;if(ringCache.has(key))return ringCache.get(key);
+ const image=document.createElement('canvas');image.width=440;image.height=208;const original=c;
+ try{c=image.getContext('2d');if(!c)throw Error('Seal cache unavailable');c.setTransform(ringRasterScale,0,0,ringRasterScale,image.width/2,image.height/2);ringBase(power,mode);}
+ finally{c=original;}
+ ringCache.set(key,image);return image;
+}
+function ring(p,t,s,mode){
+ const n=PRESET.neon/100,f=.97+.03*Math.sin(t*.65),power=s*n*f;
+ c.save();try{
+ c.translate(p.x,p.y);
+ if(s===PRESET.intensity){
+ const lo=ringTexture(s*n*.94,mode),hi=ringTexture(s*n,mode),q=Math.max(0,Math.min(1,(f-.94)/.06)),w=lo.width/ringRasterScale,h=lo.height/ringRasterScale;
+ c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.globalAlpha=1-q;c.drawImage(lo,-w/2,-h/2,w,h);c.globalAlpha=q;c.drawImage(hi,-w/2,-h/2,w,h);c.restore();
+ }else ringBase(power,mode);
+ if(PRESET.seal){
  for(const band of [RUNE_OUTER,RUNE_INNER]){
  const phase=(t*.24)%band.length;
  for(let i=0;i<band.length;i++){const dist=Math.min(Math.abs(i-phase),band.length-Math.abs(i-phase)),gain=Math.max(0,1-dist/1.5);if(gain>.02)dualInk(band[i],power*gain*.34,mode,.65,.35);}
  }
  }
- c.restore();
+ }finally{c.restore();}
 }
 function body(p,t,wind,s,mode){const k=D.height/D.box[3],width=D.box[2]*k,hover=D.hover+D.amplitude*Math.sin(t*TAU/D.cycle),left=p.x-width/2,top=p.y-hover-D.height; c.save();c.translate(left,top);c.imageSmoothingEnabled=true;
 if(assets.sprite){for(let y=0;y<122;y+=2){const h=Math.min(2,122-y),q=Math.max(0,(y-52)/70),shift=wind*k/(84/122)*q*q*(4.8*Math.sin(t*3.1-y*.095)+1.6*Math.sin(t*5.7-y*.18));c.drawImage(assets.sprite,4,12+y,128,h,shift,y*k,width,h*k+.04);}}else{c.fillStyle='#713b68';c.beginPath();c.moveTo(width*.52,0);c.lineTo(width,D.height);c.lineTo(0,D.height);c.closePath();c.fill();c.fillStyle='#e6d6b8';c.fillRect(width*.53,10,12,15);}
@@ -108,8 +127,8 @@ function visiblePath(points,q){const n=(points.length-1)*Math.max(0,Math.min(1,q
 function activeStorm(p,b,s,mode,front){
  const d=PRESET.density;
  // Each channel gets a precomputed independent schedule. Repeat after all events have ended, without truncation.
- if(d!==stormDensity||!stormEvents.length){stormDensity=d;stormEvents=makeStorm(d);}
- const cycle=Math.max(...stormEvents.map(e=>e.end))+4,now=stormClock%cycle;
+ if(d!==stormDensity||!stormEvents.length){stormDensity=d;stormEvents=makeStorm(d);stormCycle=Math.max(...stormEvents.map(e=>e.end))+4;}
+ const now=stormClock%stormCycle;
  for(const e of stormEvents){
  if(e.front!==front)continue;const v=stormSample(e,now);if(!v)continue;
  const side=e.side,offset=(e.bend-.5)*13;
