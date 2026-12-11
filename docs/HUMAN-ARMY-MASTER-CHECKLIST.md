@@ -1,6 +1,6 @@
 # Stop Humans! — Human Army Animation Master Checklist
 Date: 2026-12-10
-Status: direction/perspective approved by user; no completed character animation sets yet.
+Status: Soldier R5 locomotion, R6 guard, and R7 attack accepted. No complete character sets yet. Manual per-clip gates superseded by HUMAN.BATCH policy.
 Sources: engine/game.js KIND; engine/biomes-bosses.js REGIONAL_ENEMIES and BOSS_DATA. 18 normal units, five unique bosses, one ascended form and one generic boss fallback: 25 art entries total.
 
 ## HUMAN.1B — Basic army
@@ -46,6 +46,6 @@ Sources: engine/game.js KIND; engine/biomes-bosses.js REGIONAL_ENEMIES and BOSS_
 - [ ] Direction based on actual velocity; target direction for stationary attacks; stable direction during knockback; no changes to aggro or movement mechanics.
 - [ ] Natural footfalls, planted feet, consistent body pivot and smooth loop; frame-step, slow motion and combat-size comparisons.
 - [ ] Idle, attack, hit/recovery and death after walk approval; class-specific actions (rider gallop, cleric cast, ranged reload).
-- [ ] Asset fallback, reduced motion, 1/10/50/100-unit test, user visual approval before next unit.
+- [ ] Asset fallback, reduced motion, 1/10/50/100-unit test, automated technical acceptance per unit; one user continuation gate per batch.
 
-Start: Soldier only, HUMAN.1B R2, directional master. Previous generated lateral sheet is a candidate, not a completed or deployed game asset. HUMAN.2 shared hit reaction system after Soldier walk acceptance; extend to all normal units; bosses last, final integration afterward (HUMAN.4B). Production unchanged.
+Next: HUMAN.BATCH B0 — finish Soldier hit/recovery, death and actual experimental combat integration. See docs/HUMAN-BATCH-PROTOCOL.md. Bosses last. Production unchanged.
