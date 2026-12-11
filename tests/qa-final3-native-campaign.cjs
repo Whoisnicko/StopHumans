@@ -8,9 +8,9 @@ const server=http.createServer((req,res)=>{try{const name=decodeURIComponent(new
 (async()=>{let browser;const report={attempts:[],errors:[]};try{
  fs.mkdirSync('qa-final3-evidence',{recursive:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({headless:true});
  for(const difficulty of ['easy','normal','hard'])for(const hero of ['warlord','sorcerer']){
- const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));const row={difficulty,hero,waves:[],outcome:'incomplete'};report.attempts.push(row);
+ const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));const seed=17+['easy','normal','hard'].indexOf(difficulty)*100+Number(hero==='sorcerer');const row={difficulty,hero,seed,waves:[],outcome:'incomplete'};report.attempts.push(row);
  try{
- await page.goto(origin+'/army1-lab.html?testMode=on',{waitUntil:'load'});await page.waitForFunction(()=>!document.getElementById('artLoading'),{},{timeout:90000});
+ await page.addInitScript(seed=>{let n=seed>>>0;Math.random=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};},seed);await page.goto(origin+'/army1-lab.html?testMode=on',{waitUntil:'load'});await page.waitForFunction(()=>!document.getElementById('artLoading'),{},{timeout:90000});
  // Unlock prerequisite difficulties ONLY as a test fixture; no victory credited.
  await page.evaluate(({difficulty})=>{const P=window.ArmyProgress;P.write(localStorage,P.normalize({version:1,completed:difficulty==='hard'?['easy','normal']:difficulty==='normal'?['easy']:[]}));prefs.warlordAttack='auto';prefs.warlordControls='mouse';prefs.volume=0;},{difficulty});
  await page.locator('#newGameBtn').click();await page.locator('#armyLaunchDifficulty').selectOption(difficulty);await page.locator('#armyLaunchNew').click();await page.locator('[data-army5hero="'+hero+'"]').click();
@@ -30,12 +30,12 @@ const server=http.createServer((req,res)=>{try{const name=decodeURIComponent(new
  // Equivalent effect lifetime cleanup from the browser loop; no combat objects removed.
  S.fx.forEach(f=>f.t-=.05);S.fx=S.fx.filter(f=>f.t>0);S.floats.forEach(f=>f.t-=.05);S.floats=S.floats.filter(f=>f.t>0);S.parts.forEach(p=>p.t-=.05);S.parts=S.parts.filter(p=>p.t>0);
  }
- return {seconds:steps*.05,phase:S.phase,finite,bossSeen,casts,lowest,hp:S.wallHp,gold:S.gold,finished:!!S.army5Run.finished,failed:!!S.army5Run.failed,cleared:S.army5Run.completedRegions.length*5+(S.army5Run.finished&&!S.army5Run.failed?0:S.army5Run.completed),route:S.army5Run.routePending};});
+ return {seconds:steps*.05,phase:S.phase,finite,bossSeen,casts,lowest,hp:S.wallHp,gold:S.gold,finished:!!S.army5Run.finished,failed:!!S.army5Run.failed,cleared:S.army5Run.completedRegions.length*5+(S.army5Run.finished&&!S.army5Run.failed?0:S.army5Run.completed),route:S.army5Run.routePending,...(S.phase==='fight'?{remaining:S.enemies.filter(e=>e.hp>0).map(e=>({kind:e.kind,id:e.army1Id,aux:e.army2Aux,hp:e.hp,x:e.x,y:e.y,root:e.root,cast:e.army1Cast?.left})),queue:S.queue.map(q=>({kind:q.kind,id:q.army1Id,boss:!!q.boss})),bossAt:S.army5BossAt,heroStatus:S.hero?.status,guardians:S.units.map(u=>({type:u.type,hp:u.hp,x:u.x,y:u.y}))}:{})};});
  row.waves.push({...prep,...result});console.log('Native campaign',JSON.stringify({difficulty,hero,stage,result}));
  if(!result.finite){row.outcome='nonfinite';break;}if(result.failed){row.outcome='defeat';break;}if(result.phase==='fight'){row.outcome='timeout';break;}if(result.finished){row.outcome='victory';break;}
  if(!result.route)throw Error('Missing route after clear');const route=result.hp<=7?'heal':'supply';await page.locator('[data-army5route="'+stage+':'+route+'"]').click();if(stage%5===0)await page.locator('[data-army5hero="'+hero+'"]').click();
  }
- }catch(e){row.outcome='error';row.error=String(e.stack||e);}finally{row.errors=errors;await context.close();}
+ }catch(e){row.outcome='error';row.error=String(e.stack||e);}finally{row.errors=errors;console.log('Native attempt result',JSON.stringify({difficulty,hero,seed,outcome:row.outcome,error:row.error,errors,waves:row.waves.length}));await context.close();}
  }
  report.summary=['easy','normal','hard'].map(d=>({difficulty:d,attempts:report.attempts.filter(r=>r.difficulty===d).length,wins:report.attempts.filter(r=>r.difficulty===d&&r.outcome==='victory').length}));console.log('Native campaign summary',JSON.stringify(report.summary));assert.ok(report.attempts.every(r=>!r.errors.length&&!['error','nonfinite','timeout','incomplete'].includes(r.outcome)),'Native campaign runtime failure');assert.ok(report.summary.every(r=>r.wins>0),'No verified native campaign victory for at least one difficulty; release remains blocked.');
  }catch(e){report.error=String(e.stack||e);console.error(e);process.exitCode=1;}finally{fs.writeFileSync('qa-final3-evidence/campaign-report.json',JSON.stringify(report,null,2));if(browser)await browser.close();server.close();}})();
