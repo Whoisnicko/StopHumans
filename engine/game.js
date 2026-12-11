@@ -900,6 +900,7 @@ function update(dt){
   S.shots = S.shots.filter(s => !s.done);
   for (const e of alive) {
     if(e.hp<=0)continue;
+    if(e.army1Flight&&globalThis.ArmyLab?.advance(e,dt))continue;
     e.flash = Math.max(0, e.flash - dt);
     e.root = Math.max(0, e.root - dt);
     e.moving = false;
