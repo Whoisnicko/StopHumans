@@ -1,0 +1,79 @@
+name: GAME.4D.7A Combined Validation
+on:
+  push:
+    branches: [candidate-game4d7a-combined]
+    paths: ['engine/**','index.html','tests/**','tools/balance/**','.github/workflows/game4d7a-combined.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check engine/arcane-fusion-game4d4b.js
+          node --check engine/magic.js
+          node --check engine/hero-chambers.js
+          node --check tools/balance/game4d7a-combined-lab.cjs
+          node tests/game4d4b-fusion.test.cjs
+          node tests/game4d5a-mechanics.test.cjs
+          node tests/game4d4a-contact.test.cjs
+          node tests/game4d4c1-nexus.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4d7a playwright
+          /tmp/game4d7a/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real candidate playability and prior combat regression
+        env:
+          NODE_PATH: /tmp/game4d7a/node_modules
+        run: node tools/balance/test-game4d5a.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d7a-regression-evidence
+          path: game4d7a-regression-evidence/
+  simulate:
+    strategy:
+      fail-fast: false
+      matrix:
+        tier: [1,2,3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/game4d7a playwright
+          /tmp/game4d7a/node_modules/.bin/playwright install chromium --with-deps
+      - name: Paired baseline versus real candidate
+        env:
+          NODE_PATH: /tmp/game4d7a/node_modules
+          LAB_TIER: ${{ matrix.tier }}
+        run: node tools/balance/game4d7a-combined-lab.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d7a-tier-${{ matrix.tier }}-evidence
+          path: game4d7a-tier-${{ matrix.tier }}-evidence/
+  playable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package standalone experimental game
+        run: |
+          git archive --format=zip --output=StopHumans-GAME4D7A-RC.zip HEAD
+          unzip -t StopHumans-GAME4D7A-RC.zip | tail -1
+          unzip -l StopHumans-GAME4D7A-RC.zip | grep 'index.html'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-GAME4D7A-RC
+          path: StopHumans-GAME4D7A-RC.zip
