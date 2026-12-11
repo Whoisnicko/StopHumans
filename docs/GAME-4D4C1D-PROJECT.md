@@ -1,0 +1,2 @@
+# GAME.4D.4C.1D — HUD restoration
+User rejected overlay and reduced field. Restore Arcane Nexus under magicSpells inside scrollable HUD; remove fixed positioning, runtime reparent, extra battlefield rows, all additional floating text guides. Keep dynamic instructions, glyphs and event text inside HUD, direct fusion cards, toggle, four slots, exact previews, costs, cooldowns, reactive casting and Warlord. Full HUD redesign explicitly deferred until dedicated UI phase. Tests now check containment and canvas geometry instead of obsolete overlay layout.
