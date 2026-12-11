@@ -181,7 +181,7 @@
  #world2cStage.r4-mode{padding:0!important;margin:0!important;display:block!important;background:#080710!important;overflow:hidden!important}
  #world2cStage.r4-mode::before{display:none!important}
  #world2cStage.r4-mode> :not(.r4-scene){visibility:hidden!important;pointer-events:none!important}
- #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){width:min(100vw,calc(100dvh * 1821 / 864))!important;height:min(100dvh,calc(100vw * 864 / 1821))!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:1821/864!important}
+ /* R4 desktop view size is owned by the shared Menu Lab frame (WORLD.UI.3A.2). */
  body.r4-overview #worldSharedBack{opacity:0!important;pointer-events:none!important}
  #world2cStage:not(.r4-mode) .w2c-hero{background:transparent!important;border:0!important}
 

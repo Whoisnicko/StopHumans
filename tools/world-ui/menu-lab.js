@@ -43,14 +43,15 @@
  const frameButton=document.createElement('button'),fullscreenButton=document.createElement('button');frameButton.type=fullscreenButton.type='button';
  function frameMode(immersive){document.body.classList.toggle('lab-immersive',immersive);frameButton.textContent=immersive?'Frame: Immersive':'Frame: Cinema';frameButton.setAttribute('aria-pressed',String(immersive))}
  frameButton.id='labFrameMode';frameButton.addEventListener('click',()=>frameMode(!document.body.classList.contains('lab-immersive')));frameMode(true);
- fullscreenButton.id='labFullscreen';function syncFullscreen(){fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';fullscreenButton.disabled=!document.fullscreenEnabled;syncOffer()}
+ const homeFullscreen=document.createElement('button');homeFullscreen.id='homeFullscreen';homeFullscreen.type='button';$('homeView').querySelector('.world-dev').append(homeFullscreen);
+ fullscreenButton.id='labFullscreen';function syncFullscreen(){const active=Boolean(document.fullscreenElement);fullscreenButton.textContent=active?'Exit fullscreen':'Fullscreen';fullscreenButton.disabled=!document.fullscreenEnabled;homeFullscreen.textContent=active?'⛶ Exit fullscreen':'⛶ Fullscreen';homeFullscreen.setAttribute('aria-pressed',String(active));homeFullscreen.hidden=!document.fullscreenEnabled;syncOffer()}
  async function toggleFullscreen(){dismissOffer();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Fullscreen is unavailable in this browser; F11 may work.')}finally{syncFullscreen()}}
- fullscreenButton.addEventListener('click',toggleFullscreen);enter.addEventListener('click',toggleFullscreen);
+ fullscreenButton.addEventListener('click',toggleFullscreen);enter.addEventListener('click',toggleFullscreen);homeFullscreen.addEventListener('click',toggleFullscreen);
  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();frameControls.append(frameButton,fullscreenButton);toolbar.append(frameControls);
  front.addEventListener('load',e=>{const im=e.target;if(im?.classList?.contains('r4-backdrop')&&im.src)front.style.setProperty('--lab-summoner-art','url("'+im.src+'")')},true);
  renderSpells();picker.addEventListener('change',()=>go(picker.value));$('labHome').addEventListener('click',()=>go('homeView'));$('labBack').addEventListener('click',back);
  document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||b.disabled||b.closest('#labToolbar,#labFullscreenOffer')||b.id==='worldSharedBack')return;
+ const b=e.target.closest('button');if(!b||b.disabled||b.closest('#labToolbar,#labFullscreenOffer')||b.id==='homeFullscreen'||b.id==='worldSharedBack')return;
  let dest=null;const d=b.dataset;
  if(d.chamber)dest={hub:'heroChambersView',warlord:'warlordChamberView',summoner:'summonerChamberView'}[d.chamber];
  else if(d.front==='back'||b.hasAttribute('data-ember-back')||d.db==='cancel'||b.id==='slBack'){e.preventDefault();back();return}

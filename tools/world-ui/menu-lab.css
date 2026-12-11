@@ -39,22 +39,41 @@ body.world2-nav-active #testModeToggle{bottom:68px!important}
 #labToolbar .lab-frame-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #labToolbar .lab-frame-controls button:focus-visible{outline:2px solid #f1d7ff;outline-offset:2px}
 
-/* WORLD.UI.3A.1 — fit the complete Summoner art to the actual front box, even in native fullscreen. */
+/* WORLD.UI.3A.2 — shared responsive 1672:941 frame; contain original 1821:864 Summoner inside it. */
+html{--lab-frame-width:min(calc(100vw - 24px),calc((100dvh - 24px) * 1672 / 941));--lab-frame-height:calc(var(--lab-frame-width) * 941 / 1672);--lab-ember-font:clamp(11px,calc(var(--lab-frame-width) * .0115),20px)}
+html:fullscreen{--lab-frame-width:min(calc(100vw - 32px),calc((100dvh - 32px) * 1672 / 941))}
 @media(min-width:851px) and (min-aspect-ratio:5/4){
- #front.world2c-active.r4-mode-parent:not([hidden]){container-type:size!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow:hidden!important;}
- #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){
-  --lab-fit-gutter:24px;
-  position:relative!important;inset:auto!important;display:block!important;flex:none!important;
-  width:min(calc(100cqw - var(--lab-fit-gutter)),calc((100cqh - var(--lab-fit-gutter)) * 1821 / 864))!important;
-  height:min(calc(100cqh - var(--lab-fit-gutter)),calc((100cqw - var(--lab-fit-gutter)) * 864 / 1821))!important;
-  max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
-  margin:auto!important;padding:0!important;transform:none!important;zoom:1!important;overflow:hidden!important;box-sizing:border-box!important;
+ html body #front:is(.world2b-active,.r4-mode-parent):not([hidden]),html body #front:has(> #homeView.world-art-ready:not([hidden])):not([hidden]){
+  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;max-width:none!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;place-items:center!important;padding:0!important;margin:0!important;gap:0!important;box-sizing:border-box!important;overflow:hidden!important;
  }
- html:fullscreen #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){--lab-fit-gutter:32px}
- #front.world2c-active.r4-mode-parent #world2cStage.r4-mode{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;transform:none!important;zoom:1!important;box-sizing:border-box!important;}
- #front.world2c-active.r4-mode-parent #world2cStage.r4-mode .r4-scene{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;transform:none!important;zoom:1!important;}
- #front.world2c-active.r4-mode-parent #world2cStage.r4-mode img.r4-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;zoom:1!important;padding:0!important;margin:0!important;border:0!important;clip-path:none!important;}
+ html body #front > #homeView.world-approved.world-art-ready:not([hidden]),html body #front.world2b-active > #warlordChamberView.world2b-ready:not([hidden]):not(.world2b-fallback),html body #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){
+  position:relative!important;inset:auto!important;display:block!important;flex:none!important;align-self:center!important;justify-self:center!important;
+  width:var(--lab-frame-width)!important;height:var(--lab-frame-height)!important;aspect-ratio:1672/941!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;box-sizing:border-box!important;transform:none!important;zoom:1!important;overflow:hidden!important;
+ }
+ html body #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){isolation:isolate;background:#080710!important}
+ html body.lab-immersive #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden])::before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+  background:linear-gradient(0deg,#0b0718aa,transparent 35%,transparent 65%,#0b0718aa),var(--lab-summoner-art,linear-gradient(135deg,#23103d,#10091d)) center/cover no-repeat!important;
+  filter:blur(16px) brightness(.58)!important;transform:scale(1.06)!important;
+ }
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode{
+  position:absolute!important;left:0!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translateY(-50%)!important;
+  width:100%!important;height:calc(var(--lab-frame-width) * 864 / 1821)!important;aspect-ratio:1821/864!important;
+  min-height:0!important;max-width:100%!important;max-height:100%!important;zoom:1!important;box-sizing:border-box!important;
+ }
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode .r4-scene{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;transform:none!important;zoom:1!important}
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode img.r4-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;zoom:1!important;padding:0!important;margin:0!important;border:0!important;clip-path:none!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet{font:700 var(--lab-ember-font)/1.15 Georgia,serif!important;gap:.3em!important;white-space:nowrap!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet > span:not(.ember-wallet-label){font-size:1em!important;font-variant-numeric:tabular-nums!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet-label{font-size:.85em!important;letter-spacing:0!important;text-transform:none!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .currency-icon{width:1.45em!important;height:1.45em!important}
 }
+#front #homeView #homeFullscreen{position:relative!important;inset:auto!important;width:100%!important;min-height:30px!important;padding:5px 4px!important;border:1px solid #a58b60!important;border-radius:4px!important;background:linear-gradient(#30232a,#14151f)!important;color:#f4dfb5!important;font:700 clamp(11px,.9vw,15px)/1.2 Georgia,serif!important;cursor:pointer!important;white-space:normal!important;box-shadow:0 2px 8px #0007!important;transform:none!important}
+#front #homeView #homeFullscreen[hidden]{display:none!important}
+#front #homeView #homeFullscreen:hover,#front #homeView #homeFullscreen:focus-visible{border-color:#ffe1a6!important;outline:1px solid #ffe1a6!important}
 #labFullscreenOffer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:109999;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 9px;background:#141720f2;border:1px solid #9d865e;border-radius:5px;color:#f1dfbd;font:12px system-ui;box-shadow:0 4px 18px #000a}
 #labFullscreenOffer[hidden]{display:none!important}
 #labFullscreenOffer button{font:12px system-ui!important;background:#222735!important;color:#f1dfbd!important;border:1px solid #73664f!important;border-radius:4px!important;padding:7px 9px!important;cursor:pointer;white-space:nowrap;min-height:0!important;transform:none!important;box-shadow:none!important}
