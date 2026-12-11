@@ -940,11 +940,12 @@ function update(dt){
       const altarInRange = false; // Altar segments: humans must reach it to breach.
       if (tgt || altarInRange) {
         e.cd -= dt;
+        if(tgt&&typeof HumanAnimation!=='undefined')HumanAnimation.windup(S,e,tgt,Math.max(0,e.cd),S.fightT);
         if (e.cd <= 0) {
           e.cd = 1.6; const dmg = ashEnemyAttack(e),d=regionalDef(e),ignoreCover=!!d?.ignoreCover,burnDuration=d?.burnDuration||0,burnRate=d?.burnRate||0,attackSlow=d?.attackSlow||0,slowDuration=d?.slowDuration||0;
           if (tgt) S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, tgt, tx:tgt.x, ty:tgt.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
           else S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, altar:true, tx:WALL_X - 6, ty:e.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
-          e.lunge = .12; sfx('bolt');
+          if(tgt&&typeof HumanAnimation!=='undefined')HumanAnimation.contact(S,e,tgt,S.fightT);e.lunge = .12; sfx('bolt');
         }
       } else if(forcedHero){const d=dist(e,forcedHero);if(d>0)moveHuman(e,(forcedHero.x-e.x)/d*sp*dt,(forcedHero.y-e.y)/d*sp*dt,dt);}else if(e.x<=WALL_X+e.r+2)altarBreach(e);else moveHuman(e, -sp * dt, 0,dt);
       continue;

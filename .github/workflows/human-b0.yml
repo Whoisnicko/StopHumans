@@ -1,8 +1,8 @@
-name: HUMAN.BATCH B0 real game QA
+name: HUMAN.BATCH B1 real game QA
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-animation*.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
+    paths: ['engine/human-animation*.js','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,9 @@ jobs:
           node --check engine/renderer.js
           node --check engine/advanced-motion.js
           node tests/human-b0-unit.cjs
+          node --check engine/human-original-art.js
+          node --check engine/snipe-runtime.js
+          node tests/human-b1-unit.cjs
           node tests/game4d4b-fusion.test.cjs
           node tests/game4d5a-mechanics.test.cjs
           node tests/game4d4a-contact.test.cjs
@@ -35,6 +38,7 @@ jobs:
           python3 -m http.server 8765 >/tmp/humanb0-server.log 2>&1 &
           export NODE_PATH=/tmp/humanb0/node_modules
           node tests/human-b0-browser.cjs
+          node tests/human-b1-browser.cjs
           node tests/human1-browser.cjs
           node tests/human1-soldier-r2.cjs
           node tests/human1-soldier-idle-r6.cjs
@@ -47,6 +51,7 @@ jobs:
           name: human-b0-real-game
           path: |
             human-b0-combat.png
+            human-b1-combat.png
             human1-*-evidence.png
             game4d7a-regression-evidence/
             world-ui-1r-evidence/
@@ -55,7 +60,7 @@ jobs:
           set -eu
           url=https://human-army-animation.stophumans.pages.dev
           verify() {
-            for file in index.html engine/human-animation.js engine/human-animation-data.js engine/game.js engine/renderer.js engine/advanced-motion.js; do
+            for file in index.html engine/human-animation.js engine/human-animation-data.js engine/human-original-art.js engine/snipe-runtime.js engine/game.js engine/renderer.js engine/advanced-motion.js; do
               curl -fsSL --max-time 15 "$url/$file?humanb0=$GITHUB_SHA" -o /tmp/humanb0-live || return 1
               cmp -s "$file" /tmp/humanb0-live || return 1
             done

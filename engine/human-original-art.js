@@ -1,0 +1,22 @@
+/* B1: precalculated animation clips from the shipped original pixel art.
+   Side-view only: vertical headings retain last lateral facing. */
+(function(root){'use strict';
+const tau=Math.PI*2,cache=new Map();
+function sheet(path){if(!cache.has(path))cache.set(path,new Promise(resolve=>{const im=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);resolve(ok?im:null);};const timer=setTimeout(()=>finish(false),12000);im.onload=()=>finish(true);im.onerror=()=>finish(false);im.src=path;}));return cache.get(path);}
+function crop(im,index){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const n=index%64;g.drawImage(im,n%8*96,Math.floor(n/8)*96,96,96,0,0,96,96);return c;}
+function build(p,frames,clip){const spec=p[clip],n=spec.cell,c=document.createElement('canvas');c.width=n*spec.count;c.height=n;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const style=p.style;
+ for(let f=0;f<spec.count;f++){const q=f/Math.max(1,spec.count-1),phase=f/spec.count*tau,w=Math.sin(phase),lift=Math.abs(w),mid=n/2;let frame=0,ox=0,oy=0,rot=0,sx=1,sy=1;
+ if(clip==='idle'){frame=0;sy=1+.014*Math.sin(phase);sx=1-.006*Math.sin(phase);}
+ else if(clip==='walk'){frame=f<6?4:5;const m=style==='mounted';oy=-lift*(m?3:style==='heavy'?1.1:1.5);rot=w*(m?.055:style==='heavy'?.035:.025);sx=1+(m?.024:.012)*w;sy=1-lift*(m?.025:.012);}
+ else if(clip==='attack'){const k=f<4?f/3:f<7?(6-f)/3:Math.max(0,(11-f)/4);if(style==='ranged'){frame=f===0||f===11?0:f<6?8:f===6?10:9;ox=f===6?3:f>=7&&f<11?1.2*k:0;rot=f>=7&&f<11?.045*k:0;}else{frame=f===0||f===11?0:f<5?8:f<8?9:10;ox=f<4?2*k:f<8?-5*Math.sin((f-3)/5*Math.PI):0;rot=f<4?.10*k:f<8?-.13*Math.sin((f-3)/5*Math.PI):-.035*k;oy=style==='mounted'?-Math.abs(ox)*.35:0;}}
+ else if(clip==='hit'||clip==='recovery'){const k=clip==='hit'?Math.sin(q*Math.PI/2):Math.cos(q*Math.PI/2);ox=4*k;rot=.11*k;sx=1+.025*k;sy=1-.045*k;}
+ else if(clip==='death'){const k=q*q*(3-2*q);ox=8*k;oy=4*k;rot=.47*Math.PI*k;sy=1-.07*k;}
+ g.save();g.beginPath();g.rect(f*n,0,n,n);g.clip();g.translate(f*n+mid+ox,mid+oy);g.rotate(rot);g.scale(sx,sy);
+ // Idle anchors the bottom edge: no horizontal feet drift.
+ if(clip==='idle')g.translate(0,48/sy-48);
+ g.drawImage(frames[frame]||frames[0],-48,-48);g.restore();}
+ return c;
+}
+async function prepare(p){if(typeof BAKED_ART==='undefined')return null;const ids=BAKED_ART.frames[p.id]?.base;if(!ids)return null;const images=await Promise.all(BAKED_ART.sheets.map((path,i)=>ids.some(id=>Math.floor(id/64)===i)?sheet(path):null));if(ids.some(id=>!images[Math.floor(id/64)]))return null;const frames=ids.map(id=>crop(images[Math.floor(id/64)],id));const out={};for(const clip of ['walk','idle','attack','hit','recovery','death'])out[clip]=build(p,frames,clip);return out;}
+root.HumanOriginalArt={prepare};
+})(typeof globalThis!=='undefined'?globalThis:this);
