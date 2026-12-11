@@ -81,6 +81,7 @@ function spellExecute(id,target){
  if(id==='fire'){
   const dmg=masteryFireDamage(d,S.wave);
   const targets=spellArea(target,d.r);
+  for(const e of targets)bossLabTryInterrupt(e,'fire',S);
   const resonanceBefore=resonanceCapture(targets,true);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
@@ -96,6 +97,7 @@ function spellExecute(id,target){
  }
  if(id==='lightning'){
   const chain=spellChain(target.entity,d);
+  for(const e of chain)bossLabTryInterrupt(e,'lightning',S);
   // Freeze endpoints before damage; no repeated targets or distance from original instead of last.
   const points=chain.map(e=>({x:e.x,y:e.y}));
   const contacts=spellLightningContacts(chain),resonanceBefore=resonanceCapture(contacts,true);
@@ -105,6 +107,7 @@ function spellExecute(id,target){
  }
  if(id==='grasp'||id==='frost'||id==='harvest'){
   const targets=spellArea(target,d.r),until=(S.fightT||0)+d.duration;
+  for(const foe of targets){huntsmanReveal(foe,S);bossLabTryInterrupt(foe,id,S);}
   if(id==='grasp'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneGraspUntil||0)){effective=true;foe.arcaneGraspUntil=until;}if(d.afterDuration)foe.arcaneAfterSlowUntil=Math.max(foe.arcaneAfterSlowUntil||0,foe.arcaneGraspUntil+d.afterDuration);}if(effective)masteryCredit('grasp',token);
    resonancePrime('grasp',targets);
