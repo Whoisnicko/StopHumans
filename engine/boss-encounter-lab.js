@@ -35,7 +35,7 @@ function bossLabBackline(e,s,excluded){
  return bossLabNearest(e,candidates);
 }
 const bossLabPushes=new WeakMap(),bossLabParries=new WeakMap(),huntsmanParryLocks=new WeakMap();
-function bossLabCastContains(c,u){return !!(c&&u&&(c.zones||[c]).some(z=>Math.hypot(u.x-z.x,u.y-z.y)<=z.radius+radius(u)));}
+function bossLabCastContains(c,u){if(!c||!u)return false;if(c.line){const l=c.line,dx=l.x2-l.x1,dy=l.y2-l.y1,len2=dx*dx+dy*dy;if(!len2)return false;const q=((u.x-l.x1)*dx+(u.y-l.y1)*dy)/len2;return q>=0&&q<=1&&Math.hypot(u.x-l.x1-q*dx,u.y-l.y1-q*dy)<=c.radius+radius(u);}return (c.zones||[c]).some(z=>Math.hypot(u.x-z.x,u.y-z.y)<=z.radius+radius(u));}
 function huntsmanParryWait(h,s){const p=huntsmanParryLocks.get(h);return p?.state===s?Math.max(0,p.until-(s.fightT||0)):0;}
 function bossLabParryWindow(e){return e?.bossId==='huntsman'?HUNTSMAN_CONFIG.parryWindow:BOSS_LAB_CONFIG.crusader.parryWindow;}
 function bossLabParryCandidate(s,h,input){
@@ -128,7 +128,7 @@ function bossLabAdvance(e,dt){
 function bossLabDraw(W){
  if(!bossLabCombatEnabled(S)||S.phase!=='fight')return;
  for(const e of S.enemies){const b=e.bossLab;if(!b||e.hp<=0)continue;if(typeof huntsmanOwns==='function'&&huntsmanOwns(e,S))huntsmanDraw(e);ctx.save();
-  if(b.cast){const c=b.cast;const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=c.name!=='Iron Trap'&&c.left<=bossLabParryWindow(e)?'#fff2bd':'#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
+  if(b.cast&&!b.cast.line){const c=b.cast;const q=Math.max(0,Math.min(1,1-c.left/c.total));ctx.fillStyle='rgba(210,64,48,.24)';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(c.x,c.y,c.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=c.name!=='Iron Trap'&&c.left<=bossLabParryWindow(e)?'#fff2bd':'#ff7255';ctx.lineWidth=4;ctx.beginPath();ctx.arc(c.x,c.y,c.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}
   if(b.shieldUntil>b.elapsed){ctx.strokeStyle='#d4c8a2';ctx.lineWidth=4;ctx.beginPath();const a=b.facing>0?0:Math.PI;ctx.arc(e.x,e.y,e.r+10,a-.95,a+.95);ctx.stroke();}
   if(b.phase===2||b.mode.startsWith('rage')){ctx.strokeStyle=b.mode.startsWith('rage')?'#ff482e':'#edb66e';ctx.lineWidth=2;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.5,e.r+9,e.r*.55,0,0,Math.PI*2);ctx.stroke();}
   if(b.mode.startsWith('rage')||b.mode==='siegeWindup'){ctx.globalAlpha=.7;ctx.strokeStyle='#ff6140';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(WALL_X,e.y);ctx.stroke();}
@@ -165,7 +165,7 @@ let bossLabUI=null;
 function bossLabBuildUI(){
  const panel=document.getElementById('sandboxPanel');if(!panel)return;
  const style=document.createElement('style');style.textContent='#bossLabControls[hidden]{display:none!important}#bossLabControls{padding:8px;border:1px solid #b99258;border-radius:6px;margin:6px 0;color:#f0d8ad}#bossLabControls button{margin:3px;font-size:11px;padding:5px 8px}#bossLabControls p{font-size:11px;margin:3px 0}';document.head.append(style);
- const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A R2 · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Phase II</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
+ const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A R3 · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Phase II</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
  const summary=panel.querySelector('summary');if(summary)summary.after(controls);else panel.prepend(controls);
  controls.addEventListener('click',ev=>{const action=ev.target.closest('[data-bl]')?.dataset.bl;if(!action||!sandboxCanEdit()||academyActive())return;if(action==='load'||action==='hunt'){sandboxPickBoss(action==='hunt'?'huntsman':'crusader',false);return;}const e=S.enemies.find(x=>x.hp>0&&(bossLabOwns(x,S)||(typeof huntsmanOwns==='function'&&huntsmanOwns(x,S))));if(!e?.bossLab)return;if(action==='phase'&&e.bossLab.phase===1)e.hp=Math.min(e.hp,e.maxHp*.29);if(action==='bash'&&e.bossId==='crusader'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.bashAt=e.bossLab.elapsed;if(action==='rage'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.elapsed=Math.max(e.bossLab.elapsed,e.bossLab.limit-5);});
  bossLabUI={controls,info:controls.querySelector('#bossLabInfo')};
