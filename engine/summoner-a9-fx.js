@@ -1,4 +1,4 @@
-/* VIS.T3.2 — original Tier III artwork is the temporary default for all mastery tiers. Presentation only.
+/* VIS.T3.2 — original Tier III artwork remains the default for non-fire spells. Presentation only.
    Source rectangles are explicit; do not treat these sheets as uniform grids. */
 const SUMMONER_T3_FX=(()=>{
 'use strict';
@@ -66,7 +66,8 @@ const files=['a5-fire.png','a5-frost-lightning.png','a5-arcane.png'];
 const fireFiles=['serpent','impact-0','impact-1','impact-2','impact-3','residual','smoke','ember'];
 const kinds=Object.freeze({arcaneFire:'fire',arcaneShield:'barrier',arcaneLightning:'lightning',arcaneGrasp:'grasp',arcaneFrost:'frost',arcaneHarvest:'harvest'});
 function load(key,url){if(requested.has(key))return;requested.add(key);try{const im=new Image();im.onload=()=>{images[key]=im;};im.onerror=()=>{};im.src=url;}catch(_){}}
-function preload(fire){files.forEach((file,i)=>load('a'+i,base+file));if(fire)fireFiles.forEach(n=>load(n,base+'fire-r3/'+n+'.webp'));}
+function preload(fire){files.forEach((file,i)=>load('a'+i,base+file));if(fire){fireFiles.forEach(n=>load(n,base+'fire-r3/'+n+'.webp'));load('fire-icons',base+'a92b/spell-icons.svg');}}
+function fireReady(f){return !!(images.residual&&images['impact-0']&&images['impact-1']&&images['impact-2']&&images['impact-3']&&(Number(f.tier)!==3||images.serpent));}
 function a5(c,kind,x,y,w,h,angle,alpha,t,seed=0,once=false){
  const d=A5[kind],im=d&&images['a'+d[0]];if(!im||!(alpha>.001&&w>0&&h>0))return false;
  const n=once?Math.min(11,Math.floor(clamp(t)*12)):((Math.floor(t*18+seed%12)%12)+12)%12;
@@ -77,22 +78,56 @@ function r3(c,kind,x,y,scale,angle,q,alpha){
  const row=kind==='impact'?Math.floor((n%12)/6):Math.floor(n/6);
  c.save();try{c.translate(x,y);c.rotate(angle);c.scale(scale,scale);c.globalAlpha=clamp(alpha);c.imageSmoothingEnabled=false;c.drawImage(im,n%6*d[0],row*d[1],d[0],d[1],-d[3],-d[4],d[0],d[1]);}finally{c.restore();}return true;
 }
+// A9.2B R5 — tier-aware effects on real combat coordinates.
+// Damage and burn are applied immediately by spellCast; the short flight is an afterimage.
+const FIRE_STYLE=Object.freeze({
+ 1:Object.freeze({duration:1.45,flight:.22,hit:.24,trail:100,spread:12,plumes:5,embers:18,smoke:5}),
+ 2:Object.freeze({duration:2.65,flight:.28,hit:.50,trail:210,spread:29,plumes:9,embers:32,smoke:9}),
+ 3:Object.freeze({duration:4,flight:.34,hit:1.20,trail:190,spread:12,plumes:12,embers:48,smoke:14})
+});
+function circle(c,x,y,r){c.beginPath();c.arc(x,y,Math.max(.01,r),0,TAU);}
+function heat(c,x,y,r,a){if(a<=.001)return;const g=c.createRadialGradient(x,y,0,x,y,Math.max(.01,r));g.addColorStop(0,'#ffe9b9');g.addColorStop(.24,'#ffad42');g.addColorStop(.65,'#e94310');g.addColorStop(1,'#e9431000');c.save();try{c.globalAlpha=clamp(a);c.globalCompositeOperation='screen';c.fillStyle=g;circle(c,x,y,r);c.fill();}finally{c.restore();}}
 function fire(c,f,p,age,soft,state,w,h){
- const r=f.r||72,k=r/155,fade=1-ease(p),x=f.x,y=f.y;
- // The server/game applies impact immediately. The brief serpent is an expressive afterimage,
- // not a delayed projectile. The original four-second master stays untouched in the lab.
- let o=origins.get(f);if(!o){o=typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin?SUMMONER_R8.castOrigin(state,w,h):null;if(!o)o={x:x-60,y};origins.set(f,o);}
- const flight=.22;
- if(!soft&&age<flight){const u=clamp(age/flight),dx=x-o.x,dy=y-o.y,angle=Math.atan2(dy,dx);
- c.save();try{c.translate(o.x,o.y);c.rotate(angle);c.beginPath();c.rect(0,-160*k,Math.hypot(dx,dy)*u+4,320*k);c.clip();c.rotate(-angle);c.translate(-o.x,-o.y);r3(c,'serpent',o.x+dx*u,o.y+dy*u,k*(.30+.48*ease(u/.2)),angle,u,ease(u/.09));}finally{c.restore();}}
- const hit=soft?p:clamp((p-.08)/.92);
- if(!r3(c,'impact',x,y,k*1.05,0,hit,fade))a5(c,'meteor',x,y-r*.12,r*.8,r*.94,0,fade,p,0,true);
- if(soft)return;
- r3(c,'residual',x,y,k*1.18,0,(age*30%36)/36,ease(p*5)*fade*.8);
- for(let i=0;i<12;i++){const a=i*2.399,rr=r*(.2+.68*hash(i+f.seed))*ease(p),xx=x+Math.cos(a)*rr,yy=y+Math.sin(a)*rr*.43-r*.65*p;
- r3(c,'smoke',xx,yy,k*(.7+p*.7),0,((age*24+i)%36)/36,fade*ease(p*4)*.60);
- r3(c,'ember',xx,yy-r*.18*Math.sin(p*Math.PI),k*(.20+hash(i+11)*.25),a+age,(age*24+i)%24/24,fade*.9);
+ const n=Math.max(1,Math.min(3,Math.round(Number(f.tier)||1))),s=FIRE_STYLE[n],r=Number(f.r)||60,x=f.x,y=f.y,k=h>0?h/500:.52,seed=Number(f.seed)||0;
+ const fade=1-ease((age-s.hit)/Math.max(.001,s.duration-s.hit));
+ if(!fireReady(f))return false;
+ let o=origins.get(f);if(!o){try{o=typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin?SUMMONER_R8.castOrigin(state,w,h):null;}catch(_){}if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y))o={x:x-r,y};origins.set(f,o);}
+ const dx=x-o.x,dy=y-o.y,d=Math.max(.001,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx);
+ const point=u=>{u=clamp(u);const off=n===3?9*k*Math.sin(Math.PI*u)**2*Math.sin(TAU*1.05*u):0;return {x:o.x+dx*u-dy/d*off,y:o.y+dy*u+dx/d*off};};
+ const u=clamp(age/s.flight),alpha=ease(u/.10)*(1-ease((age-s.flight)/.12));
+ if(!soft&&alpha>.001){
+  const head=point(u),len=Math.min(d*u,s.trail*k),count=n===1?10:n===2?16:10;
+  c.save();try{c.translate(o.x,o.y);c.rotate(angle);c.beginPath();c.rect(0,-180*k,d*u+8*k,360*k);c.clip();c.rotate(-angle);c.translate(-o.x,-o.y);
+  for(let i=0;i<count;i++){
+   const q=(i+.5)/count,v=clamp(u-len*(1-q)/d),pt=point(v),env=Math.pow(Math.sin(Math.PI*q),.65),clock=age+i*.051;
+   const bend=Math.sin(q*5.8-age*7)*s.spread*k*Math.sin(Math.PI*q);
+   const xx=pt.x-dy/d*bend,yy=pt.y+dx/d*bend,sz=(n===1?.25:n===2?.40:.22)*k*(.62+.38*env);
+   r3(c,'residual',xx,yy,sz,angle+Math.PI/2+.09*Math.sin(clock*10),((clock*30)%36)/36,alpha*env*(n===3?.35:.86));
+   if(n===2)r3(c,'residual',xx-dy/d*bend*.4,yy+dx/d*bend*.4,sz*.59,angle+Math.PI/2,((clock*30+4)%36)/36,alpha*env*.48);
+  }
+  if(n===3){
+   const before=point(Math.max(0,u-.008)),after=point(Math.min(1,u+.008)),tangent=Math.atan2(after.y-before.y,after.x-before.x),turn=Math.atan2(Math.sin(tangent-angle),Math.cos(tangent-angle));
+   // Whole intact original frame; no slicing, shearing or double silhouette.
+   r3(c,'serpent',head.x,head.y,k*(.30+.48*ease(u/.20)),angle+Math.max(-.035,Math.min(.035,turn)),Math.round(u*47)/48,alpha);
+  }
+  heat(c,head.x,head.y,(n===1?17:n===2?26:36)*k,alpha*.35);
+  }finally{c.restore();}
  }
+ // Independent travelling embers; cosmetic only, not an impact or damage indicator.
+ if(!soft)for(let i=0;i<Math.min(s.embers,24);i++){const birth=s.flight*i/Math.min(s.embers,24),dt=age-birth,life=.25+hash(i+seed)*.45;if(dt<=0||dt>=life)continue;const f=dt/life,pt=point(birth/s.flight),a=i*2.399963,spread=(n===3?30:18)*k;r3(c,'ember',pt.x+Math.cos(a)*spread*f,pt.y+Math.sin(a)*spread*f-12*k*f,k*(.10+.13*hash(i+8)),a+dt,(dt*24%24)/24,Math.sin(Math.PI*f)*.65);}
+ // The area is the actual damage circle (logical world units), not a visual size guess.
+ c.save();try{circle(c,x,y,r);c.clip();
+ const q=clamp(age/s.hit),expand=1-Math.pow(1-clamp(age/Math.min(.19,s.hit*.74)),2.4),flash=ease(age/.055)*(1-ease(age/(s.hit*.96)));
+ heat(c,x,y,r*Math.max(.025,expand),(soft?.28:.60)*flash+.13*fade*ease(age/.08));
+ if(age<Math.min(.65,s.hit+.18)){const a=(1-ease(age/Math.min(.65,s.hit+.18)))*.8;c.globalAlpha=a;c.strokeStyle='#ffb35c';c.lineWidth=Math.max(1,2.5*k);circle(c,x,y,(r-2)*Math.max(.025,expand));c.stroke();c.globalAlpha=1;}
+ if(q<1){const factor=n===1?.76:n===2?.92:1;r3(c,'impact',x,y+r*(n===1?.42:n===2?.51:.62),2*r/512*factor,0,q,Math.max(soft?.2:.32,flash)*(1-ease((q-.65)/.35)));}
+ const plumes=soft?Math.ceil(s.plumes/2):s.plumes;
+ for(let i=0;i<plumes;i++){const a=i*2.399963,dist=r*(i===0?0:.25+.54*hash(i+14)),dt=age-hash(i+29)*.095;if(dt<=0)continue;const xx=x+Math.cos(a)*dist*expand,yy=y+Math.sin(a)*dist*expand,v=r*(n===1?.34:n===2?.43:.47)*(.76+.34*hash(i+8));r3(c,'residual',xx,yy+v*.22,v/192,0,((dt*30+i*2.49)%36)/36,ease(dt/.09)*fade*(n===1?.68:.91));}
+ if(!soft){
+  for(let i=0;i<s.smoke;i++){const dt=age-hash(i+17)*.28,span=n===1?.45:n===2?.82:1.9;if(dt<=0||dt>=span)continue;const f=dt/span,a=i*2.399,rr=r*(.18+.65*hash(i+3))*ease(f);r3(c,'smoke',x+Math.cos(a)*rr,y+Math.sin(a)*rr-r*.22*f,k*(n===1?.45:n===2?.75:1.05)*(.7+f),0,((dt*24+i)%36)/36,Math.sin(Math.PI*f)*.65);}
+  for(let i=0;i<s.embers;i++){const dt=age-hash(i+23)*.12,span=(n===1?.28:n===2?.50:.92)+hash(i+20)*(n===3?.9:.35);if(dt<=0||dt>=span)continue;const f=dt/span,a=i*2.399,rr=r*(.16+.80*hash(i+2))*ease(f);r3(c,'ember',x+Math.cos(a)*rr,y+Math.sin(a)*rr-r*.23*Math.sin(Math.PI*f),k*(.12+hash(i+19)*.18),a+dt,(dt*24%24)/24,Math.sin(Math.PI*f)*.93);}
+ }
+ }finally{c.restore();}return true;
 }
 function other(c,f,id,p,age,soft){
  const r=f.r||28,x=f.x,y=f.y,fade=1-ease(p),grow=ease(p*5),seed=Number(f.seed)||0;
@@ -110,15 +145,21 @@ function other(c,f,id,p,age,soft){
 const CAST_RUNE=Object.freeze({size:104,offset:59,hold:.24,fadeStart:.62});
 const runeCache=new Map();
 function castRune(c,f,id,p,state,opt){
+ if(id==='fire'&&images['fire-icons']&&typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin){
+  const b=SUMMONER_R8.castOrigin(state,opt.width,opt.height),k=opt.height/500,age=(1-f.t/f.T)*f.T;
+  if(b&&[b.x,b.y,k].every(Number.isFinite)&&k>0){const a=ease(age/.085)*(1-ease((age-.35)/.32)),size=50*k,x=Math.max(size/2,Math.min(opt.width-size/2,b.x)),y=Math.max(size/2,b.y-47*k-age*12*k),im=images['fire-icons'],src=im.naturalHeight||40;
+   if(a>.005){c.save();try{c.globalAlpha=a;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';circle(c,x,y,size/2);c.clip();c.drawImage(im,0,0,src,src,x-size/2,y-size/2,size,size);}finally{c.restore();}}return true;}
+ }
+
  if(typeof RUNE_DEFS==='undefined'||typeof SUMMONER_R8==='undefined'||!SUMMONER_R8.castOrigin)return false;
  const d=RUNE_DEFS.find(v=>v.id===id);if(!d||!d.points?.length)return false;
  let points=runeCache.get(id);
  if(!points){const xs=d.points.map(q=>q[0]),ys=d.points.map(q=>q[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys),span=Math.max(hiX-loX,hiY-loY)||1;points=d.points.map(q=>[(q[0]-(loX+hiX)/2)/span,(q[1]-(loY+hiY)/2)/span]);runeCache.set(id,points);}
  const b=SUMMONER_R8.castOrigin(state,opt.width,opt.height),k=opt.height/500;
  if(!b||![b.x,b.y,k].every(Number.isFinite)||k<=0)return false;
- p=clamp(p);const rise=ease(p/.28),fade=1-ease((p-CAST_RUNE.fadeStart)/(1-CAST_RUNE.fadeStart)),alpha=(opt.soft?.72:1)*ease(p/.085)*fade;
+ p=id==='fire'?clamp((1-f.t/f.T)*f.T/.67):clamp(p);const rise=ease(p/.28),fade=1-ease((p-CAST_RUNE.fadeStart)/(1-CAST_RUNE.fadeStart)),alpha=(opt.soft?.72:1)*ease(p/.085)*fade;
  if(alpha<.005)return false;
- const size=CAST_RUNE.size*k*(.65+.35*ease(p/CAST_RUNE.hold)),rad=size*.62;
+ const size=id==='fire'?50*k:CAST_RUNE.size*k*(.65+.35*ease(p/CAST_RUNE.hold)),rad=size*.62;
  const x=Math.max(rad,Math.min(opt.width-rad,b.x+5*k)),y=Math.max(rad,Math.min(opt.height-rad,b.y-(CAST_RUNE.offset+rise*12)*k));
  c.save();try{
  c.translate(x,y);c.lineCap='round';c.lineJoin='round';
@@ -135,9 +176,9 @@ function draw(c,state,opt={}){
  if(state.phase!=='fight')return;
  const events=(state.fx||[]).filter(f=>f&&kinds[f.k]&&f.t>0&&f.T>0&&Number.isFinite(f.x)&&Number.isFinite(f.y)).slice(-(opt.soft?3:8));
  preload(events.some(f=>f.k==='arcaneFire'));
- c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(!SUMMONER_T3_FX.draw(c,f,kinds[f.k],p,age,opt.soft,state,opt.width,opt.height)){if(f.k==='arcaneFire')fire(c,f,p,age,opt.soft,state,opt.width,opt.height);else other(c,f,kinds[f.k],p,age,opt.soft);}}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
+ c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(f.k==='arcaneFire'){fire(c,f,p,age,opt.soft,state,opt.width,opt.height);}else if(!SUMMONER_T3_FX.draw(c,f,kinds[f.k],p,age,opt.soft,state,opt.width,opt.height)){other(c,f,kinds[f.k],p,age,opt.soft);}}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
  // One active cast emblem: multi-target shields and rapid casts do not stack glyphs.
  const latest=events.at(-1);if(latest)try{castRune(c,latest,kinds[latest.k],clamp(1-latest.t/latest.T),state,opt);}catch(_){/* Impact renderer remains independent. */}
 }
-return Object.freeze({draw,castRune,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
+return Object.freeze({draw,castRune,fireReady,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
 })();
