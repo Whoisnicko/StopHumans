@@ -12,8 +12,8 @@ const BOSS_LAB_CONFIG=Object.freeze({crusader:Object.freeze({
  siegeWindup:1.6, rageWindup:2.5, rageSpeed:260, parryWindow:.30
 })});
 function bossLabSession(s){return !!(s?.sandbox&&!(typeof academyActive==='function'&&academyActive()));}
-function bossLabSoloSession(s){return bossLabSession(s)&&s.sandboxEncounter?.bossId==='crusader';}
-function bossLabCrusaderEnabled(s){return !!s&&!(typeof academyActive==='function'&&academyActive())&&!(typeof labPlan!=='undefined'&&labPlan);}
+function bossLabSoloSession(s){return bossLabSession(s)&&['crusader','classic','huntsman'].includes(s.sandboxEncounter?.bossId);}
+function bossLabCrusaderEnabled(s){return !!s&&!(typeof academyActive==='function'&&academyActive())&&!s.momentumLab&&!s.resonanceLab;}
 function bossLabOwns(e,s){return bossLabCrusaderEnabled(s)&&e?.bossId==='crusader';}
 function bossLabCombatEnabled(s){return bossLabSession(s)||bossLabCrusaderEnabled(s)&&!!s?.enemies?.some(e=>e.bossId==='crusader'&&e.hp>0);}
 function bossLabLimit(c,s){const key=s?.sandbox?(typeof sbStressGet==='function'?sbStressGet(s).difficulty:s?.sbStress?.difficulty):(typeof campaignDifficulty==='function'?campaignDifficulty(s):s?.campaign?.difficulty);return c.limits[key]||c.limit;}
@@ -162,7 +162,7 @@ let bossLabUI=null;
 function bossLabBuildUI(){
  const panel=document.getElementById('sandboxPanel');if(!panel)return;
  const style=document.createElement('style');style.textContent='#bossLabControls[hidden]{display:none!important}#bossLabControls{padding:8px;border:1px solid #b99258;border-radius:6px;margin:6px 0;color:#f0d8ad}#bossLabControls button{margin:3px;font-size:11px;padding:5px 8px}#bossLabControls p{font-size:11px;margin:3px 0}';document.head.append(style);
- const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Last Stand</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
+ const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Phase II</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
  const summary=panel.querySelector('summary');if(summary)summary.after(controls);else panel.prepend(controls);
  controls.addEventListener('click',ev=>{const action=ev.target.closest('[data-bl]')?.dataset.bl;if(!action||!sandboxCanEdit()||academyActive())return;if(action==='load'||action==='hunt'){sandboxPickBoss(action==='hunt'?'huntsman':'crusader',false);return;}const e=S.enemies.find(x=>x.hp>0&&(bossLabOwns(x,S)||(typeof huntsmanOwns==='function'&&huntsmanOwns(x,S))));if(!e?.bossLab)return;if(action==='phase'&&e.bossLab.phase===1)e.hp=Math.min(e.hp,e.maxHp*.29);if(action==='bash'&&e.bossId==='crusader'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.bashAt=e.bossLab.elapsed;if(action==='rage'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.elapsed=Math.max(e.bossLab.elapsed,e.bossLab.limit-5);});
  bossLabUI={controls,info:controls.querySelector('#bossLabInfo')};
