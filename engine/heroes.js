@@ -108,7 +108,8 @@ function heroAdvance(dt){
  const h=S.hero,d=talentHeroStats(h);h.flash=Math.max(0,h.flash-dt);h.lunge=Math.max(0,h.lunge-dt);h.cd=Math.max(0,h.cd-dt*catAttackRate(h));h.moving=false;
  if(frostFrozen(h)){WarlordPrecision.cancelSwing(h);frostClearMotion(h);return;}
  if(!heroCanControl()){heroClearKeys();WarlordPrecision.clear(h,false);heroStopMove(h);}
- const busy=martialAdvance(h,dt);if(busy==='charge'||busy==='storm'){WarlordPrecision.cancelSwing(h);if(busy==='charge'){frostClearMotion(h);return;}}
+ if(bossLabPushStep(h,dt)){martialAdvance(h,dt);return;}
+ const busy=martialAdvance(h,dt);if(bossLabParryActive(h,S)){frostClearMotion(h);return;}if(busy==='charge'||busy==='storm'){WarlordPrecision.cancelSwing(h);if(busy==='charge'){frostClearMotion(h);return;}}
  if(WarlordPrecision.enabled()&&WarlordPrecision.step(h,d,dt))return;
  const locked=WarlordPrecision.enabled()&&heroCanControl()?WarlordPrecision.target(h):null;
  if(locked&&!busy&&WarlordPrecision.chase(h,locked,d,dt))return;
