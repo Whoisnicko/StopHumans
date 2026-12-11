@@ -9,7 +9,7 @@ const ASCENSION_RULES=Object.freeze({
 const ASCENSION_FIRST=3;
 const ASCENSION_PREVIEW_ON=typeof location==='undefined'||new URLSearchParams(location.search).get('ascension')!=='off';
 function ascensionEnabled(state=S){return !!state&&ASCENSION_PREVIEW_ON&&!(typeof academyActive==='function'&&academyActive());}
-function ascensionEligible(u,state=S){return ascensionEnabled(state)&&state.phase==='fight'&&u?.lvl===3&&!u.temp&&!u.down&&u.hp>0&&!!ASCENSION_RULES[u.type]&&state.units.includes(u)&&!frostFrozen(u,state);}
+function ascensionEligible(u,state=S){return ascensionEnabled(state)&&state.phase==='fight'&&u?.lvl===3&&!u.temp&&!u.down&&u.hp>0&&!!ASCENSION_RULES[u.type]&&state.units.includes(u)&&!frostFrozen(u,state)&&!globalThis.ArmyLab?.silenced(u)&&!globalThis.ArmyLab?.locked(u);}
 function ascensionReady(u,state=S){return ascensionEligible(u,state)&&state.fightT+1e-7>=(Number.isFinite(u.ascNext)?u.ascNext:ASCENSION_FIRST);}
 function ascensionReset(state=S){state.ascSeq=0;state.ascVolleySeq=0;state.ascMetrics={};for(const u of [...state.units,...(state.bench||[]).filter(Boolean)])delete u.ascNext;for(const e of state.enemies||[]){delete e.ascId;delete e.ascPlague;delete e.ascLament;delete e.ascStunUntil;delete e.ascStunGuard;delete e.ascFreezeUntil;delete e.ascFreezeGuard;delete e.ascSlowUntil;}}
 function ascensionId(e,state=S){if(!Number.isSafeInteger(e.ascId)||e.ascId<1)e.ascId=state.ascSeq=(Number.isSafeInteger(state.ascSeq)?state.ascSeq:0)+1;return e.ascId;}

@@ -1,0 +1,5 @@
+# ARMY.4 — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Expected preview (unverified): https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html
+Production: https://stophumans.pages.dev/
+Use Free Sandbox, choose hero and guardian army, select one of 30 specialist concepts in ARMY.4 panel, load specialist then Fight. Saint needs ordinary escorts to die near caster; test interrupted and completed ritual. Bell third toll and relic completion each cause 2 nexus HP; interrupted attacks do not. Exorcist/Inquisitor: include Banshee/Necromancer; Archbishop: compare grouped and dispersed guardian deployment; Standard: include escort and test aura cancellation. Run node tests/army4-regression.cjs from repository root for 86 isolated assertions and six syntax checks. Historical ARMY.3 suite updated to accept roster expansion. No mandatory user test per phase. Browser QA and final art/sounds outstanding; production pre-release integration gate and Fetch Compare Merge Push mandatory. Drive sync pending.
