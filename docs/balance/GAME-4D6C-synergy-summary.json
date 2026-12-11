@@ -1,0 +1,2665 @@
+{
+  "source": "583c115e75d6d55278c5ceb067dfcb0067aabfe8",
+  "runId": 48708057311,
+  "runs": 1248,
+  "byPolicy": {
+    "none": {
+      "n": 8,
+      "w": 3,
+      "altar": 1.125,
+      "hp": 0,
+      "magic": 0,
+      "control": 0,
+      "souls": 7.5,
+      "harvest": 0,
+      "cardSouls": 0,
+      "cardUses": 0,
+      "cost": 0,
+      "procs": 0,
+      "direct": 0,
+      "absorbed": 0,
+      "synergy": 9.631,
+      "bone": 0.313,
+      "choir": 9.319,
+      "ash": 0,
+      "grave": 0,
+      "real": 43.506
+    },
+    "direct": {
+      "n": 120,
+      "w": 56,
+      "altar": 1.95,
+      "hp": 0,
+      "magic": 306.502,
+      "control": 21.86,
+      "souls": 9.142,
+      "harvest": 0.383,
+      "cardSouls": 0,
+      "cardUses": 0,
+      "cost": 0,
+      "procs": 1.708,
+      "direct": 1.692,
+      "absorbed": 55.695,
+      "synergy": 11.804,
+      "bone": 0.765,
+      "choir": 11.039,
+      "ash": 0,
+      "grave": 0,
+      "real": 49.23
+    },
+    "adaptive": {
+      "n": 120,
+      "w": 81,
+      "altar": 3.183,
+      "hp": 0.002,
+      "magic": 604.223,
+      "control": 24.401,
+      "souls": 10.542,
+      "harvest": 0.483,
+      "cardSouls": 0,
+      "cardUses": 0,
+      "cost": 0,
+      "procs": 0.55,
+      "direct": 0.358,
+      "absorbed": 41.469,
+      "synergy": 11.07,
+      "bone": 0.083,
+      "choir": 10.982,
+      "ash": 0,
+      "grave": 0.005,
+      "real": 48.21
+    },
+    "mixed": {
+      "n": 120,
+      "w": 115,
+      "altar": 8.767,
+      "hp": 0.172,
+      "magic": 1006.4680000000001,
+      "control": 51.153,
+      "souls": 14.45,
+      "harvest": 1.542,
+      "cardSouls": 0,
+      "cardUses": 0,
+      "cost": 0,
+      "procs": 2.667,
+      "direct": 0,
+      "absorbed": 97.12,
+      "synergy": 12.574,
+      "bone": 0.23,
+      "choir": 12.343,
+      "ash": 0,
+      "grave": 0,
+      "real": 41.387
+    }
+  },
+  "byBuild": [
+    {
+      "slots": "fire+lightning+frost+grasp",
+      "direct": {
+        "n": 8,
+        "w": 4,
+        "altar": 2,
+        "hp": 0,
+        "magic": 469.283,
+        "control": 21.517,
+        "souls": 9.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.375,
+        "direct": 2.375,
+        "absorbed": 0,
+        "synergy": 10.813,
+        "bone": 0,
+        "choir": 10.813,
+        "ash": 0,
+        "grave": 0,
+        "real": 52.256
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 7,
+        "altar": 6.625,
+        "hp": 0.021,
+        "magic": 878.9649999999999,
+        "control": 55.065,
+        "souls": 12.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 0.125,
+        "absorbed": 0,
+        "synergy": 11.456,
+        "bone": 0.062,
+        "choir": 11.394,
+        "ash": 0,
+        "grave": 0,
+        "real": 43.912
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 10,
+        "hp": 0.469,
+        "magic": 1417.757,
+        "control": 68.32,
+        "souls": 13.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.75,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.833,
+        "bone": 0.025,
+        "choir": 11.808,
+        "ash": 0,
+        "grave": 0,
+        "real": 31.631
+      }
+    },
+    {
+      "slots": "fire+lightning+frost+harvest",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 1,
+        "hp": 0,
+        "magic": 236.304,
+        "control": 19.576,
+        "souls": 9.625,
+        "harvest": 1.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2,
+        "direct": 2,
+        "absorbed": 0,
+        "synergy": 10.663,
+        "bone": 0.144,
+        "choir": 10.519,
+        "ash": 0,
+        "grave": 0,
+        "real": 46.319
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 5,
+        "altar": 3,
+        "hp": 0,
+        "magic": 684.2610000000001,
+        "control": 7.707,
+        "souls": 12.125,
+        "harvest": 1.875,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.125,
+        "direct": 0.125,
+        "absorbed": 0,
+        "synergy": 11.338,
+        "bone": 0.494,
+        "choir": 10.763,
+        "ash": 0,
+        "grave": 0.081,
+        "real": 47.137
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.875,
+        "hp": 0.133,
+        "magic": 1261.805,
+        "control": 60.204,
+        "souls": 16.125,
+        "harvest": 2.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.5,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.388,
+        "bone": 0.025,
+        "choir": 11.363,
+        "ash": 0,
+        "grave": 0,
+        "real": 36.188
+      }
+    },
+    {
+      "slots": "fire+lightning+frost+barrier",
+      "direct": {
+        "n": 8,
+        "w": 8,
+        "altar": 5.625,
+        "hp": 0,
+        "magic": 1004.729,
+        "control": 17.979,
+        "souls": 11.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 87.416,
+        "synergy": 12.619,
+        "bone": 1.2,
+        "choir": 11.419,
+        "ash": 0,
+        "grave": 0,
+        "real": 42.069
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 7,
+        "altar": 3.875,
+        "hp": 0,
+        "magic": 746.826,
+        "control": 14.091,
+        "souls": 10.75,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.875,
+        "direct": 0.125,
+        "absorbed": 50.664,
+        "synergy": 11.313,
+        "bone": 0.044,
+        "choir": 11.269,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.819
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 10,
+        "hp": 0.216,
+        "magic": 1173.8110000000001,
+        "control": 49.53,
+        "souls": 13.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.5,
+        "direct": 0,
+        "absorbed": 112.843,
+        "synergy": 12.075,
+        "bone": 0.025,
+        "choir": 12.05,
+        "ash": 0,
+        "grave": 0,
+        "real": 35.956
+      }
+    },
+    {
+      "slots": "fire+lightning+grasp+harvest",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.875,
+        "hp": 0,
+        "magic": 256.156,
+        "control": 0,
+        "souls": 8.875,
+        "harvest": 0.25,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.75,
+        "direct": 2.75,
+        "absorbed": 0,
+        "synergy": 12.063,
+        "bone": 1.25,
+        "choir": 10.813,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.937
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 7,
+        "altar": 3.375,
+        "hp": 0,
+        "magic": 702.763,
+        "control": 22.263,
+        "souls": 10.875,
+        "harvest": 0.875,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.875,
+        "direct": 0.125,
+        "absorbed": 0,
+        "synergy": 10.956,
+        "bone": 0.044,
+        "choir": 10.913,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.719
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 10,
+        "hp": 0.19,
+        "magic": 1239.5529999999999,
+        "control": 23.656,
+        "souls": 16.25,
+        "harvest": 2.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.079,
+        "bone": 0.025,
+        "choir": 11.054,
+        "ash": 0,
+        "grave": 0,
+        "real": 31.131
+      }
+    },
+    {
+      "slots": "fire+lightning+grasp+barrier",
+      "direct": {
+        "n": 8,
+        "w": 6,
+        "altar": 4.625,
+        "hp": 0,
+        "magic": 949.676,
+        "control": 0,
+        "souls": 10.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 80.743,
+        "synergy": 12.588,
+        "bone": 1.281,
+        "choir": 11.306,
+        "ash": 0,
+        "grave": 0,
+        "real": 40.812
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 7,
+        "altar": 4.25,
+        "hp": 0.007,
+        "magic": 737.181,
+        "control": 15.938,
+        "souls": 10.75,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 123.122,
+        "synergy": 11.588,
+        "bone": 0.044,
+        "choir": 11.544,
+        "ash": 0,
+        "grave": 0,
+        "real": 44.525
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 10,
+        "hp": 0.366,
+        "magic": 1095.221,
+        "control": 24.412,
+        "souls": 13.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2,
+        "direct": 0,
+        "absorbed": 119.157,
+        "synergy": 12.306,
+        "bone": 0.025,
+        "choir": 12.281,
+        "ash": 0,
+        "grave": 0,
+        "real": 32.4
+      }
+    },
+    {
+      "slots": "fire+lightning+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.375,
+        "hp": 0,
+        "magic": 328.423,
+        "control": 0,
+        "souls": 9.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1.625,
+        "direct": 1.625,
+        "absorbed": 173.816,
+        "synergy": 10.981,
+        "bone": 0.044,
+        "choir": 10.938,
+        "ash": 0,
+        "grave": 0,
+        "real": 51.131
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 6,
+        "altar": 4.125,
+        "hp": 0,
+        "magic": 733.5690000000001,
+        "control": 0,
+        "souls": 11.625,
+        "harvest": 1.25,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.25,
+        "direct": 0.125,
+        "absorbed": 137.591,
+        "synergy": 11.088,
+        "bone": 0.044,
+        "choir": 11.044,
+        "ash": 0,
+        "grave": 0,
+        "real": 43.65
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.75,
+        "hp": 0.238,
+        "magic": 1272.3449999999998,
+        "control": 0,
+        "souls": 16.125,
+        "harvest": 2.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1.375,
+        "direct": 0,
+        "absorbed": 158.312,
+        "synergy": 10.4,
+        "bone": 0.063,
+        "choir": 10.338,
+        "ash": 0,
+        "grave": 0,
+        "real": 28.438
+      }
+    },
+    {
+      "slots": "fire+frost+grasp+harvest",
+      "direct": {
+        "n": 8,
+        "w": 2,
+        "altar": 1,
+        "hp": 0,
+        "magic": 27.782,
+        "control": 20.953,
+        "souls": 9.875,
+        "harvest": 1.875,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 11.263,
+        "bone": 0.325,
+        "choir": 10.938,
+        "ash": 0,
+        "grave": 0,
+        "real": 49.206
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.125,
+        "hp": 0,
+        "magic": 316.041,
+        "control": 44.394,
+        "souls": 10.75,
+        "harvest": 0.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.188,
+        "bone": 0.044,
+        "choir": 11.144,
+        "ash": 0,
+        "grave": 0,
+        "real": 57.119
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.875,
+        "hp": 0.189,
+        "magic": 1113.23,
+        "control": 53.315,
+        "souls": 16.125,
+        "harvest": 2.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.5,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.173,
+        "bone": 0.025,
+        "choir": 11.148,
+        "ash": 0,
+        "grave": 0,
+        "real": 37.075
+      }
+    },
+    {
+      "slots": "fire+frost+grasp+barrier",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 0.75,
+        "hp": 0,
+        "magic": 253.178,
+        "control": 7.259,
+        "souls": 8.125,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.75,
+        "direct": 2.75,
+        "absorbed": 81.966,
+        "synergy": 11.406,
+        "bone": 0,
+        "choir": 11.406,
+        "ash": 0,
+        "grave": 0,
+        "real": 51.019
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 4,
+        "altar": 1.625,
+        "hp": 0,
+        "magic": 400.594,
+        "control": 44.612,
+        "souls": 9.125,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 11.85,
+        "bone": 0.062,
+        "choir": 11.788,
+        "ash": 0,
+        "grave": 0,
+        "real": 53.731
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.625,
+        "hp": 0.24,
+        "magic": 947.742,
+        "control": 66.071,
+        "souls": 13.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.125,
+        "direct": 0,
+        "absorbed": 179.84,
+        "synergy": 13.829,
+        "bone": 0.025,
+        "choir": 13.804,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.131
+      }
+    },
+    {
+      "slots": "fire+frost+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 4,
+        "altar": 1.875,
+        "hp": 0,
+        "magic": 255.865,
+        "control": 23.2,
+        "souls": 9.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.5,
+        "direct": 2.5,
+        "absorbed": 0,
+        "synergy": 10.669,
+        "bone": 0.062,
+        "choir": 10.606,
+        "ash": 0,
+        "grave": 0,
+        "real": 54.6
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 8,
+        "altar": 4.75,
+        "hp": 0,
+        "magic": 954.927,
+        "control": 13.269,
+        "souls": 11.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 0.875,
+        "absorbed": 9,
+        "synergy": 11.206,
+        "bone": 0.044,
+        "choir": 11.163,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.144
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 7.625,
+        "hp": 0.021,
+        "magic": 972.173,
+        "control": 32.015,
+        "souls": 14.625,
+        "harvest": 1.875,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.75,
+        "direct": 0,
+        "absorbed": 172.325,
+        "synergy": 11.856,
+        "bone": 0.025,
+        "choir": 11.831,
+        "ash": 0,
+        "grave": 0,
+        "real": 49.912
+      }
+    },
+    {
+      "slots": "fire+grasp+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 4,
+        "altar": 1.75,
+        "hp": 0,
+        "magic": 244.17399999999998,
+        "control": 0,
+        "souls": 8.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.25,
+        "direct": 2,
+        "absorbed": 142.06,
+        "synergy": 13.531,
+        "bone": 1.263,
+        "choir": 12.269,
+        "ash": 0,
+        "grave": 0,
+        "real": 49.644
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.5,
+        "hp": 0,
+        "magic": 279.066,
+        "control": 32.125,
+        "souls": 8.75,
+        "harvest": 0.125,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 177,
+        "synergy": 11.163,
+        "bone": 0.044,
+        "choir": 11.119,
+        "ash": 0,
+        "grave": 0,
+        "real": 53.019
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.875,
+        "hp": 0.19,
+        "magic": 1121.69,
+        "control": 24.494,
+        "souls": 16.25,
+        "harvest": 2.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.5,
+        "direct": 0,
+        "absorbed": 172.771,
+        "synergy": 11.373,
+        "bone": 0.025,
+        "choir": 11.348,
+        "ash": 0,
+        "grave": 0,
+        "real": 36.125
+      }
+    },
+    {
+      "slots": "lightning+frost+grasp+harvest",
+      "direct": {
+        "n": 8,
+        "w": 2,
+        "altar": 0.625,
+        "hp": 0,
+        "magic": 17.82,
+        "control": 56.88,
+        "souls": 7.5,
+        "harvest": 0.375,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 11.206,
+        "bone": 0.006,
+        "choir": 11.2,
+        "ash": 0,
+        "grave": 0,
+        "real": 50.681
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 5,
+        "altar": 2.375,
+        "hp": 0,
+        "magic": 632.149,
+        "control": 15.447,
+        "souls": 10.5,
+        "harvest": 0.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 10.444,
+        "bone": 0.062,
+        "choir": 10.381,
+        "ash": 0,
+        "grave": 0,
+        "real": 48.381
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 9.125,
+        "hp": 0.107,
+        "magic": 941.914,
+        "control": 98.643,
+        "souls": 15.75,
+        "harvest": 2.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.125,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 12.925,
+        "bone": 0.025,
+        "choir": 12.9,
+        "ash": 0,
+        "grave": 0,
+        "real": 46.406
+      }
+    },
+    {
+      "slots": "lightning+frost+grasp+barrier",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.25,
+        "hp": 0,
+        "magic": 145.308,
+        "control": 58.437,
+        "souls": 8.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1.125,
+        "direct": 1.125,
+        "absorbed": 90.274,
+        "synergy": 11.306,
+        "bone": 0.006,
+        "choir": 11.3,
+        "ash": 0,
+        "grave": 0,
+        "real": 54.475
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 6,
+        "altar": 2.5,
+        "hp": 0,
+        "magic": 606.865,
+        "control": 28.006,
+        "souls": 10.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 11.075,
+        "bone": 0.062,
+        "choir": 11.013,
+        "ash": 0,
+        "grave": 0,
+        "real": 52.062
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 7.75,
+        "hp": 0.056,
+        "magic": 882.703,
+        "control": 82.671,
+        "souls": 12.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.75,
+        "direct": 0,
+        "absorbed": 155.539,
+        "synergy": 14.494,
+        "bone": 0.025,
+        "choir": 14.469,
+        "ash": 0,
+        "grave": 0,
+        "real": 50.175
+      }
+    },
+    {
+      "slots": "lightning+frost+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.125,
+        "hp": 0,
+        "magic": 264.966,
+        "control": 23.368,
+        "souls": 8,
+        "harvest": 0.125,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.25,
+        "direct": 2.25,
+        "absorbed": 0,
+        "synergy": 10.35,
+        "bone": 0,
+        "choir": 10.35,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.887
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 4,
+        "altar": 3.375,
+        "hp": 0,
+        "magic": 804.051,
+        "control": 18.709,
+        "souls": 10.375,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 0.875,
+        "absorbed": 0,
+        "synergy": 10.25,
+        "bone": 0.044,
+        "choir": 10.206,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.206
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 8.125,
+        "hp": 0.119,
+        "magic": 907.957,
+        "control": 62.914,
+        "souls": 15.125,
+        "harvest": 2.5,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.25,
+        "direct": 0,
+        "absorbed": 145.885,
+        "synergy": 12.588,
+        "bone": 0.025,
+        "choir": 12.563,
+        "ash": 0,
+        "grave": 0,
+        "real": 48.531
+      }
+    },
+    {
+      "slots": "lightning+grasp+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.375,
+        "hp": 0,
+        "magic": 143.86499999999998,
+        "control": 35.925,
+        "souls": 9.375,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 179.145,
+        "synergy": 17.25,
+        "bone": 5.775,
+        "choir": 11.475,
+        "ash": 0,
+        "grave": 0,
+        "real": 54.587
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 5,
+        "altar": 3.25,
+        "hp": 0,
+        "magic": 586.0930000000001,
+        "control": 11.719,
+        "souls": 9.875,
+        "harvest": 0.125,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.125,
+        "direct": 0,
+        "absorbed": 124.659,
+        "synergy": 10.794,
+        "bone": 0.044,
+        "choir": 10.75,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.9
+      },
+      "mixed": {
+        "n": 8,
+        "w": 8,
+        "altar": 8.25,
+        "hp": 0.043,
+        "magic": 749.1179999999999,
+        "control": 27.513,
+        "souls": 14,
+        "harvest": 1.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1.875,
+        "direct": 0,
+        "absorbed": 115.905,
+        "synergy": 15.761,
+        "bone": 2.906,
+        "choir": 12.855,
+        "ash": 0,
+        "grave": 0,
+        "real": 42.675
+      }
+    },
+    {
+      "slots": "frost+grasp+harvest+barrier",
+      "direct": {
+        "n": 8,
+        "w": 3,
+        "altar": 1,
+        "hp": 0,
+        "magic": 0,
+        "control": 42.806,
+        "souls": 8.5,
+        "harvest": 1.5,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 10.35,
+        "bone": 0.112,
+        "choir": 10.238,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.819
+      },
+      "adaptive": {
+        "n": 8,
+        "w": 3,
+        "altar": 1,
+        "hp": 0,
+        "magic": 0,
+        "control": 42.675,
+        "souls": 8.5,
+        "harvest": 1.5,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 1,
+        "direct": 1,
+        "absorbed": 0,
+        "synergy": 10.35,
+        "bone": 0.112,
+        "choir": 10.238,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.819
+      },
+      "mixed": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.625,
+        "hp": 0,
+        "magic": 0,
+        "control": 93.534,
+        "souls": 9.75,
+        "harvest": 1,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2,
+        "direct": 0,
+        "absorbed": 124.223,
+        "synergy": 15.528,
+        "bone": 0.188,
+        "choir": 15.34,
+        "ash": 0,
+        "grave": 0,
+        "real": 69.025
+      }
+    }
+  ],
+  "byVariant": [
+    {
+      "id": "base",
+      "none": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.125,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 7.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 9.631,
+        "bone": 0.313,
+        "choir": 9.319,
+        "ash": 0,
+        "grave": 0,
+        "real": 43.506
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 28,
+        "altar": 3.175,
+        "hp": 0.004,
+        "magic": 564.149,
+        "control": 32.691,
+        "souls": 10.475,
+        "harvest": 0.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 10.856,
+        "bone": 0.069,
+        "choir": 10.788,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.579
+      },
+      "mixed": {
+        "n": 40,
+        "w": 35,
+        "altar": 7.7,
+        "hp": 0.164,
+        "magic": 896.386,
+        "control": 73.365,
+        "souls": 13.575,
+        "harvest": 1.3,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.725,
+        "direct": 0,
+        "absorbed": 55.952,
+        "synergy": 13.172,
+        "bone": 0.058,
+        "choir": 13.114,
+        "ash": 0,
+        "grave": 0,
+        "real": 45.674
+      }
+    },
+    {
+      "id": "boneguard",
+      "none": {
+        "n": 8,
+        "w": 2,
+        "altar": 0.625,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 4.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 4.519,
+        "bone": 4.519,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 29.713
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 16,
+        "altar": 1.475,
+        "hp": 0,
+        "magic": 454.83,
+        "control": 42.886,
+        "souls": 6.75,
+        "harvest": 0.475,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 7.027,
+        "bone": 7.027,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 39.071
+      },
+      "mixed": {
+        "n": 40,
+        "w": 29,
+        "altar": 5.45,
+        "hp": 0.066,
+        "magic": 1136.015,
+        "control": 91.699,
+        "souls": 11.375,
+        "harvest": 0.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.1,
+        "direct": 0,
+        "absorbed": 35.331,
+        "synergy": 8.543,
+        "bone": 8.543,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 53.355
+      }
+    },
+    {
+      "id": "choir",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 1.5,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 6.375,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 24.125,
+        "bone": 0.287,
+        "choir": 23.838,
+        "ash": 0,
+        "grave": 0,
+        "real": 34.206
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 19,
+        "altar": 2.2,
+        "hp": 0.003,
+        "magic": 521.478,
+        "control": 34.57,
+        "souls": 8.6,
+        "harvest": 0.75,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 29.31,
+        "bone": 0.01,
+        "choir": 29.3,
+        "ash": 0,
+        "grave": 0,
+        "real": 40.904
+      },
+      "mixed": {
+        "n": 40,
+        "w": 35,
+        "altar": 6.775,
+        "hp": 0.075,
+        "magic": 1045.715,
+        "control": 79.581,
+        "souls": 13.15,
+        "harvest": 1.075,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 3.025,
+        "direct": 0,
+        "absorbed": 51.87,
+        "synergy": 36.668,
+        "bone": 0.031,
+        "choir": 36.637,
+        "ash": 0,
+        "grave": 0,
+        "real": 50.571
+      }
+    },
+    {
+      "id": "ash-ritual",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 3.75,
+        "hp": 0.008,
+        "magic": 0,
+        "control": 0,
+        "souls": 8.25,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 22.644,
+        "bone": 0.2,
+        "choir": 0,
+        "ash": 22.444,
+        "grave": 0,
+        "real": 35.313
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 29,
+        "altar": 4.825,
+        "hp": 0.039,
+        "magic": 570.9060000000001,
+        "control": 31.602,
+        "souls": 12.075,
+        "harvest": 0.5,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.75,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 24.549,
+        "bone": 0.028,
+        "choir": 0,
+        "ash": 24.521,
+        "grave": 0,
+        "real": 47.54
+      },
+      "mixed": {
+        "n": 40,
+        "w": 36,
+        "altar": 7.875,
+        "hp": 0.201,
+        "magic": 943.667,
+        "control": 68.144,
+        "souls": 13.975,
+        "harvest": 0.925,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.8,
+        "direct": 0,
+        "absorbed": 53.861,
+        "synergy": 26.274,
+        "bone": 0.006,
+        "choir": 0,
+        "ash": 26.268,
+        "grave": 0,
+        "real": 47.632
+      }
+    },
+    {
+      "id": "volcano",
+      "none": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.375,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 9.375,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.238,
+        "bone": 0.206,
+        "choir": 11.031,
+        "ash": 0,
+        "grave": 0,
+        "real": 52.987
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 35,
+        "altar": 5.6,
+        "hp": 0.017,
+        "magic": 449.772,
+        "control": 28.589,
+        "souls": 12.125,
+        "harvest": 1.125,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 11.964,
+        "bone": 0.01,
+        "choir": 11.954,
+        "ash": 0,
+        "grave": 0,
+        "real": 41.189
+      },
+      "mixed": {
+        "n": 40,
+        "w": 40,
+        "altar": 9.55,
+        "hp": 0.348,
+        "magic": 736.12,
+        "control": 57.891,
+        "souls": 14.725,
+        "harvest": 1.675,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.275,
+        "direct": 0,
+        "absorbed": 54.879,
+        "synergy": 12.398,
+        "bone": 0,
+        "choir": 12.398,
+        "ash": 0,
+        "grave": 0,
+        "real": 35.649
+      }
+    },
+    {
+      "id": "altar",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.625,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 7.5,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 9.631,
+        "bone": 0.313,
+        "choir": 9.319,
+        "ash": 0,
+        "grave": 0,
+        "real": 50.344
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 36,
+        "altar": 5.675,
+        "hp": 0.004,
+        "magic": 578.2139999999999,
+        "control": 33.085,
+        "souls": 10.65,
+        "harvest": 0.625,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 10.856,
+        "bone": 0.069,
+        "choir": 10.788,
+        "ash": 0,
+        "grave": 0,
+        "real": 50.275
+      },
+      "mixed": {
+        "n": 40,
+        "w": 37,
+        "altar": 10.425,
+        "hp": 0.164,
+        "magic": 896.386,
+        "control": 73.924,
+        "souls": 13.625,
+        "harvest": 1.3,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 0,
+        "procs": 2.725,
+        "direct": 0,
+        "absorbed": 55.952,
+        "synergy": 13.172,
+        "bone": 0.058,
+        "choir": 13.114,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.384
+      }
+    },
+    {
+      "id": "attack-cards",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.125,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 10,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 3,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 10.833,
+        "bone": 0,
+        "choir": 10.833,
+        "ash": 0,
+        "grave": 0,
+        "real": 54.287
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 36,
+        "altar": 6.475,
+        "hp": 0.027,
+        "magic": 475.802,
+        "control": 30.619,
+        "souls": 13.85,
+        "harvest": 1.525,
+        "cardSouls": 0,
+        "cardUses": 3,
+        "cost": 0,
+        "procs": 0.95,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 12.094,
+        "bone": 0.007,
+        "choir": 12.086,
+        "ash": 0,
+        "grave": 0,
+        "real": 46.172
+      },
+      "mixed": {
+        "n": 40,
+        "w": 39,
+        "altar": 9.3,
+        "hp": 0.378,
+        "magic": 656.722,
+        "control": 49.165,
+        "souls": 15.325,
+        "harvest": 2.15,
+        "cardSouls": 0,
+        "cardUses": 3,
+        "cost": 0,
+        "procs": 2.125,
+        "direct": 0,
+        "absorbed": 36.701,
+        "synergy": 12.784,
+        "bone": 0.037,
+        "choir": 12.746,
+        "ash": 0,
+        "grave": 0,
+        "real": 37.865
+      }
+    },
+    {
+      "id": "support-cards",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 2.75,
+        "hp": 0,
+        "magic": 0,
+        "control": 31.845,
+        "souls": 8.75,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 3,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 11.269,
+        "bone": 0.419,
+        "choir": 10.85,
+        "ash": 0,
+        "grave": 0,
+        "real": 55.569
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 35,
+        "altar": 5.75,
+        "hp": 0.016,
+        "magic": 568.463,
+        "control": 59.418,
+        "souls": 11.925,
+        "harvest": 0.725,
+        "cardSouls": 0,
+        "cardUses": 2.675,
+        "cost": 0,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 12.455,
+        "bone": 0.379,
+        "choir": 12.076,
+        "ash": 0,
+        "grave": 0,
+        "real": 53.79
+      },
+      "mixed": {
+        "n": 40,
+        "w": 37,
+        "altar": 8.475,
+        "hp": 0.358,
+        "magic": 868.584,
+        "control": 81.891,
+        "souls": 14.075,
+        "harvest": 1.3,
+        "cardSouls": 0,
+        "cardUses": 1.7,
+        "cost": 0,
+        "procs": 2.725,
+        "direct": 0,
+        "absorbed": 62.583,
+        "synergy": 13.475,
+        "bone": 0.058,
+        "choir": 13.417,
+        "ash": 0,
+        "grave": 0,
+        "real": 46.65
+      }
+    },
+    {
+      "id": "economy-card",
+      "none": {
+        "n": 8,
+        "w": 3,
+        "altar": 1.125,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": 12.5,
+        "harvest": 0,
+        "cardSouls": 5,
+        "cardUses": 1,
+        "cost": 0,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 9.631,
+        "bone": 0.313,
+        "choir": 9.319,
+        "ash": 0,
+        "grave": 0,
+        "real": 43.506
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 31,
+        "altar": 3.925,
+        "hp": 0,
+        "magic": 577.478,
+        "control": 37.931,
+        "souls": 16.075,
+        "harvest": 0.575,
+        "cardSouls": 5.15,
+        "cardUses": 1,
+        "cost": 0,
+        "procs": 0.975,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 11.27,
+        "bone": 0.065,
+        "choir": 11.205,
+        "ash": 0,
+        "grave": 0,
+        "real": 47.324
+      },
+      "mixed": {
+        "n": 40,
+        "w": 36,
+        "altar": 8.025,
+        "hp": 0.199,
+        "magic": 837.333,
+        "control": 71.651,
+        "souls": 20.4,
+        "harvest": 1.3,
+        "cardSouls": 6.5,
+        "cardUses": 1,
+        "cost": 0,
+        "procs": 2.575,
+        "direct": 0,
+        "absorbed": 44.577,
+        "synergy": 12.863,
+        "bone": 0.067,
+        "choir": 12.796,
+        "ash": 0,
+        "grave": 0,
+        "real": 46.405
+      }
+    },
+    {
+      "id": "infusions",
+      "none": {
+        "n": 8,
+        "w": 2,
+        "altar": 0.75,
+        "hp": 0,
+        "magic": 0,
+        "control": 0,
+        "souls": -10.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 18,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 10.506,
+        "bone": 0.231,
+        "choir": 10.275,
+        "ash": 0,
+        "grave": 0,
+        "real": 44.787
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 28,
+        "altar": 3.65,
+        "hp": 0.006,
+        "magic": 526.644,
+        "control": 32.399,
+        "souls": -6.95,
+        "harvest": 0.7,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 18,
+        "procs": 0.775,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 11.415,
+        "bone": 0.01,
+        "choir": 11.405,
+        "ash": 0,
+        "grave": 0,
+        "real": 48.426
+      },
+      "mixed": {
+        "n": 40,
+        "w": 36,
+        "altar": 8.5,
+        "hp": 0.245,
+        "magic": 837.5070000000001,
+        "control": 66.629,
+        "souls": -3.925,
+        "harvest": 1.35,
+        "cardSouls": 0,
+        "cardUses": 0,
+        "cost": 18,
+        "procs": 2.55,
+        "direct": 0,
+        "absorbed": 48.17,
+        "synergy": 13.284,
+        "bone": 0,
+        "choir": 13.284,
+        "ash": 0,
+        "grave": 0,
+        "real": 43.754
+      }
+    },
+    {
+      "id": "bastion-package",
+      "none": {
+        "n": 8,
+        "w": 4,
+        "altar": 4.875,
+        "hp": 0,
+        "magic": 0,
+        "control": 34.331,
+        "souls": -10.625,
+        "harvest": 0,
+        "cardSouls": 0,
+        "cardUses": 3,
+        "cost": 18,
+        "procs": 0,
+        "direct": 0,
+        "absorbed": 0,
+        "synergy": 4.35,
+        "bone": 4.35,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 55.344
+      },
+      "adaptive": {
+        "n": 40,
+        "w": 29,
+        "altar": 6.2,
+        "hp": 0.001,
+        "magic": 653.598,
+        "control": 67.73,
+        "souls": -7.95,
+        "harvest": 0.525,
+        "cardSouls": 0,
+        "cardUses": 2.825,
+        "cost": 18,
+        "procs": 0.75,
+        "direct": 0.45,
+        "absorbed": 0,
+        "synergy": 7.259,
+        "bone": 7.259,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 60.842
+      },
+      "mixed": {
+        "n": 40,
+        "w": 36,
+        "altar": 9.975,
+        "hp": 0.167,
+        "magic": 1114.3110000000001,
+        "control": 104.208,
+        "souls": -5.825,
+        "harvest": 0.625,
+        "cardSouls": 0,
+        "cardUses": 1.95,
+        "cost": 18,
+        "procs": 3.125,
+        "direct": 0,
+        "absorbed": 45.732,
+        "synergy": 9.163,
+        "bone": 9.163,
+        "choir": 0,
+        "ash": 0,
+        "grave": 0,
+        "real": 56.335
+      }
+    }
+  ],
+  "bySpecialization": [
+    {
+      "id": "base",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 7,
+            "a": 6.625,
+            "h": 0.021
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.469
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 5,
+            "a": 2.375,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.125,
+            "h": 0.107
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 6,
+            "a": 2.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 7.75,
+            "h": 0.056
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 7,
+            "a": 3.375,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.19
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 3,
+            "a": 1,
+            "h": 0
+          },
+          "mixed": {
+            "w": 3,
+            "a": 1.625,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "boneguard",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 3,
+            "a": 2.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 8.625,
+            "h": 0.222
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 4,
+            "a": 1.375,
+            "h": 0
+          },
+          "mixed": {
+            "w": 6,
+            "a": 5.125,
+            "h": 0.009
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 1.75,
+            "h": 0
+          },
+          "mixed": {
+            "w": 4,
+            "a": 3,
+            "h": 0
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 2,
+            "a": 1.125,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.625,
+            "h": 0.099
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 3,
+            "a": 0.625,
+            "h": 0
+          },
+          "mixed": {
+            "w": 3,
+            "a": 0.875,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "choir",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 4,
+            "a": 3.75,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.875,
+            "h": 0.268
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 4,
+            "a": 2.125,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 7,
+            "h": 0.006
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 1.75,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 5.75,
+            "h": 0.01
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 4,
+            "a": 2.125,
+            "h": 0.015
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.75,
+            "h": 0.093
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 3,
+            "a": 1.25,
+            "h": 0
+          },
+          "mixed": {
+            "w": 3,
+            "a": 1.5,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash-ritual",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 7.25,
+            "h": 0.053
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.75,
+            "h": 0.444
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 6,
+            "a": 4.375,
+            "h": 0.022
+          },
+          "mixed": {
+            "w": 8,
+            "a": 8.375,
+            "h": 0.157
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 5,
+            "a": 3.875,
+            "h": 0.007
+          },
+          "mixed": {
+            "w": 8,
+            "a": 7.375,
+            "h": 0.078
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 6,
+            "a": 5.5,
+            "h": 0.089
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.282
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 3.125,
+            "h": 0.024
+          },
+          "mixed": {
+            "w": 4,
+            "a": 3.875,
+            "h": 0.044
+          }
+        }
+      ]
+    },
+    {
+      "id": "volcano",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 8.5,
+            "h": 0.07
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.629
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 6.125,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.29
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 8,
+            "a": 4.625,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.625,
+            "h": 0.237
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 6.375,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.391
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 3,
+            "a": 2.375,
+            "h": 0.018
+          },
+          "mixed": {
+            "w": 8,
+            "a": 8.125,
+            "h": 0.191
+          }
+        }
+      ]
+    },
+    {
+      "id": "altar",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 9.625,
+            "h": 0.021
+          },
+          "mixed": {
+            "w": 8,
+            "a": 13,
+            "h": 0.469
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 4.875,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 12.125,
+            "h": 0.107
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 8,
+            "a": 5.25,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10.75,
+            "h": 0.056
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 6.25,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 13,
+            "h": 0.19
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 2.375,
+            "h": 0
+          },
+          "mixed": {
+            "w": 5,
+            "a": 3.25,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "attack-cards",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 8.625,
+            "h": 0.082
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.635
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 7.625,
+            "h": 0.037
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.388
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 8,
+            "a": 6.25,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.31
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 7.875,
+            "h": 0.015
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.48
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 2,
+            "h": 0
+          },
+          "mixed": {
+            "w": 7,
+            "a": 6.5,
+            "h": 0.078
+          }
+        }
+      ]
+    },
+    {
+      "id": "support-cards",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 8,
+            "h": 0.034
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.792
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 6,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.352
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 7,
+            "a": 4.75,
+            "h": 0.048
+          },
+          "mixed": {
+            "w": 8,
+            "a": 8.75,
+            "h": 0.221
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 7,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.424
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 3,
+            "h": 0
+          },
+          "mixed": {
+            "w": 5,
+            "a": 3.625,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "economy-card",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 7,
+            "a": 6.625,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.496
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 5.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9,
+            "h": 0.195
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 6,
+            "a": 2.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9,
+            "h": 0.064
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 7,
+            "a": 4,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.24
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 3,
+            "a": 1,
+            "h": 0
+          },
+          "mixed": {
+            "w": 4,
+            "a": 2.125,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "infusions",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 7,
+            "h": 0.03
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.598
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 7,
+            "a": 3.625,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.875,
+            "h": 0.234
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 5,
+            "a": 2.875,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 9.25,
+            "h": 0.08
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 6,
+            "a": 3.75,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10,
+            "h": 0.315
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 2,
+            "a": 1,
+            "h": 0
+          },
+          "mixed": {
+            "w": 4,
+            "a": 3.375,
+            "h": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bastion-package",
+      "builds": [
+        {
+          "slots": "fire+lightning+frost+grasp",
+          "adaptive": {
+            "w": 8,
+            "a": 8.25,
+            "h": 0.006
+          },
+          "mixed": {
+            "w": 8,
+            "a": 13,
+            "h": 0.45
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+harvest",
+          "adaptive": {
+            "w": 5,
+            "a": 5.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 11.125,
+            "h": 0.066
+          }
+        },
+        {
+          "slots": "lightning+frost+grasp+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 5.75,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 10.375,
+            "h": 0.024
+          }
+        },
+        {
+          "slots": "fire+lightning+grasp+harvest",
+          "adaptive": {
+            "w": 8,
+            "a": 7,
+            "h": 0
+          },
+          "mixed": {
+            "w": 8,
+            "a": 12,
+            "h": 0.294
+          }
+        },
+        {
+          "slots": "frost+grasp+harvest+barrier",
+          "adaptive": {
+            "w": 4,
+            "a": 4.5,
+            "h": 0
+          },
+          "mixed": {
+            "w": 4,
+            "a": 3.375,
+            "h": 0
+          }
+        }
+      ]
+    }
+  ]
+}
