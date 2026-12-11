@@ -3,3 +3,6 @@ Approved illustration is used as a desktop visual skin, with native HTML buttons
 Preview: https://menu-lab.stophumans.pages.dev/menu-lab
 Branch: https://github.com/Whoisnicko/StopHumans/tree/menu-lab
 Test Back, equipment/skill panels, demo points, reset, mobile and wallet. Real data binding is a later phase.
+
+## R2 — viewport parity
+Only desktop framing changes. Match the approved home stage's 1672:941 ratio and exact viewport bounds; preserve proportional hit targets and the existing mobile layout. Automated acceptance compares actual stage bounding rectangles at five desktop resolutions and tests mobile separately.

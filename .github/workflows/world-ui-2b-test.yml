@@ -30,14 +30,16 @@ jobs:
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
           (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
           fs.mkdirSync('ice-evidence',{recursive:true});
-          try{for(const [width,height] of [[1366,768],[1920,1080],[390,844]]){
+          try{for(const [width,height] of [[1366,768],[1920,1080],[2560,1440],[1920,1200],[3440,1440],[390,844]]){
            const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
            await p.goto('http://127.0.0.1:8765/menu-lab.html');await p.locator('#homeView.world-art-ready').waitFor();
+           const homeBox=await p.locator('#homeView .world-stage').boundingBox();
            await p.locator('#homeView [data-chamber="warlord"]').click();
            await p.locator('#warlordChamberView.world2b-ready').waitFor();
            const back=p.locator('#worldSharedBack');await back.waitFor();const box=await back.boundingBox();assert.equal(Math.round(box.x),16);assert.equal(Math.round(box.y),16);
            assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
            const scope=width>850?'#world2bStage':'#world2bMobile';await p.locator(scope).waitFor();
+           if(width>850){const chamberBox=await p.locator('#world2bStage').boundingBox();for(const key of ['x','y','width','height'])assert.ok(Math.abs(chamberBox[key]-homeBox[key])<=2,'stage mismatch '+key+': '+JSON.stringify({homeBox,chamberBox}));assert.ok(chamberBox.x>=-1&&chamberBox.y>=-1&&chamberBox.x+chamberBox.width<=width+1&&chamberBox.y+chamberBox.height<=height+1,'stage exceeds viewport');assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow');console.log('FRAME MATCH '+JSON.stringify({width,height,homeBox,chamberBox}));}
            const ember=p.locator(scope+' .currency-icon img');assert.ok(await ember.evaluate(e=>e.complete&&e.naturalWidth>0));
            await p.screenshot({path:'ice-evidence/'+width+'x'+height+'.png'});
            await p.locator(scope).getByRole('button',{name:/Upgrade Warlord/}).click();await p.locator('#world2bDialog').waitFor();
@@ -59,11 +61,13 @@ jobs:
           url=https://menu-lab.stophumans.pages.dev
           for i in $(seq 1 12); do
             if curl -fsSL --max-time 10 "$url/menu-lab?v=$GITHUB_SHA" -o /tmp/live-menu && cmp -s menu-lab.html /tmp/live-menu; then
+              ok=1
               for asset in ui-world2b-ice-regent.css tools/world-ui/ice-regent-lab.js assets/ui/world2b-ice-regent.webp assets/ui/currency-ember-v75e1b.svg; do
-                curl -fsSL --max-time 15 "$url/$asset?v=$GITHUB_SHA" -o /tmp/live-asset
-                cmp "$asset" /tmp/live-asset
+                if ! curl -fsSL --max-time 15 "$url/$asset?v=$GITHUB_SHA" -o /tmp/live-asset || ! cmp -s "$asset" /tmp/live-asset; then
+                  echo "Waiting for matching $asset"; ok=0; break
+                fi
               done
-              echo "VERIFIED_ICE_REGENT=$url/menu-lab"; exit 0
+              if [ "$ok" = 1 ]; then echo "VERIFIED_ICE_REGENT=$url/menu-lab"; exit 0; fi
             fi
             sleep 8
           done
