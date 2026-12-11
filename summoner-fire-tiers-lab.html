@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stop Humans! · A9.3 · Spell Evolution</title><style>
-*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} .spell-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}.spell-icon-item{display:flex;align-items:center;gap:8px;font-size:12px}.spell-icon{width:40px;height:40px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;background:#14191b;color:var(--tone);border:1px solid var(--tone);overflow:hidden}.spell-icon:after{content:'';position:absolute;inset:0;background-image:url('/assets/visual-lab/a92b/spell-icons.svg');background-size:600% 100%;background-position:var(--offset) 0;border-radius:50%}</style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.3 · Frost Nova R1</small><h1>Summoner — Official Spell Evolution</h1><p>Infernal Fire R5 aprobado: 60 / 70 / 85 unidades. Frost Nova R1 experimental: 80 unidades en los tres tiers, cristales progresivos y atlas original del Tier III. Summoner a 150 px · símbolo de 50 px. Sin cambios nuevos a producción. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Hechizo <select id="spell"><option value="fire" selected>Infernal Fire · R5</option><option value="frost">Frost Nova · R1</option></select></label><label>Evolución <select id="tier"><option value="1">I · Ember Flame</option><option value="2">II · Blazing Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="aoe" type="checkbox" checked> AoE propuesto</label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><section class="panel"><strong>Iconos oficiales · 6 familias</strong><div class="spell-gallery"><div class="spell-icon-item"><span class="spell-icon" style="--offset:0%;--tone:#ff6b22">IF</span><span>Infernal Fire</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:20%;--tone:#66caff">FN</span><span>Frost Nova</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:40%;--tone:#477dff">SC</span><span>Storm Call</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:60%;--tone:#bc72ff">AB</span><span>Arcane Barrier</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:80%;--tone:#a071ce">GD</span><span>Grasp of the Dead</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:100%;--tone:#42d7b2">SV</span><span>Spirit Vortex</span></div></div></section><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II reutilizan los sprites A5/R3 en una composición de fuego por capas; no son spritesheets nuevos. Las explosiones de los tres tiers quedan recortadas al círculo propuesto de daño. Desactivá la guía AoE para juzgar el arte sin marcas. Los seis iconos son recortes compactos de la lámina oficial; cuatro familias se muestran solo como referencia. Frost Nova reutiliza A5 y el atlas original de 1536 × 1024, con animación por capas; no son nuevos spritesheets. Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. Los radios coinciden con las reglas actuales del juego; la escala uniforme del laboratorio es 500/260. El Tier III conserva el atlas original, con una composición de impacto ajustada al área. El fuego residual visual no representa una simulación del daño por segundo. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
+*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} .spell-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}.spell-icon-item{display:flex;align-items:center;gap:8px;font-size:12px}.spell-icon{width:40px;height:40px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;background:#14191b;color:var(--tone);border:1px solid var(--tone);overflow:hidden}.spell-icon:after{content:'';position:absolute;inset:0;background-image:url('/assets/visual-lab/a92b/spell-icons.svg');background-size:600% 100%;background-position:var(--offset) 0;border-radius:50%}</style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.3 · Frost Nova R2</small><h1>Summoner — Official Spell Evolution</h1><p>Infernal Fire R5 aprobado: 60 / 70 / 85 unidades. Frost Nova R2 experimental: bombardeo glacial, 60 / 80 / 110 unidades y ralentización 15 / 25 / 40% (propuesta). Summoner a 150 px · símbolo de 50 px. Sin cambios nuevos a producción. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Hechizo <select id="spell"><option value="fire" selected>Infernal Fire · R5</option><option value="frost">Frost Nova · R2</option></select></label><label>Evolución <select id="tier"><option value="1">I · Ember Flame</option><option value="2">II · Blazing Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="aoe" type="checkbox" checked> AoE propuesto</label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><section class="panel"><strong>Iconos oficiales · 6 familias</strong><div class="spell-gallery"><div class="spell-icon-item"><span class="spell-icon" style="--offset:0%;--tone:#ff6b22">IF</span><span>Infernal Fire</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:20%;--tone:#66caff">FN</span><span>Frost Nova</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:40%;--tone:#477dff">SC</span><span>Storm Call</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:60%;--tone:#bc72ff">AB</span><span>Arcane Barrier</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:80%;--tone:#a071ce">GD</span><span>Grasp of the Dead</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:100%;--tone:#42d7b2">SV</span><span>Spirit Vortex</span></div></div></section><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II reutilizan los sprites A5/R3 en una composición de fuego por capas; no son spritesheets nuevos. Las explosiones de los tres tiers quedan recortadas al círculo propuesto de daño. Desactivá la guía AoE para juzgar el arte sin marcas. Los seis iconos son recortes compactos de la lámina oficial; cuatro familias se muestran solo como referencia. Frost Nova R2 forma fragmentos sobre el héroe y los dispara individualmente hacia el objetivo. El hielo permanece tras el impacto; se reutiliza el atlas original y se dibujan proyectiles facetados. Los radios y porcentajes de Frost son propuestas, no cambios al combate. Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. Los radios de fuego coinciden con las reglas actuales del juego; la escala uniforme del laboratorio es 500/260. El Tier III conserva el atlas original, con una composición de impacto ajustada al área. El fuego residual visual no representa una simulación del daño por segundo. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
 'use strict';
 const M={"version":"VIS.UI.2D A9.1 R3","source":"R2 16-frame GIF; A9.1 approved master supporting assets","method":"warm-color matte, aligned keyframes, bidirectional optical-flow interpolation; R2 cropped impact detail combined with complete A9.1 master impact","assets":{"serpent":{"file":"serpent.webp","cell":[448,256],"columns":6,"frames":48,"fps":48,"pivot":[438,144],"loop":false},"impact":{"cell":[512,352],"columns":6,"frames":48,"fps":40,"pivot":[256,333],"loop":false,"files":["impact-0.webp","impact-1.webp","impact-2.webp","impact-3.webp"],"frames_per_file":12},"residual":{"file":"residual.webp","cell":[192,128],"columns":6,"frames":36,"fps":30,"pivot":[96,122],"loop":true},"smoke":{"file":"smoke.webp","cell":[96,64],"columns":6,"frames":36,"fps":24,"pivot":[48,32],"loop":true},"ember":{"file":"ember.webp","cell":[48,48],"columns":6,"frames":24,"fps":24,"pivot":[24,24],"loop":true}},"base_url":"/assets/visual-lab/fire-r3/","web_encoding":"WebP quality 94; alpha lossless; hero lossless","source_pngs":"retained in Drive"};
 // R3 proposal: no changes to production balance.
@@ -11,15 +11,19 @@ const TIERS=Object.freeze({
   2:Object.freeze({name:'Blazing Surge',charge:.27,arrival:.93,impact:1.43,duration:2.65,radius:logicalRadius(2)*arenaScale,particles:32,description:'Oleada de fuego entrelazado, explosión multicapa y brasas; núcleo caliente y onda expansiva de 70 unidades.'}),
   3:Object.freeze({name:'Infernal Serpent',charge:.30,arrival:1.30,impact:2.50,duration:4,radius:logicalRadius(3)*arenaScale,particles:68,description:'Serpiente R3 original: impacto maestro, humo, brasas y campo ardiente; radio propuesto de 85 unidades.'})
 });
-const FROST_RULES=Object.freeze({radius:80,slow:.5,slowSeconds:[4,5,5],freezeSeconds:[0,0,1],bossFreezeSeconds:.5});
-const FROST_TIERS=Object.freeze({
- 1:Object.freeze({name:'Ice Shards',charge:.22,arrival:.42,impact:.92,duration:1.7,radius:80*arenaScale,description:'Cristales de hielo, escarcha expansiva · ralentización 50% durante 4s'}),
- 2:Object.freeze({name:'Crystal Burst',charge:.26,arrival:.50,impact:1.42,duration:2.7,radius:80*arenaScale,description:'Cristales facetados y doble onda · ralentización 50% durante 5s'}),
- 3:Object.freeze({name:'Glacial Cathedral',charge:.30,arrival:.56,impact:2.20,duration:3.8,radius:80*arenaScale,description:'Arte glacial original · ralentización 50% durante 5s · congelación 1s (boss 0.5s)'})
+const FROST_RULES=Object.freeze({radii:[60,80,110],slow:[.15,.25,.40],slowSeconds:[4,5,5],freezeSeconds:[0,0,0]});
+const FROST_BARRAGE=Object.freeze({
+ 1:Object.freeze({name:'Ice Shards',count:3,size:14,charge:.48,interval:.12,flight:.48}),
+ 2:Object.freeze({name:'Crystal Volley',count:5,size:24,charge:.58,interval:.10,flight:.46}),
+ 3:Object.freeze({name:'Glacial Barrage',count:10,size:36,charge:.68,interval:.075,flight:.40})
 });
+const FROST_TIERS=Object.freeze(Object.fromEntries([1,2,3].map(n=>{
+ const p=FROST_BARRAGE[n],arrival=p.charge+p.flight,lastHit=arrival+(p.count-1)*p.interval;
+ return [n,Object.freeze({...p,arrival,lastHit,impact:lastHit+.28,duration:lastHit+FROST_RULES.slowSeconds[n-1],radius:FROST_RULES.radii[n-1]*arenaScale,description:p.count+' fragmentos · ralentización '+Math.round(FROST_RULES.slow[n-1]*100)+'% · terreno congelado '+FROST_RULES.slowSeconds[n-1]+'s tras la última llegada (propuesta)'})];
+})));
 const selectedSpell=()=>$('spell').value==='frost'?'frost':'fire';
 const currentTier=()=> (selectedSpell()==='frost'?FROST_TIERS:TIERS)[selectedTier()];
-const currentRadius=()=>selectedSpell()==='frost'?FROST_RULES.radius:logicalRadius(selectedTier());
+const currentRadius=()=>selectedSpell()==='frost'?FROST_RULES.radii[selectedTier()-1]:logicalRadius(selectedTier());
 const BASE='/assets/visual-lab/fire-r3/';
 const DATA={serpent:BASE+'serpent.webp',residual:BASE+'residual.webp',smoke:BASE+'smoke.webp',ember:BASE+'ember.webp',hero:BASE+'hero.webp'};
 const MAPS={valley:['/assets/battlefield-full-v19.webp',79,198,203.5,135],forest:['/assets/battlefield-forest-v39.webp',88,207.5,189.2,135],frozen:['/assets/battlefield-frozen-v38.webp',85.8,160,198,130],ashen:['/assets/battlefield-ashen-v43.webp',97.9,215,198,160],cathedral:['/assets/battlefield-cathedral-v44.webp',86.9,185,214.5,160]};
@@ -233,23 +237,85 @@ function frostA5(row,x,y,size,age,alpha,angle=0){
  c.save();c.translate(x,y);c.rotate(angle);c.imageSmoothingEnabled=true;
  for(const [frame,weight] of [[n,1-blend],[m,blend]]){c.globalAlpha=clamp(alpha*weight,0,1);c.drawImage(images.frostA5,frame*64,row*64,64,64,-size/2,-size/2,size,size);}c.restore();
 }
-function frostSequence(){
- const n=selectedTier(),d=FROST_TIERS[n],s=FROST_STYLE[n],b=hero(),x=target.x,y=target.y,r=d.radius;
- const age=t-d.arrival,life=d.duration-d.arrival,hit=d.impact-d.arrival;
- if(t<d.charge){const q=ease(t/d.charge);frostGlow(b.x,b.y,26+12*n,q*.48);for(let i=0;i<8+n*3;i++){const a=i*2.399+t*5,rr=(27+4*n)*(1-q)+6;iceShard(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,2,5+4*q,a,q*.8,i);}area(.65);return 'Conjuración · '+d.name;}
- if(age<0){const u=ease((t-d.charge)/(d.arrival-d.charge)),px=b.x+(x-b.x)*u,py=b.y+(y-b.y)*u;frostGlow(px,py,18+5*n,.5);for(let i=0;i<7+n*2;i++){const v=Math.max(0,u-i*.032);frostA5(0,b.x+(x-b.x)*v,b.y+(y-b.y)*v,15+n*4,t+i*.05,.75*(1-i/(9+n*2)),i*.7);}area(.7);return 'Liberación · '+d.name;}
- const fade=1-ease((age-hit)/Math.max(.001,life-hit)),expand=1-Math.pow(1-clamp(age/.23,0,1),2.6);
+// R2: the same deterministic shot schedule drives charging, flight and impact.
+function frostShot(n,i){
+ const d=FROST_TIERS[n],cols=n===3?5:d.count,row=Math.floor(i/cols),col=i%cols;
+ const center=anchor.x,top=anchor.y-heroH-8;
+ const x=center+(col-(cols-1)/2)*(d.size*.91+7),y=Math.max(18+d.size*.55,top-38-row*(d.size*.77+8)-d.size*.2);
+ const ang=i*2.399963,dist=i===0?0:d.radius*(.16+.64*Math.sqrt(hash(i+37)));
+ return {x,y,tx:target.x+Math.cos(ang)*dist,ty:target.y+Math.sin(ang)*dist,release:d.charge+i*d.interval,arrival:d.arrival+i*d.interval};
+}
+function frostPosition(p,u){
+ u=clamp(u,0,1);return {x:p.x+(p.tx-p.x)*u,y:p.y+(p.ty-p.y)*u-38*Math.sin(Math.PI*u)};
+}
+function frostProjectile(x,y,size,angle,alpha,seed){
+ if(alpha<=0||size<=0)return;
+ frostGlow(x,y,size*.7,alpha*.25);
+ // Faceted shard with its center fixed to the trajectory, not its trailing end.
+ const w=size*.25,h=size;
+ iceShard(x-Math.cos(angle)*h*.36,y-Math.sin(angle)*h*.36,w,h,angle+Math.PI/2,alpha,seed);
+}
+function frostGround(n,d,age){
+ const x=target.x,y=target.y,r=d.radius,life=d.duration-d.arrival;
+ const q=ease(age/.24),fade=1-ease((age-(life-.60))/.60);
+ if(q<=0||fade<=0)return;
  c.save();oval(x,y,r,r);c.clip();
- frostGlow(x,y,r*Math.max(.02,expand),(.24+.28*(1-ease(age/.65)))*fade*ease(age/.06));
- // Radial waves reach exactly the AoE circle without extending beyond it.
- for(let j=0;j<s.waves;j++){const dt=age-j*.15;if(dt<=0||dt>.72)continue;const q=clamp(dt/.26,0,1),a=(1-ease(dt/.72))*ease(dt/.035);c.save();c.globalAlpha=a*.8;c.strokeStyle='#73d6ff';c.lineWidth=5-j;oval(x,y,Math.max(.1,(r-2)*q),Math.max(.1,(r-2)*q));c.stroke();c.strokeStyle='#e6ffff';c.lineWidth=1.25;c.stroke();c.restore();}
- for(let i=0;i<s.crystals;i++){const a=i*2.399963,dist=r*(i===0?.05:.18+.58*hash(i+4)),delay=dist/r*.15+hash(i+21)*.08,dt=age-delay;if(dt<=0)continue;const q=ease(dt/(n===1?.18:.26)),xx=x+Math.cos(a)*dist,yy=y+Math.sin(a)*dist;const height=r*s.scale*(.56+.44*hash(i+7))*q,w=height*.22;
- if(n<3||!images.frost){iceShard(xx,yy,w,height,(hash(i+11)-.5)*.38,fade*q*.92,i);if(n>=2)iceShard(xx+w*.72,yy+3,w*.56,height*.64,-.25,fade*q*.75,i+20);}
- if(n<3)frostA5(0,xx,yy-height*.3,height*1.25,dt+i*.07,fade*q*.42);
+ const g=c.createRadialGradient(x,y,0,x,y,Math.max(.01,r*q));g.addColorStop(0,'#b7efff99');g.addColorStop(.65,'#76c9ee66');g.addColorStop(.88,'#a5e4f755');g.addColorStop(1,'#72c8eb00');
+ c.globalAlpha=fade;c.fillStyle=g;oval(x,y,r*q,r*q);c.fill();
+ // Thin branching fractures keep the ground readable underneath units.
+ c.strokeStyle='#d9faff';c.lineWidth=1.1;c.globalAlpha=fade*.42;
+ for(let i=0;i<12+n*5;i++){
+  const a=i*2.399963,rr=r*q*(.47+.45*hash(i+5));
+  const px=x+Math.cos(a)*rr*.40,py=y+Math.sin(a)*rr*.40;
+  const ex=x+Math.cos(a+.06)*rr,ey=y+Math.sin(a+.06)*rr;
+  c.beginPath();c.moveTo(x,y);c.lineTo(px,py);c.lineTo(ex,ey);
+  c.moveTo(px,py);c.lineTo(px+Math.cos(a+.60)*rr*.25,py+Math.sin(a+.60)*rr*.25);c.stroke();
  }
- if(n===3){const z=clamp(age/.76,0,1)*(FROST_ART.ground.length-1),i=Math.floor(z),j=Math.min(FROST_ART.ground.length-1,i+1),q=ease(z-i),appear=ease(age/.06);const draw=(idx,a)=>frostCrop(FROST_ART.ground[idx],x,y+r*.50,r*1.88*FROST_ART.ground[idx][2]/340,fade*appear*a);draw(i,1-q);if(j!==i)draw(j,q);frostCrop(FROST_ART.storm,x,y+r*.38,r*1.32,fade*.70*ease((age-.17)/.32)*(1-ease((age-hit*.8)/.60)),true);}
- for(let i=0;i<s.flakes;i++){const dt=age-hash(i+11)*.25,span=.52+hash(i+29)*(n===3?1.5:.75);if(dt<=0||dt>=span)continue;const q=dt/span,a=i*2.399963,dist=r*(.18+.71*hash(i+5))*ease(q),xx=x+Math.cos(a)*dist,yy=y+Math.sin(a)*dist-r*.1*Math.sin(Math.PI*q),alpha=Math.sin(Math.PI*q)*fade;frostA5(1,xx,yy,5+9*hash(i+2),dt+i*.06,alpha*.8,a+dt*.7);if(!images.frostA5){c.save();c.globalAlpha=alpha;c.fillStyle='#d4f9ff';c.fillRect(xx,yy,2,2);c.restore();}}
- c.restore();area(.86*(1-ease((t-d.impact)/(d.duration-d.impact))));return (age<hit?'Cristalización':'Disipación')+' · '+d.name;
+ c.globalAlpha=fade*.30;c.strokeStyle='#d0f5ff';c.lineWidth=1.5;oval(x,y,Math.max(.1,r*q-2),Math.max(.1,r*q-2));c.stroke();c.restore();
+}
+function frostSequence(){
+ const n=selectedTier(),d=FROST_TIERS[n],b=hero(),age=t-d.arrival;
+ if(age>=0)frostGround(n,d,age);
+ let active=0;
+ for(let i=0;i<d.count;i++){
+  const p=frostShot(n,i),birth=i*Math.min(.027,d.charge/(d.count+2)),grow=ease((t-birth)/Math.max(.10,d.charge-birth));
+  if(t<p.release){
+   const formationAngle=-Math.PI/2+(i-(d.count-1)/2)*.10;
+   frostProjectile(p.x,p.y,d.size*grow,formationAngle,grow,i);
+   if(grow>0)frostGlow(p.x,p.y,d.size*.55,grow*.25);
+  }else if(t<p.arrival){
+   active++;
+   const u=clamp((t-p.release)/d.flight,0,1),pos=frostPosition(p,u),next=frostPosition(p,Math.min(1,u+.015)),prev=frostPosition(p,Math.max(0,u-.015));
+   const angle=Math.atan2(next.y-prev.y,next.x-prev.x);
+   for(let j=1;j<=5;j++){
+    const v=u-j*.042;if(v<0)continue;const wake=frostPosition(p,v);
+    frostGlow(wake.x,wake.y,d.size*(.48-j*.045),.28*(1-j/6));
+    c.save();c.globalAlpha=.48*(1-j/6);c.fillStyle='#d8f8ff';c.fillRect(wake.x,wake.y,Math.max(1,d.size*.07),Math.max(1,d.size*.07));c.restore();
+   }
+   frostProjectile(pos.x,pos.y,d.size,angle,1,i);
+  }else{
+   const hit=t-p.arrival;
+   if(hit>.65)continue;
+   const alpha=(1-ease(hit/.65))*ease((hit+.015)/.045),r=d.size*(.7+1.6*ease(hit/.25));
+   c.save();oval(target.x,target.y,d.radius,d.radius);c.clip();
+   frostGlow(p.tx,p.ty,r,alpha*.65);
+   c.save();c.globalAlpha=alpha*.8;c.strokeStyle='#d3f6ff';c.lineWidth=1.5;oval(p.tx,p.ty,Math.max(.1,r*.7),Math.max(.1,r*.7));c.stroke();c.restore();
+   if(n===3&&images.frost&&hit<.4){
+    const idx=Math.min(FROST_ART.ground.length-1,Math.floor(hit/.4*FROST_ART.ground.length));
+    frostCrop(FROST_ART.ground[idx],p.tx,p.ty+d.size*.23,d.size*1.7,alpha*.78);
+   }
+   for(let j=0;j<5+n*2;j++){
+    const a=j*2.399963+i*.83,dist=r*(.25+.62*hash(j+i*23))*ease(hit/.28);
+    const xx=p.tx+Math.cos(a)*dist,yy=p.ty+Math.sin(a)*dist;
+    iceShard(xx,yy,d.size*.065,d.size*.24,a+hit*.7,alpha*.85,j+i*19);
+   }
+   c.restore();
+  }
+ }
+ // An icy focus above the hero, with the existing 50px grimoire symbol left intact.
+ if(t<d.charge)frostGlow(anchor.x,anchor.y-heroH-50,22+n*8,ease(t/d.charge)*.34);
+ const fade=1-ease((t-(d.duration-.6))/.6);area(.84*fade);
+ return (t<d.charge?'Canalización superior':t<d.lastHit?(active?'Bombardeo glacial':'Liberación'):'Terreno congelado · '+Math.round(FROST_RULES.slow[n-1]*100)+'% slow')+' · '+d.name;
 }
 function render(){
  background();const mode=$('view').value;let phase='';
@@ -279,7 +345,7 @@ function render(){
 }
 function duration(){const v=$('view').value;return v==='sequence'?currentTier().duration:M.assets[v].frames/M.assets[v].fps;}
 function changeView(){t=0;fitTarget();$('timeline').max=duration();render()}
-function updateTier(){const d=currentTier();$('view').value='sequence';$('tierInfo').textContent=d.description+' · AoE '+currentRadius()+' u / '+d.radius.toFixed(2)+' px de laboratorio · duración '+d.duration.toFixed(2)+' s';$('legend').textContent='Conjuración 0–'+d.charge.toFixed(2)+' s · Trayectoria hasta '+d.arrival.toFixed(2)+' s · Impacto hasta '+d.impact.toFixed(2)+' s · Disipación hasta '+d.duration.toFixed(2)+' s';changeView();} $('tier').onchange=updateTier;
+function updateTier(){const d=currentTier();$('view').value='sequence';$('tierInfo').textContent=d.description+' · AoE '+currentRadius()+' u / '+d.radius.toFixed(2)+' px de laboratorio · duración '+d.duration.toFixed(2)+' s';$('legend').textContent='Canalización 0–'+d.charge.toFixed(2)+' s · Trayectoria hasta '+d.arrival.toFixed(2)+' s · Impacto hasta '+d.impact.toFixed(2)+' s · Disipación hasta '+d.duration.toFixed(2)+' s';changeView();} $('tier').onchange=updateTier;
 function switchSpell(){const data=selectedSpell()==='frost'?FROST_TIERS:TIERS;Array.from($('tier').options).forEach((o,i)=>{o.textContent=['I','II','III'][i]+' · '+data[i+1].name;});Array.from($('view').options).forEach(o=>{o.disabled=selectedSpell()==='frost'&&o.value!=='sequence';});updateTier();}
 $('spell').onchange=switchSpell;updateTier();
 function tick(now){if(last&&!paused){t+=Math.min(.12,(now-last)/1000)*Number($('speed').value);if(t>=duration()){if($('loop').checked)t%=duration();else{t=duration()-.0001;paused=true;$('pause').textContent='Reanudar'}}}last=now;render();requestAnimationFrame(tick)}
