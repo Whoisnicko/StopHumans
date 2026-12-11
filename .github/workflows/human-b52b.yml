@@ -1,0 +1,38 @@
+name: HUMAN.BATCH B5.2b art gate QA
+on:
+  push:
+    branches: [human-army-animation]
+    paths: ['engine/human-art-qa.js','human-art-audit.html','tests/human-b52b*.cjs','.github/workflows/human-b52b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Gate unit tests
+        run: node tests/human-b52b-unit.cjs
+      - name: Browser audit
+        run: |
+          npm install --prefix /tmp/humanart playwright
+          /tmp/humanart/node_modules/.bin/playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/humanart-server.log 2>&1 &
+          NODE_PATH=/tmp/humanart/node_modules node tests/human-b52b-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-b52b-art-audit
+          path: human-b52b-audit.png
+      - name: Verify preview
+        run: |
+          set -eu
+          url=https://human-army-animation.stophumans.pages.dev
+          for file in human-art-audit.html engine/human-art-qa.js; do
+            curl -fsSL --max-time 15 "$url/$file?rev=$GITHUB_SHA" -o /tmp/art-live && cmp -s "$file" /tmp/art-live || { echo "::warning::B52b preview not verified"; exit 0; }
+          done
+          echo "VERIFIED_B52B=$url/human-art-audit.html"

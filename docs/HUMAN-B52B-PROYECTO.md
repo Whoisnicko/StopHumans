@@ -1,0 +1,2 @@
+# HUMAN.BATCH B5.2b — Art audit continuation
+B5.2a verified workflow 48728085047 and preview. Original roster audit for all 18 units, release criteria and Knight silhouette/pivot measurements. No new valid atlases in this turn: two generation attempts returned incorrect report images, rejected. B5.1 and main unchanged; no gameplay code changed. 17 units still lack complete directional anatomical sets, Soldier damage/death procedural. Knight walk candidate only. New audit separate from gameplay. B6 blocked until debt closes.
