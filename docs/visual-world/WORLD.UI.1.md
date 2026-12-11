@@ -11,3 +11,6 @@ GitHub: https://github.com/Whoisnicko/StopHumans/tree/dev/visual-world
 Preview objetivo (pendiente de verificar): https://dev-visual-world.stophumans.pages.dev/
 Producción (no utilizar para pruebas): https://stophumans.pages.dev/
 Drive: https://drive.google.com/drive/folders/1TxAeu0S7SySTQlCC9HuMsQhhYv6gJW0f
+
+## Incidencia de validación
+Las ejecuciones 48692571949 y 48692727423 detectaron overflow vertical desktop; el paso Cloudflare fue omitido. Corrección: altura de viewport explícita, logo y gaps compactados; logs de medición añadidos. Candidato corregido: 4576aa98818c6100f7215c6f64e869f637ff63a0. Ejecución: https://github.com/Whoisnicko/StopHumans/actions/runs/48692830900 (en progreso al registrar). Preview aún no verificado. No aprobar hasta pasar las pruebas y revisar capturas. Main continuó avanzando tras incorporar ocho commits; comparar de nuevo antes de fusionar.
