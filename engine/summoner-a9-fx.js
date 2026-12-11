@@ -106,6 +106,29 @@ function other(c,f,id,p,age,soft){
  else if(id==='harvest')a5(c,'soul',xx,yy-r*.45*p,15,22,Math.sin(angle)*.25,fade,age,i);
  }
 }
+// VIS.T3.3 — the same rune geometry and colors as the Grimoire. No font or image required.
+const CAST_RUNE=Object.freeze({size:104,offset:59,hold:.24,fadeStart:.62});
+const runeCache=new Map();
+function castRune(c,f,id,p,state,opt){
+ if(typeof RUNE_DEFS==='undefined'||typeof SUMMONER_R8==='undefined'||!SUMMONER_R8.castOrigin)return false;
+ const d=RUNE_DEFS.find(v=>v.id===id);if(!d||!d.points?.length)return false;
+ let points=runeCache.get(id);
+ if(!points){const xs=d.points.map(q=>q[0]),ys=d.points.map(q=>q[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys),span=Math.max(hiX-loX,hiY-loY)||1;points=d.points.map(q=>[(q[0]-(loX+hiX)/2)/span,(q[1]-(loY+hiY)/2)/span]);runeCache.set(id,points);}
+ const b=SUMMONER_R8.castOrigin(state,opt.width,opt.height),k=opt.height/500;
+ if(!b||![b.x,b.y,k].every(Number.isFinite)||k<=0)return false;
+ p=clamp(p);const rise=ease(p/.28),fade=1-ease((p-CAST_RUNE.fadeStart)/(1-CAST_RUNE.fadeStart)),alpha=(opt.soft?.72:1)*ease(p/.085)*fade;
+ if(alpha<.005)return false;
+ const size=CAST_RUNE.size*k*(.65+.35*ease(p/CAST_RUNE.hold)),rad=size*.62;
+ const x=Math.max(rad,Math.min(opt.width-rad,b.x+5*k)),y=Math.max(rad,Math.min(opt.height-rad,b.y-(CAST_RUNE.offset+rise*12)*k));
+ c.save();try{
+ c.translate(x,y);c.lineCap='round';c.lineJoin='round';
+ if(!opt.soft){c.globalAlpha=alpha*.18;c.strokeStyle=d.color;c.lineWidth=1.5*k;c.beginPath();c.arc(0,0,rad,0,TAU);c.stroke();c.globalAlpha=alpha*.34;c.beginPath();c.arc(0,0,rad*.88,-Math.PI/2+p*.6,-Math.PI/2+p*.6+TAU*.72);c.stroke();}
+ const trace=()=>{c.beginPath();points.forEach((q,i)=>i?c.lineTo(q[0]*size,q[1]*size):c.moveTo(q[0]*size,q[1]*size));if(d.closed)c.closePath();};
+ trace();c.strokeStyle=d.color;c.shadowColor=d.color;c.shadowBlur=opt.soft?0:17*k;c.globalAlpha=alpha*.40;c.lineWidth=10*k;c.stroke();
+ c.shadowBlur=0;c.globalAlpha=alpha;c.lineWidth=4.4*k;c.stroke();c.strokeStyle='#f1fbff';c.globalAlpha=alpha*.94;c.lineWidth=1.6*k;c.stroke();
+ if(!opt.soft){c.fillStyle=d.color;for(let i=0;i<8;i++){const a=i*TAU/8+p*.7,rr=rad*(.94+.18*rise);c.globalAlpha=alpha*.62;c.beginPath();c.arc(Math.cos(a)*rr,Math.sin(a)*rr,1.3*k,0,TAU);c.fill();}}
+ }finally{c.restore();}return true;
+}
 function draw(c,state,opt={}){
  if(!c||!state||state.hero?.classId!=='sorcerer'||opt.off||opt.reduced)return;
  SUMMONER_T3_FX.warm(state);
@@ -113,6 +136,8 @@ function draw(c,state,opt={}){
  const events=(state.fx||[]).filter(f=>f&&kinds[f.k]&&f.t>0&&f.T>0&&Number.isFinite(f.x)&&Number.isFinite(f.y)).slice(-(opt.soft?3:8));
  preload(events.some(f=>f.k==='arcaneFire'));
  c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(!SUMMONER_T3_FX.draw(c,f,kinds[f.k],p,age,opt.soft,state,opt.width,opt.height)){if(f.k==='arcaneFire')fire(c,f,p,age,opt.soft,state,opt.width,opt.height);else other(c,f,kinds[f.k],p,age,opt.soft);}}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
+ // One active cast emblem: multi-target shields and rapid casts do not stack glyphs.
+ const latest=events.at(-1);if(latest)try{castRune(c,latest,kinds[latest.k],clamp(1-latest.t/latest.T),state,opt);}catch(_){/* Impact renderer remains independent. */}
 }
-return Object.freeze({draw,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
+return Object.freeze({draw,castRune,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
 })();
