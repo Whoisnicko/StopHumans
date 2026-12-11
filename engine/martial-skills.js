@@ -136,7 +136,7 @@ function martialAdvance(h,dt){
  return '';
 }
 function martialLabAction(id){
- if(!S?.sandbox||heroClass(S).id!=='warlord'||!sandboxCanEdit())return;
+ if(!S?.sandbox||S.army5Run?.journeyVersion===1||heroClass(S).id!=='warlord'||!sandboxCanEdit())return;
  const m=S.hero.martial,lab=martialLab();
  if(id==='rage')lab.infinite=!lab.infinite;
  if(id==='cooldown'){lab.noCooldown=!lab.noCooldown;if(lab.noCooldown)for(const k of Object.keys(m.cooldowns))m.cooldowns[k]=0;}
