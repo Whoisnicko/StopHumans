@@ -21,7 +21,7 @@ function choose(run,id,hp,max,gold,nodes=[]){
  return {run:{...run,route:[...run.route,id],routePending:null},hp:Math.min(max,hp+n.heal),gold:gold+n.souls,choice:n};
 }
 function hero(run,id){if(!run?.heroPending||run.routePending||run.finished||!heroes.includes(id))return null;return {...run,hero:id,heroPending:false};}
-function unit(u){if(!u||!types.includes(u.type)||!int(u.lvl,1,3)||!finite(u.x,-100,10000)||!finite(u.y,-100,10000))throw Error('Invalid guardian');return {type:u.type,lvl:u.lvl,pile:int(u.pile,1,64)?u.pile:1,train:int(u.train,0,3)?u.train:0,x:u.x,y:u.y};}
+function unit(u){if(!u||!types.includes(u.type)||!int(u.lvl,1,3)||!finite(u.x,-100,10000)||!finite(u.y,-100,10000))throw Error('Invalid guardian');return {type:u.type,lvl:u.lvl,pile:int(u.pile,1,64)?u.pile:1,train:int(u.train,0,3)?u.train:0,x:u.x,y:u.y,...(['veil','bone','fury','speed','blood','sight','death'].includes(u.infusion)?{infusion:u.infusion}:{})};}
 function cleanRun(r){
  if(!r?.campaign||r.journeyVersion!==1||typeof r.id!=='string'||!/^[-a-zA-Z0-9]{1,100}$/.test(r.id)||!heroes.includes(r.hero)||!P.rules.levels.includes(r.difficulty)||!int(r.regionIndex,0,4)||regions[r.regionIndex]!==r.region||!int(r.completed,0,5)||!int(r.expectedWave,1,6)||!int(r.variant,-1000000,1000000)||!Array.isArray(r.completedRegions)||!Array.isArray(r.route))throw Error('Invalid run');
  const cleared=r.regionIndex*5+r.completed,won=r.finished&&!r.failed;
