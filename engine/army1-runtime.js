@@ -155,7 +155,7 @@ function saveVictory(run){
 }
 function managed(){return !!S?.sandbox&&S.army5Run?.journeyVersion===1&&!!globalThis.ArmyJourney;}
 function checkpointRead(){try{return globalThis.ArmyJourney.read(localStorage);}catch(e){return {ok:false,value:null};}}
-function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build,deck:S.deck,hand:S.hand,held:S.held?[...S.held]:[],bought:S.bought,cardBuys:S.cardBuys,slotBuys:S.slotBuys,spinsPer:S.spinsPer,holdsMax:S.holdsMax,handSize:S.handSize};}
+function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build,deck:S.deck,hand:S.hand,held:S.held?[...S.held]:[],bought:S.bought,cardBuys:S.cardBuys,slotBuys:S.slotBuys,spinsPer:S.spinsPer,holdsMax:S.holdsMax,handSize:S.handSize,exhaustedHowl:S.exhaustedHowl};}
 function saveCheckpoint(){
  if(!managed()||S.phase!=='prep'||(typeof spinning!=='undefined'&&spinning)||S.drag||S.pendingMerge)return false;
  try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok)checkpointRevision=result.value.revision;}catch(e){checkpointOK=false;}
@@ -210,7 +210,7 @@ function resumeCampaign(){
  const rebuild=u=>{if(!u)return null;const q=Object.assign(makeUnit(u.type,u.lvl),u);refreshHp(q);return q;};
  S.units=v.units.map(rebuild);S.bench=v.bench.map(rebuild);
  if(!sandboxLoadEncounter(runEncounter(v.run,v.run.expectedWave),false)){sandboxStatus('Could not restore checkpoint encounter.');return;}
- S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;for(const k of ['bought','cardBuys','slotBuys','spinsPer','holdsMax','handSize'])if(Number.isFinite(v[k]))S[k]=v[k];if(v.deck.length&&v.deck.every(id=>Object.hasOwn(CARDS,id))&&v.hand.every(h=>Object.hasOwn(CARDS,h.id))){S.deck=v.deck;S.hand=v.hand;}S.held=new Set(v.held);S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
+ S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;for(const k of ['bought','cardBuys','slotBuys','spinsPer','holdsMax','handSize'])if(Number.isFinite(v[k]))S[k]=v[k];if(v.deck.length&&v.deck.every(id=>Object.hasOwn(CARDS,id))&&v.hand.every(h=>Object.hasOwn(CARDS,h.id))){S.deck=v.deck;S.hand=v.hand;}S.held=new Set(v.held);S.exhaustedHowl=v.exhaustedHowl.filter(i=>S.deck[i]==='aullido');S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
 }
 function loadCampaign(){
  const P=globalThis.ArmyProgress;if(!P||!S?.sandbox||academyActive()||S.phase==='relic')return;
@@ -222,7 +222,7 @@ function loadCampaign(){
  if(J){
  S.army5Run=run;const R=P.rules;S.biomeId='valley';S.wave=1;S.units=[];S.bench=[null,null,null];S.sel=null;S.artifacts=[];S.exhaustedHowl=[];S.mods={archSpd:1,warHp:1,mageDmg:1,splash:1,coin:1,coinBonus:0,mergeN:3,wallRegen:0};S.startZombiee=1;S.holdsMax=2;S.handSize=3;S.wallMax=ALTAR_SEGMENTS;S.wallHp=S.wallMax;S.spinsPer=R.startingSpins;S.spinsLeft=R.startingSpins;S.maxUnits=R.startingSlots;S.gold=R.startingSouls;S.bought=0;S.cardBuys=0;S.slotBuys=0;S.kills=0;S.held.clear();S.wins.clear();S.grid=Array.from({length:9},()=>BAG[Math.floor(Math.random()*BAG.length)]);
  if(S.relic&&typeof S.relic.a==='function')S.relic.a();
- const formation=el('army6formation')?.value||'balanced';for(const unit of P.startingArmy(run.difficulty,formation)){const u=makeUnit(unit.type,unit.type==='W'?Math.max(unit.lvl,S.startZombiee):unit.lvl);if(!placeNew(u))toBench(u);}
+ const formation=el('army6formation')?.value||'balanced';let firstZombie=true;for(const unit of P.startingArmy(run.difficulty,formation)){const bonus=unit.type==='W'&&firstZombie;if(bonus)firstZombie=false;const u=makeUnit(unit.type,bonus?Math.max(unit.lvl,S.startZombiee):unit.lvl);if(!placeNew(u))toBench(u);}
  S.deck=Object.keys(CARDS);S.hand=[];S.magic=finiteMagic();
  }
  if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Full campaign · '+run.difficulty.toUpperCase()+' · 25 waves / 5 bosses');if(J)saveCheckpoint();renderUI();if(J)campaignPrompt();}
