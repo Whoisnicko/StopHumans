@@ -860,7 +860,7 @@ function update(dt){
     if (!tgt || best > frostRange(u,st.range)) continue;
     tgt=guardianDefenseTarget(u,tgt,frostRange(u,st.range));
     if(visual)visual.target=tgt;
-    u.cd -= dt * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
+    u.cd -= dt * (globalThis.ArmyLab?.value(u,'rate')??1) * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
     if (u.cd > 0) continue;
     u.cd = st.cd;
     const dmg = st.dmg * (1 + buff) * (warCry?1+cryStats.damageBonus:1)*catGroundFactor(u)*relicGuardianFactor(u);
@@ -911,8 +911,9 @@ function update(dt){
     if(cataclysmEnabled()&&cataclysmZones().some(z=>z.id==='frozen')&&spellTimeLeft(e.arcaneFreezeUntil)>0){frostClearMotion(e);e.kbv=0;continue;}
     if(cataclysmWallContact(e))continue;
     if (bossAdvance(e,dt)){if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);frostClearMotion(e);continue;}
+    if(globalThis.ArmyLab?.advance(e,dt))continue;
     if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
-    let sp = spellEnemyRooted(e) ? 0 : e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
+    let sp = spellEnemyRooted(e) ? 0 : (globalThis.ArmyLab?.value(e,'speed')??1) * e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
 
     const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
     const lonelyCleric = e.kind === 'cle' && !S.queue.some(q => q.kind !== 'cle') && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
@@ -1016,7 +1017,7 @@ function update(dt){
 }
 function damage(e, d, o = {}){
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);e.hp -= d; if (!o.quiet) {
+  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d; if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
@@ -1036,14 +1037,14 @@ function zap(e, d, from){
 }
 function stepUnit(u, tx, ty, step,dt){
   const d = Math.hypot(tx - u.x, ty - u.y); if (d < 1) return;
-  const s = Math.min(step*biomeWalkFactor(u), d),v=frostWalkVector(u,(tx-u.x)/d*s,(ty-u.y)/d*s,dt),nx=u.x+v.dx,ny=fieldY(u.y+v.dy,14,WORLD_H-14);
+  const s = Math.min(step*biomeWalkFactor(u)*(globalThis.ArmyLab?.value(u,'walk')??1), d),v=frostWalkVector(u,(tx-u.x)/d*s,(ty-u.y)/d*s,dt),nx=u.x+v.dx,ny=fieldY(u.y+v.dy,14,WORLD_H-14);
   u.x=biomeId(S)==='frozen'?clamp(nx,WALL_X+14,worldW()-14):nx;u.y=ny;u.moving=!!(v.dx||v.dy);
 }
 function burst(x, y, c, n, sp = 90){ for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * .4, sp); S.parts.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 30, t:rnd(.25, .5), T:.5, c, s:rnd(2, 3.5) }); } }
 function hitEnemy(e, d, c, o = {}){
   const armored = e.armor && !o.pierce;
   const hpBefore=Math.max(0,e.hp);
-  const real=damage(e, d*relicFangFactor(e,o), {...o,hitFeedback:true});
+  const real=damage(e, d*relicFangFactor(e,o), {...o,army1Fire:c==='m',hitFeedback:true});
   infusionHeal(o.source,Math.min(hpBefore,Math.max(0,hpBefore-e.hp)));
   burst(e.x, e.y, armored ? 'steel' : c, armored ? 5 : 7);
   const kb = o.kb ?? 60;
@@ -1247,7 +1248,7 @@ let last = performance.now();
 function loop(now){
   const frameDelta=Math.max(0,now-last);let dt = Math.min(0.05, frameDelta / 1000); last = now;
   if(window.infernalCardInspector?.isOpen()){requestAnimationFrame(loop);return;}
-  sandboxPerf(now,frameDelta);
+  sandboxPerf(now,frameDelta);globalThis.ArmyLab?.sync();
   heroAimTick();magicFrame(now);WarlordAttackFeel.tick();
   if (S && !menuOpen && !document.hidden) {
     feelStep(dt);
