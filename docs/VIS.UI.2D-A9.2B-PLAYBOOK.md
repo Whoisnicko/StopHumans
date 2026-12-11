@@ -12,3 +12,8 @@
 5. Approve artwork or request revisions. Do not merge until approved.
 6. Before production fetch / compare / selectively merge / test / push; protect all parallel work.
 Next proposed phase: A9.3 Frost Nova, after A9.2B visual approval.
+
+## R2 acceptance gate
+- Same approved URL: https://lab-a92b-official-spell-art.stophumans.pages.dev/summoner-fire-tiers-lab
+- Check header A9.2B R2 after reload. Test all tiers with AoE on/off, several target locations, pause/step, slow motion and maps. Tiers II and III must share radius; compare flame detail, motion and intensity. Actual browser FPS and visual approval pending.
+- Do not start Frost Nova until Infernal Fire R2 or subsequent revision is visually approved. No production integration. Prior preview verification applies to A9.2B, not this new commit.
