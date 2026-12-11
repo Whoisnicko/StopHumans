@@ -40,20 +40,20 @@ function huntsmanParryWait(h,s){const p=huntsmanParryLocks.get(h);return p?.stat
 function bossLabParryWindow(e){return e?.bossId==='huntsman'?HUNTSMAN_CONFIG.parryWindow:BOSS_LAB_CONFIG.crusader.parryWindow;}
 function bossLabParryCandidate(s,h,input){
  if(!bossLabCombatEnabled(s)||!h||input?.len||h.moveTarget||!heroActive(s))return null;
- return (s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&e.bossLab.cast.name!=='Iron Trap'&&bossLabCastContains(e.bossLab.cast,h)&&(e.bossLab.cast.duel?huntsmanDuelThreat(e.bossLab.cast,h):!e.bossLab.cast.line||huntsmanLineHits(e.bossLab.cast,bossLabTargets(s)).includes(h))&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
+ return (s.enemies||[]).find(e=>e.hp>0&&huntsmanOwns(e,s)&&huntsmanParryProjectile(e,h))||(s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&e.bossLab.cast.name!=='Iron Trap'&&bossLabCastContains(e.bossLab.cast,h)&&(e.bossLab.cast.duel?huntsmanDuelThreat(e.bossLab.cast,h):!e.bossLab.cast.line||huntsmanLineHits(e.bossLab.cast,bossLabTargets(s)).includes(h))&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
 }
 function bossLabBeginParry(h,s,e){
- if(!e?.bossLab?.cast)return false;
+ const attack=e?.bossId==='huntsman'?(huntsmanParryProjectile(e,h)||e?.bossLab?.cast):e?.bossLab?.cast;if(!attack)return false;
  const window=bossLabParryWindow(e);if(e.bossId==='huntsman'){if(huntsmanParryWait(h,s)>.001)return false;huntsmanParryLocks.set(h,{state:s,until:(s.fightT||0)+HUNTSMAN_CONFIG.parryRecovery});}
- bossLabParries.set(h,{state:s,boss:e,cast:e.bossLab.cast,until:(s.fightT||0)+window});
+ bossLabParries.set(h,{state:s,boss:e,cast:attack,until:(s.fightT||0)+window});
  floatText(h.x,h.y-38,'PARRY','gold',11);S.fx.push({k:'ring',x:h.x,y:h.y,r:radius(h)+9,c:'steel',t:window,T:window});sfx('clank');return true;
 }
 function bossLabParryActive(h,s){
- const p=bossLabParries.get(h);return !!(p&&p.state===s&&bossLabCombatEnabled(s)&&s.phase==='fight'&&s.enemies.includes(p.boss)&&p.boss.hp>0&&p.boss.bossLab?.cast===p.cast&&(s.fightT||0)<=p.until);
+ const p=bossLabParries.get(h);return !!(p&&p.state===s&&bossLabCombatEnabled(s)&&s.phase==='fight'&&s.enemies.includes(p.boss)&&p.boss.hp>0&&(p.boss.bossLab?.cast===p.cast||p.boss.bossLab?.bolts?.includes(p.cast))&&(s.fightT||0)<=p.until);
 }
 function bossLabParryHit(e,c,h,s){
  const p=bossLabParries.get(h);if(!p||p.state!==s||p.boss!==e||p.cast!==c||(s.fightT||0)>p.until)return false;
- bossLabParries.delete(h);floatText(h.x,h.y-38,'PERFECT PARRY','gold',13);S.fx.push({k:'ring',x:h.x,y:h.y,r:radius(h)+15,c:'gold',t:.38,T:.38});sfx('clank');return true;
+ bossLabParries.delete(h);if(e.bossId==='huntsman'){const recovery=HUNTSMAN_CONFIG.perfectRecovery;huntsmanParryLocks.set(h,{state:s,until:(s.fightT||0)+recovery});if(Number.isFinite(h.martial?.cooldowns?.charge))h.martial.cooldowns.charge=Math.min(h.martial.cooldowns.charge,recovery);}floatText(h.x,h.y-38,'PERFECT PARRY','gold',13);S.fx.push({k:'ring',x:h.x,y:h.y,r:radius(h)+15,c:'gold',t:.38,T:.38});sfx('clank');return true;
 }
 function bossLabPush(e,u,c){
  if(u.hp<=0||u.down||sandboxGod())return;
@@ -138,7 +138,7 @@ function bossLabDraw(W){
 function bossLabHudEnemy(state){return bossLabCombatEnabled(state)&&state.phase==='fight'?(state.enemies||[]).find(e=>e.hp>0&&(bossLabOwns(e,state)||bossLabSession(state)&&(e.boss||e.bossId))):null;}
 function bossLabHudData(e){
  const b=e.bossLab,ratio=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));
- const phase=b?b.duelActive&&!b.mode.startsWith('rage')&&b.mode!=='transform'?(b.hop?'DUEL · EVASIVE STEP':'DUEL · CROSSBOW'):b.cast?'PREPARING: '+b.cast.name+' · '+Math.max(0,b.cast.left).toFixed(1)+'s':b.mode==='arrival'?'BOSS ARRIVAL':b.mode==='transform'?(e.bossId==='huntsman'?'WILD HUNT':'LAST STAND'):b.mode==='siegeWindup'?'NEXUS EXECUTION':b.mode==='siege'?'SIEGE MODE':b.mode.startsWith('rage')?'FINAL CHARGE':b.phase===2?(e.bossId==='huntsman'?'PHASE II · WILD HUNT':'PHASE II · LAST STAND'):b.veilUntil>b.elapsed?'PREDATOR’S VEIL':b.shieldUntil>b.elapsed?'SHIELD WALL':'PHASE I':'BOSS ENCOUNTER';
+ const phase=b?b.duelActive&&!b.mode.startsWith('rage')&&b.mode!=='transform'?(b.hop?'DUEL · EVASIVE STEP':'DUEL · TRIPLE SHOT'):b.cast?'PREPARING: '+b.cast.name+' · '+Math.max(0,b.cast.left).toFixed(1)+'s':b.mode==='arrival'?'BOSS ARRIVAL':b.mode==='transform'?(e.bossId==='huntsman'?'WILD HUNT':'LAST STAND'):b.mode==='siegeWindup'?'NEXUS EXECUTION':b.mode==='siege'?'SIEGE MODE':b.mode.startsWith('rage')?'FINAL CHARGE':b.phase===2?(e.bossId==='huntsman'?'PHASE II · WILD HUNT':'PHASE II · LAST STAND'):b.veilUntil>b.elapsed?'PREDATOR’S VEIL':b.shieldUntil>b.elapsed?'SHIELD WALL':'PHASE I':'BOSS ENCOUNTER';
  const remaining=b?Math.max(0,Math.ceil(b.limit-b.elapsed)):null;
  const timer=remaining===null?'':b.mode.startsWith('rage')?'ENRAGED':'ENRAGE '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
  return {ratio,phase,timer,remaining,bash:b?.cast?.name===BOSS_LAB_CONFIG.crusader.breaker.name,heavy:b?.cast?.name===BOSS_LAB_CONFIG.crusader.heavy.name,cast:b?.cast&&!b.cast.duel?Math.max(0,Math.min(1,1-b.cast.left/b.cast.total)):null};
@@ -165,7 +165,7 @@ let bossLabUI=null;
 function bossLabBuildUI(){
  const panel=document.getElementById('sandboxPanel');if(!panel)return;
  const style=document.createElement('style');style.textContent='#bossLabControls[hidden]{display:none!important}#bossLabControls{padding:8px;border:1px solid #b99258;border-radius:6px;margin:6px 0;color:#f0d8ad}#bossLabControls button{margin:3px;font-size:11px;padding:5px 8px}#bossLabControls p{font-size:11px;margin:3px 0}';document.head.append(style);
- const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A R4 · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Phase II</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
+ const controls=document.createElement('div');controls.id='bossLabControls';controls.hidden=true;controls.innerHTML='<strong>BOSS.2A R5 · BOSS ENCOUNTER LAB</strong><p>Experimental · real game assets · no campaign rewards</p><button class="btn" data-bl="load">Load Crusader</button><button class="btn" data-bl="hunt">Load Grand Huntsman</button><button class="btn" data-bl="phase">Test Phase II</button><button class="btn" data-bl="bash">Test Shield Bash</button><button class="btn" data-bl="rage">Test Enrage (5s)</button><p id="bossLabInfo">Choose a hero and load the Crusader.</p>';
  const summary=panel.querySelector('summary');if(summary)summary.after(controls);else panel.prepend(controls);
  controls.addEventListener('click',ev=>{const action=ev.target.closest('[data-bl]')?.dataset.bl;if(!action||!sandboxCanEdit()||academyActive())return;if(action==='load'||action==='hunt'){sandboxPickBoss(action==='hunt'?'huntsman':'crusader',false);return;}const e=S.enemies.find(x=>x.hp>0&&(bossLabOwns(x,S)||(typeof huntsmanOwns==='function'&&huntsmanOwns(x,S))));if(!e?.bossLab)return;if(action==='phase'&&e.bossLab.phase===1)e.hp=Math.min(e.hp,e.maxHp*.29);if(action==='bash'&&e.bossId==='crusader'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.bashAt=e.bossLab.elapsed;if(action==='rage'&&!e.bossLab.mode.startsWith('rage'))e.bossLab.elapsed=Math.max(e.bossLab.elapsed,e.bossLab.limit-5);});
  bossLabUI={controls,info:controls.querySelector('#bossLabInfo')};
