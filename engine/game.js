@@ -824,7 +824,7 @@ function update(dt){
   if (S.queue.length && S.spawnT <= 0 && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
-    S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
+    S.enemies.push({ ...q, ...(q.kind==='com'&&!q.bossId?{bossId:'crusader'}:{}), maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
     if(q.boss)sfx('bossArrival');
     if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
@@ -1447,7 +1447,7 @@ function restore(v){
  s.artifacts=Array.isArray(s.artifacts)?[...new Set(s.artifacts.filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id)))]:[];
  for(const u of [...s.units,...s.bench.filter(Boolean)])if(!BASE[u.type]||!Number.isFinite(u.x)||!Number.isFinite(u.hp))throw Error('Invalid unit');
  for(const u of [...s.units,...s.bench.filter(Boolean)])infusionNormalize(u);
- for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');bossNormalize(e);if(!Number.isFinite(e.dazeUntil)||e.dazeUntil<=s.fightT||e.dazeUntil>s.fightT+3||e.boss||KIND[e.kind]?.boss)delete e.dazeUntil;}
+ for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');if(e.kind==='com'&&!e.bossId)e.bossId='crusader';bossNormalize(e);if(e.bossLab){e.bossLab.target=null;if(e.bossLab.cast?.target){const old=e.bossLab.cast.target;const candidates=[...s.units,s.hero].filter(Boolean);e.bossLab.cast.target=candidates.find(u=>u.x===old.x&&u.y===old.y&&u.type===old.type&&u.classId===old.classId)||null;}}if(!Number.isFinite(e.dazeUntil)||e.dazeUntil<=s.fightT||e.dazeUntil>s.fightT+3||e.boss||KIND[e.kind]?.boss)delete e.dazeUntil;}
  if(!Array.isArray(s.hand)||!Array.isArray(s.deck)||!s.hand.every(c=>Object.hasOwn(CARDS,c.id)||RETIRED_TERRAIN_CARDS.has(c.id))||!s.deck.every(id=>Object.hasOwn(CARDS,id)||RETIRED_TERRAIN_CARDS.has(id)))throw Error('Invalid cards');
  // Preserve hand-to-deck indices when removing disabled terrain cards.
  const indexMap=new Map(),activeDeck=[];
