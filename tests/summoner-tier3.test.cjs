@@ -21,5 +21,20 @@ for(const tier of [1,2,3])for(const k of eventKinds){
  outer.draw(c,state,opt);assert(calls.length>n,k+' tier '+tier);
  const after=calls.length;outer.draw(c,state,{...opt,off:true});outer.draw(c,state,{...opt,reduced:true});outer.draw(c,{...state,hero:{classId:'warlord'}},opt);assert.equal(calls.length,after);assert.equal(depth,0);
 }
-assert.match(fs.readFileSync('engine/summoner-r8.js','utf8'),/const D=Object\.freeze\(\{height:120,/);
-console.log('Default spell art: six originals, all mastery tiers, runtime routing, disabled effects, Warlord isolation, 120px Summoner, source bounds and fallback passed.');
+assert.match(fs.readFileSync('engine/summoner-r8.js','utf8'),/const D=Object\.freeze\(\{height:150,/);
+// Real Grimoire vectors and the same world anchor as the character.
+vm.runInContext(fs.readFileSync('engine/runes.js','utf8'),sandbox);
+vm.runInContext(fs.readFileSync('engine/summoner-r8.js','utf8'),sandbox);
+const bodyRenderer=vm.runInContext('SUMMONER_R8',sandbox);
+const strokes=[],moves=[],centers=[];
+const gc={save(){depth++;},restore(){depth--;},translate(x,y){centers.push([x,y]);},beginPath(){},moveTo(x,y){moves.push([x,y]);},lineTo(x,y){moves.push([x,y]);},closePath(){},arc(){},stroke(){strokes.push(this.strokeStyle);},fill(){},set globalAlpha(a){assert(a>=0&&a<=1);}};
+const unique=new Set();
+for(const biomeId of ['valley','forest','frozen','ashen','cathedral']){
+ const state={hero:{classId:'sorcerer'},phase:'fight',biomeId},opt={width:1100,height:500};
+ const b=bodyRenderer.castOrigin(state,1100,500);assert(Number.isFinite(b.x)&&Number.isFinite(b.y));
+ for(const id of ids){const n=moves.length,sc=strokes.length;assert.equal(outer.castRune(gc,{},id,.45,state,opt),true);assert(strokes.length>sc);assert.equal(depth,0);assert(Math.abs(centers.at(-1)[0]-b.x)<10);assert(centers.at(-1)[1]<b.y);assert(moves.slice(n).every(q=>q.every(Number.isFinite)));if(biomeId==='valley')unique.add(JSON.stringify(moves.slice(n)));}
+ assert.equal(outer.castRune(gc,{},'fire',1,state,opt),false);
+}
+assert.equal(unique.size,6);
+const bodyCode=fs.readFileSync('engine/summoner-r8.js','utf8');assert.match(bodyCode,/w:250,h:260,x:125,y:190/);assert(190-150-8-2.8>0);
+console.log('Default spell art: six originals, all mastery tiers, runtime routing, disabled effects, Warlord isolation, 150px Summoner, source bounds and fallback passed.');

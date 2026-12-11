@@ -1,7 +1,7 @@
 name: Summoner Tier III preview
 on:
   push:
-    branches: [dev/summoner-tier3-atlases, release/summoner-default-fx-20261211, main]
+    branches: [dev/summoner-tier3-atlases, release/summoner-default-fx-20261211, release/summoner-150-cast-runes-20261211, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node --check engine/summoner-r8.js
           node --check engine/summoner-a9-fx.js
           node --check engine/spell-effects.js
           node tests/summoner-tier3.test.cjs
