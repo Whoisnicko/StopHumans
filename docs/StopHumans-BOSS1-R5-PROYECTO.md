@@ -1,0 +1,3 @@
+# BOSS.1 R5 — Crushing Blow
+Experimental branch boss-encounter-lab; production unchanged.
+Crusader replaces immediate melee strikes against deployed Warlord with Crushing Blow: 2s windup, fixed marked position, 3x phase-specific basic damage before target mitigation, 30 logical px radius plus target radius, only Warlord target. Recovery .95s / .68s by phase. Shield Bash retains priority, no damage; guardian basic attacks unchanged. Dodge or 300ms stationary dash parry; bright ring during last .3s. Ordinary damage/root do not cancel active heavy attack. Death, phase transformation or Enrage can terminate it. Existing dash cost and cooldown unchanged; alternate parry and evasion. Art remains existing. Browser preview not independently verified.
