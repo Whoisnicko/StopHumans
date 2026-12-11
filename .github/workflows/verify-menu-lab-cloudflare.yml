@@ -1,0 +1,29 @@
+name: Verify Menu Lab Cloudflare Git preview
+on:
+  push:
+    branches: ['menu-lab']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Confirm Cloudflare automatic branch preview
+        run: |
+          set -eu
+          for i in $(seq 1 18); do
+            for url in https://menu-lab.stophumans.pages.dev/menu-lab.html https://dev-menu-lab.stophumans.pages.dev/menu-lab.html; do
+              if curl -fsSL --max-time 8 "$url?v=$GITHUB_SHA" -o /tmp/menu-lab-live && cmp -s menu-lab.html /tmp/menu-lab-live; then
+                base=${url%/menu-lab.html}
+                for asset in tools/world-ui/menu-lab.js ui-world-chambers.css assets/ui/world-approved-menu.png; do
+                  curl -fsSL --max-time 12 "$base/$asset?v=$GITHUB_SHA" -o /tmp/menu-lab-asset
+                  cmp "$asset" /tmp/menu-lab-asset
+                done
+                echo "VERIFIED_MENU_LAB=$url"; exit 0
+              fi
+            done
+            sleep 8
+          done
+          echo "::error::Git-integrated Cloudflare preview not verified"; exit 1
