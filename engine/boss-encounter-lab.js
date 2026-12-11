@@ -40,7 +40,7 @@ function huntsmanParryWait(h,s){const p=huntsmanParryLocks.get(h);return p?.stat
 function bossLabParryWindow(e){return e?.bossId==='huntsman'?HUNTSMAN_CONFIG.parryWindow:BOSS_LAB_CONFIG.crusader.parryWindow;}
 function bossLabParryCandidate(s,h,input){
  if(!bossLabCombatEnabled(s)||!h||input?.len||h.moveTarget||!heroActive(s))return null;
- return (s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&e.bossLab.cast.name!=='Iron Trap'&&bossLabCastContains(e.bossLab.cast,h)&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
+ return (s.enemies||[]).find(e=>(bossLabOwns(e,s)||(typeof huntsmanOwns==='function'&&huntsmanOwns(e,s)))&&e.hp>0&&e.bossLab?.cast&&e.bossLab.cast.name!=='Iron Trap'&&bossLabCastContains(e.bossLab.cast,h)&&(!e.bossLab.cast.line||huntsmanLineHits(e.bossLab.cast,bossLabTargets(s)).includes(h))&&(!([BOSS_LAB_CONFIG.crusader.breaker.name,BOSS_LAB_CONFIG.crusader.heavy.name].includes(e.bossLab.cast.name)||e.bossLab.cast.single)||e.bossLab.cast.target===h))||null;
 }
 function bossLabBeginParry(h,s,e){
  if(!e?.bossLab?.cast)return false;
