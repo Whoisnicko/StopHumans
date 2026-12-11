@@ -823,14 +823,14 @@ function update(dt){
   const wasBlizzard=frostBlizzard(),wasAsh=ashCloud();S.fightT += dt;if(!wasAsh&&ashCloud()){bigMsg('ASH CLOUD · PROJECTILE DAMAGE −25%');sfx('ashCloud');}if(!wasBlizzard&&frostBlizzard()){bigMsg('BLIZZARD · RANGED REACH −30%');sfx('blizzard');}
   if (!S.charge && (globalThis.ArmyDirector?.running(S)?globalThis.ArmyDirector.chargeReady(S):S.fightT>40) && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
   S.spawnT -= dt;
-  if (S.queue.length && S.spawnT <= 0 && (globalThis.ArmyDirector?.canSpawn(S,S.queue[0])??true) && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
+  if (S.queue.length && S.spawnT <= 0 && (globalThis.ArmyDirector?.canSpawn(S,S.queue[0])??true) && (globalThis.ArmyDirector?.running(S)||typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
     S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
     if(q.boss){sfx('bossArrival');if(globalThis.ArmyDirector?.running(S)){globalThis.ArmyDirector.bossSpawn(S);bigMsg('REGIONAL BOSS · '+enemyDisplayName(q).toUpperCase());}}
     if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
-    S.spawnT = typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
+    S.spawnT = globalThis.ArmyDirector?.running(S)&&Number.isFinite(q.invasionDelay)&&q.invasionDelay>0?q.invasionDelay:typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
   }
   for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
