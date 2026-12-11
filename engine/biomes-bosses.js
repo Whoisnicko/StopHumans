@@ -54,7 +54,7 @@ function bossStamp(q,w,region='valley'){const d=bossForWave(w,region);return d&&
 function enemySprite(e){const boss=bossDef(e),k=KIND[e.kind],art=boss?.ascension&&e.catAscended&&typeof SPR!=='undefined'&&SPR[boss.ascendedArt]?.length?boss.ascendedArt:boss?.art||k.art;return art&&typeof SPR!=='undefined'&&SPR[art]?.length?art:boss?.sprite||k.spr;}
 function enemyRanged(e){return e.kind==='bal'||!!regionalDef(e)?.range||bossDef(e)?.id==='huntsman';}
 function enemyDisplayName(e){return bossDef(e)?.name||globalThis.ArmyLab?.definitions[e.army1Id]?.name||(e.army2Aux&&globalThis.ArmyLab?.active()?e.army2Aux.toUpperCase():null)||KIND[e.kind]?.n||'Human';}
-function enemyDisplayNote(e){if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'Classic armored Commander. Uses ordinary melee attacks, without a regional special ability.':FOE_NOTE[e.kind]||'Human invader.');}
+function enemyDisplayNote(e){const note=globalThis.ArmyDirector?.rules.notes[e.army1Id];if(note)return note;if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'Classic armored Commander. Uses ordinary melee attacks, without a regional special ability.':FOE_NOTE[e.kind]||'Human invader.');}
 function bossNormalize(e){
  if(!bossDef(e)){delete e.bossId;delete e.bossCast;delete e.bossCooldown;return;}
  const d=bossDef(e);
