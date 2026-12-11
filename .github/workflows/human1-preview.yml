@@ -2,7 +2,7 @@ name: HUMAN.1 Movement Lab Preview
 on:
   push:
     branches: [human-army-animation]
-    paths: ['soldier-master-lab.html', 'assets/visual-lab/soldier-master-r2.png', 'human-movement-lab.html', 'visual-lab/human-*.js', 'tests/human1-*.cjs', '.github/workflows/human1-preview.yml']
+    paths: ['soldier-master-lab.html', 'assets/visual-lab/soldier-faithful-r4-atlas.png', 'human-movement-lab.html', 'visual-lab/human-*.js', 'tests/human1-*.cjs', '.github/workflows/human1-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,7 +57,9 @@ jobs:
             curl -fsSL --max-time 15 "${url}soldier-master-lab.html?v=$GITHUB_SHA" -o /tmp/r2.html &&
             cmp -s soldier-master-lab.html /tmp/r2.html &&
             curl -fsSL --max-time 15 "${url}visual-lab/human-soldier-r2.js?v=$GITHUB_SHA" -o /tmp/r2.js &&
-            cmp -s visual-lab/human-soldier-r2.js /tmp/r2.js
+            cmp -s visual-lab/human-soldier-r2.js /tmp/r2.js &&
+            curl -fsSL --max-time 15 "${url}assets/visual-lab/soldier-faithful-r4-atlas.png?v=$GITHUB_SHA" -o /tmp/r4.png &&
+            cmp -s assets/visual-lab/soldier-faithful-r4-atlas.png /tmp/r4.png
           }
           if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
@@ -71,7 +73,7 @@ jobs:
           cp visual-lab/human-{motion,movement-lab,soldier-r2}.js /tmp/human1-site/visual-lab/
           cp assets/baked-v22/*.webp /tmp/human1-site/assets/baked-v22/
           cp assets/battlefield-full-v19.webp /tmp/human1-site/assets/
-          cp assets/visual-lab/winter-regent-r31-guard.png /tmp/human1-site/assets/visual-lab/
+          cp assets/visual-lab/{winter-regent-r31-guard,soldier-faithful-r4-atlas}.png /tmp/human1-site/assets/visual-lab/
           npx --yes wrangler@4 pages deploy /tmp/human1-site --project-name stophumans --branch human-army-animation --commit-hash "$GITHUB_SHA"
           for i in 1 2 3 4 5 6; do
             if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi

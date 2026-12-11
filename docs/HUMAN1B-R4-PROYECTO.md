@@ -1,0 +1,2 @@
+# HUMAN.1B R4 — Faithful Soldier lateral walk
+User approved visual direction of generated comparison. Candidate spritesheet cropped into 12 independent 96px cells, preserving the red cape, silver armor and sword design; source art is a redraw, not pixel-identical. Horizontal left/right only; nonlateral directions retain original art. Compare at combat scale; inspect feet and loop. No gameplay or production changes; no Knight. Visual playtest of actual runtime still pending.
