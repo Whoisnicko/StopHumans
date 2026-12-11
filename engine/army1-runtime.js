@@ -37,7 +37,7 @@ function finish(e,d,c){
 function advance(e,dt){
  if(!active()||!e.army1Id||!alive(e))return false;
  const d=D[e.army1Id];if(!d)return false;
- if(e.army1Flight){e.x-=175*dt;e.moving=true;if(e.x<=WALL_X+e.r){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'NEXUS −'+d.nexus+' HP');}return true;}
+ if(e.army1Flight){e.kbv=0;delete e.heroKbx;delete e.heroKby;frostClearMotion(e);e.x-=175*dt;e.moving=true;if(e.x<=WALL_X+e.r){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'NEXUS −'+d.nexus+' HP');}return true;}
  if(e.army1Cast){
   if(spellEnemyRooted(e)||combatDazeFactor(e)<.99){delete e.army1Cast;e.army1Ready=now()+d.cooldown;announce(e,'INTERRUPTED');return true;}
   e.army1Cast.left-=dt;if(e.army1Cast.left<=0){const c=e.army1Cast;delete e.army1Cast;e.army1Ready=now()+d.cooldown;finish(e,d,c);}return true;
