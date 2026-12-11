@@ -32,7 +32,7 @@ body.world2-nav-active #testModeToggle{bottom:68px!important}
   content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;
   background-image:linear-gradient(0deg,var(--lab-ambient-shade,#080912) 0%,transparent 45%,var(--lab-ambient-shade,#080912) 100%),var(--lab-ambient-art)!important;
   background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
-  filter:blur(24px) brightness(.52) saturate(.9)!important;transform:scale(1.09)!important;
+  filter:blur(24px) brightness(.52) saturate(.9)!important;transform:none!important;clip-path:inset(0)!important;
   pointer-events:none!important;opacity:1!important;
  }
 }
