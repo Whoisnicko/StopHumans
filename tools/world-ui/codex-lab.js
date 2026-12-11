@@ -1,0 +1,60 @@
+/* WORLD.CODEX.0 — visual reference only; independent of game state. */
+(()=>{
+'use strict';
+const data=window.InfernalCodexLabData,view=document.getElementById('codexView');
+if(!view||!data)return;
+const $=id=>document.getElementById(id),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
+const tabs=$('codexTabs'),search=$('codexSearch'),wave=$('codexWave'),content=$('codexContent'),count=$('codexCount');
+view.classList.add('ic-lab');
+view.querySelector('h2').textContent='Infernal Codex';
+view.querySelector('.codex-header p').textContent='Field intelligence · Read-only reference · No discoveries or rewards are saved.';
+view.querySelector('.eyebrow').textContent='STOP HUMANS! · ARCHIVES OF THE UNDERWORLD';
+const source=make('small','ic-source','Reference snapshot · '+data.source.slice(0,8)+' · LAB ONLY');
+view.querySelector('.codex-header > div').append(source);
+let group='bosses',selected=null,tier=1;
+const region=make('select','ic-region');region.id='icRegion';region.setAttribute('aria-label','Region');
+const option=(s,v,t)=>{const o=make('option','',t);o.value=v;s.append(o)};
+option(region,'','All regions');data.regions.forEach(r=>option(region,r.id,r.name));
+const regionLabel=make('label','','Region');regionLabel.append(region);view.querySelector('.codex-tools').append(regionLabel);
+wave.replaceChildren();for(let i=1;i<=10;i++)option(wave,i,i);wave.value='5';
+const shell=make('div','ic-shell'),list=make('div','ic-list'),detail=make('article','ic-detail');list.setAttribute('aria-label','Reference entries');detail.setAttribute('aria-label','Selected reference');shell.append(list,detail);content.replaceChildren(shell);
+const button=(label,fn,cls='ic-button')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});return b};
+for(const [id,label] of Object.entries(data.groups)){const b=button(label,()=>{group=id;search.value='';region.value='';selected=null;tier=1;render()});b.dataset.icGroup=id;tabs.append(b)}
+function picture(entry,large=false){
+ const p=make('div','ic-picture'+(large?' ic-large':''));p.setAttribute('aria-hidden','true');
+ if(entry.rune){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'polyline');s.setAttribute('viewBox','0 0 100 100');path.setAttribute('points',entry.rune.map(([x,y])=>x*100+','+y*100).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',entry.color);path.setAttribute('stroke-width','5');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');s.append(path);p.append(s);return p}
+ const fallback=make('span','ic-symbol',entry.symbol||'◆');p.append(fallback);
+ const src=typeof BAKED_ART!=='undefined'?(entry.card?BAKED_ART.cards[entry.card]:BAKED_ART.portraits[entry.art]):null;
+ if(src){const img=make('img');img.alt='';img.addEventListener('load',()=>fallback.hidden=true,{once:true});img.addEventListener('error',()=>img.remove(),{once:true});img.src=src;p.append(img)}
+ return p;
+}
+function facts(rows){const dl=make('dl','ic-facts');rows.forEach(([label,value])=>{const div=make('div');div.append(make('dt','',label),make('dd','',value));dl.append(div)});return dl}
+function description(entry,w){return typeof entry.desc==='function'?entry.desc(w):entry.desc}
+function renderDetail(e){
+ detail.replaceChildren();if(!e){detail.append(make('p','ic-empty','No matching entries. Try a different filter.'));return}
+ const w=Number(wave.value)||1,head=make('div','ic-detail-head'),meta=make('div');meta.append(make('small','ic-kicker',e.tag),make('h3','',e.name));head.append(picture(e,true),meta);detail.append(head);
+ if(e.artNote)detail.append(make('p','ic-subtle',e.artNote));
+ detail.append(make('p','ic-description',description(e,w)));
+ if(e.group==='spells'){
+  const controls=make('div','ic-tier-controls');[1,2,3].forEach(n=>{const b=button('Tier '+['I','II','III'][n-1],()=>{tier=n;renderDetail(e);detail.querySelector('[data-tier="'+n+'"]').focus()});b.dataset.tier=n;b.setAttribute('aria-pressed',String(tier===n));controls.append(b)});detail.append(controls);
+  detail.append(make('p','ic-description',e.effect(w,tier)));
+  if(tier>1){detail.append(make('p','ic-evolution',e.evolutions[tier]),make('p','ic-subtle','Ritual requirement · '+data.mastery[tier].xp+' XP · '+data.mastery[tier].cost+' souls'))}
+ }
+ detail.append(facts(e.facts(w,tier)));
+ if(e.special){detail.append(make('h4','','Encounter R7'),make('p','ic-subtle',e.specialNote),facts(e.special))}
+ if(e.note){detail.append(make('h4','','Field notes'),make('p','ic-note',e.note))}
+}
+function render(){
+ const w=Number(wave.value)||1,q=search.value.trim().toLowerCase(),r=region.value;
+ const all=data.entries.filter(e=>e.group===group);
+ const filtered=all.filter(e=>(!r||e.region===r)&&[e.name,e.tag,description(e,w),e.note||''].join(' ').toLowerCase().includes(q));
+ if(!filtered.some(e=>e.id===selected))selected=filtered[0]?.id||null;
+ for(const b of tabs.querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.icGroup===group));b.textContent=data.groups[b.dataset.icGroup]+' · '+data.entries.filter(e=>e.group===b.dataset.icGroup).length}
+ region.disabled=!all.some(e=>e.region);
+ list.replaceChildren();filtered.forEach(e=>{const b=button('',()=>{selected=e.id;tier=1;render();list.querySelector('[aria-current="true"]')?.focus()},'ic-entry');b.dataset.entry=e.id;b.setAttribute('aria-current',String(e.id===selected));const m=make('span','ic-entry-text');m.append(make('strong','',e.name),make('small','',e.tag));b.append(picture(e),m);list.append(b)});
+ count.textContent=filtered.length+' / '+all.length+' entries · Reference wave '+w;
+ renderDetail(filtered.find(e=>e.id===selected));
+}
+search.addEventListener('input',render);wave.addEventListener('change',render);region.addEventListener('change',render);
+tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();
+})();

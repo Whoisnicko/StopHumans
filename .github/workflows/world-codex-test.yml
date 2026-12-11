@@ -1,0 +1,83 @@
+name: WORLD.CODEX.0 reference lab
+on:
+  push:
+    branches: ['menu-lab']
+    paths: ['menu-lab.html','tools/world-ui/codex-lab*','.github/workflows/world-codex-test.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate pure data and generated lab
+        run: |
+          node --check tools/world-ui/codex-lab.js
+          node --check tools/world-ui/codex-lab-data.js
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          node <<'JS'
+          const vm=require('node:vm'),fs=require('node:fs'),a=require('node:assert/strict'),ctx={window:{}};
+          vm.runInNewContext(fs.readFileSync('tools/world-ui/codex-lab-data.js','utf8'),ctx);
+          const d=ctx.window.InfernalCodexLabData;
+          a.equal(d.entries.filter(e=>e.group==='spells').length,6);
+          a.equal(d.entries.filter(e=>e.group==='bosses').length,5);
+          a.equal(d.entries.filter(e=>e.group==='regions').length,5);
+          a.equal(d.entries.filter(e=>e.group==='guardians').length,7);
+          a.equal(d.entries.filter(e=>e.group==='cards').length,12);
+          for(const e of d.entries)for(const w of [1,5,10])for(const t of [1,2,3]){a.ok(Array.isArray(e.facts(w,t)));if(typeof e.desc==='function')a.equal(typeof e.desc(w),'string')}
+          const fire=d.entries.find(e=>e.id==='fire'&&e.group==='spells');
+          for(const [t,r] of [[1,60],[2,70],[3,85]])a.equal(fire.facts(1,t).find(row=>row[0]==='Radius')[1],r+' px');
+          a.ok(d.entries.find(e=>e.id==='huntsman').special.length>4);
+          console.log('DATA PASS',d.entries.length);
+          JS
+          npm install --prefix /tmp/codex-test playwright
+          /tmp/codex-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Verify reference navigation and responsive layout
+        env:
+          NODE_PATH: /tmp/codex-test/node_modules
+        run: |
+          python -m http.server 8765 >/tmp/codex-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),a=require('node:assert/strict'),fs=require('node:fs');
+          (async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox']});fs.mkdirSync('codex-evidence',{recursive:true});try{
+           for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844]]){
+            const p=await b.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+            await p.goto('http://127.0.0.1:8765/menu-lab.html');await p.locator('#homeView.world-art-ready').waitFor();
+            if(width>850&&await p.locator('#labFullscreenOffer').isVisible())await p.locator('#labFullscreenOffer').getByRole('button',{name:'Continue in window'}).click();
+            await p.locator('#homeView [data-front="codex"]').click();await p.locator('#codexView.ic-lab').waitFor();
+            a.equal(await p.locator('.ic-entry').count(),5);await p.locator('.ic-entry[data-entry="huntsman"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('Encounter R7'));
+            await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-boss.png'});
+            await p.locator('[data-ic-group="spells"]').click();a.equal(await p.locator('.ic-entry').count(),6);
+            await p.locator('.ic-entry[data-entry="fire"]').click();await p.locator('[data-tier="3"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('85 px'));
+            await p.locator('#codexWave').selectOption('10');a.ok((await p.locator('#codexCount').innerText()).includes('10'));
+            await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-spell.png'});
+            await p.locator('#codexSearch').fill('no such entry');a.equal(await p.locator('.ic-entry').count(),0);
+            await p.locator('[data-ic-group="humans"]').click();await p.locator('#icRegion').selectOption('forest');a.equal(await p.locator('.ic-entry').count(),3);
+            a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+            a.equal(await p.evaluate(()=>localStorage.length),0);a.deepEqual(errors,[]);
+            await p.locator('#codexView [data-front="back"]').click();await p.locator('#homeView').waitFor();await p.close();console.log(width+'x'+height+' PASS');
+           }
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codex-reference-evidence
+          path: codex-evidence/
+      - name: Check published files
+        run: |
+          set -eu
+          for i in $(seq 1 25); do
+            ok=1
+            for f in menu-lab.html tools/world-ui/codex-lab.js tools/world-ui/codex-lab-data.js tools/world-ui/codex-lab.css; do
+              if ! curl -fsSL --max-time 10 "https://menu-lab.stophumans.pages.dev/$f?v=$GITHUB_SHA" -o /tmp/codex-live || ! cmp -s "$f" /tmp/codex-live; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then echo VERIFIED_CODEX; exit 0; fi
+            sleep 8
+          done
+          exit 1

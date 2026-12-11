@@ -1,0 +1,45 @@
+/* WORLD.CODEX.0 — scoped gothic archive, no external art. */
+#front>#codexView.ic-lab:not([hidden]){box-sizing:border-box!important;zoom:1!important;transform:none!important;width:min(1500px,calc(100vw - 32px))!important;max-width:100%!important;height:min(840px,calc(100dvh - 32px))!important;max-height:calc(100dvh - 32px)!important;min-height:0!important;display:flex!important;flex-direction:column;gap:8px;padding:clamp(12px,2vw,26px)!important;overflow:hidden!important;background:radial-gradient(ellipse at 75% 10%,#39223d,#171623 48%,#0b101a 95%)!important;border:1px solid #a98a56!important;box-shadow:inset 0 0 0 4px #141019,0 12px 45px #0009!important;color:#eadcc5}
+#codexView.ic-lab .codex-header{flex:none;padding-bottom:8px;gap:10px}
+#codexView.ic-lab .codex-header h2{font-size:clamp(25px,2.7vw,46px);margin:4px 0;color:#f4dfb2}
+#codexView.ic-lab .ic-source{color:#b69d76;font:11px system-ui}
+#codexView.ic-lab #codexTabs{margin:4px 0;gap:5px}
+#codexView.ic-lab :is(.ic-button,.ic-entry){box-sizing:border-box!important;transform:none!important;min-width:0;cursor:pointer;background:linear-gradient(135deg,#282132,#111721)!important;border:1px solid #75634d!important;color:#e7d6bb!important;box-shadow:none!important;white-space:normal}
+#codexView.ic-lab .ic-button{font:600 13px system-ui!important;padding:7px 10px!important;min-height:32px!important}
+#codexView.ic-lab .ic-button[aria-pressed=true],#codexView.ic-lab .ic-entry[aria-current=true]{background:linear-gradient(110deg,#462753,#242039)!important;border-color:#c9a4ee!important;box-shadow:inset 0 0 14px #a16cdf30!important}
+#codexView.ic-lab button:focus-visible{outline:2px solid #eed1a0!important;outline-offset:1px}
+#codexView.ic-lab #codexCount{margin:0;font-size:12px;color:#c9b78e}
+#codexView.ic-lab #codexContent{display:flex!important;flex:1;min-height:0;min-width:0;overflow:hidden}
+#codexView.ic-lab .ic-shell{width:100%;min-height:0;display:grid;grid-template-columns:minmax(180px,31%) minmax(0,1fr);gap:12px}
+#codexView.ic-lab .ic-list,#codexView.ic-lab .ic-detail{min-width:0;min-height:0;overflow:auto;scrollbar-color:#876f57 #111721;padding:8px;border:1px solid #715d47;background:#0d121ce0}
+#codexView.ic-lab .ic-list{display:flex;flex-direction:column;gap:5px}
+#codexView.ic-lab .ic-entry{display:flex!important;flex:none;align-items:center;text-align:left;gap:9px;width:100%;padding:6px!important;border-radius:4px;min-height:59px}
+#codexView.ic-lab .ic-entry-text{min-width:0;display:flex;flex-direction:column;gap:4px}
+#codexView.ic-lab .ic-entry-text strong{font:700 15px Georgia,serif;overflow-wrap:anywhere}
+#codexView.ic-lab .ic-entry-text small,#codexView.ic-lab .ic-kicker{font:11px system-ui;color:#bba7d5}
+#codexView.ic-lab .ic-picture{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;background:radial-gradient(#483153,#151724);border:1px solid #886f50;border-radius:4px;overflow:hidden}
+#codexView.ic-lab .ic-picture img,#codexView.ic-lab .ic-picture svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#codexView.ic-lab .ic-picture .ic-symbol{font:24px Georgia;color:#d9bc83}
+#codexView.ic-lab .ic-picture .ic-symbol[hidden]{display:none!important}
+#codexView.ic-lab .ic-large{width:clamp(72px,10vw,138px);height:clamp(72px,10vw,138px)}
+#codexView.ic-lab .ic-large .ic-symbol{font-size:46px}
+#codexView.ic-lab .ic-detail{padding:clamp(12px,2vw,24px);background:radial-gradient(ellipse at top right,#25192f,#101720 70%)}
+#codexView.ic-lab .ic-detail-head{display:flex;align-items:center;gap:16px}
+#codexView.ic-lab .ic-detail h3{font:700 clamp(24px,3vw,40px)/1.1 Georgia,serif;color:#f4dfb2;margin:6px 0}
+#codexView.ic-lab .ic-detail h4{font:700 19px Georgia,serif;color:#d9b986;border-bottom:1px solid #665340;padding-bottom:6px;margin:18px 0 8px}
+#codexView.ic-lab .ic-detail p{font:14px/1.55 system-ui;margin:10px 0;color:#c9c6d1}
+#codexView.ic-lab .ic-detail .ic-subtle{font-size:12px;color:#b4a18c}
+#codexView.ic-lab .ic-detail .ic-evolution{color:#e6c4ff}
+#codexView.ic-lab .ic-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+#codexView.ic-lab .ic-facts>div{background:#1b2230;border:1px solid #574c51;padding:10px;min-width:0}
+#codexView.ic-lab .ic-facts dt{font:11px system-ui;color:#b8a6be}
+#codexView.ic-lab .ic-facts dd{font:600 15px system-ui;color:#f4dfb2;overflow-wrap:anywhere;margin:4px 0 0}
+#codexView.ic-lab .ic-tier-controls{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:850px),(max-aspect-ratio:5/4){
+ #front>#codexView.ic-lab:not([hidden]){height:auto!important;max-height:none!important;width:100%!important;overflow:visible!important}
+ #codexView.ic-lab #codexContent{overflow:visible}
+ #codexView.ic-lab .ic-shell{grid-template-columns:1fr}
+ #codexView.ic-lab .ic-list{max-height:230px}
+ #codexView.ic-lab .ic-detail{overflow:visible}
+ #codexView.ic-lab #codexSearch{width:min(220px,62vw)}
+}
