@@ -10,7 +10,7 @@
  function back(){go(history.pop()||'homeView',false)}
  function note(message){$('labMessage').textContent=message;clearTimeout(note.timer);note.timer=setTimeout(()=>$('labMessage').textContent='',3500);}
  const spells=[{id:'fire',name:'Infernal Fire',color:'#ff9b56',role:'Destruction',shape:'M12 49L32 10 52 49Z'},{id:'barrier',name:'Soul Barrier',color:'#57def5',role:'Protection',shape:'M32 10a22 22 0 1 1 0 44a22 22 0 1 1 0-44'},{id:'lightning',name:'Chain Lightning',color:'#abdfff',role:'Destruction',shape:'M41 8L18 30H41L21 55'},{id:'grasp',name:"Death's Grasp",color:'#b8a1ef',role:'Control',shape:'M11 11L32 52 53 11'},{id:'frost',name:'Frost Nova',color:'#b7e9ff',role:'Control',shape:'M12 12H52V52H12Z'},{id:'harvest',name:'Soul Harvest',color:'#91dba5',role:'Support',shape:'M32 32q0-13 13-13q17 0 17 17q0 24-28 24Q3 60 3 30'}];
- const initial=['fire','barrier','lightning','frost'];let slots=initial.slice(),saved=slots.slice();
+ const initial=['fire','lightning','frost','grasp'];let slots=initial.slice(),saved=slots.slice();
  const rune=d=>'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#111827" stroke="'+d.color+'" opacity=".65"/><path d="'+d.shape+'" fill="none" stroke="'+d.color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
  function renderSpells(){
   $('hcLoadoutSlots').innerHTML=slots.map((id,i)=>{const d=spells.find(s=>s.id===id);return '<button class="hc-slot" type="button" data-hc-slot="'+i+'" aria-pressed="'+(selected===i)+'"><kbd>'+(i+1)+'</kbd>'+rune(d)+'<small>'+d.name+'</small></button>'}).join('');
