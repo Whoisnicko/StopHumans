@@ -21,7 +21,7 @@ jobs:
           done
       - name: Existing combat and Summoner regression suites
         run: |
-          for f in tests/summoner-tier3.test.cjs tests/game4d4b-fusion.test.cjs tests/game4d5a-mechanics.test.cjs tests/game4d4a-contact.test.cjs tests/game4d4c1-nexus.test.cjs tests/warlord-e5e1.test.cjs; do
+          for f in tests/boss-encounter-lab.test.cjs tests/summoner-tier3.test.cjs tests/game4d4b-fusion.test.cjs tests/game4d5a-mechanics.test.cjs tests/game4d4a-contact.test.cjs tests/game4d4c1-nexus.test.cjs tests/warlord-e5e1.test.cjs; do
             node "$f" || exit 1
           done
       - name: Install browser test dependencies
@@ -36,6 +36,9 @@ jobs:
       - name: Approved menu responsive regression
         if: always()
         run: node tools/world-ui/test-approved.cjs
+      - name: Boss 2A approved browser regression
+        if: always()
+        run: node tools/balance/test-boss2a-release.cjs
       - name: Native boss combat and audio runtime checks
         if: always()
         run: node tests/qa-final2-boss-audio.cjs
@@ -47,4 +50,5 @@ jobs:
             game4d7a-regression-evidence/
             world-ui-1r-evidence/
             qa-final2-evidence/
+            boss2a-regression-evidence/
           if-no-files-found: warn
