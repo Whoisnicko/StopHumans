@@ -819,7 +819,7 @@ function update(dt){
   const Wd = worldW();
   S.buff.haste = Math.max(0, S.buff.haste - dt); S.buff.slow = Math.max(0, S.buff.slow - dt);
   const wasBlizzard=frostBlizzard(),wasAsh=ashCloud();S.fightT += dt;if(!wasAsh&&ashCloud()){bigMsg('ASH CLOUD · PROJECTILE DAMAGE −25%');sfx('ashCloud');}if(!wasBlizzard&&frostBlizzard()){bigMsg('BLIZZARD · RANGED REACH −30%');sfx('blizzard');}
-  if (!S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
+  if (!bossLabSession(S) && !S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
   S.spawnT -= dt;
   if (S.queue.length && S.spawnT <= 0 && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
@@ -904,6 +904,7 @@ function update(dt){
     e.root = Math.max(0, e.root - dt);
     e.moving = false;
     e.lunge = Math.max(0, (e.lunge || 0) - dt);
+    if(bossLabAdvance(e,dt)){if(S.phase!=='fight')return;if(S.wallHp<=0)break;continue;}
     if(ascensionControlled(e)){frostClearMotion(e);e.kbv=0;delete e.heroKbx;delete e.heroKby;continue;}
     heroAdvanceKnockback(e,dt,Wd);
     if (e.kbv > 1) { const nx = e.x + e.kbv * dt; e.x = nx; e.kbv *= Math.pow(.002, dt); }
@@ -1015,8 +1016,9 @@ function update(dt){
   if (!S.queue.length && !S.enemies.length) endWave();
 }
 function damage(e, d, o = {}){
+  d *= bossLabDamageFactor(e,o,S);
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);e.hp -= d; if (!o.quiet) {
+  d=catMitigate(e,d,o);e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
@@ -1265,7 +1267,7 @@ function loop(now){
     tacticalTick(now);
     if (S.phase === 'fight' && now-lastAutosave>150) { renderChips(); renderBuyCard(); heroRender();lastAutosave=now; }
   } else tacticalHide();
-  formationSync();tutorialTick(now);academyTick();
+  bossLabPaint();formationSync();tutorialTick(now);academyTick();
   requestAnimationFrame(loop);
 }
 
