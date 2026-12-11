@@ -86,13 +86,13 @@ const feedback=await page.evaluate(()=>{
  S.enemies=[];S.units=[];
  }
 
+ S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();
  return true;
 });assert.equal(feedback,true);
-// Measure actual catalog on live Summoner with three equipped recipes at desktop and compact resolutions.
-await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=['sol'];S.spawnT=999;magicRender();});
-for(const [width,height] of [[1440,900],[1366,768],[844,390]]){await page.setViewportSize({width,height});await page.waitForFunction(()=>{const r=document.getElementById('arcaneNexus');return !r.hidden&&r.querySelectorAll('button').length===3;});await page.waitForTimeout(180);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus'),r=n.getBoundingClientRect(),c=cv.getBoundingClientRect(),boxes=[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {ok:n.parentElement.id==='lane'&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=c.top+2&&boxes.every(b=>b.width>25&&b.height>20&&b.left>=r.left-1&&b.right<=r.right+1&&b.bottom<=r.bottom+1),r:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},canvasTop:c.top,boxes:boxes.map(b=>({x:b.x,y:b.y,w:b.width,h:b.height}))};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/nexus-'+width+'x'+height+'.png'});}
-await page.setViewportSize({width:1440,height:900});checks.push('All fusion cards visible outside playable canvas at three resolutions');
-
+// C.1D acceptance: scrollable catalog is entirely inside the command HUD, not on the battlefield.
+await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();});
+for(const [width,height] of [[1440,900],[1366,768]]){await page.setViewportSize({width,height});await page.waitForTimeout(150);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus');magicRender();const panel=n.closest('.hud-class-status'),hud=n.closest('#magicHud'),r=n.getBoundingClientRect(),measure=()=>{const b=cv.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,scale,pxW:cv.width,pxH:cv.height};},shown=measure();n.hidden=true;const hidden=measure();n.hidden=false;const p=panel?.getBoundingClientRect();return {ok:!!hud&&!!panel&&!n.closest('#lane')&&getComputedStyle(n).position==='static'&&getComputedStyle(panel).overflowY==='auto'&&n.querySelectorAll('[data-nexus-fusion]').length===3&&JSON.stringify(shown)===JSON.stringify(hidden)&&r.width<=p.width+1,phase:S.phase,shown,hidden};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/hud-'+width+'x'+height+'.png'});}
+await page.setViewportSize({width:1440,height:900});checks.push('Scrollable HUD, no battlefield overlay or geometry change');
 const warlordFeedback=await page.evaluate(()=>{
  const ok=(c,m)=>{if(!c)throw Error(m);};
  const overlay=b=>b.querySelector('.ability-cooldown-overlay');
