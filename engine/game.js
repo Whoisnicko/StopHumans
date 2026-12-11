@@ -841,6 +841,7 @@ function update(dt){
     u.flash = Math.max(0, u.flash - dt); u.lunge = Math.max(0, u.lunge - dt); u.moving = false;
     const visual=VISUAL.get(u);if(visual)visual.target=null;
     if (u.down||u.hp<=0||frostFrozen(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if(bossLabPushStep(u,dt))continue;
     const st = stats(u.type, u.lvl, u);
     // Aura de la Banshee: +30/50/80% de daño y velocidad de ataque a los monsters cercanos
     const buff = bansheeOn(u),warCry=martialGuardBuff(u),cryStats=warCry?talentSkill('cry',S.hero):null;
