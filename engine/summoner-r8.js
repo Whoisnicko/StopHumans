@@ -138,15 +138,18 @@ function stormSample(e,t){
  const g=stormEase(age/e.grow),f=1-stormEase((age-e.grow-e.hold)/e.fade);
  return {length:.06+.94*g,alpha:stormEase(age/(e.grow*.72))*f,width:.42+.58*g};
 }
-let stormClock=0,stormCycle=0,stormDensity=0,stormEvents=[];
+let stormClock=0,stormCycle=0,stormDensity=0,stormEvents=[],stormChannels=[];
+// Events within each channel are non-overlapping, ordered by start time.
+// Binary search preserves the original channel/compositing order and continuous timing.
+function activeEvent(events,now){let lo=0,hi=events.length;while(lo<hi){const mid=(lo+hi)>>>1;if(events[mid].start<now)lo=mid+1;else hi=mid;}const e=events[lo-1];return e&&now<e.end?e:null;}
 function visiblePath(points,q){const n=(points.length-1)*Math.max(0,Math.min(1,q)),i=Math.floor(n),f=n-i;const out=points.slice(0,i+1);if(i<points.length-1){const a=points[i],b=points[i+1];out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);}return out;}
 function activeStorm(p,b,s,mode,front){
  const d=PRESET.density;
  // Each channel gets a precomputed independent schedule. Repeat after all events have ended, without truncation.
- if(d!==stormDensity||!stormEvents.length){stormDensity=d;stormEvents=makeStorm(d);stormCycle=Math.max(...stormEvents.map(e=>e.end))+4;}
+ if(d!==stormDensity||!stormEvents.length){stormDensity=d;stormEvents=makeStorm(d);stormCycle=Math.max(...stormEvents.map(e=>e.end))+4;const channels=new Map();for(const event of stormEvents){if(!channels.has(event.i))channels.set(event.i,[]);channels.get(event.i).push(event);}stormChannels=[...channels.values()];}
  const now=stormClock%stormCycle;
- for(const e of stormEvents){
- if(e.front!==front)continue;const v=stormSample(e,now);if(!v)continue;
+ for(const channel of stormChannels){
+ if(channel[0].front!==front)continue;const e=activeEvent(channel,now);if(!e)continue;const v=stormSample(e,now);if(!v)continue;
  const side=e.side,offset=(e.bend-.5)*13;
  let x,y,tx,ty;
  if(e.role==='book'){x=b.x;y=b.y;tx=p.x+44+offset;ty=p.y-22+offset;}
