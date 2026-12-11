@@ -186,6 +186,7 @@ function frostHeraldPulse(e){
  const targets=bossTargets().filter(u=>Math.hypot(u.x-e.x,u.y-e.y)<=d.pulseRadius);
  if(!targets.length)return;
  e.frostPulseAt=S.fightT+d.pulseCooldown;
+ if(typeof HumanAnimation!=='undefined')HumanAnimation.pulse(S,e,targets[0],S.fightT);
  for(const u of targets){u.frostChillUntil=Math.max(u.frostChillUntil||0,S.fightT+d.pulseDuration);u.frostChillStrength=d.pulseSlow;}
  S.fx.push({k:'ring',x:e.x,y:e.y,r:d.pulseRadius,c:'soul',t:.5,T:.5});floatText(e.x,e.y-30,'Frost aura','soul',10);
 }
