@@ -157,7 +157,7 @@ function managed(){return !!S?.sandbox&&S.army5Run?.journeyVersion===1&&!!global
 function checkpointRead(){try{return globalThis.ArmyJourney.read(localStorage);}catch(e){return {ok:false,value:null};}}
 function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build,deck:S.deck,hand:S.hand,held:S.held?[...S.held]:[],bought:S.bought,cardBuys:S.cardBuys,slotBuys:S.slotBuys,spinsPer:S.spinsPer,holdsMax:S.holdsMax,handSize:S.handSize};}
 function saveCheckpoint(){
- if(!managed()||S.phase!=='prep')return false;
+ if(!managed()||S.phase!=='prep'||(typeof spinning!=='undefined'&&spinning)||S.drag||S.pendingMerge)return false;
  try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok)checkpointRevision=result.value.revision;}catch(e){checkpointOK=false;}
  if(!checkpointOK)sandboxStatus('Campaign checkpoint could not be saved. Retry before continuing.');
  return checkpointOK;
