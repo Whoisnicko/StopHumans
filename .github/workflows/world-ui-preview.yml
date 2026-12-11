@@ -1,0 +1,63 @@
+name: WORLD.UI.1 Isolated Menu Preview
+on:
+  push:
+    branches: ['dev/visual-world']
+    paths: ['index.html','ui-world-home.css','tools/world-ui/test-home.cjs','.github/workflows/world-ui-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-ui-preview
+  cancel-in-progress: true
+jobs:
+  verify-and-preview:
+    if: github.ref == 'refs/heads/dev/visual-world'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test environment
+        run: |
+          npm install --prefix /tmp/world-ui-test playwright
+          /tmp/world-ui-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Test real menu and save isolation
+        env:
+          NODE_PATH: /tmp/world-ui-test/node_modules
+        run: node tools/world-ui/test-home.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-ui-1-evidence
+          path: world-ui-1-evidence/
+      - name: Verify or deploy branch preview only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/dev/visual-world
+          url=https://dev-visual-world.stophumans.pages.dev/
+          verify() {
+            curl -fsSL --max-time 20 "${url}?worldui=$GITHUB_SHA" -o /tmp/world-remote.html &&
+            cmp -s index.html /tmp/world-remote.html &&
+            curl -fsSL --max-time 20 "${url}ui-world-home.css?worldui=$GITHUB_SHA" -o /tmp/world-remote.css &&
+            cmp -s ui-world-home.css /tmp/world-remote.css
+          }
+          if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Branch preview not verified and Cloudflare credentials unavailable."
+            exit 1
+          fi
+          mkdir -p /tmp/world-ui-site
+          git archive HEAD | tar -x -C /tmp/world-ui-site
+          rm -rf /tmp/world-ui-site/.github /tmp/world-ui-site/docs /tmp/world-ui-site/tools /tmp/world-ui-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/world-ui-site --project-name stophumans --branch dev/visual-world --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do
+            if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::Preview identity not verified."
+          exit 1
