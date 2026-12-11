@@ -18,5 +18,5 @@ assert.equal(run("regionalRangerCover(r,[u],u,1000)"),null);
 assert.equal(run("S.charge=true;regionalRangerCover(r,[u],null,1000)"),null);
 assert.equal(run("regionalEnemyAllowed('ranger','valley')"),false);
 assert.equal(run("enemyRanged({kind:'purifier'})"),true);
-assert.ok(game.includes('regionalShotFactor(s,s.tgt)'));assert.ok(game.includes('regionalRangerCover(e,targets,forcedHero,Wd)'));
+assert.ok(game.includes('regionalShotFactor(s,s.tgt)'));assert.ok(game.includes('regionalRangerCover(e,forcedHero?targets:targets.filter(u=>!heroIsTarget(u)),forcedHero,Wd)'));
 console.log('Regional enemy rules, wave distribution and Valley isolation OK');

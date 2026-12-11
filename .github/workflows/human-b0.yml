@@ -2,7 +2,7 @@ name: HUMAN.BATCH B3 real game QA
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-animation*.js','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','tests/human-b2*.cjs','tests/human-b3*.cjs','engine/biomes-bosses.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
+    paths: ['engine/human-animation*.js','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','tests/human-b2*.cjs','tests/human-b3*.cjs','tests/test_regional_enemies.cjs','tests/test_frozen_wasteland.cjs','engine/biomes-bosses.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
   workflow_dispatch:
 permissions:
   contents: read
