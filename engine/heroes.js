@@ -33,7 +33,7 @@ function heroNormalize(state,width=420){
  }
  return h;
 }
-function heroResetWave(){heroCancelAim(false);heroClearKeys();martialResetWave();if(S)S.hero=heroNew(heroClass(S).id,S.hero?.build,S.wave,S.sandbox?null:S.progression);}
+function heroResetWave(){heroCancelAim(false);heroClearKeys();martialResetWave();if(S)S.hero=heroNew(heroClass(S).id,S.hero?.build,S.wave,S.sandbox&&!S.army5Run?.journeyVersion?null:S.progression);}
 function heroActive(state=S){return !!state&&state.phase==='fight'&&heroClass(state).id==='warlord'&&state.hero.status==='active'&&state.hero.hp>0;}
 function heroTargets(){return heroActive()?S.units.concat(S.hero):S.units;}
 function heroRefs(state){return heroClass(state).id==='warlord'&&state.hero?[state.hero]:[];}
