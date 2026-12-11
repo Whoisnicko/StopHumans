@@ -14,7 +14,11 @@ function guardians(e,r){return S.units.filter(u=>alive(u)&&!infusionHidden(u)&&n
 function choose(e,d){
  if(e.army1Id==='phoenix')return {x:WALL_X,y:e.y};
  if(e.army1Id==='frost'||e.army1Id==='captain')return allies(e,d.range).length?{x:e.x,y:e.y}:null;
+ if(e.army1Id==='root')return {x:e.x,y:e.y};
  const units=guardians(e,d.range);
+ if(e.army1Id==='falcon'){if(e.army2Pet&&alive(e.army2Pet))return null;return units.filter(u=>['A','B','N'].includes(u.type)).sort((a,b)=>a.x-b.x||a.hp/a.maxHp-b.hp/b.maxHp)[0]||(e.army2NexusFalcon?{x:WALL_X,y:e.y}:null);}
+ if(e.army1Id==='pathfinder')return units.filter(u=>['A','B','N','M'].includes(u.type)).sort((a,b)=>a.x-b.x||a.hp/a.maxHp-b.hp/b.maxHp)[0]||null;
+ if(e.army1Id==='purifier')return units.filter(u=>['L','W','K'].includes(u.type)).sort((a,b)=>dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='dragon')return units.filter(u=>u.type==='M').sort((a,b)=>b.lvl-a.lvl||dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='exorcist')return units.filter(u=>['B','N'].includes(u.type)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp||dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='blight')return units.sort((a,b)=>units.filter(u=>near(u,b,d.radius)).length-units.filter(u=>near(u,a,d.radius)).length||dist(a,e)-dist(b,e))[0]||null;
@@ -22,8 +26,14 @@ function choose(e,d){
 }
 function status(u,key,duration,value){u.army1Effects??={};const old=u.army1Effects[key];u.army1Effects[key]={until:Math.max(old?.until||0,now()+duration),value};}
 function value(u,key,fallback=1){const x=u?.army1Effects?.[key];return active()&&x?.until>now()?x.value:fallback;}
+function aux(e,kind,hp){const p={kind:'sol',army2Aux:kind,army2Owner:e,hp,maxHp:hp,x:e.x,y:e.y,r:8,dmg:0,sp:0,range:0,armor:0,cd:0,root:0,flash:0,ph:0};S.enemies.push(p);return p;}
+function hitGuardian(t,amount){if(!alive(t))return 0;const dealt=heroDamageTarget(t,amount);if(dealt>0){feelNumber(t.x,t.y-radius(t)-10,dealt,'ally');t.flash=.15;}return dealt;}
 function finish(e,d,c){
  const id=e.army1Id,t=c.target;
+ if(id==='root'){if(!alive(e.army2Seed)){const p=aux(e,'seed',Math.max(1,e.maxHp*d.seedHp));p.army2Due=now()+d.growth;e.army2Seed=p;announce(e,'ROOT SEED PLANTED · '+d.growth+'s');}return;}
+ if(id==='falcon'){if(!alive(e.army2Pet)){const p=aux(e,'falcon',Math.max(1,e.maxHp*d.petHp));p.army2Target=t;p.army2Nexus=!S.units.includes(t);p.army2Returning=false;e.army2Pet=p;announce(e,'FALCON RELEASED');}return;}
+ if(id==='pathfinder'){if(alive(t)&&S.units.includes(t)&&near(e,t,d.range)){status(t,'mark',d.duration,d.markDamage);announce(e,'HUNTER’S MARK');}return;}
+ if(id==='purifier'){if(alive(t)&&S.units.includes(t)&&near(e,t,d.range)&&!infusionHidden(t)){hitGuardian(t,t.maxHp*d.damage);if(alive(t)){status(t,'walk',d.duration,0);announce(e,'ENTANGLED');}}return;}
  if(id==='phoenix'){e.army1Flight=true;e.army1FlightY=clamp(e.y,25,WORLD_H-25);announce(e,'PHOENIX RELEASED');return;}
  if(id==='frost'){const targets=allies(e,d.range).sort((a,b)=>Number(!!b.army1Cast)-Number(!!a.army1Cast)||a.hp/a.maxHp-b.hp/b.maxHp).slice(0,d.maxTargets);for(const u of targets){u.army1Shield=Math.max(u.army1ShieldUntil>now()?u.army1Shield||0:0,u.maxHp*d.shield);u.army1ShieldUntil=now()+d.duration;}announce(e,'FROST SHIELD ×'+targets.length);}
  if(id==='captain'){const targets=allies(e,d.range);for(const u of targets){status(u,'attack',d.duration,d.attack);status(u,'speed',d.duration,d.speed);}announce(e,'HUNT BUFF ×'+targets.length);}
@@ -34,31 +44,54 @@ function finish(e,d,c){
   S.fx.push({k:'line',x1:e.x,y1:e.y,x2:t.x,y2:t.y,c:'gold',t:.5,T:.5});announce(e,id==='dragon'?'HARPOON HIT':t.hp<=0?'SOUL BANISHED':'HOLY DAMAGE');
  }else if(id==='dragon'||id==='exorcist')announce(e,'TARGET LOST');
 }
+function moveToward(e,t,speed,dt){const dx=t.x-e.x,dy=t.y-e.y,dist=Math.hypot(dx,dy),step=Math.min(dist,speed*dt);if(dist>0){e.x+=dx/dist*step;e.y+=dy/dist*step;}e.moving=step>0;return dist<=speed*dt+8;}
+function advanceAux(e,dt){
+ const owner=e.army2Owner;
+ if(e.army2Aux==='seed'){e.moving=false;if(now()>=e.army2Due){e.hp=0;hitAltar(D.root.nexus);announce(e,'ROOT BREACH −'+D.root.nexus+' HP');}return true;}
+ if(!alive(owner)){e.hp=0;return true;}
+ if(e.army2Returning){if(moveToward(e,owner,D.falcon.flightSpeed,dt)){e.hp=0;announce(owner,'FALCON RETURNED');}return true;}
+ const t=e.army2Target;if(!e.army2Nexus&&(!alive(t)||!S.units.includes(t)||infusionHidden(t))){e.army2Returning=true;return true;}
+ if(moveToward(e,t,D.falcon.flightSpeed,dt)){
+  if(e.army2Nexus){hitAltar(D.falcon.nexus);announce(owner,'FALCON BREACH −1 HP');}
+  else {hitGuardian(t,t.maxHp*D.falcon.damage);announce(owner,'FALCON STRIKE');}
+  e.army2Returning=true;
+ }return true;
+}
+function squadLeader(e){return S.enemies.find(u=>alive(u)&&u.army1Id==='squad'&&u.army2Group===e.army2Group);}
 function advance(e,dt){
- if(!active()||!e.army1Id||!alive(e))return false;
+ if(!active()||!alive(e))return false;
+ if(e.army2Aux)return advanceAux(e,dt);
+ if(e.army2Role==='archer'){const leader=squadLeader(e);if(leader&&!spellEnemyRooted(e)&&!(typeof warlordForcedTarget==='function'&&warlordForcedTarget(e))){const dest={x:Math.min(worldW()-e.r,leader.x+D.squad.spacing),y:fieldY(leader.y+e.army2Offset,e.r,WORLD_H-e.r)};if(dist(e,dest)>12){moveHuman(e,(dest.x-e.x)/dist(e,dest)*Math.min(dist(e,dest),e.sp*dt),(dest.y-e.y)/dist(e,dest)*Math.min(dist(e,dest),e.sp*dt),dt);return true;}}return false;}
+ if(!e.army1Id||['squad','bramble'].includes(e.army1Id))return false;
  const d=D[e.army1Id];if(!d)return false;
  if(e.army1Flight){e.kbv=0;delete e.heroKbx;delete e.heroKby;frostClearMotion(e);e.x-=175*dt;e.moving=true;if(e.x<=WALL_X+e.r){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'NEXUS −'+d.nexus+' HP');}return true;}
  if(e.army1Cast){
-  if(spellEnemyRooted(e)||combatDazeFactor(e)<.99){delete e.army1Cast;e.army1Ready=now()+d.cooldown;announce(e,'INTERRUPTED');return true;}
+  if(spellEnemyRooted(e)||combatDazeFactor(e)<.99||(typeof ascensionControlled==='function'&&ascensionControlled(e))){delete e.army1Cast;e.army1Ready=now()+d.cooldown;announce(e,'INTERRUPTED');return true;}
   e.army1Cast.left-=dt;if(e.army1Cast.left<=0){const c=e.army1Cast;delete e.army1Cast;e.army1Ready=now()+d.cooldown;finish(e,d,c);}return true;
  }
- if(spellEnemyRooted(e)||now()<(e.army1Ready??1.2))return false;
+ if(spellEnemyRooted(e)||(typeof ascensionControlled==='function'&&ascensionControlled(e))||now()<(e.army1Ready??1.2)||(e.army1Id==='root'&&alive(e.army2Seed)))return false;
  const t=choose(e,d);if(!t)return false;
  e.army1Cast={left:d.cast,total:d.cast,target:t,x:t.x,y:t.y};frostClearMotion(e);announce(e,d.name+' · CAST');return true;
 }
 function mitigate(e,amount,o){
  if(!active())return amount;if(e.army1Flight)return 0;
+ if(amount<=0)return amount;
+ if(e.army1Id==='bramble'&&o?.army2Projectile){return 0;}
+ if(e.army2Role==='archer'&&o?.army2Projectile){const l=squadLeader(e);if(l&&o.source&&o.source.x<l.x&&near(e,l,90)){const blocked=amount*D.squad.protection;l.hp=Math.max(0,l.hp-blocked);return amount-blocked;}}
+
  if(e.army1ShieldUntil>now()&&e.army1Shield>0&&amount>0){if(o?.army1Fire){e.army1Shield=0;announce(e,'FROST SHIELD SHATTERED');}else{const blocked=Math.min(amount,e.army1Shield);e.army1Shield-=blocked;return amount-blocked;}}return amount;
 }
+function resetEffects(){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)])delete u.army1Effects;}
+function guardianDamage(u,amount){return active()&&S.units.includes(u)?amount*value(u,'mark'):amount;}
 function draw(ctx){
  if(!active()||S.phase!=='fight')return;
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 10px system-ui';
- for(const e of S.enemies){if(!alive(e))continue;const d=D[e.army1Id];if(e.army1ShieldUntil>now()&&e.army1Shield>0){ctx.strokeStyle='#9de4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,Math.PI*2);ctx.stroke();}
+ for(const e of S.enemies){if(!alive(e))continue;const d=D[e.army1Id];if(e.army2Aux){ctx.fillStyle=e.army2Aux==='seed'?'#9ce06b':'#dbc18b';ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,Math.PI*2);ctx.strokeStyle=ctx.fillStyle;ctx.stroke();ctx.fillText(e.army2Aux==='seed'?'SEED '+Math.max(0,e.army2Due-now()).toFixed(1)+'s':'FALCON',e.x,e.y-22);if(e.army2Aux==='seed'){ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(WALL_X,e.y);ctx.stroke();ctx.setLineDash([]);}continue;}if(e.army2Role==='archer'){const l=squadLeader(e);if(l){ctx.strokeStyle='#9fb78c';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(l.x,l.y);ctx.stroke();ctx.setLineDash([]);}}if(e.army1ShieldUntil>now()&&e.army1Shield>0){ctx.strokeStyle='#9de4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,Math.PI*2);ctx.stroke();}
  if(!d)continue;ctx.fillStyle=d.color;ctx.fillText(d.name,e.x,e.y-e.r-30);
  if(e.army1Flight){ctx.fillStyle='#f8b44d';ctx.beginPath();ctx.moveTo(e.x-22,e.y);ctx.lineTo(e.x+5,e.y-16);ctx.lineTo(e.x-2,e.y);ctx.lineTo(e.x+6,e.y+16);ctx.closePath();ctx.fill();continue;}
  const c=e.army1Cast;if(!c)continue;ctx.fillStyle='#25212b';ctx.fillRect(e.x-30,e.y-e.r-22,60,5);ctx.fillStyle=d.color;ctx.fillRect(e.x-30,e.y-e.r-22,60*Math.max(0,1-c.left/c.total),5);ctx.strokeStyle=d.color;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+12,0,Math.PI*2);ctx.stroke();
- if(e.army1Id==='blight'){ctx.beginPath();ctx.arc(c.x,c.y,d.radius,0,Math.PI*2);ctx.stroke();}else if(['dragon','exorcist','phoenix'].includes(e.army1Id)){ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(c.target?.x??c.x,c.target?.y??c.y);ctx.stroke();}ctx.setLineDash([]);}
- for(const u of S.units){if(!alive(u))continue;if(value(u,'rate')<1){ctx.fillStyle='#bbdf9e';ctx.fillText('↓ ATK',u.x,u.y-radius(u)-16);}}
+ if(e.army1Id==='blight'){ctx.beginPath();ctx.arc(c.x,c.y,d.radius,0,Math.PI*2);ctx.stroke();}else if(['dragon','exorcist','phoenix','falcon','root','pathfinder','purifier'].includes(e.army1Id)){ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(c.target?.x??c.x,c.target?.y??c.y);ctx.stroke();}ctx.setLineDash([]);}
+ for(const u of S.units){if(!alive(u))continue;if(value(u,'mark')>1){ctx.strokeStyle='#eac28c';ctx.beginPath();ctx.arc(u.x,u.y,radius(u)+7,0,Math.PI*2);ctx.stroke();}if(value(u,'walk')===0){ctx.fillStyle='#a4dd7d';ctx.fillText('ROOTED',u.x,u.y-radius(u)-26);}if(value(u,'rate')<1){ctx.fillStyle='#bbdf9e';ctx.fillText('↓ ATK',u.x,u.y-radius(u)-16);}}
  ctx.restore();
 }
 function load(){
@@ -67,8 +100,9 @@ function load(){
  const base=sandboxEnemyEncounter(d.kind,d.region,wave,1);if(!base)return;
  const count=Math.max(0,Math.min(4,+el('army1allies').value||0));
  const regular=sandboxEnemyEncounter('sol',d.region,wave,1).queue[0];
- base.queue=[{...base.queue[0],army1Id:id},...Array.from({length:count},()=>({...regular}))];base.name='ARMY.1 · '+d.name;
- S.army1=true;events=[];snapshot=null;
+ base.queue=[{...base.queue[0],army1Id:id,army2NexusFalcon:!!el('army2nexus')?.checked},...Array.from({length:count},()=>({...regular}))];
+ if(id==='squad'){const archer=sandboxEnemyEncounter('ranger','forest',wave,1).queue[0];base.queue[0].army2Group='forest-squad';base.queue.splice(1,0,...[-25,25].map(offset=>({...archer,army2Role:'archer',army2Group:'forest-squad',army2Offset:offset})));}base.name='ARMY.2 · '+d.name;
+ if(S.phase==='fight')sandboxResetBattle('Switching specialist.');resetEffects();S.army1=true;events=[];snapshot=null;
  if(sandboxLoadEncounter(base,false)){S.army1=true;S.sandboxGod=false;log('Ready · '+d.name+' · '+heroClass(S).id+' · real damage ON');sync();}
 }
 function sync(){
@@ -83,12 +117,12 @@ function mount(){
  if(el('army1panel'))return;
  const target=el('sandboxPanel');if(!target)return;
  const p=document.createElement('section');p.id='army1panel';p.hidden=true;p.style.cssText='padding:12px;border:1px solid #8e7555;background:#201c2a;border-radius:8px;margin:10px 0;color:#efe9dc;';
- p.innerHTML='<strong>ARMY.1 · SPECIAL ENEMY LAB</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
+ p.innerHTML='<strong>ARMY.2 · THE WILD HUNT</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
  target.prepend(p);el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active())return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
 }
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
-const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())for(const u of S.units)delete u.army1Effects;sync();return r;};
-const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.queue?.some(q=>q.army1Id)){delete S.army1;for(const u of S.units)delete u.army1Effects;}return oldLoad(enc,...a);};
-window.ArmyLab={active,advance,mitigate,draw,sync,value,definitions:D};
+const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
+const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}return oldLoad(enc,...a);};
+window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,definitions:D,resetEffects};
 mount();
 })();
