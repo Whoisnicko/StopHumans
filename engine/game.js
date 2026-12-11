@@ -309,7 +309,7 @@ const KIND = {
   jin:{ n:'Rider',      spr:'jinete',      hp:.6,  dmg:.8,  sp:2.1,  r:12 },
   cle:{ n:'Cleric',     spr:'clerigo',     hp:.8,  dmg:.5,  sp:.6,   r:11, healer:true },
   ant:{ n:'Arsonist', spr:'incendiario', hp:.8,  dmg:1,   sp:1.25, r:11, arson:true },
-  com:{ n:'Commander',  spr:'comandante',  hp:14,  dmg:2.2, sp:.6,   r:22, boss:true },
+  com:{ n:'The Crusader',  spr:'comandante',  hp:14,  dmg:2.2, sp:.6,   r:22, boss:true },
   ...REGIONAL_ENEMIES,
 };
 function waveInfo(w){
