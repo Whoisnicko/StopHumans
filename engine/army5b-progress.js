@@ -15,7 +15,7 @@ function merge(a,b){a=normalize(a);b=normalize(b);return normalize({version:1,co
 function unlocked(p,d){return valid(d)&&R.levels.indexOf(d)<=normalize(p).completed.length;}
 function newRun(p,d,variant=0){if(!unlocked(p,d))return null;return {campaign:true,difficulty:d,region:R.regions[0],regionIndex:0,completedRegions:[],completed:0,expectedWave:1,variant:Number.isFinite(variant)?Math.trunc(variant):0,finished:false,failed:false};}
 function recordWave(run,w,region){
- if(!run?.campaign||run.finished||run.failed||!valid(run.difficulty)||!Number.isInteger(w)||w<1||w>5||w!==run.expectedWave||region!==run.region||R.regions[run.regionIndex]!==region||run.completedRegions.length!==run.regionIndex||!run.completedRegions.every((id,i)=>id===R.regions[i]))return null;
+ if(!run?.campaign||run.finished||run.failed||!valid(run.difficulty)||!Number.isInteger(w)||w<1||w>5||w!==run.expectedWave||region!==run.region||R.regions[run.regionIndex]!==region||!Array.isArray(run.completedRegions)||run.completedRegions.length!==run.regionIndex||!run.completedRegions.every((id,i)=>id===R.regions[i]))return null;
  const next={...run,completed:w,completedRegions:[...run.completedRegions]};
  if(w<5){next.expectedWave=w+1;return {kind:'wave',run:next};}
  next.completedRegions.push(region);
