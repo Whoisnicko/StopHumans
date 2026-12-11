@@ -56,3 +56,11 @@
 @media(max-width:380px){#homeView.world-ui-home .g61-label{font-size:12px!important}#homeView.world-ui-home .g61-picture{padding:9px 8px;gap:5px}}
 @media(min-width:851px) and (max-height:650px){#front #homeView.world-ui-home{padding-top:56px!important}#homeView.world-ui-home .g61-brand img{height:88px}#homeView.world-ui-home .g61-home-panel{gap:8px}}
 @media(prefers-reduced-motion:reduce){#homeView.world-ui-home::before{animation:none}#homeView.world-ui-home .g61-button{transition:none;transform:none!important}}
+
+/* Desktop: explicit viewport geometry, rather than min-height plus inherited menu sizing. */
+@media(min-width:851px) and (min-height:650px){
+ #front #homeView.world-ui-home:not([hidden]){box-sizing:border-box!important;height:100dvh!important;min-height:0!important;max-height:none!important;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;zoom:1!important;transform:none}
+ #homeView.world-ui-home .g61-home-panel{gap:9px}
+ #homeView.world-ui-home .g61-brand img{height:clamp(86px,14vh,150px)}
+ #homeView.world-ui-home .g62-status{align-self:end}
+}
