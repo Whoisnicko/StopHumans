@@ -28,3 +28,7 @@ body.world2b-on #labToolbar{bottom:8px;right:8px}body.world2b-on #testModeToggle
 @media(prefers-reduced-motion:reduce){#world2bStage .w2b-target{transition:none}}
 
 #front #warlordChamberView.world2b-fallback{height:auto!important;aspect-ratio:auto!important;overflow:auto!important}
+
+/* Native controls remain programmatically reachable but never occupy visual layout. */
+#front #warlordChamberView.world2b-ready > :not(#world2bStage):not(#world2bMobile){display:none!important}
+#front #warlordChamberView.world2b-ready #world2bMobile[style*="grid"]{display:grid!important}
