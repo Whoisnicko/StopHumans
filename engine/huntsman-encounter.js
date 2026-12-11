@@ -1,9 +1,9 @@
-/* BOSS.2A R4 — The Grand Huntsman. Experimental free Sandbox encounter. */
+/* BOSS.2A R5 — The Grand Huntsman. Experimental free Sandbox encounter. */
 const HUNTSMAN_CONFIG=Object.freeze({
  title:'The Beast of the Blackwood',limit:55,limits:Object.freeze({easy:55,normal:55,veteran:45,hard:35,nightmare:35}),
  transform:.30,arrival:1.5,phaseChange:1,range:122.5,phase2Range:137.5,retreatRange:65,retreatBudget:55,move:1.8,phase2Move:2.1,
  shot:Object.freeze({name:'Hunter Shot',windup:.95,radius:24,damage:.85}),
- pierce:Object.freeze({name:'Piercing Shot',windup:2,radius:9,damage:2.05,extension:75,secondary:.5}),
+ pierce:Object.freeze({name:'Piercing Shot',windup:2,radius:9,damage:2.05,secondary:.5}),
  cross:Object.freeze({name:'Crossfire',windup:2.2,radius:28,damage:1.15,offset:55}),
  mark:Object.freeze({name:"Hunter's Mark",windup:2,radius:38,damage:1.55}),
  trap:Object.freeze({name:'Iron Trap',windup:1.25,radius:36,damage:.55,delay:1.0,lifetime:5}),
@@ -11,13 +11,26 @@ const HUNTSMAN_CONFIG=Object.freeze({
  counter:Object.freeze({name:'Counter Shot',windup:1.65,radius:27,damage:1.65}),
  rapid:Object.freeze({name:'Rapid Volley',windup:1.7,radius:30,damage:1.35,offset:48}),
  hop:Object.freeze({trigger:55,distance:52,duration:.38,period:8,phase2Period:7}),
- duel:Object.freeze({cadence:1.55,phase2Cadence:1.4,aim:.18,speed:150,radius:5,damage:.85,offsets:Object.freeze([0,-12,0,12])}),
- parryWindow:.4,parryRecovery:1.8,
+ duel:Object.freeze({gap:.24,phase2Gap:.20,rest:1.15,phase2Rest:1.0,aim:.12,speed:185,radius:5,damage:.65,offsets:Object.freeze([0,-10,10])}),
+ arena:Object.freeze({top:.28,bottom:.78,side:24}),
+ snare:Object.freeze({radius:22,delay:.65,lifetime:6,stun:1.2,max:3}),
+ parryWindow:.4,parryRecovery:1.8,perfectRecovery:1,
  attackRecovery:.48,phase2Recovery:.38,markPeriod:8,trapPeriod:10,piercePeriod:7,crossPeriod:11,rapidPeriod:5.5,rageWindup:2.5,rageSpeed:260,siegeWindup:1.6
 });
 function huntsmanOwns(e,s){return bossLabSession(s)&&!s.momentumLab&&!s.resonanceLab&&e?.bossId==='huntsman';}
+function huntsmanArenaActive(s){return !!s?.sandbox&&s.phase==='fight'&&!s.momentumLab&&!s.resonanceLab&&(s.sandboxEncounter?.bossId==='huntsman'||s.enemies?.some(e=>e.bossId==='huntsman'&&e.hp>0));}
+function huntsmanArenaY(y,min,max){const c=HUNTSMAN_CONFIG.arena,lo=Math.min(max,Math.max(min,WORLD_H*c.top)),hi=Math.max(lo,Math.min(max,WORLD_H*c.bottom));return Math.max(lo,Math.min(hi,y));}
+function huntsmanClamp(e,boss=false){const r=radius(e),side=boss?HUNTSMAN_CONFIG.arena.side:0;e.y=huntsmanArenaY(e.y,r,WORLD_H-r);e.x=Math.max(WALL_X+r+(boss?side:0),Math.min(worldW()-r-side,e.x));}
+function huntsmanRay(x,y,dx,dy){
+ const len=Math.hypot(dx,dy)||1,ux=dx/len||(!dy?-1:0),uy=dy/len;
+ const tx=ux>0?(worldW()-x)/ux:ux<0?-x/ux:Infinity,ty=uy>0?(WORLD_H-y)/uy:uy<0?-y/uy:Infinity;
+ const distance=Math.max(1,Math.min(tx,ty));return {x1:x,y1:y,x2:x+ux*distance,y2:y+uy*distance};
+}
+const huntsmanStuns=new WeakMap();
+function huntsmanStunned(u,s){const p=huntsmanStuns.get(u);return !!(p&&p.state===s&&s.phase==='fight'&&p.boss.hp>0&&s.enemies.includes(p.boss)&&(s.fightT||0)<p.until);}
+function huntsmanStun(e,u,s){if(u.hp<=0||u.down)return;huntsmanStuns.set(u,{state:s,boss:e,until:(s.fightT||0)+HUNTSMAN_CONFIG.snare.stun});u.moving=false;u.lunge=0;if(heroIsTarget(u)){heroStopMove(u);WarlordPrecision.clear(u);if(u.martial){u.martial.charge=null;u.martial.storm=null;}}floatText(u.x,u.y-32,'STUNNED','gold',11);}
 function huntsmanNew(s){
- const c=HUNTSMAN_CONFIG;return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,cast:null,warning:0,target:null,facing:-1,shotAt:2,markAt:5,trapAt:8,pierceAt:3.5,crossAt:10,hopAt:0,rapidAt:0,nextCastAt:0,hop:null,counterTarget:null,duelActive:false,duelIndex:0,duelNextAt:0,veilAt:12,veilUntil:0,shieldUntil:0,retreatLeft:c.retreatBudget,traps:[]};
+ const c=HUNTSMAN_CONFIG;return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,cast:null,warning:0,target:null,facing:-1,shotAt:2,markAt:5,trapAt:8,pierceAt:3.5,crossAt:10,hopAt:0,rapidAt:0,nextCastAt:0,hop:null,counterTarget:null,duelActive:false,duelIndex:0,duelNextAt:0,bolts:[],veilAt:12,veilUntil:0,shieldUntil:0,retreatLeft:c.retreatBudget,traps:[]};
 }
 function huntsmanReveal(e,s){if(!huntsmanOwns(e,s)||!e.bossLab||e.bossLab.veilUntil<=e.bossLab.elapsed)return false;e.bossLab.veilUntil=0;bossLabAnnounce(e,'REVEALED');return true;}
 function huntsmanDamageFactor(e,o,s){
@@ -32,7 +45,7 @@ function huntsmanHit(e,u,factor,projectile){
 function huntsmanCast(e,d,u){
  const c=HUNTSMAN_CONFIG,b=e.bossLab;b.mode='cast';const a=b.cast={name:d.name,x:u.x,y:u.y,left:d.windup,total:d.windup,radius:d.radius,factor:d.damage,target:u,damage:0,single:[c.shot,c.counter].includes(d),originX:e.x,originY:e.y};
  if(d===c.cross||d===c.rapid){const y1=fieldY(u.y-d.offset,12,WORLD_H-12),y2=fieldY(u.y+d.offset,12,WORLD_H-12);a.zones=[{x:u.x,y:u.y,radius:d.radius},{x:u.x,y:y1,radius:d.radius},{x:u.x,y:y2,radius:d.radius}].filter((z,i,all)=>all.findIndex(q=>Math.abs(q.y-z.y)<5)===i);}
- if(d===c.pierce){const dx=u.x-e.x,dy=u.y-e.y,len=Math.hypot(dx,dy)||1;a.line={x1:e.x,y1:e.y,x2:u.x+dx/len*d.extension,y2:u.y+dy/len*d.extension};}
+ if(d===c.pierce)a.line=huntsmanRay(e.x,e.y,u.x-e.x,u.y-e.y);
  bossLabAnnounce(e,'PREPARING '+d.name.toUpperCase());
 }
 function huntsmanLineHits(a,targets){
@@ -44,22 +57,22 @@ function huntsmanStartHop(e,u){
  const ax=dx/len|| (dy===0?1:0),ay=dy/len;
  const candidates=[[ax,ay],[ax*.7-ay*.7,ay*.7+ax*.7],[ax*.7+ay*.7,ay*.7-ax*.7],[-ay,ax],[ay,-ax]];
  let best=null,score=-Infinity;
- for(const [vx,vy] of candidates){const x=Math.max(WALL_X+e.r,Math.min(worldW()-e.r,e.x+vx*c.hop.distance)),y=fieldY(e.y+vy*c.hop.distance,e.r,WORLD_H-e.r);const travel=Math.hypot(x-e.x,y-e.y),distance=Math.hypot(x-u.x,y-u.y);if(travel>=24&&distance>len+10&&distance+travel*.1>score){best={x,y};score=distance+travel*.1;}}
+ for(const [vx,vy] of candidates){const side=c.arena.side,x=Math.max(WALL_X+e.r+side,Math.min(worldW()-e.r-side,e.x+vx*c.hop.distance)),y=huntsmanArenaY(e.y+vy*c.hop.distance,e.r,WORLD_H-e.r);const travel=Math.hypot(x-e.x,y-e.y),distance=Math.hypot(x-u.x,y-u.y);if(travel>=24&&distance>len+10&&distance+travel*.1-Math.abs(y-WORLD_H*.53)*.55>score){best={x,y};score=distance+travel*.1-Math.abs(y-WORLD_H*.53)*.55;}}
  if(!best)return false;
+ if(b.duelActive){const d=c.snare;b.traps=b.traps.filter(t=>!t.done);while(b.traps.filter(t=>t.snare).length>=d.max){const i=b.traps.findIndex(t=>t.snare);b.traps.splice(i,1);}b.traps.push({snare:true,x:e.x,y:e.y,radius:d.radius,armAt:b.elapsed+d.delay,until:b.elapsed+d.delay+d.lifetime});}
  b.hop={x0:e.x,y0:e.y,x:best.x,y:best.y,left:c.hop.duration,target:u};b.mode='hop';b.hopAt=b.elapsed+(b.phase===2?c.hop.phase2Period:c.hop.period);b.cast=null;bossLabAnnounce(e,'EVASIVE STEP');return true;
 }
 function huntsmanDuelHero(s,targets){return targets.find(u=>u===s.hero&&heroIsTarget(u)&&!infusionHidden(u))||null;}
 function huntsmanDuelSync(e,hero){
  const b=e.bossLab,on=!!hero;if(on===b.duelActive)return;
- b.duelActive=on;b.cast=null;b.hop=null;b.counterTarget=null;b.release=null;b.traps=[];b.veilUntil=0;b.mode='hunt';b.duelIndex=0;b.duelNextAt=b.elapsed+.12;b.nextCastAt=b.elapsed+.35;
+ b.duelActive=on;b.cast=null;b.hop=null;b.counterTarget=null;b.release=null;b.traps=[];b.veilUntil=0;b.mode='hunt';b.duelIndex=0;b.bolts=[];b.duelNextAt=b.elapsed+.12;b.nextCastAt=b.elapsed+.35;
  bossLabAnnounce(e,on?'CROSSBOW DUEL':'HUNTER TACTICS');
 }
 function huntsmanDuelStart(e,u){
- const b=e.bossLab,c=HUNTSMAN_CONFIG,d=c.duel,range=b.phase===2?c.phase2Range:c.range;
- const dx=u.x-e.x,dy=u.y-e.y,len=Math.hypot(dx,dy)||1,offset=d.offsets[b.duelIndex++%d.offsets.length],ax=dx-dy/len*offset,ay=dy+dx/len*offset,l=Math.hypot(ax,ay)||1,ux=ax/l,uy=ay/l;
- const flight=range/d.speed;
- b.cast={name:'Crossbow Shot',duel:true,single:true,target:u,originX:e.x,originY:e.y,x:e.x+ux*range,y:e.y+uy*range,line:{x1:e.x,y1:e.y,x2:e.x+ux*range,y2:e.y+uy*range},radius:d.radius,total:d.aim+flight,left:d.aim+flight,flight,progress:0,factor:d.damage,damage:0,resolved:false};
- b.mode='cast';b.duelNextAt=b.elapsed+(b.phase===2?d.phase2Cadence:d.cadence);
+ const b=e.bossLab,c=HUNTSMAN_CONFIG,d=c.duel,dx=u.x-e.x,dy=u.y-e.y,len=Math.hypot(dx,dy)||1,index=b.duelIndex++%3,offset=d.offsets[index],ax=dx-dy/len*offset,ay=dy+dx/len*offset,line=huntsmanRay(e.x,e.y,ax,ay),flight=Math.hypot(line.x2-line.x1,line.y2-line.y1)/d.speed;
+ const a={name:'Crossbow Shot',duel:true,single:true,target:u,originX:e.x,originY:e.y,x:line.x2,y:line.y2,line,radius:d.radius,total:d.aim+flight,left:d.aim+flight,flight,progress:0,factor:d.damage,resolved:false};
+ (b.bolts||(b.bolts=[])).push(a);
+ b.duelNextAt=b.elapsed+(index===2?(b.phase===2?d.phase2Rest:d.rest):(b.phase===2?d.phase2Gap:d.gap));return a;
 }
 function huntsmanDuelPosition(a){const q=Math.max(0,Math.min(1,1-a.left/a.flight));return {q,x:a.originX+(a.x-a.originX)*q,y:a.originY+(a.y-a.originY)*q};}
 function huntsmanDuelThreat(a,u){
@@ -67,24 +80,27 @@ function huntsmanDuelThreat(a,u){
  const l=a.line,dx=l.x2-l.x1,dy=l.y2-l.y1,len=Math.hypot(dx,dy)||1,p=((u.x-l.x1)*dx+(u.y-l.y1)*dy)/len;
  return p+radius(u)+a.radius>=a.progress*len;
 }
-function huntsmanDuelStep(e,dt,hero,controlled){
- const b=e.bossLab,a=b.cast,c=HUNTSMAN_CONFIG;
- if(controlled){b.cast=null;b.mode='hunt';b.duelNextAt=b.elapsed+.35;return true;}
- const prev=huntsmanDuelPosition(a);a.left-=dt;const pos=huntsmanDuelPosition(a);
- if(a.left<=a.flight&&!a.fired){a.fired=true;e.lunge=.12;sfx('clash');}
- if(a.fired&&!a.resolved&&hero===a.target){
-  const dx=pos.x-prev.x,dy=pos.y-prev.y,ll=dx*dx+dy*dy,q=ll?Math.max(0,Math.min(1,((hero.x-prev.x)*dx+(hero.y-prev.y)*dy)/ll)):0;
-  if(Math.hypot(hero.x-prev.x-q*dx,hero.y-prev.y-q*dy)<=a.radius+radius(hero)){
-   a.resolved=true;if(!bossLabParryHit(e,a,hero,S))huntsmanHit(e,hero,a.factor,true);
+function huntsmanThreatEta(a,u){const l=a.line,dx=l.x2-l.x1,dy=l.y2-l.y1,len=Math.hypot(dx,dy)||1,p=((u.x-l.x1)*dx+(u.y-l.y1)*dy)/len;return Math.max(0,a.left-a.flight+(p-radius(u)-a.radius)/HUNTSMAN_CONFIG.duel.speed);}
+function huntsmanParryProjectile(e,u){return (e.bossLab?.bolts||[]).filter(a=>huntsmanDuelThreat(a,u)).sort((a,b)=>huntsmanThreatEta(a,u)-huntsmanThreatEta(b,u))[0]||null;}
+function huntsmanDuelStep(e,dt,hero){
+ const b=e.bossLab;
+ for(const a of b.bolts||[]){
+  const prev=huntsmanDuelPosition(a);a.left-=dt;const pos=huntsmanDuelPosition(a);
+  if(a.left<=a.flight&&!a.fired){a.fired=true;e.lunge=.12;sfx('clash');}
+  if(a.fired&&!a.resolved&&hero===a.target){
+   const dx=pos.x-prev.x,dy=pos.y-prev.y,ll=dx*dx+dy*dy,q=ll?Math.max(0,Math.min(1,((hero.x-prev.x)*dx+(hero.y-prev.y)*dy)/ll)):0;
+   if(Math.hypot(hero.x-prev.x-q*dx,hero.y-prev.y-q*dy)<=a.radius+radius(hero)){
+    a.resolved=true;if(!bossLabParryHit(e,a,hero,S))huntsmanHit(e,hero,a.factor,true);
+   }
   }
+  a.progress=pos.q;
  }
- a.progress=pos.q;if(a.left<=0){b.cast=null;b.mode='hunt';}
- return true;
+ b.bolts=(b.bolts||[]).filter(a=>a.left>0&&!a.resolved);
 }
 function huntsmanTrapStep(e){
  const b=e.bossLab,c=HUNTSMAN_CONFIG;
  for(const t of b.traps){if(t.done||b.elapsed<t.armAt||b.elapsed>t.until)continue;const targets=bossLabTargets(S).filter(u=>bossLabCastContains(t,u)&&!(heroIsTarget(u)&&martialInvulnerable()));
- if(!targets.length)continue;t.done=true;for(const u of targets){huntsmanHit(e,u,c.trap.damage,false);if(!heroIsTarget(u)&&u.hp>0)u.cd=Math.max(u.cd||0,1.2);}S.fx.push({k:'ring',x:t.x,y:t.y,r:t.radius,c:'gold',t:.45,T:.45});sfx('clank');}
+ if(!targets.length)continue;t.done=true;for(const u of targets){if(t.snare){huntsmanStun(e,u,S);}else{huntsmanHit(e,u,c.trap.damage,false);if(!heroIsTarget(u)&&u.hp>0)u.cd=Math.max(u.cd||0,1.2);}}S.fx.push({k:'ring',x:t.x,y:t.y,r:t.radius,c:'gold',t:.45,T:.45});sfx('clank');}
  b.traps=b.traps.filter(t=>!t.done&&b.elapsed<=t.until);
 }
 function huntsmanAdvance(e,dt){
@@ -95,19 +111,19 @@ function huntsmanAdvance(e,dt){
  if(!b.mode.startsWith('rage')){
   const remain=b.limit-b.elapsed;
   for(const mark of [15,5])if(remain<=mark&&(b.warning===0||mark<b.warning)){b.warning=mark;bossLabAnnounce(e,'ENRAGE IN '+mark+'s');break;}
-  if(remain<=0){b.mode='rageWindup';b.left=c.rageWindup;b.cast=null;b.hop=null;b.counterTarget=null;b.veilUntil=0;b.traps=[];bossLabAnnounce(e,'FINAL CHARGE');}
-  else if(b.phase===1&&e.hp<=e.maxHp*c.transform){b.phase=2;b.mode='transform';b.left=c.phaseChange;b.cast=null;b.hop=null;b.counterTarget=null;b.veilUntil=0;b.shotAt=b.elapsed+c.phaseChange;b.nextCastAt=b.shotAt;b.rapidAt=b.shotAt;b.traps=[];bossLabAnnounce(e,'WILD HUNT');S.fx.push({k:'ring',x:e.x,y:e.y,r:65,c:'gold',t:.8,T:.8});}
+  if(remain<=0){b.mode='rageWindup';b.left=c.rageWindup;b.cast=null;b.bolts=[];b.hop=null;b.counterTarget=null;b.veilUntil=0;b.traps=[];bossLabAnnounce(e,'FINAL CHARGE');}
+  else if(b.phase===1&&e.hp<=e.maxHp*c.transform){b.phase=2;b.mode='transform';b.left=c.phaseChange;b.cast=null;b.bolts=[];b.hop=null;b.counterTarget=null;b.veilUntil=0;b.shotAt=b.elapsed+c.phaseChange;b.nextCastAt=b.shotAt;b.rapidAt=b.shotAt;b.traps=[];bossLabAnnounce(e,'WILD HUNT');S.fx.push({k:'ring',x:e.x,y:e.y,r:65,c:'gold',t:.8,T:.8});}
  }
  if(b.mode==='rageWindup'){b.left-=dt;if(b.left<=0)b.mode='rageCharge';return true;}
  if(b.mode==='rageCharge'){const goal=WALL_X+e.r+2;e.x=Math.max(goal,e.x-c.rageSpeed*dt);e.moving=true;if(e.x<=goal+.01)bossLabDestroy(e);return true;}
  if(b.mode==='arrival'||b.mode==='transform'){b.left-=dt;if(b.left<=0)b.mode='hunt';return true;}
+ if(!['siege','siegeWindup'].includes(b.mode))huntsmanClamp(e,true);
  huntsmanDuelSync(e,duelHero);
- if(!b.duelActive)huntsmanTrapStep(e);
+ huntsmanTrapStep(e);huntsmanDuelStep(e,dt,duelHero);
  const controlled=spellEnemyRooted(e)||ascensionControlled(e);
  if(controlled)huntsmanReveal(e,S);
  if(b.hop){const p=b.hop;if(controlled){b.hop=null;b.mode='hunt';return true;}p.left=Math.max(0,p.left-dt);const q=1-p.left/c.hop.duration,z=q*q*(3-2*q);e.x=p.x0+(p.x-p.x0)*z;e.y=p.y0+(p.y-p.y0)*z;e.moving=p.left>0;if(p.left<=0){b.hop=null;b.mode='hunt';b.counterTarget=b.duelActive?null:p.target;b.nextCastAt=Math.max(b.nextCastAt||0,b.elapsed+.2);if(b.duelActive)b.duelNextAt=Math.max(b.duelNextAt,b.elapsed+.18);}return true;}
  if(b.cast){
-  if(b.cast.duel)return huntsmanDuelStep(e,dt,duelHero,controlled);
   const a=b.cast;if(controlled){b.cast=null;b.mode='hunt';b.shotAt=b.elapsed+c.attackRecovery;bossLabAnnounce(e,'INTERRUPTED');return true;}
   a.left-=dt;if(a.left>0)return true;
   b.cast=null;b.mode='hunt';b.shotAt=b.elapsed+(b.phase===2?c.phase2Recovery:c.attackRecovery);b.nextCastAt=b.shotAt;e.lunge=.18;
@@ -119,15 +135,15 @@ function huntsmanAdvance(e,dt){
   if(b.mode==='siege'||b.mode==='siegeWindup')b.mode='hunt';
   if(controlled)return true;
   const range=b.phase===2?c.phase2Range:c.range,hero=duelHero;
-  if(hero){const d=Math.hypot(hero.x-e.x,hero.y-e.y);if(d<=c.hop.trigger&&b.elapsed>=b.hopAt&&huntsmanStartHop(e,hero))return true;if(d>range){bossLabMove(e,hero.x,hero.y,e.sp*c.move*spellEnemySpeedFactor(e),dt);return true;}if(b.elapsed>=b.duelNextAt)huntsmanDuelStart(e,hero);return true;}
+  if(hero){const d=Math.hypot(hero.x-e.x,hero.y-e.y);if(d<=c.hop.trigger&&b.elapsed>=b.hopAt&&huntsmanStartHop(e,hero))return true;if(b.elapsed>=b.duelNextAt)huntsmanDuelStart(e,hero);return true;}
   if(!target)return true;
   if(hero&&b.elapsed>=(b.hopAt||0)&&Math.hypot(hero.x-e.x,hero.y-e.y)<=c.hop.trigger&&huntsmanStartHop(e,hero))return true;
   if(b.elapsed<(b.nextCastAt||0))return true;
   if(b.counterTarget){const u=b.counterTarget;b.counterTarget=null;if(targets.includes(u)&&Math.hypot(u.x-e.x,u.y-e.y)<=range){huntsmanCast(e,c.counter,u);return true;}}
   const d=Math.hypot(target.x-e.x,target.y-e.y);
   if(b.elapsed>=b.veilAt){b.veilAt=b.elapsed+c.veil.period;b.veilUntil=b.elapsed+c.veil.duration;b.retreatLeft=c.retreatBudget;bossLabAnnounce(e,"PREDATOR'S VEIL");}
-  if(!hero&&d<=c.retreatRange&&b.retreatLeft>0&&b.veilUntil>b.elapsed){const old={x:e.x,y:e.y},awayX=e.x+(e.x-target.x||1),awayY=e.y+(e.y-target.y);bossLabMove(e,awayX,awayY,e.sp*c.move,dt);e.x=Math.min(worldW()-e.r,e.x);b.retreatLeft-=Math.hypot(e.x-old.x,e.y-old.y);if(Math.hypot(e.x-old.x,e.y-old.y)<.001)b.retreatLeft=0;return true;}
-  if(d>range){bossLabMove(e,target.x,target.y,e.sp*(b.phase===2?c.phase2Move:c.move)*spellEnemySpeedFactor(e),dt);return true;}
+  if(!hero&&d<=c.retreatRange&&b.retreatLeft>0&&b.veilUntil>b.elapsed){const old={x:e.x,y:e.y},awayX=e.x+(e.x-target.x||1),awayY=e.y+(e.y-target.y);bossLabMove(e,awayX,awayY,e.sp*c.move,dt);huntsmanClamp(e,true);b.retreatLeft-=Math.hypot(e.x-old.x,e.y-old.y);if(Math.hypot(e.x-old.x,e.y-old.y)<.001)b.retreatLeft=0;return true;}
+  if(d>range){if(b.elapsed>=b.pierceAt){b.pierceAt=b.elapsed+c.piercePeriod;huntsmanCast(e,c.pierce,target);return true;}bossLabMove(e,target.x,target.y,e.sp*(b.phase===2?c.phase2Move:c.move)*spellEnemySpeedFactor(e),dt);huntsmanClamp(e,true);return true;}
   if(b.phase===2&&b.elapsed>=(b.rapidAt||0)){b.rapidAt=b.elapsed+c.rapidPeriod;huntsmanCast(e,c.rapid,target);return true;}
   if(b.elapsed>=b.markAt){b.markAt=b.elapsed+c.markPeriod;const back=bossLabBackline(e,S,target);huntsmanCast(e,c.mark,heroIsTarget(target)?target:back&&Math.hypot(back.x-e.x,back.y-e.y)<=range?back:target);return true;}
   if(b.elapsed>=b.trapAt){b.trapAt=b.elapsed+c.trapPeriod;huntsmanCast(e,c.trap,target);return true;}
@@ -149,10 +165,10 @@ function huntsmanDrawArrow(a,z){
 }
 function huntsmanDraw(e){
  const b=e.bossLab;if(!b)return;
- const a=b.cast,c=HUNTSMAN_CONFIG;if(a?.duel){const p=huntsmanDuelPosition(a),dx=a.x-a.originX,dy=a.y-a.originY,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;ctx.save();if(!a.fired){ctx.strokeStyle='#d6a56b80';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(a.x,a.y);ctx.stroke();}else{ctx.strokeStyle='#fff1bd';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(p.x-ux*14,p.y-uy*14);ctx.lineTo(p.x,p.y);ctx.lineTo(p.x-ux*5-uy*3,p.y-uy*5+ux*3);ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-ux*5+uy*3,p.y-uy*5-ux*3);ctx.stroke();}ctx.restore();}
+ const a=b.cast,c=HUNTSMAN_CONFIG;for(const a of b.bolts||[]){const p=huntsmanDuelPosition(a),dx=a.x-a.originX,dy=a.y-a.originY,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;ctx.save();if(!a.fired){ctx.strokeStyle='#d6a56b80';ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(a.x,a.y);ctx.stroke();}else{ctx.strokeStyle='#fff1bd';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(p.x-ux*14,p.y-uy*14);ctx.lineTo(p.x,p.y);ctx.lineTo(p.x-ux*5-uy*3,p.y-uy*5+ux*3);ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-ux*5+uy*3,p.y-uy*5-ux*3);ctx.stroke();}ctx.restore();}
  if(a&&!a.duel){ctx.save();const q=Math.max(0,Math.min(1,1-a.left/a.total));if([c.shot.name,c.pierce.name,c.counter.name,c.rapid.name,c.cross.name,c.mark.name].includes(a.name)){ctx.strokeStyle=a.left<=c.parryWindow?'#fff3bf':'#d6a56b';ctx.lineWidth=a.name===c.pierce.name?3:1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(a.line?.x2??a.x,a.line?.y2??a.y);ctx.stroke();ctx.setLineDash([]);if(a.line){ctx.globalAlpha=.24;ctx.strokeStyle='#e6a76a';ctx.lineWidth=a.radius*2;ctx.beginPath();ctx.moveTo(a.line.x1,a.line.y1);ctx.lineTo(a.line.x2,a.line.y2);ctx.stroke();ctx.globalAlpha=1;}}for(const z of (a.zones||[]).slice(1)){ctx.fillStyle='#d2403033';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=a.left<=c.parryWindow?'#fff3bf':'#ff7255';ctx.lineWidth=3;ctx.beginPath();ctx.arc(z.x,z.y,z.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}ctx.restore();}
  if(a&&!a.duel&&a.name!==c.trap.name){for(const z of a.line?[{x:a.line.x2,y:a.line.y2}]:(a.zones||[a]))huntsmanDrawArrow(a,z);}
  if(b.release){const a=b.release.a;ctx.save();ctx.globalAlpha=Math.min(1,b.release.t/.16);ctx.strokeStyle='#fff1bd';ctx.lineWidth=2.2;for(const z of a.line?[{x:a.line.x2,y:a.line.y2}]:(a.zones||[a])){ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(z.x,z.y);ctx.stroke();}ctx.restore();}
  if(b.veilUntil>b.elapsed){ctx.save();ctx.fillStyle='#8ebc9f20';ctx.strokeStyle='#9fd8a6';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
- for(const t of b.traps||[]){ctx.save();ctx.fillStyle=b.elapsed<t.armAt?'#f1b86520':'#b9413929';ctx.strokeStyle=b.elapsed<t.armAt?'#f1b865':'#e18160';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(t.x,t.y,t.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(t.x-7,t.y-7);ctx.lineTo(t.x+7,t.y+7);ctx.moveTo(t.x+7,t.y-7);ctx.lineTo(t.x-7,t.y+7);ctx.stroke();ctx.restore();}
+ for(const t of b.traps||[]){ctx.save();ctx.fillStyle=b.elapsed<t.armAt?'#f1b86520':'#b9413929';ctx.strokeStyle=b.elapsed<t.armAt?'#f1b865':t.snare?'#f7c966':'#e18160';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(t.x,t.y,t.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(t.x-7,t.y-7);ctx.lineTo(t.x+7,t.y+7);ctx.moveTo(t.x+7,t.y-7);ctx.lineTo(t.x-7,t.y+7);ctx.stroke();ctx.restore();}
 }
