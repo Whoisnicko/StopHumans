@@ -296,7 +296,7 @@ const BANSHEE_RANGE = [120, 165, 220];
 function bansheeOn(u){
   if (!u || u.down || u.hp<=0 || u.y >= WORLD_H || !S.units.includes(u)) return 0;
   let b = 0;
-  for (const s of S.units) if (s.type === 'B' && s !== u && !s.down && s.hp>0 && !frostFrozen(s) && dist(s, u) <= stats('B',s.lvl,s).range) b = Math.max(b, bansheeBuff(s.lvl));
+  for (const s of S.units) if (s.type === 'B' && s !== u && !s.down && s.hp>0 && !frostFrozen(s) && !globalThis.ArmyLab?.locked(s) && dist(s, u) <= stats('B',s.lvl,s).range) b = Math.max(b, bansheeBuff(s.lvl));
   return b;
 }
 const MAX_UNITS = 8, MAX_WAVE = 10, WORLD_H = 260, LOGIC_H = 322, WALL_X = 40, TILE = 52, ROWS = 5; // debajo del campo (260-322) va la reserva
@@ -840,13 +840,13 @@ function update(dt){
   for (const u of S.units) {
     u.flash = Math.max(0, u.flash - dt); u.lunge = Math.max(0, u.lunge - dt); u.moving = false;
     const visual=VISUAL.get(u);if(visual)visual.target=null;
-    if (u.down||u.hp<=0||frostFrozen(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if (u.down||u.hp<=0||frostFrozen(u)||globalThis.ArmyLab?.locked(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
     const st = stats(u.type, u.lvl, u);
     // Aura de la Banshee: +30/50/80% de daño y velocidad de ataque a los monsters cercanos
     const buff = bansheeOn(u),warCry=martialGuardBuff(u),cryStats=warCry?talentSkill('cry',S.hero):null;
     u.buffed = buff;
     if (u.type === 'B') { ascensionLament(u,st.range);u.cd -= dt; if (u.cd <= 0) { u.cd = st.cd; S.fx.push({ k:'ring', x:u.x, y:u.y, r:st.range, c:'soul', t:.7, T:.7 }); if (Math.random() < .35) sfx('wail'); } continue; }
-    if (u.type === 'N') { u.cd = Math.max(0, u.cd - dt); continue; }
+    if (u.type === 'N') { u.cd = Math.max(0, u.cd - dt*(globalThis.ArmyLab?.value(u,'rate')??1)); continue; }
     // Zombies, licántropos y esqueletos salen de su puesto a interceptar humans dentro de su zona de patrulla
     if (BASE[u.type].guard) {
       const g = guardOf(u), home = { x:u.hx ?? u.x, y:u.hy ?? u.y };
@@ -913,7 +913,7 @@ function update(dt){
     if(cataclysmEnabled()&&cataclysmZones().some(z=>z.id==='frozen')&&spellTimeLeft(e.arcaneFreezeUntil)>0){frostClearMotion(e);e.kbv=0;continue;}
     if(cataclysmWallContact(e))continue;
     if (bossAdvance(e,dt)){if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);frostClearMotion(e);continue;}
-    if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
+    if(spellEnemyRooted(e))frostClearMotion(e);if(!(globalThis.ArmyLab?.active()&&e.army1Id)){frostHeraldPulse(e);ashPriestPulse(e);}catRevive(e);
     let sp = spellEnemyRooted(e) ? 0 : (globalThis.ArmyLab?.value(e,'speed')??1) * e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
 
     const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
@@ -971,6 +971,7 @@ function update(dt){
   if(biomeId(S)==='frozen'){for(const u of S.units){frostCoast(u,dt,Wd);u.y=fieldY(u.y,radius(u),WORLD_H-radius(u));}for(const e of alive){frostCoast(e,dt,Wd);e.y=fieldY(e.y,e.r,WORLD_H-e.r);}}
   const deadE = S.enemies.filter(e => e.hp <= 0);
   if (deadE.length) {
+    if(globalThis.ArmyLab?.active()){for(const e of deadE)globalThis.ArmyLab.onDeath(e);for(const e of S.enemies)if(e.hp<=0&&!deadE.includes(e))deadE.push(e);}
     deadE.forEach(e => {
       if(e.army2Aux&&globalThis.ArmyLab?.active()){burst(e.x,e.y,'leaf',5,60);return;}
       if(e.breached){burst(WALL_X-6,e.y,'red',8,90);return;}
@@ -980,7 +981,7 @@ function update(dt){
       const bonus=spellHarvestDeath(e);
       burst(e.x, e.y, 'red', 10, 110); burst(e.x, e.y, 'soul', 4, 50); floatText(e.x, e.y - 16, typeof invasionSoulLabel==='function'?invasionSoulLabel(bonus):bonus?'+2 souls':' +1 soul', 'soul', 11);feelImpact(e.x,e.y,'death');feelSoul(e.x,e.y);
       // Necromancer: levanta un esqueleto aliado de cada humano que cae en su área
-      const n = S.units.find(u => u.type === 'N' && !u.down && u.hp > 0 && !frostFrozen(u) && u.cd <= 0 && (u.skels || 0) < skelCap(u.lvl) && dist(u, e) <= stats('N', u.lvl, u).range);
+      const n = S.units.find(u => u.type === 'N' && !u.down && u.hp > 0 && !frostFrozen(u) && !globalThis.ArmyLab?.locked(u) && u.cd <= 0 && (u.skels || 0) < skelCap(u.lvl) && dist(u, e) <= stats('N', u.lvl, u).range);
       if (n) {
         const count=ascensionRaiseCount(n);
         for(let j=0;j<count;j++){
@@ -1029,7 +1030,7 @@ function damage(e, d, o = {}){
 /* Altar segments: each human that reaches the Altar is destroyed and breaks segments. */
 const ALTAR_SEGMENTS=10;
 function altarBreachHits(e){return e.boss?3:e.kind==='ant'?2:1;}
-function altarBreach(e){if(e.hp<=0||e.breached)return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
+function altarBreach(e){if(e.hp<=0||e.breached)return;if(globalThis.ArmyLab?.active()&&e.army1Id==='ashbreaker')return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
 function hitAltar(d){ if(sandboxGod())return;S.wallHp -= Math.round(d);relicCheckHalo();feelNumber(WALL_X+14,30,d,'altar');feelImpact(WALL_X-8,WORLD_H*.42,'altar'); S.fx.push({ k:'altar', t:0.2, T:0.2 }); S.shake = Math.max(S.shake, 4); burst(WALL_X - 8, rnd(30, WORLD_H - 30), 'soul', 8, 90); sfx('altar'); tip('wall'); }
 function zap(e, d, from){
   hitEnemy(e, labPlan?d*labPlan.altar*(e.boss?.65:1):d, 'soul', { pierce:true, kb:40 });
