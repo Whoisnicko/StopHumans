@@ -5,18 +5,18 @@ const SUMMONER_T3_FX=(()=>{
 const clamp=v=>Math.max(0,Math.min(1,v)), smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
 const paths=Object.freeze({fire:'fire',frost:'frost',lightning:'lightning',barrier:'barrier',grasp:'grasp',harvest:'harvest'});
 const frames=Object.freeze({
- fire:{serpent:[795,729,741,247],impact:[0,680,510,344],residual:[498,785,290,239]},
+ fire:{serpent:[795,729,741,247],impact:[0,680,510,344],residual:[518,785,270,239]},
  frost:{ground:[[0,781,125,208],[126,785,124,208],[251,775,189,218],[441,741,221,249],[663,739,340,257],[1005,784,279,212],[1285,803,251,193]],storm:[929,0,607,716]},
- lightning:{storm:[1007,180,529,695],bolt:[727,219,268,347],ground:[507,564,259,179]},
- barrier:{build:[[0,277,264,247],[265,277,243,247],[509,277,239,247],[749,277,258,247],[1008,277,256,247]],hero:[884,509,652,515],end:[610,625,270,278]},
- grasp:{build:[[0,351,192,169],[193,350,172,170],[366,350,177,170],[544,330,170,190],[715,320,171,201]],hero:[885,302,651,554],end:[1071,875,260,139]},
- harvest:{build:[[0,355,213,167],[214,540,211,205],[426,530,247,215],[674,531,262,214]],vortex:[713,293,220,224],hero:[936,232,600,578],end:[1066,850,246,150]}
+ lightning:{storm:[1007,180,529,682],bolt:[727,219,268,347],ground:[507,564,259,179]},
+ barrier:{build:[[0,277,264,247],[265,277,243,247],[509,277,239,247],[749,277,258,247],[1008,277,256,247]],hero:[884,509,652,515],end:[616,635,247,250]},
+ grasp:{build:[[0,351,192,169],[193,350,172,170],[366,350,177,170],[544,330,170,190],[715,320,171,201]],hero:[885,302,651,554],end:[1061,857,231,157]},
+ harvest:{build:[[0,355,213,167],[214,540,211,205],[426,530,247,215],[674,531,262,214]],vortex:[713,293,220,224],hero:[936,232,600,578],end:[1085,855,227,145]}
 });
 const images=Object.create(null),requested=new Set(),warmed=new WeakSet(),origins=new WeakMap();
 function prime(id){if(!paths[id]||requested.has(id))return;requested.add(id);try{const im=new Image();im.onload=()=>{if(im.naturalWidth===1536&&im.naturalHeight===1024)images[id]=im;};im.onerror=()=>{};im.src='assets/visual-lab/summoner-tier3/'+paths[id]+'.png';}catch(_){}}
 function warm(state){if(!state||warmed.has(state))return;warmed.add(state);for(const id of Object.keys(paths)){try{if(typeof masteryTier==='function'&&masteryTier(id)===3)prime(id);}catch(_){}}}
-function sprite(c,id,rect,x,y,width,alpha,anchor=.84,angle=0){const im=images[id];if(!im||!rect||!(width>0)||!(alpha>.005))return;const [sx,sy,sw,sh]=rect,h=width*sh/sw;c.save();try{c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha);c.imageSmoothingEnabled=true;c.drawImage(im,sx,sy,sw,sh,-width*.5,-h*anchor,width,h);}finally{c.restore();}}
-function sequence(c,id,seq,q,x,y,w,a,anchor=.86){const z=clamp(q)*(seq.length-1),i=Math.floor(z),j=Math.min(seq.length-1,i+1),blend=smooth(z-i);sprite(c,id,seq[i],x,y,w,a*(1-blend),anchor);if(j!==i)sprite(c,id,seq[j],x,y,w,a*blend,anchor);}
+function sprite(c,id,rect,x,y,width,alpha,anchor=.84,angle=0){const im=images[id];if(!im||!rect||!(width>0)||!(alpha>.005))return;const [sx,sy,sw,sh]=rect,h=width*sh/sw;c.save();try{c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha);c.imageSmoothingEnabled=true;if(id==='frost'&&rect===frames.frost.storm){/* Exclude the neighbouring formation in the upper-left of the irregular sheet. */c.beginPath();const m=(u,v)=>c.lineTo(-width*.5+width*u,-h*anchor+h*v);m(.32,0);m(1,0);m(1,1);m(0,1);m(0,.66);m(.19,.43);m(.32,.23);c.closePath();c.clip();}c.drawImage(im,sx,sy,sw,sh,-width*.5,-h*anchor,width,h);}finally{c.restore();}}
+function sequence(c,id,seq,q,x,y,w,a,anchor=.86){const z=clamp(q)*(seq.length-1),i=Math.floor(z),j=Math.min(seq.length-1,i+1),blend=smooth(z-i),maxW=Math.max(...seq.map(rect=>rect[2]));sprite(c,id,seq[i],x,y,w*seq[i][2]/maxW,a*(1-blend),anchor);if(j!==i)sprite(c,id,seq[j],x,y,w*seq[j][2]/maxW,a*blend,anchor);}
 function draw(c,f,id,p,age,soft,state,width,height){
  if(f.tier!==3||!paths[id])return false;
  prime(id);if(!images[id])return false;

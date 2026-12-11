@@ -6,7 +6,7 @@ for(const [i,id] of ids.entries()){const b=fs.readFileSync('assets/visual-lab/su
 const loaded=[],sandbox={Image:class {set src(v){this.naturalWidth=1536;this.naturalHeight=1024;loaded.push(v);this.onload();}},masteryTier:()=>3};
 vm.createContext(sandbox);vm.runInContext(fs.readFileSync('engine/summoner-a9-fx.js','utf8'),sandbox);
 const fx=vm.runInContext('SUMMONER_T3_FX',sandbox);fx.warm({});assert.equal(fx.status().loaded.length,6);
-const calls=[];let depth=0;const c={save(){depth++;},restore(){depth--;},translate(){},rotate(){},drawImage(...a){calls.push(a);assert(a.slice(1).every(Number.isFinite));assert(a[1]>=0&&a[2]>=0&&a[1]+a[3]<=1536&&a[2]+a[4]<=1024);},set globalAlpha(a){assert(a>=0&&a<=1);}};
+const calls=[];let depth=0;const c={save(){depth++;},restore(){depth--;},translate(){},rotate(){},beginPath(){},lineTo(){},closePath(){},clip(){},drawImage(...a){calls.push(a);assert(a.slice(1).every(Number.isFinite));assert(a[1]>=0&&a[2]>=0&&a[1]+a[3]<=1536&&a[2]+a[4]<=1024);},set globalAlpha(a){assert(a>=0&&a<=1);}};
 for(const id of ids){for(const tier of [1,2]){const n=calls.length;assert.equal(fx.draw(c,{x:100,y:100,r:60,tier},id,.4,.3,false,{},640,360),false);assert.equal(calls.length,n);}
  for(const soft of [false,true]){const f=Object.freeze({x:100,y:100,r:60,tier:3,points:[{x:100,y:100},{x:170,y:110}]});const n=calls.length;for(let i=0;i<=20;i++)assert.equal(fx.draw(c,f,id,i/20,i/25,soft,{},640,360),true);assert(calls.length>n,id);assert.equal(depth,0);}}
 const fail={Image:class {set src(v){this.onerror();}}};vm.createContext(fail);vm.runInContext(fs.readFileSync('engine/summoner-a9-fx.js','utf8'),fail);assert.equal(vm.runInContext('SUMMONER_T3_FX',fail).draw(c,{x:100,y:100,tier:3},'fire',.4,.3,false,{},640,360),false);

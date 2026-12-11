@@ -18,7 +18,8 @@ jobs:
           node --check engine/summoner-a9-fx.js
           node --check engine/spell-effects.js
           node tests/summoner-tier3.test.cjs
-          node tests/spell-mastery.cjs
+          node tests/game4d5a-mechanics.test.cjs
+          node tests/game4d4a-contact.test.cjs
       - name: Deploy isolated preview if configured
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
