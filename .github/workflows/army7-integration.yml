@@ -19,9 +19,28 @@ jobs:
           for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs; do
             node "$f" || exit 1
           done
+      - name: Existing combat and Summoner regression suites
+        run: |
+          for f in tests/summoner-tier3.test.cjs tests/game4d4b-fusion.test.cjs tests/game4d5a-mechanics.test.cjs tests/game4d4a-contact.test.cjs tests/game4d4c1-nexus.test.cjs tests/warlord-e5e1.test.cjs; do
+            node "$f" || exit 1
+          done
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
       - name: Chromium integration smoke
         run: node tests/army7-browser-smoke.cjs
+      - name: Existing combat browser regression
+        if: always()
+        run: node tools/balance/test-game4d5a.cjs
+      - name: Approved menu responsive regression
+        if: always()
+        run: node tools/world-ui/test-approved.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final-browser-evidence
+          path: |
+            game4d7a-regression-evidence/
+            world-ui-1r-evidence/
+          if-no-files-found: warn
