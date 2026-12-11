@@ -80,6 +80,7 @@ function draw(){
 
   bossWindupAccents(W);
   bossDrawWarnings(W);
+  bossLabDraw(W);
   feelDraw('ground');
   vfxProjectileLights(S.shots);
   drawInkAltar(t);
