@@ -2,7 +2,7 @@ name: HUMAN.BATCH B5.2 artistic candidate QA
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-animation*.js','engine/human-authored-art.js','human-art-b52.html','tests/human-b52*.cjs','assets/visual-lab/knight-b52-walk.png','assets/visual-lab/crossbowman-b52-walk.png','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','tests/human-b2*.cjs','tests/human-b3*.cjs','tests/human-b4*.cjs','tests/human-b5*.cjs','tools/balance/campaign-human-b5.cjs','tests/test_ashen_kingdom.cjs','tests/test_fallen_cathedral.cjs','tests/test_regional_enemies.cjs','tests/test_frozen_wasteland.cjs','engine/biomes-bosses.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
+    paths: ['engine/human-animation*.js','engine/human-authored-art.js','human-art-b52.html','tests/human-b52*.cjs','assets/visual-lab/knight-b52-walk.png','assets/visual-lab/crossbowman-b52-walk.png','assets/visual-lab/rider-b52-walk.png','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','tests/human-b2*.cjs','tests/human-b3*.cjs','tests/human-b4*.cjs','tests/human-b5*.cjs','tools/balance/campaign-human-b5.cjs','tests/test_ashen_kingdom.cjs','tests/test_fallen_cathedral.cjs','tests/test_regional_enemies.cjs','tests/test_frozen_wasteland.cjs','engine/biomes-bosses.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -72,6 +72,7 @@ jobs:
             human-b5-combat.png
             human-b52-knight-lab.png
             human-b52-crossbowman-lab.png
+            human-b52-rider-lab.png
             human1-*-evidence.png
             game4d7a-regression-evidence/
             world-ui-1r-evidence/
@@ -80,7 +81,7 @@ jobs:
           set -eu
           url=https://human-army-animation.stophumans.pages.dev
           verify() {
-            for file in human-art-b52.html assets/visual-lab/knight-b52-walk.png assets/visual-lab/crossbowman-b52-walk.png engine/human-authored-art.js index.html engine/human-animation.js engine/human-animation-data.js engine/human-original-art.js engine/biomes-bosses.js engine/snipe-runtime.js engine/game.js engine/renderer.js engine/advanced-motion.js; do
+            for file in human-art-b52.html assets/visual-lab/knight-b52-walk.png assets/visual-lab/crossbowman-b52-walk.png assets/visual-lab/rider-b52-walk.png engine/human-authored-art.js index.html engine/human-animation.js engine/human-animation-data.js engine/human-original-art.js engine/biomes-bosses.js engine/snipe-runtime.js engine/game.js engine/renderer.js engine/advanced-motion.js; do
               curl -fsSL --max-time 15 "$url/$file?humanb0=$GITHUB_SHA" -o /tmp/humanb0-live || return 1
               cmp -s "$file" /tmp/humanb0-live || return 1
             done
