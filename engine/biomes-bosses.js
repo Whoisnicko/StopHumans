@@ -53,8 +53,8 @@ function bossDef(e){const d=BOSS_DATA[e?.bossId];return d&&e.kind===d.kind?d:nul
 function bossStamp(q,w,region='valley'){const d=bossForWave(w,region)||(q.kind==='com'?BOSS_DATA.crusader:null);return d&&q.kind===d.kind?{...q,bossId:d.id,...(d.range?{range:d.range,hp:q.hp*d.hpFactor,dmg:q.dmg*d.damageScale}: {})}:q;}
 function enemySprite(e){const boss=bossDef(e),k=KIND[e.kind],art=boss?.ascension&&e.catAscended&&typeof SPR!=='undefined'&&SPR[boss.ascendedArt]?.length?boss.ascendedArt:boss?.art||k.art;return art&&typeof SPR!=='undefined'&&SPR[art]?.length?art:boss?.sprite||k.spr;}
 function enemyRanged(e){return e.kind==='bal'||!!regionalDef(e)?.range||bossDef(e)?.id==='huntsman';}
-function enemyDisplayName(e){return bossDef(e)?.name||KIND[e.kind]?.n||'Human';}
-function enemyDisplayNote(e){if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'The Crusader · legacy Commander entry.':FOE_NOTE[e.kind]||'Human invader.');}
+function enemyDisplayName(e){return e?.inquisitorCrystal?'Glacial Crystal':bossDef(e)?.name||KIND[e.kind]?.n||'Human';}
+function enemyDisplayNote(e){if(e?.inquisitorCrystal)return 'Glacial Aegis crystal. Destroy to remove 20% boss damage reduction.';if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'The Crusader · legacy Commander entry.':FOE_NOTE[e.kind]||'Human invader.');}
 function bossNormalize(e){
  if(!bossDef(e)){delete e.bossId;delete e.bossCast;delete e.bossCooldown;return;}
  const d=bossDef(e);
