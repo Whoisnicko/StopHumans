@@ -11,11 +11,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Validate pure data and generated lab
         run: |
+          node tools/world-ui/check-codex-source.cjs
           node --check tools/world-ui/codex-lab.js
           node --check tools/world-ui/codex-lab-data.js
           node tools/world-ui/build-menu-lab.cjs
@@ -38,7 +41,7 @@ jobs:
           a.equal(d.entries.find(e=>e.id==='W').rankRows(1)[0][1],94);
           a.equal(d.entries.find(e=>e.id==='artifact-bloodfang').facts(1)[0][1],'8 souls');
           a.ok(d.entries.find(e=>e.id==='crusader').special.length>=4);
-          for(const e of d.entries)for(const w of [1,5,10])for(const t of [1,2,3]){a.ok(Array.isArray(e.facts(w,t)));if(typeof e.desc==='function')a.equal(typeof e.desc(w),'string')}
+          for(const e of d.entries)for(const w of Array.from({length:10},(_,i)=>i+1))for(const t of [1,2,3]){a.ok(Array.isArray(e.facts(w,t)));if(typeof e.desc==='function')a.equal(typeof e.desc(w),'string')}
           const fire=d.entries.find(e=>e.id==='fire'&&e.group==='spells');
           for(const [t,r] of [[1,60],[2,70],[3,85]])a.equal(fire.facts(1,t).find(row=>row[0]==='Radius')[1],r+' px');
           a.ok(d.entries.find(e=>e.id==='huntsman').special.length>4);
