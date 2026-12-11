@@ -104,9 +104,15 @@ function huntsmanAdvance(e,dt){
  if(b.mode!=='siegeWindup'){b.mode='siegeWindup';b.left=c.siegeWindup;bossLabAnnounce(e,'NEXUS EXECUTION');return true;}
  b.left-=dt;if(b.left<=0)bossLabDestroy(e);return true;
 }
+function huntsmanDrawArrow(a,z){
+ const flight=.18;if(a.left>flight)return;
+ const q=Math.max(0,Math.min(1,1-a.left/flight)),dx=z.x-a.originX,dy=z.y-a.originY,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,x=a.originX+dx*q,y=a.originY+dy*q;
+ ctx.save();ctx.strokeStyle='#fff1bd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-ux*13,y-uy*13);ctx.lineTo(x,y);ctx.lineTo(x-ux*5-uy*3,y-uy*5+ux*3);ctx.moveTo(x,y);ctx.lineTo(x-ux*5+uy*3,y-uy*5-ux*3);ctx.stroke();ctx.restore();
+}
 function huntsmanDraw(e){
  const b=e.bossLab;if(!b)return;
  const a=b.cast,c=HUNTSMAN_CONFIG;if(a){ctx.save();const q=Math.max(0,Math.min(1,1-a.left/a.total));if([c.shot.name,c.pierce.name,c.counter.name,c.rapid.name,c.cross.name,c.mark.name].includes(a.name)){ctx.strokeStyle=a.left<=c.parryWindow?'#fff3bf':'#d6a56b';ctx.lineWidth=a.name===c.pierce.name?3:1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(a.line?.x2??a.x,a.line?.y2??a.y);ctx.stroke();ctx.setLineDash([]);if(a.line){ctx.globalAlpha=.24;ctx.strokeStyle='#e6a76a';ctx.lineWidth=a.radius*2;ctx.beginPath();ctx.moveTo(a.line.x1,a.line.y1);ctx.lineTo(a.line.x2,a.line.y2);ctx.stroke();ctx.globalAlpha=1;}}for(const z of (a.zones||[]).slice(1)){ctx.fillStyle='#d2403033';ctx.strokeStyle='#ffd09a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=a.left<=c.parryWindow?'#fff3bf':'#ff7255';ctx.lineWidth=3;ctx.beginPath();ctx.arc(z.x,z.y,z.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();}ctx.restore();}
+ if(a&&a.name!==c.trap.name){for(const z of a.line?[{x:a.line.x2,y:a.line.y2}]:(a.zones||[a]))huntsmanDrawArrow(a,z);}
  if(b.release){const a=b.release.a;ctx.save();ctx.globalAlpha=Math.min(1,b.release.t/.16);ctx.strokeStyle='#fff1bd';ctx.lineWidth=2.2;for(const z of a.line?[{x:a.line.x2,y:a.line.y2}]:(a.zones||[a])){ctx.beginPath();ctx.moveTo(a.originX,a.originY);ctx.lineTo(z.x,z.y);ctx.stroke();}ctx.restore();}
  if(b.veilUntil>b.elapsed){ctx.save();ctx.fillStyle='#8ebc9f20';ctx.strokeStyle='#9fd8a6';ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
  for(const t of b.traps||[]){ctx.save();ctx.fillStyle=b.elapsed<t.armAt?'#f1b86520':'#b9413929';ctx.strokeStyle=b.elapsed<t.armAt?'#f1b865':'#e18160';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(t.x,t.y,t.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(t.x-7,t.y-7);ctx.lineTo(t.x+7,t.y+7);ctx.moveTo(t.x+7,t.y-7);ctx.lineTo(t.x-7,t.y+7);ctx.stroke();ctx.restore();}
