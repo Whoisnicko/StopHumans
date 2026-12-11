@@ -68,3 +68,7 @@
  #front #homeView.world-approved.world-art-ready{width:min(100vw,calc(100dvh * 1672 / 941))!important;height:min(100dvh,calc(100vw * 941 / 1672))!important;max-width:100vw!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;aspect-ratio:1672/941!important;box-sizing:border-box!important;padding:0!important}
  #front #homeView.world-approved.world-art-ready .world-stage{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1672/941!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
 }
+
+/* The legacy responsive stylesheet zooms every front-view at desktop widths.
+   This art-anchored menu already scales to the viewport, so opt out locally. */
+#front > #homeView.world-approved.front-view{zoom:1!important}
