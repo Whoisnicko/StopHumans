@@ -324,6 +324,7 @@ function waveInfo(w){
 }
 /* La oleada se sortea al empezar la preparación, así el panel muestra exactamente lo que viene. */
 function rollWave(w,region='valley',difficulty='normal',director=0){
+  if(director===2&&globalThis.ArmyDirector&&w>=1&&w<=5)return globalThis.ArmyDirector.build(w,region,difficulty);
   if(director===1&&typeof invasionBuild==='function'&&w>=1&&w<=5)return invasionBuild(w,region,difficulty);
   const W = waveInfo(w);
   const regional=regionalSlots(w,region);
@@ -784,7 +785,7 @@ function toggleHold(i){
 
 /* ================= Combate ================= */
 function startFight(){
-  if (S.phase !== 'prep' || spinning) return;
+  if (S.phase !== 'prep' || spinning || S.army5Run?.finished) return;
   if (!sandboxActive() && S.spinsLeft > 0 && !S.confirmFight) {
     S.confirmFight = true;
     setResult('Are you sure?', `You still have ${S.spinsLeft} unused spin${S.spinsLeft > 1 ? 's' : ''}.`);
@@ -802,6 +803,7 @@ function startFight(){
   S.queue = S.nextQueue.map(q => (S.momentumLab||S.resonanceLab)&&labPlan?BAL6.model.enemy(labPlan,q):({ ...q })); S.curQueue = (S.momentumLab||S.resonanceLab)?S.queue.map(q=>({...q})):S.nextQueue;
   S.queue.forEach(q => S.seenKinds.add(q.kind));
   S.spawnT = 0;
+  if(globalThis.ArmyDirector?.running(S))globalThis.ArmyDirector.resetBattle(S);
   const incomingBoss=S.queue.find(q=>q.boss);
   setResult(`Wave ${S.wave}${incomingBoss ? ' · '+enemyDisplayName(incomingBoss).toUpperCase() : ''}`, heroUsesMagic(S)?'Your monsters fight automatically. Time your cards carefully.':'Press Q to deploy the Warlord. WASD / arrows to move; basic attacks are automatic.');
   $('#coach').hidden = true;
@@ -819,13 +821,13 @@ function update(dt){
   const Wd = worldW();
   S.buff.haste = Math.max(0, S.buff.haste - dt); S.buff.slow = Math.max(0, S.buff.slow - dt);
   const wasBlizzard=frostBlizzard(),wasAsh=ashCloud();S.fightT += dt;if(!wasAsh&&ashCloud()){bigMsg('ASH CLOUD · PROJECTILE DAMAGE −25%');sfx('ashCloud');}if(!wasBlizzard&&frostBlizzard()){bigMsg('BLIZZARD · RANGED REACH −30%');sfx('blizzard');}
-  if (!S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
+  if (!S.charge && (globalThis.ArmyDirector?.running(S)?globalThis.ArmyDirector.chargeReady(S):S.fightT>40) && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
   S.spawnT -= dt;
-  if (S.queue.length && S.spawnT <= 0 && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
+  if (S.queue.length && S.spawnT <= 0 && (globalThis.ArmyDirector?.canSpawn(S,S.queue[0])??true) && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
     S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
-    if(q.boss)sfx('bossArrival');
+    if(q.boss){sfx('bossArrival');if(globalThis.ArmyDirector?.running(S)){globalThis.ArmyDirector.bossSpawn(S);bigMsg('REGIONAL BOSS · '+enemyDisplayName(q).toUpperCase());}}
     if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
     S.spawnT = typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
@@ -1014,7 +1016,7 @@ function update(dt){
     if (dead.some(u => !u.temp)) tip('death');
     if (!S.units.some(u => !u.down) && (S.enemies.length || S.queue.length)) tip('empty');
   }
-  if (S.wallHp <= 0 && sandboxActive()){sandboxResetBattle('Altar defeated. Ready to retry.');return;}
+  if (S.wallHp <= 0 && sandboxActive()){if(globalThis.ArmyLab?.failRun?.())return;sandboxResetBattle('Altar defeated. Ready to retry.');return;}
   if (S.wallHp <= 0) { S.wallHp = 0; S.phase = 'over'; renderUI(); return endRun(false); }
   if (!S.queue.length && !S.enemies.length) endWave();
 }
@@ -1076,7 +1078,7 @@ function landShot(s){
 
 function endWave(){
   labPlan=null;delete S.balLedger;heroResetWave();magicResetWave();
-  if(sandboxActive()){sandboxResetBattle('Wave completed. Ready to repeat.');return;}
+  if(sandboxActive()){if(globalThis.ArmyLab?.completeWave?.())return;sandboxResetBattle('Wave completed. Ready to repeat.');return;}
   perfectDefenseAward(S);
   S.units = S.units.filter(u => !u.temp);
   // Los caídos se levantan y todos vuelven a su puesto con la vida completa.
