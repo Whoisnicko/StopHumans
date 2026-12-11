@@ -20,3 +20,9 @@ Visual timings: 1.45 / 2.65 / 4.00 seconds; radii 39 / 86 / 138.46px. No balance
 
 ## QA
 JavaScript compiled. Mock DOM/canvas: 2,476 timeline/atlas renders, assets present and missing, six maps (including neutral), two target locations, all tiers and atlas inspection views. Finite geometry and balanced canvas state. R3 render block comparison passed. This is not a real browser visual or FPS test. Actual Cloudflare deployment not confirmed. No claim of exact visual parity with the static board.
+
+## R2 — Infernal Fire AoE & layered atlas composition (2026-12-11)
+User confirmed the Cloudflare lab URL; rejected prior visuals and explosion radius. Main read at 399da2ce1a042bfe02ed39c1f5ee447bcfe182f9; branch was 4 ahead / 10 behind before R2. No production merge.
+- Source: engine/magic.js fire.r=72; engine/spell-mastery.js tier 2 radius round(72*1.2)=86, inherited by tier 3; engine/game.js WORLD_H=260. Lab scale 500/260. Radii 138.46 / 165.38 / 165.38 canvas px. No gameplay change.
+- All impact layers clipped to the authoritative circle; optional exact AoE outline; target constrained to keep full circle visible. Tier III serpent trajectory and original atlases retained, impact composition deliberately revised for radius. Tiers I/II use existing animated A5/R3 sprites, not new hand-drawn spritesheets. Tier III has greater intensity and longer visual persistence, not additional range. The lab timeline is artistic, not damage timing or 4s burn simulation.
+- QA: JS compiled, 6,588 mock-canvas renders with 3 tiers, six views, three target locations and asset present/absent; 1,314 clipping operations, 26,554 drawImage calls, finite arguments and balanced canvas state. No visual/FPS or deployment verification; aesthetic approval pending. Commit b37b4d626d8c913746c3572b51366d12dd3623df.
