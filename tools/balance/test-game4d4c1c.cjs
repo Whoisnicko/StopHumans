@@ -87,10 +87,11 @@ const feedback=await page.evaluate(()=>{
  S.enemies=[];S.units=[];
  }
 
+ S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();
  return true;
 });assert.equal(feedback,true);
 // Real canvas geometry must be identical when overlay is shown or hidden.
-await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=['sol'];S.spawnT=999;magicRender();});
+await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();});
 for(const [width,height] of [[1440,900],[1366,768],[844,390]]){await page.setViewportSize({width,height});await page.waitForTimeout(160);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus');magicRender();nexusPosition();const measure=()=>{const r=cv.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,scale,pxW:cv.width,pxH:cv.height};};const shown=measure(),r=n.getBoundingClientRect(),boxes=[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect());n.hidden=true;const hidden=measure();n.hidden=false;nexusPosition();return {ok:n.parentElement===document.body&&getComputedStyle(n).position==='fixed'&&shown.w>0&&shown.h>0&&JSON.stringify(shown)===JSON.stringify(hidden)&&boxes.length===3&&boxes.every(b=>b.width>20&&b.height>20&&b.left>=r.left-1&&b.right<=r.right+1)&&r.left>=-1&&r.right<=innerWidth+1,shown,hidden,overlay:{x:r.x,y:r.y,w:r.width,h:r.height},phase:S.phase};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/floating-'+width+'x'+height+'.png'});}
 await page.setViewportSize({width:1440,height:900});checks.push('Fixed overlay preserves exact canvas dimensions and scale at three resolutions');
 const warlordFeedback=await page.evaluate(()=>{
