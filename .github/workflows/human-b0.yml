@@ -1,8 +1,8 @@
-name: HUMAN.BATCH B1 real game QA
+name: HUMAN.BATCH B2 real game QA
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-animation*.js','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
+    paths: ['engine/human-animation*.js','engine/human-original-art.js','engine/snipe-runtime.js','tests/human-b1*.cjs','tests/human-b2*.cjs','engine/game.js','engine/renderer.js','engine/advanced-motion.js','index.html','.github/workflows/human-b0.yml','tests/human-b0*.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
           node --check engine/human-original-art.js
           node --check engine/snipe-runtime.js
           node tests/human-b1-unit.cjs
+          node tests/human-b2-unit.cjs
           node tests/game4d4b-fusion.test.cjs
           node tests/game4d5a-mechanics.test.cjs
           node tests/game4d4a-contact.test.cjs
@@ -39,6 +40,7 @@ jobs:
           export NODE_PATH=/tmp/humanb0/node_modules
           node tests/human-b0-browser.cjs
           node tests/human-b1-browser.cjs
+          node tests/human-b2-browser.cjs
           node tests/human1-browser.cjs
           node tests/human1-soldier-r2.cjs
           node tests/human1-soldier-idle-r6.cjs
@@ -52,6 +54,7 @@ jobs:
           path: |
             human-b0-combat.png
             human-b1-combat.png
+            human-b2-combat.png
             human1-*-evidence.png
             game4d7a-regression-evidence/
             world-ui-1r-evidence/

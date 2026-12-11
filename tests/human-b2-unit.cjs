@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict'),A=require('../engine/human-animation.js'),D=require('../engine/human-animation-data.js');
+for(const kind of ['cle','ant']){const p=D.manifest[kind];assert(p.sideOnly&&p.sourceArt);assert.equal(p.walk.count,12);assert.equal(p.attack.count,12);assert.equal(p.idle.count,6);assert.equal(A.attackFrame(p,A.contactMs(p)),6);const e={x:0,y:0,moving:false},s=A.create(e,0);e.x=-5;e.moving=true;assert.equal(A.sample(s,p,e,.1).clip,'walk');e.moving=false;A.sample(s,p,e,.2);assert.equal(A.sample(s,p,e,.5).clip,'idle');s.hitAt=.6;assert.equal(A.sample(s,p,e,.61).clip,'hit');assert.equal(A.sample(s,p,e,.78).clip,'recovery');}
+console.log('B2 profiles and transitions PASS');
