@@ -23,5 +23,11 @@ window.ARMY1_DATA=Object.freeze({
  priest:Object.freeze({name:'Ashen Priest',region:'ashen',kind:'cinderPriest',cast:2,cooldown:9,range:210,color:'#ffa871',duration:5,markDamage:1.25}),
  vanguard:Object.freeze({name:'Ashen Vanguard · Armor Breaker',region:'ashen',kind:'ashenVanguard',cast:2,cooldown:9,range:75,color:'#e8a37c',duration:4,damage:.10,shieldBreak:.5,markDamage:1.15}),
  alchemist:Object.freeze({name:'Inferno Alchemist',region:'ashen',kind:'emberMarksman',cast:2.5,cooldown:11,range:220,color:'#f9a655',radius:72,duration:5,markDamage:1.20}),
- drummer:Object.freeze({name:'Ashen War Drummer',region:'ashen',kind:'cinderPriest',cast:1.8,cooldown:10,range:115,color:'#efad72',duration:6,attack:1.25})
+ drummer:Object.freeze({name:'Ashen War Drummer',region:'ashen',kind:'cinderPriest',cast:1.8,cooldown:10,range:115,color:'#efad72',duration:6,attack:1.25}),
+ saint:Object.freeze({name:'Saint of Restoration',region:'cathedral',kind:'divineHierophant',cast:6,cooldown:12,range:150,color:'#f8dca1',reviveFactor:.4,maxTargets:3,heal:.12,healCast:1.5,corpseDuration:16}),
+ bell:Object.freeze({name:'Bell of Judgment',region:'cathedral',kind:'divineHierophant',cast:6,cooldown:17,range:9999,color:'#efca7c',nexus:2,tolls:3}),
+ relic:Object.freeze({name:'Holy Relic Bearer',region:'cathedral',kind:'sanctifiedTemplar',cast:3,cooldown:7,range:24,color:'#e8ce92',nexus:2}),
+ inquisitor:Object.freeze({name:'Inquisitor · Holy Verdict',region:'cathedral',kind:'holyInquisitor',cast:2,cooldown:8,range:245,color:'#fff0c0',damage:.13,holyDamage:.23}),
+ archbishop:Object.freeze({name:'Archbishop of Silence',region:'cathedral',kind:'divineHierophant',cast:3,cooldown:12,range:220,color:'#d9c0fa',radius:75,duration:4,magic:.7,grace:3}),
+ standard:Object.freeze({name:'Holy Standard Bearer',region:'cathedral',kind:'sanctifiedTemplar',cast:0,cooldown:0,range:115,color:'#ffda8a',attack:1.15,defense:.85})
 });
