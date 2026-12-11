@@ -33,16 +33,24 @@
  for(const [id,label] of Object.entries(placeholders)){const el=$(id);if(el&&!el.children.length){const p=document.createElement('p');p.className='lab-placeholder';p.textContent=label+' · dynamic content not rendered in this visual-only build.';el.append(p)}}
  // WORLD.UI.3A: viewport mode only affects the decorative margins, never interactive geometry.
  const toolbar=$('labToolbar'),frameControls=document.createElement('div');frameControls.className='lab-frame-controls';
+ const offer=document.createElement('div');offer.id='labFullscreenOffer';offer.setAttribute('aria-label','Display mode');offer.hidden=true;
+ const enter=document.createElement('button'),windowed=document.createElement('button');enter.type=windowed.type='button';enter.textContent='Enter fullscreen';windowed.textContent='Continue in window';offer.append(enter,windowed);document.body.append(offer);
+ const desktopOffer=matchMedia('(min-width:851px) and (min-aspect-ratio:5/4)');let offerDismissed=false;
+ function syncOffer(){offer.hidden=offerDismissed||!desktopOffer.matches||!document.fullscreenEnabled||Boolean(document.fullscreenElement)||current!=='homeView'}
+ function dismissOffer(){offerDismissed=true;syncOffer()}
+ windowed.addEventListener('click',dismissOffer);desktopOffer.addEventListener('change',syncOffer);
+ new MutationObserver(syncOffer).observe($('homeView'),{attributes:true,attributeFilter:['hidden']});
  const frameButton=document.createElement('button'),fullscreenButton=document.createElement('button');frameButton.type=fullscreenButton.type='button';
  function frameMode(immersive){document.body.classList.toggle('lab-immersive',immersive);frameButton.textContent=immersive?'Frame: Immersive':'Frame: Cinema';frameButton.setAttribute('aria-pressed',String(immersive))}
  frameButton.id='labFrameMode';frameButton.addEventListener('click',()=>frameMode(!document.body.classList.contains('lab-immersive')));frameMode(true);
- fullscreenButton.id='labFullscreen';function syncFullscreen(){fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';fullscreenButton.disabled=!document.fullscreenEnabled}
- fullscreenButton.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Fullscreen is unavailable in this browser; F11 may work.')}});
+ fullscreenButton.id='labFullscreen';function syncFullscreen(){fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';fullscreenButton.disabled=!document.fullscreenEnabled;syncOffer()}
+ async function toggleFullscreen(){dismissOffer();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Fullscreen is unavailable in this browser; F11 may work.')}finally{syncFullscreen()}}
+ fullscreenButton.addEventListener('click',toggleFullscreen);enter.addEventListener('click',toggleFullscreen);
  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();frameControls.append(frameButton,fullscreenButton);toolbar.append(frameControls);
  front.addEventListener('load',e=>{const im=e.target;if(im?.classList?.contains('r4-backdrop')&&im.src)front.style.setProperty('--lab-summoner-art','url("'+im.src+'")')},true);
  renderSpells();picker.addEventListener('change',()=>go(picker.value));$('labHome').addEventListener('click',()=>go('homeView'));$('labBack').addEventListener('click',back);
  document.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b||b.disabled||b.closest('#labToolbar')||b.id==='worldSharedBack')return;
+ const b=e.target.closest('button');if(!b||b.disabled||b.closest('#labToolbar,#labFullscreenOffer')||b.id==='worldSharedBack')return;
  let dest=null;const d=b.dataset;
  if(d.chamber)dest={hub:'heroChambersView',warlord:'warlordChamberView',summoner:'summonerChamberView'}[d.chamber];
  else if(d.front==='back'||b.hasAttribute('data-ember-back')||d.db==='cancel'||b.id==='slBack'){e.preventDefault();back();return}
@@ -60,10 +68,10 @@
  else if(b.id==='testModeToggle'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.textContent='DEMO MODE · '+(on?'ON':'OFF');return}
  else if(b.classList.contains('hc-ember-button')){b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));return}
  else if(d.warlordControl||d.warlordAttack){const attr=d.warlordControl?'data-warlord-control':'data-warlord-attack';b.parentElement.querySelectorAll('['+attr+']').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
- if(dest){e.preventDefault();go(dest);return}
+ if(dest){e.preventDefault();dismissOffer();go(dest);return}
  if(d.front||b.hasAttribute('data-hc-practice')||b.closest('#front')){e.preventDefault();note('Visual lab: action simulated; no game state is changed.')}
  });
  document.addEventListener('submit',e=>e.preventDefault());
- window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('worldSharedBack')?.hidden!==false&&current!=='homeView'){e.preventDefault();back()}});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&$('worldSharedBack')?.hidden!==false&&current!=='homeView'){e.preventDefault();back()}});
  go('homeView',false);
 })();

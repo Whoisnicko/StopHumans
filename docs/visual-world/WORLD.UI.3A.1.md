@@ -1,0 +1,3 @@
+# WORLD.UI.3A.1 — Fullscreen Fit Fix
+
+Lab only. Desktop Summoner composition fits the actual front container using container units, with a 12px per-edge safe area (16px in native fullscreen). Explicit contain and identity transforms protect the original art and shared hit map. No changes to original image, Warlord, main menu, or gameplay. First-load desktop offer requests fullscreen only on a voluntary click; windowed choice and unsupported browser fallback are available. No preference persistence. Browser tests cover full image bounds before/during/after native fullscreen, navigation and opt-in. Production untouched.
