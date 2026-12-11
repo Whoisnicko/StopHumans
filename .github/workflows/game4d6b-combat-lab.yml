@@ -1,4 +1,4 @@
-name: GAME.4D.6B Combat Simulation Lab
+name: GAME.4D.6B Combat Stress Lab
 on:
   push:
     branches: [lab-game4d6b-combat]
@@ -21,9 +21,10 @@ jobs:
       - name: Paired real engine combat simulations
         env:
           NODE_PATH: /tmp/game4d6b/node_modules
+          LAB_STRESS: '1'
         run: node tools/balance/game4d6b-combat-lab.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: game4d6b-evidence
-          path: game4d6b-evidence/
+          name: game4d6b-stress-evidence
+          path: game4d6b-stress-evidence/
