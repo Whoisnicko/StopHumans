@@ -507,8 +507,8 @@ function werewolfPartner(u,state=S){
 }
 function werewolfLegacy(){return typeof academyActive==='function'&&academyActive();}
 function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return !state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES;}
-function howlExhausted(state,di){return !state.sandbox&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
-function howlExhaust(state,c){if(state.sandbox||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
+function howlExhausted(state,di){return (!state.sandbox||state.army5Run?.journeyVersion===1)&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
+function howlExhaust(state,c){if((state.sandbox&&state.army5Run?.journeyVersion!==1)||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
 function howlNormalize(state,indexMap,oldDeck){const old=Array.isArray(state.exhaustedHowl)?state.exhaustedHowl:[];state.exhaustedHowl=[...new Set(old.filter(di=>Number.isInteger(di)&&oldDeck[di]==='aullido'&&indexMap.has(di)).map(di=>indexMap.get(di)))];for(const c of state.hand){if(c.id==='aullido'&&c.used)howlExhaust(state,c);if(howlExhausted(state,c.di))c.used=true;}}
 function werewolfSpawnPosition(u,p,state){const r=radius(u),min=WALL_X+r+4,max=worldW()-r-4,ymin=r+8,ymax=WORLD_H-r-12;const x0=clamp(p.x,min,max),y0=fieldY(p.y,ymin,ymax);for(let ring=0;ring<=10;ring++){const n=ring?ring*8:1;for(let j=0;j<n;j++){const angle=j*2*Math.PI/n,x=clamp(x0+Math.cos(angle)*ring*12,min,max),y=fieldY(y0+Math.sin(angle)*ring*12,ymin,ymax);if(state.units.every(o=>o.gone||o.temp&&o.hp<=0||Math.hypot(o.x-x,o.y-y)>=radius(o)+r+2))return{x,y};}}return null;}
 function summonWerewolf(p,state=S){
