@@ -1,0 +1,235 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stop Humans! · A9.2B R5 · Infernal Fire</title><style>
+*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} .spell-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}.spell-icon-item{display:flex;align-items:center;gap:8px;font-size:12px}.spell-icon{width:40px;height:40px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;background:#14191b;color:var(--tone);border:1px solid var(--tone);overflow:hidden}.spell-icon:after{content:'';position:absolute;inset:0;background-image:url('/assets/visual-lab/a92b/spell-icons.svg');background-size:600% 100%;background-position:var(--offset) 0;border-radius:50%}</style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.2B R5</small><h1>Infernal Fire — Official Spell Evolution</h1><p>Tres evoluciones · área de efecto (AoE) experimental propuesta · 60 / 70 / 85 unidades lógicas. Tier I y II reutilizan arte A5/R3 con nuevas capas, y Tier III conserva la serpiente y los atlas maestros. La huella propuesta crece con cada tier; radios aprobados para integración de producción. Summoner a 150 px · símbolo de 50 px · serpiente íntegra con estela fluida y ondulación sutil. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Evolución <select id="tier"><option value="1">I · Ember Flame</option><option value="2">II · Blazing Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="aoe" type="checkbox" checked> AoE propuesto</label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><section class="panel"><strong>Iconos oficiales · 6 familias</strong><div class="spell-gallery"><div class="spell-icon-item"><span class="spell-icon" style="--offset:0%;--tone:#ff6b22">IF</span><span>Infernal Fire</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:20%;--tone:#66caff">FN</span><span>Frost Nova</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:40%;--tone:#477dff">SC</span><span>Storm Call</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:60%;--tone:#bc72ff">AB</span><span>Arcane Barrier</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:80%;--tone:#a071ce">GD</span><span>Grasp of the Dead</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:100%;--tone:#42d7b2">SV</span><span>Spirit Vortex</span></div></div></section><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II reutilizan los sprites A5/R3 en una composición de fuego por capas; no son spritesheets nuevos. Las explosiones de los tres tiers quedan recortadas al círculo propuesto de daño. Desactivá la guía AoE para juzgar el arte sin marcas. Los seis iconos son recortes compactos de la lámina oficial; las otras cinco familias se muestran solo como referencia. Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. Los radios son una propuesta experimental independiente del balance publicado; la escala uniforme del laboratorio es 500/260. El Tier III conserva el atlas original, con una composición de impacto ajustada al área. El fuego residual visual no representa una simulación del daño por segundo. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
+'use strict';
+const M={"version":"VIS.UI.2D A9.1 R3","source":"R2 16-frame GIF; A9.1 approved master supporting assets","method":"warm-color matte, aligned keyframes, bidirectional optical-flow interpolation; R2 cropped impact detail combined with complete A9.1 master impact","assets":{"serpent":{"file":"serpent.webp","cell":[448,256],"columns":6,"frames":48,"fps":48,"pivot":[438,144],"loop":false},"impact":{"cell":[512,352],"columns":6,"frames":48,"fps":40,"pivot":[256,333],"loop":false,"files":["impact-0.webp","impact-1.webp","impact-2.webp","impact-3.webp"],"frames_per_file":12},"residual":{"file":"residual.webp","cell":[192,128],"columns":6,"frames":36,"fps":30,"pivot":[96,122],"loop":true},"smoke":{"file":"smoke.webp","cell":[96,64],"columns":6,"frames":36,"fps":24,"pivot":[48,32],"loop":true},"ember":{"file":"ember.webp","cell":[48,48],"columns":6,"frames":24,"fps":24,"pivot":[24,24],"loop":true}},"base_url":"/assets/visual-lab/fire-r3/","web_encoding":"WebP quality 94; alpha lossless; hero lossless","source_pngs":"retained in Drive"};
+// R3 proposal: no changes to production balance.
+const FIRE_RULES=Object.freeze({radii:Object.freeze([60,70,85]),productionRadii:Object.freeze([60,70,85]),worldHeight:260,burnDuration:4});
+const arenaScale=500/FIRE_RULES.worldHeight;
+const logicalRadius=tier=>FIRE_RULES.radii[tier-1];
+const TIERS=Object.freeze({
+  1:Object.freeze({name:'Ember Flame',charge:.20,arrival:.56,impact:.80,duration:1.45,radius:logicalRadius(1)*arenaScale,particles:18,description:'Llamarada compacta, un núcleo incandescente, impacto breve y brasas finas.'}),
+  2:Object.freeze({name:'Blazing Surge',charge:.27,arrival:.93,impact:1.43,duration:2.65,radius:logicalRadius(2)*arenaScale,particles:32,description:'Oleada de fuego entrelazado, explosión multicapa y brasas; núcleo caliente y onda expansiva de 70 unidades.'}),
+  3:Object.freeze({name:'Infernal Serpent',charge:.30,arrival:1.30,impact:2.50,duration:4,radius:logicalRadius(3)*arenaScale,particles:68,description:'Serpiente R3 original: impacto maestro, humo, brasas y campo ardiente; radio propuesto de 85 unidades.'})
+});
+const BASE='/assets/visual-lab/fire-r3/';
+const DATA={serpent:BASE+'serpent.webp',residual:BASE+'residual.webp',smoke:BASE+'smoke.webp',ember:BASE+'ember.webp',hero:BASE+'hero.webp'};
+const MAPS={valley:['/assets/battlefield-full-v19.webp',79,198,203.5,135],forest:['/assets/battlefield-forest-v39.webp',88,207.5,189.2,135],frozen:['/assets/battlefield-frozen-v38.webp',85.8,160,198,130],ashen:['/assets/battlefield-ashen-v43.webp',97.9,215,198,160],cathedral:['/assets/battlefield-cathedral-v44.webp',86.9,185,214.5,160]};
+let mapRevision=0,atlasReady=false;
+const $=id=>document.getElementById(id), c=$('stage').getContext('2d'),W=1100,H=500,TAU=Math.PI*2,images={};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},hash=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+let t=0,last=0,paused=false,target={x:745,y:330},lastPhase='';const anchor={x:203.5,y:400.8},heroH=150,heroW=128*heroH/122;
+function load(k,url){return new Promise(resolve=>{const im=new Image();im.onload=()=>{images[k]=im;resolve(true)};im.onerror=()=>resolve(false);im.src=url;});}
+function stamp(k,x,y,scale,angle,time,alpha=1,frameOverride=null){
+ const d=M.assets[k];if(alpha<=0||scale<=0)return;
+ const raw=frameOverride===null?Math.max(0,time)*d.fps:frameOverride;
+ const norm=n=>d.loop?n%d.frames:clamp(n,0,d.frames-1);
+ const a=norm(Math.floor(raw)),b=norm(Math.floor(raw)+1),mix=frameOverride===null&&a!==b?raw-Math.floor(raw):0;
+ const [w,h]=d.cell,[px,py]=d.pivot;
+ const imageFor=n=>k==='impact'?images['impact-'+Math.floor(n/12)]:images[k];
+ const draw=(n,opacity)=>{const im=imageFor(n);if(!im||opacity<=0)return;
+  const row=k==='impact'?Math.floor((n%12)/d.columns):Math.floor(n/d.columns);
+  c.globalAlpha=clamp(alpha*opacity,0,1);c.drawImage(im,n%d.columns*w,row*h,w,h,-px,-py,w,h);
+ };
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);c.imageSmoothingEnabled=false;
+ if(imageFor(a)&&imageFor(b)){draw(a,1-mix);if(mix>.001)draw(b,mix);}
+ else if(imageFor(a))draw(a,1);else if(imageFor(b))draw(b,1);
+ else{c.globalAlpha=clamp(alpha,0,1);c.strokeStyle='#ff9c28';c.lineWidth=2;c.beginPath();c.ellipse(0,0,15,10,0,0,TAU);c.stroke();}
+ c.restore();
+ if($('grid').checked){c.save();c.strokeStyle='#e3bd80';c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.moveTo(x,y-5);c.lineTo(x,y+5);c.stroke();c.restore();}
+}
+function glow(x,y,r,col,a){if(a<=0)return;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=clamp(a,0,1);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();}
+function oval(x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU)}
+function hero(){const hover=8+2.8*Math.sin(t*TAU/3.2),top=anchor.y-hover-heroH,left=anchor.x-heroW/2,k=heroH/122;oval(anchor.x,anchor.y,66,17);c.fillStyle='#401f5f55';c.fill();c.strokeStyle='#b32dff';c.lineWidth=1; c.stroke();oval(anchor.x,anchor.y,62,15);c.strokeStyle='#12cfff';c.stroke();if(images.hero){c.imageSmoothingEnabled=false;c.drawImage(images.hero,left,top,heroW,heroH)}else{c.fillStyle='#71385c';c.fillRect(left,top,heroW,heroH)}const b={x:left+107*k,y:top+45*k};glow(b.x,b.y,11,'#b32dff',.4);castIcon(b);return b;}
+function castIcon(b){const charge=TIERS[selectedTier()].charge,age=t-charge;if(t<0||age>.43)return;const a=ease(t/Math.max(.08,charge*.55))*(1-ease((age-.11)/.32));if(a<=0)return;const size=50;const y=b.y-22-size*.5-age*12;c.save();c.globalAlpha=a;c.beginPath();c.arc(b.x,y,size*.5,0,TAU);c.clip();if(images.icons){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const src=images.icons.naturalHeight||40;c.drawImage(images.icons,0,0,src,src,b.x-size/2,y-size/2,size,size);}else{c.fillStyle='#5a1f0c';c.fillRect(b.x-size/2,y-size/2,size,size);c.fillStyle='#ffb54b';c.font='bold 18px system-ui';c.textAlign='center';c.fillText('IF',b.x,y+6);}c.restore();}
+function area(alpha){
+ if(!$('aoe').checked||alpha<=0)return;
+ const r=TIERS[selectedTier()].radius;
+ c.save();c.globalAlpha=alpha;c.strokeStyle='#ffcf8d';c.lineWidth=1.4;
+ c.setLineDash([6,5]);oval(target.x,target.y,r,r);c.stroke();c.setLineDash([]);
+ c.fillStyle='#ffdfad';c.font='12px system-ui';c.textAlign='center';
+ c.fillText('AoE · '+logicalRadius(selectedTier())+' u',target.x,Math.max(15,target.y-r-8));c.restore();
+}
+function fitTarget(){const r=TIERS[selectedTier()].radius;target.x=clamp(target.x,440,Math.min(850,W-r-3));target.y=clamp(target.y,Math.max(190,r+3),Math.min(380,H-r-3));}
+function curve(b,u){return {x:b.x+(target.x-b.x)*u,y:b.y+(target.y-b.y)*u}}
+function background(){c.setTransform(1,0,0,1,0,0);c.fillStyle='#182421';c.fillRect(0,0,W,H);if(images.map){c.drawImage(images.map,0,0,W,H)}else{c.strokeStyle='#ffffff09';for(let i=0;i<W;i+=50){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}for(let j=0;j<H;j+=50){c.beginPath();c.moveTo(0,j);c.lineTo(W,j);c.stroke()}}}
+function selectedTier(){return Number($('tier').value)||3;}
+function a5(row,x,y,w,h,angle,q,alpha=1){
+ if(!(alpha>0&&w>0&&h>0))return;
+ const frame=Math.min(11,Math.floor(clamp(q,0,1)*12));c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=false;
+ if(images.a5)c.drawImage(images.a5,frame*64,row*64,64,64,-w*.5,-h*.5,w,h);
+ else{const g=c.createRadialGradient(0,0,0,0,0,Math.max(1,w*.5));g.addColorStop(0,'#fff2a0');g.addColorStop(.35,'#ff9a20');g.addColorStop(1,'#ed481000');c.fillStyle=g;c.fillRect(-w*.5,-h*.5,w,h);}
+ c.restore();
+}
+// A9.2B R2: all damaging impact artwork uses the same circular footprint as spellArea.
+const FIRE_STYLE=Object.freeze({
+ 1:Object.freeze({trail:100,spread:12,plumes:5,embers:18,smoke:5,heat:.76,core:.70}),
+ 2:Object.freeze({trail:210,spread:29,plumes:9,embers:32,smoke:9,heat:.93,core:.88}),
+ 3:Object.freeze({trail:0,spread:0,plumes:12,embers:68,smoke:18,heat:1,core:1})
+});
+const PALETTE=['#47140b','#9f250a','#ec4611','#ff9224','#ffe0a0'];
+function flameFlight(n,o,angle,dist,u,elapsed,alpha){
+ const s=FIRE_STYLE[n],head=dist*u,len=Math.min(head,s.trail);
+ if(len<1||alpha<=0)return;
+ c.save();c.translate(o.x,o.y);c.rotate(angle);c.beginPath();c.rect(0,-120,head+3,240);c.clip();
+ const bend=q=>Math.sin(q*5.8-elapsed*7)*s.spread*Math.sin(Math.PI*q);
+ const count=n===1?10:16;
+ // Each animated lobe overlaps its neighbors and carries a soft, continuous envelope.
+ for(let layer=0;layer<2;layer++)for(let i=0;i<count;i++){
+  const q=(i+.5)/count,x=head-len*(1-q),env=Math.pow(Math.sin(Math.PI*q),.65),phase=elapsed+i*.051;
+  const y=bend(q)+(layer?Math.sin(q*9-elapsed*8)*s.spread*.42:0);
+  const scale=(n===1?.25:.40)*(.62+.38*env)*(layer?.59:1);
+  stamp('residual',x,y,scale,Math.PI/2+.16*Math.sin(phase*10),phase,alpha*env*(layer?.48:.86));
+ }
+ // A hot tapered core unifies the individual sprite lobes without hiding their texture.
+ const g=c.createLinearGradient(head-len,0,head,0);
+ g.addColorStop(0,'#ff5b1000');g.addColorStop(.55,'#ff6b2540');g.addColorStop(.90,'#ffe4a4bb');g.addColorStop(1,'#fff3cb00');
+ c.save();c.globalAlpha=alpha*.8;c.fillStyle=g;c.beginPath();c.moveTo(head-len,0);
+ c.bezierCurveTo(head-len*.70,-s.spread*.6,head-len*.25,-s.spread*.42,head,0);
+ c.bezierCurveTo(head-len*.25,s.spread*.42,head-len*.70,s.spread*.6,head-len,0);c.fill();c.restore();
+ glow(head-8,0,n===1?17:26,'#ff9d32',alpha*.42);
+ c.restore();
+}
+function flightWake(n,o,dx,dy,elapsed,flight){
+ const s=FIRE_STYLE[n],count=n===1?18:n===2?32:48;
+ for(let i=0;i<count;i++){
+  const birth=flight*i/count,dt=elapsed-birth,life=.36+hash(i+20)*.66;
+  if(dt<=0||dt>=life)continue;
+  const f=dt/life,u=birth/flight,angle=i*2.399963,spread=(n===1?16:n===2?31:46);
+  const xx=o.x+dx*u+Math.cos(angle)*spread*f,yy=o.y+dy*u+Math.sin(angle)*spread*f-27*f;
+  stamp('ember',xx,yy,.10+hash(i+8)*.13,angle+dt,dt,Math.sin(Math.PI*f)*.88);
+  if(n>1&&i%3===0)stamp('smoke',xx,yy-9*f,.30+.36*f,0,dt,Math.sin(Math.PI*f)*.28);
+ }
+}
+function groundHeat(r,progress,alpha){
+ if(alpha<=0)return;
+ const x=target.x,y=target.y,rr=r*Math.max(.025,progress);
+ const g=c.createRadialGradient(x,y,0,x,y,rr);
+ g.addColorStop(0,'#ffefbd');g.addColorStop(.22,'#ffb64a');g.addColorStop(.58,'#ed4b12');
+ g.addColorStop(.86,'#9d2308');g.addColorStop(1,'#e8591600');
+ c.save();c.globalCompositeOperation='screen';c.globalAlpha=alpha*.64;c.fillStyle=g;oval(x,y,rr,rr);c.fill();c.restore();
+}
+function impactField(n,age){
+ const d=TIERS[n],s=FIRE_STYLE[n],r=d.radius,x=target.x,y=target.y,hit=d.impact-d.arrival;
+ if(age<0)return;
+ const q=clamp(age/hit,0,1),life=d.duration-d.arrival,tail=1-ease((age-hit)/Math.max(.001,life-hit));
+ const expansion=1-Math.pow(1-clamp(age/Math.min(.19,hit*.74),0,1),2.4),flash=ease(age/.055)*(1-ease(age/(hit*.96)));
+ // Ground mark and every explosion sprite share one authoritative circle.
+ c.save();oval(x,y,r,r);c.clip();
+ groundHeat(r,expansion,s.heat*(.62*flash+.22*tail*ease(age/.08)));
+ // The bright leading edge reaches exactly the logical AoE, never beyond it.
+ if(age<Math.min(.65,hit+.18)){
+  const k=ease(age/Math.min(.18,hit*.7));
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=(1-ease(age/Math.min(.65,hit+.18)))*.86;
+  c.strokeStyle='#fb8b35';c.lineWidth=5;oval(x,y,Math.max(.1,(r-3)*k),Math.max(.1,(r-3)*k));c.stroke();
+  c.strokeStyle='#fff0b1';c.lineWidth=1.4;c.stroke();c.restore();
+ }
+ // A coherent radial field of original flames, each anchored to the ground.
+ for(let i=0;i<s.plumes;i++){
+  const a=i*2.399963,dist=r*(i===0?0:.25+.54*hash(i+14)),delay=(i===0?0:hash(i+29)*.095),dt=age-delay;
+  if(dt<=0)continue;
+  const p=clamp(dt/Math.max(.14,hit-delay),0,1),xx=x+Math.cos(a)*dist*expansion,yy=y+Math.sin(a)*dist*expansion;
+  const amp=ease(dt/.085)*(1-ease(p)),v=r*(n===1?.34:n===2?.43:.47)*(.76+.34*hash(i+8));
+  if(n<3&&p<1)a5(1,xx,yy-v*.20,v*1.35,v*1.53,0,p,amp*.88);
+  stamp('residual',xx,yy+v*.22,v/192,0,dt+i*.083,ease(dt/.09)*tail*(n===1?.68:.91));
+ }
+ // Tier III uses the original 48-frame impact atlas, at a radius-derived scale.
+ if(n===3&&age<hit){const k=2*r/512;stamp('impact',x,y+r*.62,k,0,age,ease(age/.025));}
+ if(n<3&&q<1){
+  // Use the detailed master explosion as a tightly scaled core, with no serpent silhouette.
+  const k=(2*r/512)*(n===1?.76:.92), masterAge=q*(M.assets.impact.frames-1)/M.assets.impact.fps;
+  stamp('impact',x,y+r*(n===1?.42:.51),k,0,masterAge,flash*s.core);
+  const v=r*(n===1?.50:.70);a5(1,x,y+v*.04,v*1.2,v*1.25,0,q,flash*.36);
+ }
+ // Animated original smoke and ember atlas. All layers stay within the AoE mask.
+ for(let i=0;i<s.smoke;i++){
+  const dt=age-hash(i+17)*.28,span=n===1?.45:n===2?.82:1.9;if(dt<=0||dt>=span)continue;
+  const f=dt/span,a=i*2.399,rr=r*(.18+.65*hash(i+3))*ease(f);
+  stamp('smoke',x+Math.cos(a)*rr,y+Math.sin(a)*rr-r*.22*f,(n===1?.45:n===2?.75:1.05)*(.7+f),0,dt+i*.08,Math.sin(Math.PI*f)*.65);
+ }
+ for(let i=0;i<s.embers;i++){
+  const dt=age-hash(i+23)*.12,span=(n===1?.28:n===2?.50:.92)+hash(i+20)*(n===3?.9:.35);
+  if(dt<=0||dt>=span)continue;
+  const f=dt/span,a=i*2.399,rr=r*(.16+.80*hash(i+2))*ease(f);
+  stamp('ember',x+Math.cos(a)*rr,y+Math.sin(a)*rr-r*.23*Math.sin(Math.PI*f),(.12+hash(i+19)*.18)*(n===3?1.25:1),a+dt,dt+i*.03,Math.sin(Math.PI*f)*.93);
+ }
+ c.restore();
+}
+function lesser(n){
+ const d=TIERS[n],b=hero(),o={x:b.x,y:anchor.y-8-2.8*Math.sin(d.charge*TAU/3.2)-heroH+45*heroH/122};
+ const dx=target.x-o.x,dy=target.y-o.y,angle=Math.atan2(dy,dx),dist=Math.hypot(dx,dy);
+ if(t<d.charge){
+  const q=ease(t/d.charge);glow(b.x,b.y,n===1?24:40,'#ff8e28',q*.60);
+  for(let i=0;i<(n===1?8:14);i++){const a=i*2.399+t*6,rr=(n===1?18:31)*(1-q)+5;stamp('ember',b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,.15+q*.13,a,t,q);}
+  area(.65);return 'Conjuración · '+d.name;
+ }
+ const elapsed=t-d.charge,flight=d.arrival-d.charge,u=clamp(elapsed/flight,0,1),age=t-d.arrival;
+ const alpha=ease(u/.1)*(1-ease(age/.20));
+ if(alpha>0)flameFlight(n,o,angle,dist,u,elapsed,alpha);
+ flightWake(n,o,dx,dy,elapsed,flight);
+ if(age<0){area(.7);return 'Trayectoria · '+d.name;}
+ impactField(n,age);area(.86*(1-ease((t-d.impact)/(d.duration-d.impact))));
+ return (t<d.impact?'Impacto':'Disipación')+' · '+d.name;
+}
+// R5: preserve the complete original atlas frame; animate only the path and secondary flames.
+const SERPENT_MOTION=Object.freeze({headAmplitude:9,headCycles:1.05,headingLimit:.035,trailLength:190,trailSpread:12,trailCount:10});
+function serpentPath(o,dx,dy,u){
+ u=clamp(u,0,1);
+ const d=Math.max(.001,Math.hypot(dx,dy)),env=Math.sin(Math.PI*u)**2;
+ const off=SERPENT_MOTION.headAmplitude*env*Math.sin(TAU*SERPENT_MOTION.headCycles*u);
+ return {x:o.x+dx*u-dy/d*off,y:o.y+dy*u+dx/d*off};
+}
+function livingSerpent(x,y,scale,angle,u,clock,alpha){
+ if(alpha<=0||scale<=0)return;
+ // Draw a whole original frame, never slice or shear the serpent.
+ // Keep the head and body coherent instead of crossfading two distinct silhouettes.
+ const frame=Math.round(clamp(u,0,1)*(M.assets.serpent.frames-1));
+ stamp('serpent',x,y,scale,angle,u*47/48,alpha,frame);
+}
+function serpentFlameWake(origin,dx,dy,u,clock,alpha){
+ if(alpha<=0||u<=0)return;
+ const d=Math.max(.001,Math.hypot(dx,dy)),s=SERPENT_MOTION,angle=Math.atan2(dy,dx);
+ const length=Math.min(d*u,s.trailLength);
+ // Same overlapping residual flame atlas and flowing phase as Tier II, at a restrained opacity.
+ for(let i=0;i<s.trailCount;i++){
+  const q=(i+.5)/s.trailCount,behind=length*(1-q),v=clamp(u-behind/d,0,1);
+  const p=serpentPath(origin,dx,dy,v),env=Math.pow(Math.sin(Math.PI*q),.65);
+  const bend=Math.sin(q*5.8-clock*7)*s.trailSpread*Math.sin(Math.PI*q);
+  const x=p.x-dy/d*bend,y=p.y+dx/d*bend;
+  stamp('residual',x,y,.22*(.62+.38*env),angle+Math.PI/2+.09*Math.sin(clock*10+i*.4),clock+i*.051,alpha*env*.35);
+ }
+}
+function render(){
+ background();const mode=$('view').value;let phase='';
+ if(mode!=='sequence'){
+  const d=M.assets[mode],frame=Math.min(d.frames-1,Math.floor(t*d.fps));stamp(mode,mode==='serpent'?740:550,mode==='impact'||mode==='residual'?385:250,mode==='ember'?3:mode==='smoke'?2:1,0,t,1,frame);phase=mode+' · cuadro '+(frame+1)+'/'+d.frames;
+ }else if(selectedTier()!==3){phase=lesser(selectedTier());
+ }else{
+  const b=hero(),flightStart=.3,arrival=1.3;
+  // Keep the origin fixed at release, independent of idle levitation.
+  const origin={x:b.x,y:anchor.y-8-2.8*Math.sin(flightStart*TAU/3.2)-heroH+45*heroH/122};
+  const dx=target.x-origin.x,dy=target.y-origin.y,angle=Math.atan2(dy,dx);
+  const point=u=>serpentPath(origin,dx,dy,u);
+  if(t<flightStart){phase='Conjuración';const q=ease(t/flightStart);glow(b.x,b.y,44,'#ff7f24',q*.70);for(let i=0;i<20;i++){const a=i*TAU/20+t*4,r=30*(1-q)+5;stamp('ember',b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,.18+.07*hash(i),a,t+i*.1,q);}}
+  else {phase=t<arrival?'Serpenteo suave':t<2.5?'Impacto':'Disipación';const u=clamp((t-flightStart)/(arrival-flightStart),0,1),p=point(u),grow=ease(u/.20),alpha=ease(u/.065)*(1-ease((t-arrival)/.18)),scale=.30+.48*grow;
+   const before=point(Math.max(0,u-.008)),after=point(Math.min(1,u+.008)),tangent=Math.atan2(after.y-before.y,after.x-before.x),turn=Math.atan2(Math.sin(tangent-angle),Math.cos(tangent-angle)),heading=angle+clamp(turn,-SERPENT_MOTION.headingLimit,SERPENT_MOTION.headingLimit);
+   // Smoke and embers have independent lifetimes, positions and sizes.
+   for(let i=0;i<38;i++){const birth=flightStart+i*.019,age=t-birth,life=.55+hash(i+19)*.7;if(age<=0||age>=life)continue;const f=age/life,pp=point(clamp((birth-flightStart)/(arrival-flightStart),0,1));const x=pp.x+(hash(i+8)-.5)*34*f,y=pp.y+(hash(i+2)-.5)*24-40*f;stamp('smoke',x,y,.52+.62*f,0,age+i*.1,.78*Math.sin(Math.PI*f));}
+   for(let i=0;i<64;i++){const birth=flightStart+i*.013,age=t-birth,life=.40+hash(i+11)*.55;if(age<=0||age>=life)continue;const f=age/life,pp=point(clamp((birth-flightStart)/(arrival-flightStart),0,1)),a=i*2.399,r=18+hash(i+4)*48;stamp('ember',pp.x+Math.cos(a)*r*f,pp.y+Math.sin(a)*r*f-22*f,.13+.20*hash(i),a+age,t+i*.08,Math.sin(Math.PI*Math.min(1,f*1.4))*(1-ease(f))*.95);}
+   // Clip body to the already travelled segment so it cannot emerge behind the caster.
+   c.save();c.translate(origin.x,origin.y);c.rotate(angle);c.beginPath();c.rect(0,-160,Math.hypot(dx,dy)*u+10,320);c.clip();c.rotate(-angle);c.translate(-origin.x,-origin.y);serpentFlameWake(origin,dx,dy,u,t-flightStart,alpha);livingSerpent(p.x,p.y,scale,heading,u,t-flightStart,alpha);c.restore();glow(p.x,p.y,36,'#ff8d28',alpha*.32);
+   if(t>=arrival)impactField(3,t-arrival);
+  }
+  area(.86*(1-ease((t-2.5)/1.5)));
+ }
+ c.fillStyle='#e6e1d5';c.font='15px system-ui';c.fillText(phase,18,28);$('timeline').value=t;$('time').value=t.toFixed(2)+' s';lastPhase=phase;
+}
+function duration(){const v=$('view').value;return v==='sequence'?TIERS[selectedTier()].duration:M.assets[v].frames/M.assets[v].fps;}
+function changeView(){t=0;fitTarget();$('timeline').max=duration();render()}
+function updateTier(){const d=TIERS[selectedTier()];$('view').value='sequence';$('tierInfo').textContent=d.description+' · AoE propuesto '+logicalRadius(selectedTier())+' u / '+d.radius.toFixed(2)+' px de laboratorio · duración '+d.duration.toFixed(2)+' s';$('legend').textContent='Conjuración 0–'+d.charge.toFixed(2)+' s · Trayectoria hasta '+d.arrival.toFixed(2)+' s · Impacto hasta '+d.impact.toFixed(2)+' s · Disipación hasta '+d.duration.toFixed(2)+' s';changeView();} $('tier').onchange=updateTier;updateTier();
+function tick(now){if(last&&!paused){t+=Math.min(.12,(now-last)/1000)*Number($('speed').value);if(t>=duration()){if($('loop').checked)t%=duration();else{t=duration()-.0001;paused=true;$('pause').textContent='Reanudar'}}}last=now;render();requestAnimationFrame(tick)}
+$('cast').onclick=()=>{t=0;paused=false;$('pause').textContent='Pausa';};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Reanudar':'Pausa'};function step(n){paused=true;$('pause').textContent='Reanudar';const v=$('view').value,fps=v==='sequence'?48:M.assets[v].fps;t=clamp(t+n/fps,0,duration()-.0001);render()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('view').onchange=changeView;$('timeline').oninput=()=>{paused=true;$('pause').textContent='Reanudar';t=Number($('timeline').value);render()};$('stage').onpointerdown=e=>{if($('view').value!=='sequence')return;const r=$('stage').getBoundingClientRect();target={x:clamp((e.clientX-r.left)*W/r.width,440,850),y:clamp((e.clientY-r.top)*H/r.height,190,380)};fitTarget();$('cast').click()};
+function status(){const n=['serpent','residual','smoke','ember'].filter(k=>images[k]).length+([0,1,2,3].every(i=>images['impact-'+i])?1:0);$('status').textContent=(atlasReady?'':'Cargando · ')+n+'/5 atlas WebP cargados · '+(images.a5?'A5 fuego cargado':'A5 fallback procedural')+' · '+(images.icons?'6 iconos oficiales':'Iconos fallback')+' · '+(images.hero?'Summoner original':'Fallback Summoner')+' · '+(images.map?'Mapa real '+$('map').value:'Fondo neutro / mapa no disponible');}
+async function setMap(){const id=$('map').value,revision=++mapRevision;delete images.map;const m=MAPS[id];if(m){const crystal={x:m[1],y:m[2]};const guard=typeof WR31_THRONE_LAYOUT!=='undefined'?WR31_THRONE_LAYOUT.origin(id,'a',W,H,crystal):{x:m[3],y:m[4]};anchor.x=guard.x;anchor.y=Math.min(H-24,Math.max(2*crystal.y-guard.y,crystal.y+72+heroH+8+2.8));const im=new Image();await new Promise(resolve=>{im.onload=()=>resolve();im.onerror=()=>resolve();im.src=m[0]});if(revision!==mapRevision)return;if(im.naturalWidth)images.map=im;}else{anchor.x=203.5;anchor.y=400.8;}status();render();}
+$('map').onchange=()=>{setMap();};
+Promise.all([...['serpent','residual','smoke','ember'].map(k=>load(k,DATA[k])),...[0,1,2,3].map(i=>load('impact-'+i,BASE+'impact-'+i+'.webp')),load('hero',DATA.hero),load('icons','/assets/visual-lab/a92b/spell-icons.svg'),load('a5','/assets/visual-lab/a5-fire.png'),setMap()]).then(()=>{atlasReady=true;status();if(matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true;$('pause').textContent='Reanudar'}requestAnimationFrame(tick);});
+</script></html>
