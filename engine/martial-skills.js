@@ -105,7 +105,7 @@ function martialCast(id){
  }else if(id==='skin'){
   m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('skin',h);else sfx('heroSkin');
  }else if(id==='provoke'||id==='cry'&&martialLegacyTaunt(h)){
-  const targets=martialNearby(h,d.radius);for(const e of targets)e.heroTauntUntil=Math.max(e.heroTauntUntil||0,S.fightT+(e.boss?d.bossDuration:d.duration));
+  const targets=martialNearby(h,d.radius);for(const e of targets){e.heroTauntUntil=Math.max(e.heroTauntUntil||0,S.fightT+(e.boss?d.bossDuration:d.duration));if(id==='provoke')bossLabTryInterrupt(e,'provoke',S);}
   martialEvent('taunt',h.x,h.y,{r:d.radius,t:.8,T:.8});floatText(h.x,h.y-45,'Challenge · '+targets.length+' taunted','gold',12);if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('taunt',h);else sfx('heroTaunt');
  }else if(id==='cry'){
   const targets=martialCryTargets(h,d);for(const u of targets)u.warCryUntil=Math.max(u.warCryUntil||0,S.fightT+d.duration);const count=targets.length;
