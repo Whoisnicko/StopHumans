@@ -207,7 +207,7 @@ function resumeCampaign(){
  if(!v.grid.every(x=>Object.hasOwn(SYM,x))){sandboxStatus('Checkpoint contains an invalid reel symbol.');return;}
  checkpointRevision=v.revision;checkpointOK=true;resetEffects();S.army5Run=v.run;S.army1=true;S.sandboxGod=false;
  S.wallMax=v.maxHp;S.mods=v.mods;S.gold=v.gold;S.maxUnits=v.maxUnits;S.spinsLeft=v.spins;S.grid=v.grid;S.held.clear();S.wins.clear();S.relic=RELICS[v.relicIndex]||null;S.artifacts=v.artifacts.filter(x=>Object.hasOwn(SHOP_ARTIFACTS,x));S.hero=heroNew(v.run.hero,v.build,v.run.expectedWave,null);
- const rebuild=u=>{if(!u)return null;const q=Object.assign(makeUnit(u.type,u.lvl),u);refreshHp(q);return q;};
+ const rebuild=u=>{if(!u)return null;const q=Object.assign(makeUnit(u.type,u.lvl),u);if(typeof infusionNormalize==='function')infusionNormalize(q);refreshHp(q);return q;};
  S.units=v.units.map(rebuild);S.bench=v.bench.map(rebuild);
  if(!sandboxLoadEncounter(runEncounter(v.run,v.run.expectedWave),false)){sandboxStatus('Could not restore checkpoint encounter.');return;}
  S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;for(const k of ['bought','cardBuys','slotBuys','spinsPer','holdsMax','handSize'])if(Number.isFinite(v[k]))S[k]=v[k];if(v.deck.length&&v.deck.every(id=>Object.hasOwn(CARDS,id))&&v.hand.every(h=>Object.hasOwn(CARDS,h.id))){S.deck=v.deck;S.hand=v.hand;}S.held=new Set(v.held);S.exhaustedHowl=v.exhaustedHowl.filter(i=>S.deck[i]==='aullido');S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
@@ -228,6 +228,7 @@ function loadCampaign(){
  if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Full campaign · '+run.difficulty.toUpperCase()+' · 25 waves / 5 bosses');if(J)saveCheckpoint();renderUI();if(J)campaignPrompt();}
 }
 function loadRegional(){
+ if(managed()&&!S.army5Run.finished){sandboxStatus('Exit to the menu before changing practice mode.');return;}
  if(!S?.sandbox||academyActive()||!globalThis.ArmyDirector||S.phase==='relic')return;
  const region=el('army5region').value,difficulty=el('army5difficulty').value;
  if(!Object.hasOwn(BIOME_DATA,region))return;
@@ -261,6 +262,7 @@ function failRun(){
  const run=S.army5Run;run.finished=true;run.failed=true;sandboxResetBattle('Regional trial failed. Load a new region to retry.');S.wallHp=0;S.nextQueue=[];if(managed())saveCheckpoint();setResult('Nexus destroyed','Regional trial failed on wave '+S.wave+'.');renderUI();return true;
 }
 function load(){
+ if(managed()&&!S.army5Run.finished){sandboxStatus('Exit to the menu before changing practice mode.');return;}
  if(!S?.sandbox||academyActive())return;
  delete S.army5Run;
  const id=el('army1pick').value,d=D[id],wave=+el('army1wave').value;
