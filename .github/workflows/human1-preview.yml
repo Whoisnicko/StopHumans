@@ -2,7 +2,7 @@ name: HUMAN.1 Movement Lab Preview
 on:
   push:
     branches: [human-army-animation]
-    paths: ['human-movement-lab.html', 'visual-lab/human-*.js', 'tests/human1-*.cjs', '.github/workflows/human1-preview.yml']
+    paths: ['soldier-master-lab.html', 'assets/visual-lab/soldier-master-r2.png', 'human-movement-lab.html', 'visual-lab/human-*.js', 'tests/human1-*.cjs', '.github/workflows/human1-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,17 +24,21 @@ jobs:
           node --check visual-lab/human-motion.js
           node --check visual-lab/human-movement-lab.js
           node tests/human1-motion.cjs
+          node --check visual-lab/human-soldier-r2.js
       - name: Browser smoke
         run: |
           npm install --prefix /tmp/human1 playwright
           /tmp/human1/node_modules/.bin/playwright install chromium --with-deps
           python3 -m http.server 8765 >/tmp/human1-server.log 2>&1 &
           NODE_PATH=/tmp/human1/node_modules node tests/human1-browser.cjs
+          NODE_PATH=/tmp/human1/node_modules node tests/human1-soldier-r2.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: human1-browser-evidence
-          path: human1-evidence.png
+          path: |
+            human1-evidence.png
+            human1-r2-evidence.png
       - name: Deploy isolated preview only
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -49,20 +53,27 @@ jobs:
             curl -fsSL --max-time 15 "${url}visual-lab/human-motion.js?v=$GITHUB_SHA" -o /tmp/human1-remote.js &&
             cmp -s visual-lab/human-motion.js /tmp/human1-remote.js &&
             curl -fsSL --max-time 15 "${url}visual-lab/human-movement-lab.js?v=$GITHUB_SHA" -o /tmp/human1-app.js &&
-            cmp -s visual-lab/human-movement-lab.js /tmp/human1-app.js
+            cmp -s visual-lab/human-movement-lab.js /tmp/human1-app.js &&
+            curl -fsSL --max-time 15 "${url}soldier-master-lab.html?v=$GITHUB_SHA" -o /tmp/r2.html &&
+            cmp -s soldier-master-lab.html /tmp/r2.html &&
+            curl -fsSL --max-time 15 "${url}visual-lab/human-soldier-r2.js?v=$GITHUB_SHA" -o /tmp/r2.js &&
+            cmp -s visual-lab/human-soldier-r2.js /tmp/r2.js &&
+            curl -fsSL --max-time 15 "${url}assets/visual-lab/soldier-master-r2.png?v=$GITHUB_SHA" -o /tmp/r2.png &&
+            cmp -s assets/visual-lab/soldier-master-r2.png /tmp/r2.png
           }
           if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::error::Preview not verified; Cloudflare credentials unavailable."
             exit 1
           fi
-          mkdir -p /tmp/human1-site/{engine,visual-lab,assets/baked-v22}
-          cp human-movement-lab.html /tmp/human1-site/
+          mkdir -p /tmp/human1-site/{engine,visual-lab,assets/baked-v22,assets/visual-lab}
+          cp human-movement-lab.html soldier-master-lab.html /tmp/human1-site/
           cp human-movement-lab.html /tmp/human1-site/index.html
           cp engine/baked-art.js /tmp/human1-site/engine/
-          cp visual-lab/human-{motion,movement-lab}.js /tmp/human1-site/visual-lab/
+          cp visual-lab/human-{motion,movement-lab,soldier-r2}.js /tmp/human1-site/visual-lab/
           cp assets/baked-v22/*.webp /tmp/human1-site/assets/baked-v22/
           cp assets/battlefield-full-v19.webp /tmp/human1-site/assets/
+          cp assets/visual-lab/{soldier-master-r2,winter-regent-r31-guard}.png /tmp/human1-site/assets/visual-lab/
           npx --yes wrangler@4 pages deploy /tmp/human1-site --project-name stophumans --branch human-army-animation --commit-hash "$GITHUB_SHA"
           for i in 1 2 3 4 5 6; do
             if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
