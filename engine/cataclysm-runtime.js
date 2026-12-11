@@ -4,7 +4,7 @@ function cataclysmZones(){return S.cataclysmZones||[];}
 function cataclysmClear(s){s.cataclysmZones=[];s.cataclysmDamage=0;}
 function cataclysmRestore(s){const now=s.fightT||0;s.cataclysmZones=(Array.isArray(s.cataclysmZones)?s.cataclysmZones:[]).filter(z=>CataclysmRules.defs[z?.id]&&[z.x,z.y,z.until,z.start].every(Number.isFinite)&&z.until>now&&z.until<=now+CataclysmRules.defs[z.id].duration).slice(-4).map(z=>({...z,hp:Math.max(0,Math.min(z.maxHp||0,z.hp||0)),hits:{}}));s.cataclysmDamage=Number.isFinite(s.cataclysmDamage)?Math.max(0,s.cataclysmDamage):0;}
 function cataclysmPlacement(id,point,direct=false){let x=clamp(point.x,WALL_X+25,worldW()-25),y=fieldY(point.y,20,WORLD_H-20);if(id==='citadel')x=clamp(x+(direct?0:65),WALL_X+45,worldW()-45);return {x,y};}
-function cataclysmCredit(z){if(!z.masteryTokens)return;const tokens=z.masteryTokens;delete z.masteryTokens;const c=CataclysmRules.combos.find(c=>c.id===z.id);if(!c)return;for(const key of ['mark','attack'])if(typeof tokens[key]==='string'&&/^\\d+$/.test(tokens[key]))masteryCredit(c[key],tokens[key]);}
+function cataclysmCredit(z){if(!z.masteryTokens)return;const tokens=z.masteryTokens;delete z.masteryTokens;const c=CataclysmRules.combos.find(c=>c.id===z.id);if(!c)return;for(const key of ['mark','attack'])if(typeof tokens[key]==='string'&&/^[0-9]+$/.test(tokens[key]))masteryCredit(c[key],tokens[key]);}
 function cataclysmTrigger(id,records,point,options={}){const d=CataclysmRules.defs[id],now=S.fightT;
  const {x,y}=cataclysmPlacement(id,point,!!options.direct);
  const z={id,x,y,start:now,until:now+d.duration};
