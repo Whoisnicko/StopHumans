@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: Isolated regression suites
         run: |
-          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs; do
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs; do
             node "$f" || exit 1
           done
       - name: Existing combat and Summoner regression suites
