@@ -15,7 +15,7 @@ function sandboxPerf(now,delta){
  const fps=Math.round(sbPerfFrames*1000/elapsed);const perf=sbEl('sbPerf'),label=fps+' FPS · '+Math.round(sbPerfWorst)+' ms';if(perf.textContent!==label)perf.textContent=label;const stress=sbEl('sbStressSummary');if(stress)stress.textContent=sbStressSummary();const asc=sbEl('sbAscension');if(asc)asc.textContent=ascensionSandboxSummary();sbPerfStart=now;sbPerfFrames=0;sbPerfWorst=0;
 }
 function sandboxRefill(){if(!sandboxActive()||globalThis.ArmyLab?.managed())return;S.gold=999999;S.spinsLeft=999;S.maxUnits=Math.min(S.maxUnits,SANDBOX_MAX_UNITS);}
-function sandboxCards(){S.deck=S.sbSelectedDeck&&!academyActive()?deckSelection():Object.keys(CARDS);S.hand=S.deck.map((id,di)=>({id,di,used:false}));S.aim=null;}
+function sandboxCards(){if(globalThis.ArmyLab?.managed()){S.aim=null;return;}S.deck=S.sbSelectedDeck&&!academyActive()?deckSelection():Object.keys(CARDS);S.hand=S.deck.map((id,di)=>({id,di,used:false}));S.aim=null;}
 function sandboxInitialize(){S.sbStress=sbStressConfig();sbStressSync();sandboxRefill();sandboxCards();S.sandboxGod=academyActive();sbEl('sbWave').value=String(S.wave);sbEl('sbRegion').value=biomeId(S);sandboxStatus('Select any map, wave or boss. No unlock required. Free Sandbox starts with real damage; God mode is optional.');sbEl('sandboxPanel').open=academyActive();sandboxRefreshWaveOptions();}
 function sandboxCanEdit(){return sandboxActive()&&!menuOpen&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open&&['prep','fight'].includes(S.phase);}
 function sandboxEnter(heroId='sorcerer',build=null,setup=null){
@@ -158,7 +158,7 @@ function sandboxLoadEncounter(encounter,autoFight=false){
  if(!sandboxActive()||academyActive()||!encounter)return false;
  if(S.phase==='fight')sandboxResetBattle('Switching test encounter.');
  S.biomeId=encounter.region;if(typeof fieldNormalizeArmy==='function')fieldNormalizeArmy();S.wave=encounter.w;sbPerfStart=0;sbPerfFrames=0;sbPerfWorst=0;sbEl('sbPerf').textContent='FPS —';
- heroResetWave();magicResetWave();sandboxHeal();sandboxCards();S.nextQueue=sbStressActive(S)&&!encounter.army5Run?sbStressQueue(encounter.queue,sbStressGet(S)):encounter.queue.map(q=>({...q}));
+ heroResetWave();magicResetWave();sandboxHeal();sandboxCards();if(globalThis.ArmyLab?.managed())drawHand();S.nextQueue=sbStressActive(S)&&!encounter.army5Run?sbStressQueue(encounter.queue,sbStressGet(S)):encounter.queue.map(q=>({...q}));
  S.sandboxEncounter={region:encounter.region,w:encounter.w,name:encounter.name,bossId:encounter.bossId||null,queue:encounter.queue.map(q=>({...q}))};
  sbEl('sbBoss').value=encounter.bossId||encounter.queue.find(q=>q.boss)?.bossId||(encounter.queue.some(q=>q.boss)?'classic':'');
  sbEl('sbRegion').value=encounter.region;sandboxRefreshWaveOptions();sandboxRefreshRoster(encounter.region);sbEl('sbWave').value=String(encounter.w);
