@@ -18,7 +18,7 @@ function masteryMergeProfiles(a,b){
  return knowledgeNormalize({version:KNOWLEDGE_VERSION,learned,mastery,practiceCaps});
 }
 function masteryRecord(id){knowledgeInit();return spellKnowledge.mastery?.[id]||{xp:0,tier:1};}
-function masteryTier(id,allowTest=true){return allowTest&&S?.sandbox&&!menuOpen?masteryInt(S.magic?.testTier,1,3):masteryRecord(id).tier;}
+function masteryTier(id,allowTest=true){return allowTest&&S?.sandbox&&!S.army5Run?.journeyVersion&&!menuOpen?masteryInt(S.magic?.testTier,1,3):masteryRecord(id).tier;}
 function masterySpell(id,tier=masteryTier(id)){
  const base=SPELL_DATA[id],d={...base,tier};
  if(tier>=2){
