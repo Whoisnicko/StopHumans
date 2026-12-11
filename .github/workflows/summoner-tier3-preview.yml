@@ -1,13 +1,12 @@
 name: Summoner Tier III preview
 on:
   push:
-    branches: [dev/summoner-tier3-atlases]
+    branches: [dev/summoner-tier3-atlases, release/summoner-default-fx-20261211, main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
-    if: github.ref == 'refs/heads/dev/summoner-tier3-atlases'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +20,7 @@ jobs:
           node tests/game4d5a-mechanics.test.cjs
           node tests/game4d4a-contact.test.cjs
       - name: Deploy isolated preview if configured
+        if: github.ref == 'refs/heads/dev/summoner-tier3-atlases'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

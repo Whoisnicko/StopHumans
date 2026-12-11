@@ -1,4 +1,4 @@
-/* VIS.T3.1 — user-supplied, irregular RGBA sprite atlases. Presentation only.
+/* VIS.T3.2 — original Tier III artwork is the temporary default for all mastery tiers. Presentation only.
    Source rectangles are explicit; do not treat these sheets as uniform grids. */
 const SUMMONER_T3_FX=(()=>{
 'use strict';
@@ -14,11 +14,13 @@ const frames=Object.freeze({
 });
 const images=Object.create(null),requested=new Set(),warmed=new WeakSet(),origins=new WeakMap();
 function prime(id){if(!paths[id]||requested.has(id))return;requested.add(id);try{const im=new Image();im.onload=()=>{if(im.naturalWidth===1536&&im.naturalHeight===1024)images[id]=im;};im.onerror=()=>{};im.src='assets/visual-lab/summoner-tier3/'+paths[id]+'.png';}catch(_){}}
-function warm(state){if(!state||warmed.has(state))return;warmed.add(state);for(const id of Object.keys(paths)){try{if(typeof masteryTier==='function'&&masteryTier(id)===3)prime(id);}catch(_){}}}
+// Preload all six shared atlases when the Summoner renderer first runs.
+function warm(state){if(!state||warmed.has(state))return;warmed.add(state);for(const id of Object.keys(paths))prime(id);}
 function sprite(c,id,rect,x,y,width,alpha,anchor=.84,angle=0){const im=images[id];if(!im||!rect||!(width>0)||!(alpha>.005))return;const [sx,sy,sw,sh]=rect,h=width*sh/sw;c.save();try{c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha);c.imageSmoothingEnabled=true;if(id==='frost'&&rect===frames.frost.storm){/* Exclude the neighbouring formation in the upper-left of the irregular sheet. */c.beginPath();const m=(u,v)=>c.lineTo(-width*.5+width*u,-h*anchor+h*v);m(.32,0);m(1,0);m(1,1);m(0,1);m(0,.66);m(.19,.43);m(.32,.23);c.closePath();c.clip();}c.drawImage(im,sx,sy,sw,sh,-width*.5,-h*anchor,width,h);}finally{c.restore();}}
 function sequence(c,id,seq,q,x,y,w,a,anchor=.86){const z=clamp(q)*(seq.length-1),i=Math.floor(z),j=Math.min(seq.length-1,i+1),blend=smooth(z-i),maxW=Math.max(...seq.map(rect=>rect[2]));sprite(c,id,seq[i],x,y,w*seq[i][2]/maxW,a*(1-blend),anchor);if(j!==i)sprite(c,id,seq[j],x,y,w*seq[j][2]/maxW,a*blend,anchor);}
 function draw(c,f,id,p,age,soft,state,width,height){
- if(f.tier!==3||!paths[id])return false;
+ // Visual routing is independent of mechanical mastery. Replace this default when unique Tier I/II art is ready.
+ if(!paths[id])return false;
  prime(id);if(!images[id])return false;
  p=clamp(p);const s=frames[id],x=f.x,y=f.y,r=Math.max(12,Math.min(180,Number(f.r)||28)),fade=1-smooth((p-.57)/.43),a=(soft?.66:1)*fade,appear=smooth(p/.08);
  if(id==='fire'){
@@ -105,10 +107,11 @@ function other(c,f,id,p,age,soft){
  }
 }
 function draw(c,state,opt={}){
- if(!c||!state||state.hero?.classId!=='sorcerer'||state.phase!=='fight'||opt.off||opt.reduced)return;
+ if(!c||!state||state.hero?.classId!=='sorcerer'||opt.off||opt.reduced)return;
+ SUMMONER_T3_FX.warm(state);
+ if(state.phase!=='fight')return;
  const events=(state.fx||[]).filter(f=>f&&kinds[f.k]&&f.t>0&&f.T>0&&Number.isFinite(f.x)&&Number.isFinite(f.y)).slice(-(opt.soft?3:8));
  preload(events.some(f=>f.k==='arcaneFire'));
- SUMMONER_T3_FX.warm(state);
  c.save();try{for(const f of events){const p=clamp(1-f.t/f.T),age=p*f.T;c.save();try{if(!SUMMONER_T3_FX.draw(c,f,kinds[f.k],p,age,opt.soft,state,opt.width,opt.height)){if(f.k==='arcaneFire')fire(c,f,p,age,opt.soft,state,opt.width,opt.height);else other(c,f,kinds[f.k],p,age,opt.soft);}}catch(_){/* Legacy spellDraw remains visible if an atlas or device fails. */}finally{c.restore();}}}finally{c.restore();}
 }
 return Object.freeze({draw,status:()=>({loaded:Object.keys(images),requested:[...requested]})});
