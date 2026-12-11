@@ -1,0 +1,17 @@
+name: BOSS.1 encounter checks
+on:
+  push:
+    branches: [boss-encounter-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check engine/boss-encounter-lab.js && node --check engine/game.js && node --check engine/renderer.js
+      - run: node tests/boss-encounter-lab.test.cjs
