@@ -36,24 +36,16 @@ html body .wrap #magicHud #magicSpells[data-nexus="true"] .magic-spell kbd{top:1
 @media(max-height:780px){#arcaneNexus .nexus-pair{display:none}#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr) auto;min-height:29px}#arcaneNexus .nexus-head{gap:1px}#arcaneNexus{gap:3px!important;padding:3px!important}}
 
 
-/* C.1C — fixed overlay, outside every layout grid. Restores original battlefield height. */
-body>#arcaneNexus:not([hidden]){position:fixed;z-index:45;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:5px 7px;border:1px solid #6f91ae;border-radius:6px;background:#101925ed;box-shadow:0 3px 12px #0008;color:#e6f1ff;font-family:system-ui,sans-serif;pointer-events:none}
-body>#arcaneNexus .nexus-head{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px}
-body>#arcaneNexus .nexus-head b{font-size:10px;letter-spacing:.07em}
-body>#arcaneNexus #nexusHint{font-size:10px;text-align:right}
-body>#arcaneNexus .nexus-guide{display:flex;align-items:center;gap:8px;min-width:0}
-body>#arcaneNexus .nexus-guide:has(#nexusInstruction[hidden]){display:none}
-#nexusRunes:not([hidden]){display:flex;align-items:center;gap:4px;flex:none}
+
+/* C.1D — revert to the existing fixed-height command panel. No map overlays. */
+html body .wrap #magicHud #arcaneNexus:not([hidden]){position:static!important;flex:0 0 auto;max-width:100%;width:auto;overflow-wrap:anywhere}
+html.hudq body .wrap.hud3 .table>.hud-class-status:has(#arcaneNexus:not([hidden])){overflow-y:auto!important;overflow-x:hidden!important;justify-content:flex-start!important;scrollbar-width:thin}
+#magicHud #arcaneNexus .nexus-guide{display:flex;align-items:center;gap:5px;min-width:0}
+#magicHud #arcaneNexus .nexus-guide:has(#nexusInstruction[hidden]){display:none}
+#nexusRunes:not([hidden]){display:flex;align-items:center;gap:3px;flex:none}
 #nexusRunes[hidden],#nexusInstruction[hidden],#nexusEvent[hidden]{display:none!important}
-.nexus-banner-rune{position:relative;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--rune-color);border-radius:5px;background:#192d40;box-shadow:inset 0 0 9px #b7e5ff25}
-.nexus-banner-rune svg{width:25px!important;height:25px!important}
-#arcaneNexus .nexus-banner-rune kbd{position:absolute;top:-2px;left:-2px;font-size:10px;padding:1px 3px}
-#nexusInstruction{font:700 12px/1.35 system-ui;color:#e5f3ff;min-width:0;overflow-wrap:anywhere}
-body>#arcaneNexus #nexusList{display:flex;gap:4px;min-width:0}
-body>#arcaneNexus .nexus-recipe{pointer-events:auto;flex:1 1 0;min-height:29px;grid-template-columns:minmax(0,1fr) auto;gap:3px;padding:3px 4px}
-body>#arcaneNexus .nexus-pair{display:none}
-body>#arcaneNexus .nexus-copy b{font:750 10px/1.2 system-ui}
-body>#arcaneNexus .nexus-status{font-size:9px}
-body>#arcaneNexus kbd{font-size:10px;padding:1px 3px}
-#nexusEvent{font:700 11px/1.3 system-ui;text-align:center;border-top:1px solid #52718a;padding-top:3px}
-@media(max-width:650px){body>#arcaneNexus #nexusHint{font-size:9px}body>#arcaneNexus .nexus-recipe{grid-template-columns:minmax(0,1fr);gap:1px}body>#arcaneNexus .nexus-copy b{font-size:9px}#nexusInstruction{font-size:11px}.nexus-banner-rune{width:28px;height:28px}.nexus-banner-rune svg{width:21px!important;height:21px!important}}
+.nexus-banner-rune{position:relative;display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--rune-color);border-radius:4px;background:#192d40}
+.nexus-banner-rune svg{width:19px!important;height:19px!important}
+#arcaneNexus .nexus-banner-rune kbd{position:absolute;top:-2px;left:-2px;font-size:9px;padding:1px 2px}
+#nexusInstruction{font:600 11px/1.35 system-ui;color:#e5f3ff;min-width:0;overflow-wrap:anywhere}
+#nexusEvent{font:600 10px/1.3 system-ui;border-top:1px solid #52718a;padding-top:3px}

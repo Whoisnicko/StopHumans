@@ -33,9 +33,9 @@ function nexusRender(now=performance.now()){
  const partners=selected&&magicCastStyle==='quick'?ArcaneNexus.partner(recipes,selected):[];
  for(const el of magicEl('magicSpells').children){const id=el.dataset.magicId,c=partners.find(x=>x.id===id)?.recipe,chosen=active&&(magicRune===id||magicFusion?.mark===id||magicFusion?.attack===id),compatible=!!c&&!nexusReason(c,now);el.dataset.nexusSelected=String(chosen);el.dataset.nexusPartner=String(compatible);let tag=el.querySelector('.nexus-key-label');if(!tag){tag=document.createElement('div');tag.className='nexus-key-label';el.append(tag);}tag.textContent=NEXUS_SHORT[id]||id;}
  for(const b of list.children){const c=recipes.find(r=>r.id===b.dataset.nexusFusion),reason=nexusReason(c,now),d=CataclysmRules.defs[c.id],st=ArcaneNexus.state(c,selected,fusion,reason);b.dataset.state=st;b.disabled=!!reason&&fusion!==c.id;b.setAttribute('aria-pressed',String(fusion===c.id));b.setAttribute('aria-label',d.name+' · '+fusionKey(c.mark)+' plus '+fusionKey(c.attack)+' · '+ArcaneFusion.cost(c,SPELL_DATA)+' MP · '+(reason||nexusScope(c)));const status=(reason||nexusScope(c))+' · '+ArcaneFusion.cost(c,SPELL_DATA)+' MP';if(b.querySelector('.nexus-status').textContent!==status)b.querySelector('.nexus-status').textContent=status;}
- root.dataset.hasRecipes=String(!!recipes.length);root.dataset.mode=fusion?'fusion':selected?'spell':'idle';nexusBanner(now,slots,recipes,selected,fusion);nexusPosition();
+ root.dataset.hasRecipes=String(!!recipes.length);root.dataset.mode=fusion?'fusion':selected?'spell':'idle';nexusBanner(now,slots,recipes,selected,fusion);
 }
-function nexusInit(){const el=magicEl('arcaneNexus');if(!el)return;document.body.appendChild(el);el.addEventListener('click',e=>{const b=e.target.closest('[data-nexus-fusion]');if(b&&!b.disabled)nexusSelect(b.dataset.nexusFusion);});}
+function nexusInit(){const el=magicEl('arcaneNexus');if(!el)return;el.addEventListener('click',e=>{const b=e.target.closest('[data-nexus-fusion]');if(b&&!b.disabled)nexusSelect(b.dataset.nexusFusion);});}
 
 /* Local battlefield callouts, transient only. One mark/cast event per location, max two. */
 let nexusEventOwner=null,nexusEvents=[];
@@ -46,15 +46,8 @@ function nexusFieldEvent(kind,title,p,color,detail=''){
  nexusEvents.push({kind,title,detail:String(detail).slice(0,72),x:p.x,y:p.y,color,start:now,end:now+(kind==='reaction'?2000:kind==='mark'?1750:1150)});
 }
 function nexusHasRecentEvent(p){return nexusEventOwner===S&&nexusEvents.some(e=>performance.now()-e.start<90&&Math.hypot(e.x-p.x,e.y-p.y)<100);}
-/* All event text is consolidated above the HUD. Never change canvas layout or scale. */
+/* All event text remains inside the scrollable magic HUD. */
 let nexusBannerKey='';
-function nexusPosition(){
- const el=magicEl('arcaneNexus');if(!el||el.hidden)return;
- const field=cv.getBoundingClientRect(),hud=magicEl('magicHud').getBoundingClientRect(),left=Math.max(6,field.left+6),right=Math.min(innerWidth-6,field.right-6),width=Math.max(0,Math.min(560,right-left));
- if(width<150||field.height<35){el.style.visibility='hidden';return;}el.style.visibility='visible';el.style.width=width+'px';
- const x=Math.max(left,Math.min(right-width,hud.left)),bottom=Math.min(field.bottom-6,hud.top-6,innerHeight-6);
- el.style.left=x+'px';el.style.top=Math.max(field.top+4,bottom-el.offsetHeight)+'px';
-}
 function nexusBanner(now,slots,recipes,selected,fusion){
  const el=magicEl('arcaneNexus'),row=magicEl('nexusRunes'),msg=magicEl('nexusInstruction'),event=magicEl('nexusEvent'),active=magicActive()&&magicMode==='aim',c=recipes.find(r=>r.id===fusion);
  const picks=c?[c.mark,c.attack]:selected?[selected]:[];

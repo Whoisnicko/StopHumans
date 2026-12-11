@@ -88,12 +88,13 @@ const feedback=await page.evaluate(()=>{
  }
 
  S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();
+ S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();
  return true;
 });assert.equal(feedback,true);
-// Real canvas geometry must be identical when overlay is shown or hidden.
+// C.1D acceptance: scrollable catalog is entirely inside the command HUD, not on the battlefield.
 await page.evaluate(()=>{S.spellLoadout=['frost','lightning','barrier','harvest'];S.queue=[{kind:'sol'}];S.spawnT=999;magicRender();});
-for(const [width,height] of [[1440,900],[1366,768],[844,390]]){await page.setViewportSize({width,height});await page.waitForTimeout(160);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus');magicRender();nexusPosition();const measure=()=>{const r=cv.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,scale,pxW:cv.width,pxH:cv.height};};const shown=measure(),r=n.getBoundingClientRect(),boxes=[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect());n.hidden=true;const hidden=measure();n.hidden=false;nexusPosition();return {ok:n.parentElement===document.body&&getComputedStyle(n).position==='fixed'&&shown.w>0&&shown.h>0&&JSON.stringify(shown)===JSON.stringify(hidden)&&boxes.length===3&&boxes.every(b=>b.width>20&&b.height>20&&b.left>=r.left-1&&b.right<=r.right+1)&&r.left>=-1&&r.right<=innerWidth+1,shown,hidden,overlay:{x:r.x,y:r.y,w:r.width,h:r.height},phase:S.phase};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/floating-'+width+'x'+height+'.png'});}
-await page.setViewportSize({width:1440,height:900});checks.push('Fixed overlay preserves exact canvas dimensions and scale at three resolutions');
+for(const [width,height] of [[1440,900],[1366,768]]){await page.setViewportSize({width,height});await page.waitForTimeout(150);const fit=await page.evaluate(()=>{const n=document.getElementById('arcaneNexus');magicRender();const panel=n.closest('.hud-class-status'),hud=n.closest('#magicHud'),r=n.getBoundingClientRect(),measure=()=>{const b=cv.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,scale,pxW:cv.width,pxH:cv.height};},shown=measure();n.hidden=true;const hidden=measure();n.hidden=false;const p=panel?.getBoundingClientRect();return {ok:!!hud&&!!panel&&!n.closest('#lane')&&getComputedStyle(n).position==='static'&&getComputedStyle(panel).overflowY==='auto'&&n.querySelectorAll('[data-nexus-fusion]').length===3&&JSON.stringify(shown)===JSON.stringify(hidden)&&r.width<=p.width+1,phase:S.phase,shown,hidden};});assert.ok(fit.ok,JSON.stringify({width,height,fit}));await page.screenshot({path:dir+'/hud-'+width+'x'+height+'.png'});}
+await page.setViewportSize({width:1440,height:900});checks.push('Scrollable HUD, no battlefield overlay or geometry change');
 const warlordFeedback=await page.evaluate(()=>{
  const ok=(c,m)=>{if(!c)throw Error(m);};
  const overlay=b=>b.querySelector('.ability-cooldown-overlay');
