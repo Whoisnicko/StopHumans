@@ -40,6 +40,9 @@ function threats(state){const owners=new Set();for(const e of state.enemies||[])
 function mayCast(state,e,t){if(!running(state)||!critical(e,t))return true;const a=threats(state);if(a.has(e))return false;return a.size<R.limits[level(state.army5Run.difficulty)]&&(state.fightT||0)>=(state.army5NextCritical||0);}
 function castStarted(state,e,t){if(!running(state)||!critical(e,t))return;e.army5CriticalCast=true;state.army5NextCritical=(state.fightT||0)+R.criticalGap;}
 function castEnded(e){delete e.army5CriticalCast;}
+// A deferred boss is not a living escort. Last support units must advance
+// instead of waiting for an ally which cannot spawn until they are cleared.
+function waitingForEscort(state){return (state.queue||[]).some(q=>q.kind!=='cle'&&!(running(state)&&q.army5Boss));}
 function canSpawn(state,q){
  if(!running(state)||!q?.army5Boss)return true;
  if((state.enemies||[]).some(alive)){delete state.army5BossAt;return false;}
@@ -50,5 +53,5 @@ function bossSpawn(state){if(!running(state))return;state.army5BossStart=state.f
 function chargeReady(state){return (state.fightT||0)-(state.army5BossStart||0)>40;}
 function resetBattle(state){delete state.army5BossAt;delete state.army5BossStart;delete state.army5NextCritical;}
 function alerts(state){if(!running(state))return [];return (state.enemies||[]).filter(e=>alive(e)&&pending(e)&&(!e.army2Owner||!e.army2Owner.army5CriticalCast)).map(e=>{const owner=e.army2Owner||e,id=owner.army1Id,d=D[id];return {name:d?.name||'Siege',damage:R.critical[id]||0,left:e.army1Cast?.left??(e.army2Aux==='seed'?Math.max(0,e.army2Due-state.fightT):null),phase:e.army1Flight?'FLIGHT':e.army2Aux?'OBJECT':'CAST'};});}
-window.ArmyDirector={rules:R,allowed,selection,build,running,critical,threats,mayCast,castStarted,castEnded,canSpawn,bossSpawn,chargeReady,resetBattle,alerts};
+window.ArmyDirector={rules:R,allowed,selection,build,running,critical,threats,mayCast,castStarted,castEnded,waitingForEscort,canSpawn,bossSpawn,chargeReady,resetBattle,alerts};
 })();
