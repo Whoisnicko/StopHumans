@@ -41,6 +41,10 @@ jobs:
            await p.locator('#homeView [data-chamber="summoner"]').click();
            const stage=p.locator('#world2cStage');await stage.waitFor();
            await p.waitForFunction(()=>document.querySelectorAll('#hcSpellList .w2c-art').length===6);
+           await p.locator('#world2cStage.r3-art-ready .r3-hero-canvas').waitFor({timeout:30000});
+           assert.equal(await p.locator('.r3-hero-canvas').evaluate(e=>e.width),815);
+           assert.equal(await p.locator('#world2cStage.r3-art-fallback').count(),0);
+           assert.equal(await stage.locator('a[href="summoner-reference.html"]').count(),1);
            assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
            assert.equal(await p.locator('.r2-row').count(),4);
            await p.getByRole('button',{name:'Upgrade Spell Damage'}).click();
@@ -69,7 +73,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Summoner-Chamber-R2-evidence
+          name: Summoner-Chamber-R3-evidence
           path: summoner-ui-evidence/
       - name: Verify Cloudflare file identity
         run: |
