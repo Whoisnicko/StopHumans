@@ -145,7 +145,8 @@ function other(c,f,id,p,age,soft){
 const CAST_RUNE=Object.freeze({size:104,offset:59,hold:.24,fadeStart:.62});
 const runeCache=new Map();
 function castRune(c,f,id,p,state,opt){
- if(id==='fire'&&images['fire-icons']&&typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin){
+ const timed=Number.isFinite(f?.T)&&f.T>0&&Number.isFinite(f.t);
+ if(id==='fire'&&timed&&images['fire-icons']&&typeof SUMMONER_R8!=='undefined'&&SUMMONER_R8.castOrigin){
   const b=SUMMONER_R8.castOrigin(state,opt.width,opt.height),k=opt.height/500,age=(1-f.t/f.T)*f.T;
   if(b&&[b.x,b.y,k].every(Number.isFinite)&&k>0){const a=ease(age/.085)*(1-ease((age-.35)/.32)),size=50*k,x=Math.max(size/2,Math.min(opt.width-size/2,b.x)),y=Math.max(size/2,b.y-47*k-age*12*k),im=images['fire-icons'],src=im.naturalHeight||40;
    if(a>.005){c.save();try{c.globalAlpha=a;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';circle(c,x,y,size/2);c.clip();c.drawImage(im,0,0,src,src,x-size/2,y-size/2,size,size);}finally{c.restore();}}return true;}
@@ -157,7 +158,7 @@ function castRune(c,f,id,p,state,opt){
  if(!points){const xs=d.points.map(q=>q[0]),ys=d.points.map(q=>q[1]),loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys),span=Math.max(hiX-loX,hiY-loY)||1;points=d.points.map(q=>[(q[0]-(loX+hiX)/2)/span,(q[1]-(loY+hiY)/2)/span]);runeCache.set(id,points);}
  const b=SUMMONER_R8.castOrigin(state,opt.width,opt.height),k=opt.height/500;
  if(!b||![b.x,b.y,k].every(Number.isFinite)||k<=0)return false;
- p=id==='fire'?clamp((1-f.t/f.T)*f.T/.67):clamp(p);const rise=ease(p/.28),fade=1-ease((p-CAST_RUNE.fadeStart)/(1-CAST_RUNE.fadeStart)),alpha=(opt.soft?.72:1)*ease(p/.085)*fade;
+ p=id==='fire'&&timed?clamp((1-f.t/f.T)*f.T/.67):clamp(p);const rise=ease(p/.28),fade=1-ease((p-CAST_RUNE.fadeStart)/(1-CAST_RUNE.fadeStart)),alpha=(opt.soft?.72:1)*ease(p/.085)*fade;
  if(alpha<.005)return false;
  const size=id==='fire'?50*k:CAST_RUNE.size*k*(.65+.35*ease(p/CAST_RUNE.hold)),rad=size*.62;
  const x=Math.max(rad,Math.min(opt.width-rad,b.x+5*k)),y=Math.max(rad,Math.min(opt.height-rad,b.y-(CAST_RUNE.offset+rise*12)*k));
