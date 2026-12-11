@@ -14,7 +14,7 @@ function sandboxPerf(now,delta){
  const elapsed=now-sbPerfStart;if(elapsed<1000)return;
  const fps=Math.round(sbPerfFrames*1000/elapsed);const perf=sbEl('sbPerf'),label=fps+' FPS · '+Math.round(sbPerfWorst)+' ms';if(perf.textContent!==label)perf.textContent=label;const stress=sbEl('sbStressSummary');if(stress)stress.textContent=sbStressSummary();const asc=sbEl('sbAscension');if(asc)asc.textContent=ascensionSandboxSummary();sbPerfStart=now;sbPerfFrames=0;sbPerfWorst=0;
 }
-function sandboxRefill(){if(!sandboxActive())return;S.gold=999999;S.spinsLeft=999;S.maxUnits=Math.min(S.maxUnits,SANDBOX_MAX_UNITS);}
+function sandboxRefill(){if(!sandboxActive()||globalThis.ArmyLab?.managed())return;S.gold=999999;S.spinsLeft=999;S.maxUnits=Math.min(S.maxUnits,SANDBOX_MAX_UNITS);}
 function sandboxCards(){S.deck=S.sbSelectedDeck&&!academyActive()?deckSelection():Object.keys(CARDS);S.hand=S.deck.map((id,di)=>({id,di,used:false}));S.aim=null;}
 function sandboxInitialize(){S.sbStress=sbStressConfig();sbStressSync();sandboxRefill();sandboxCards();S.sandboxGod=academyActive();sbEl('sbWave').value=String(S.wave);sbEl('sbRegion').value=biomeId(S);sandboxStatus('Select any map, wave or boss. No unlock required. Free Sandbox starts with real damage; God mode is optional.');sbEl('sandboxPanel').open=academyActive();sandboxRefreshWaveOptions();}
 function sandboxCanEdit(){return sandboxActive()&&!menuOpen&&!spinning&&!S.drag&&!S.pendingMerge&&$('#ov').hidden&&$('#ov2').hidden&&!$('#unitBestiary').open&&!$('#runePractice').open&&['prep','fight'].includes(S.phase);}
@@ -186,6 +186,7 @@ function sandboxSummonRank(rank,count){
 }
 function sandboxAction(a){
  if(!sandboxCanEdit())return;
+ if(globalThis.ArmyLab?.managed()&&['unit','unit1','unit2','unit3','clearUnits','cards','selectedDeck'].includes(a)){sandboxStatus('Campaign preparation uses earned resources.');return;}
  if(S.army5Run&&['god','heal','stop','stressApply','stressReset','wavePrev','waveNext','reinforce','retry','enemy','clearEnemies','magicMana','magicCooldown','magicRefill'].includes(a)){sandboxStatus('Regional trial: load a regular encounter to use combat debug controls.');return;}
  const prep=S.phase==='prep';let msg='';
  if(a==='exit'){sandboxExit();return;}
@@ -221,7 +222,7 @@ function renderSandbox(){
  for(const b of p.querySelectorAll('[data-sb-boss]')){b.disabled=spinning||!ready;b.setAttribute('aria-pressed',String(S.sandboxEncounter?.bossId===b.dataset.sbBoss));}
  if(heroUsesMagic(S))magicRenderSandbox();
  sbEl('sbGod').textContent='God mode: '+(S.sandboxGod?'ON':'OFF');sbEl('sbGod').setAttribute('aria-pressed',String(S.sandboxGod));const damageMode=sbEl('sbDamageMode');damageMode.textContent=S.sandboxGod?'IMMUNE':'DAMAGE ON';damageMode.setAttribute('data-immune',String(S.sandboxGod));
- for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(!!S.army5Run&&['god','heal','stop','stressApply','stressReset','wavePrev','waveNext','reinforce','retry','enemy','clearEnemies','magicMana','magicCooldown','magicRefill'].includes(a))||(academyActive()&&['unit1','unit2','unit3','stressApply','stressReset','wavePrev','waveNext','reinforce','selectedDeck'].includes(a))||(a==='wavePrev'&&S.wave<=1)||(a==='waveNext'&&S.wave>=sbStressMaxWave(biomeId(S)))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
+ for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(globalThis.ArmyLab?.managed()&&['unit','unit1','unit2','unit3','clearUnits','cards','selectedDeck'].includes(a))||(!!S.army5Run&&['god','heal','stop','stressApply','stressReset','wavePrev','waveNext','reinforce','retry','enemy','clearEnemies','magicMana','magicCooldown','magicRefill'].includes(a))||(academyActive()&&['unit1','unit2','unit3','stressApply','stressReset','wavePrev','waveNext','reinforce','selectedDeck'].includes(a))||(a==='wavePrev'&&S.wave<=1)||(a==='waveNext'&&S.wave>=sbStressMaxWave(biomeId(S)))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
 }
 function sandboxDrawerAction(action){
  const p=sbEl('sandboxPanel');
