@@ -923,7 +923,7 @@ function update(dt){
     let sp = spellEnemyRooted(e) ? 0 : (globalThis.ArmyLab?.value(e,'speed')??1) * e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
 
     const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
-    const lonelyCleric = e.kind === 'cle' && !S.queue.some(q => q.kind !== 'cle') && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
+    const lonelyCleric = e.kind === 'cle' && !(globalThis.ArmyDirector?.waitingForEscort(S)??S.queue.some(q => q.kind !== 'cle')) && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
     if (S.charge) sp *= 1.5;
     if (e.kind === 'cle' && !forcedHero && !lonelyCleric && !S.charge) {
       // Cleric: se queda atrás y cura a los humans cercanos.
