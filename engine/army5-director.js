@@ -22,7 +22,10 @@ function build(w,region,difficulty='hard',variant=0){
  const diff=DIFFICULTIES[difficultyId(native)];
  const slot=(kind,prefer,used)=>{const available=q.map((e,i)=>i).filter(i=>!used.has(i));return available.find(i=>q[i].kind===kind)??available.find(i=>q[i].kind==='sol')??available.find(i=>prefer.includes(q[i].kind))??available[0];};
  function replace(i,kind,tag){const old=q[i],K=KIND[kind];if(!old||!K)throw Error('Invalid specialist slot '+kind);q[i]={...old,kind,hp:W.hp*K.hp*diff.hp,dmg:W.dmg*K.dmg*diff.damage,sp:W.sp*K.sp,r:K.r,range:K.range||0,armor:K.armor?W.armor:0,snipeAllowed:false,...tag};used.add(i);}
- for(const id of plan.ids){const d=D[id],i=slot(d.kind,[],used);if(i===undefined)break;const group=region+'-'+w+'-'+id;
+ const assigned=new Map();
+ for(const id of plan.ids){const d=D[id];const partner=(R.pairs[region]||[]).filter(pair=>pair.includes(id)).map(pair=>pair.find(x=>x!==id)).find(x=>assigned.has(x));const prior=partner?assigned.get(partner):null;
+ const candidates=prior==null?[]:q.map((e,j)=>j).filter(j=>!used.has(j)&&q[j].invasionGroup===q[prior].invasionGroup&&[d.kind,'sol'].includes(q[j].kind)).sort((a,b)=>Math.abs(a-prior)-Math.abs(b-prior));
+ const i=candidates[0]??slot(d.kind,[],used);if(i===undefined)break;assigned.set(id,i);const group=region+'-'+w+'-'+id;
   replace(i,d.kind,{army1Id:id,army5Threat:R.critical[id]||0,army2NexusFalcon:id==='falcon'&&difficulty!=='easy'&&w>=3,...(id==='squad'?{army2Group:group}:{})});
   if(id==='squad')for(const offset of [-25,25]){const j=q.findIndex((e,j)=>!used.has(j)&&e.invasionGroup===q[i].invasionGroup&&['sol','ranger','bal'].includes(e.kind));const ix=j>=0?j:slot('ranger',['bal'],used);if(ix===undefined)throw Error('Squad needs three existing slots');replace(ix,'ranger',{army2Group:group,army2Role:'archer',army2Offset:offset});}
  }
