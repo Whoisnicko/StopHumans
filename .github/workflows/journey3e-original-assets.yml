@@ -1,0 +1,32 @@
+name: JOURNEY.3E Visual Storytelling Validation
+on:
+  push:
+    branches: [journey-development]
+    paths:
+      - 'dev/journey/premium.html'
+      - 'dev/journey/premium-assets.test.cjs'
+      - '.github/workflows/journey3e-original-assets.yml'
+permissions:
+  contents: read
+jobs:
+  original-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test
+        run: |
+          npm install --prefix /tmp/journey3e playwright
+          /tmp/journey3e/node_modules/.bin/playwright install chromium --with-deps
+      - name: Validate actual repository assets and Canvas travels
+        env:
+          NODE_PATH: /tmp/journey3e/node_modules
+        run: node dev/journey/premium-assets.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey3e-original-asset-evidence
+          path: journey3e-evidence/
