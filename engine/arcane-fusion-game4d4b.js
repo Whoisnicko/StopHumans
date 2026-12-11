@@ -3,7 +3,8 @@ const ArcaneFusion=(()=>{
 'use strict';
 const aimMs=4000;
 function recipe(a,b,combos){return a!==b?combos.find(c=>(c.mark===a&&c.attack===b)||(c.mark===b&&c.attack===a))||null:null;}
-function cost(c,spells){return spells[c.mark].mana+spells[c.attack].mana;}
+const directCostFactor=.8;
+function cost(c,spells){return Math.round((spells[c.mark].mana+spells[c.attack].mana)*directCostFactor);}
 function eligible(c,api){if(!c||!api.enabled)return 'Fusion unavailable';if(!api.allowed(c.mark)||!api.allowed(c.attack))return 'Equip both spells';if(api.procs>=api.max)return 'Wave resonance limit';if(api.lockUntil>api.now)return 'Resonance recovering';if(!api.available(c.mark)||!api.available(c.attack))return 'Spell unavailable';if(!api.infinite&&api.mana+1e-6<cost(c,api.spells))return 'Need '+cost(c,api.spells)+' MP';return '';}
 return Object.freeze({aimMs,recipe,cost,eligible});
 })();
