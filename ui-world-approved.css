@@ -1,0 +1,61 @@
+/* WORLD.UI.1R: exact approved menu composition with live, accessible HTML controls. */
+#front:not([hidden]):has(#homeView.world-approved:not([hidden])){display:grid!important;place-items:center!important;position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;padding:0!important;overflow:auto!important;background:#0b0c13!important}
+#front:has(#homeView.world-approved:not([hidden]))::before{display:none}
+#front #homeView.world-approved{width:100%;max-width:none;min-height:100dvh;height:auto;margin:0;padding:0!important;box-sizing:border-box;color:#f4dfb5;background:#10121b;display:block;overflow:visible}
+#front #homeView.world-approved[hidden]{display:none!important}
+#homeView.world-approved *{box-sizing:border-box}
+#homeView.world-approved .world-stage{position:relative;display:grid;gap:12px;padding:22px 16px;width:min(100%,650px);margin:auto;font-family:Georgia,serif}
+#homeView.world-approved .world-brand{margin:0;text-align:center;font:700 clamp(28px,5vw,50px)/1.1 Georgia,serif;color:#f1c875;text-shadow:0 2px 5px #000}
+#homeView.world-approved :is(.world-campaign,.world-chambers,.world-legacy,.world-utility){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border:1px solid #987246;background:#15131e}
+#homeView.world-approved .world-legacy{border-color:#539ab7}
+#homeView.world-approved .world-campaign{grid-template-columns:1fr}
+#homeView.world-approved :is(h2,.world-hub){grid-column:1/-1;text-align:center;font:700 19px/1.2 Georgia,serif;margin:0;color:#f1c875}
+#homeView.world-approved .world-action{display:block;width:100%;min-height:44px;min-width:0;padding:9px 6px;background:linear-gradient(#37252d,#16131b);border:1px solid #a57b43;border-radius:4px;color:#f4dfb5;font:700 15px/1.2 Georgia,serif;cursor:pointer;white-space:normal;transition:background-color 150ms,box-shadow 150ms,opacity 150ms}
+#homeView.world-approved .world-action:disabled{opacity:.46;cursor:not-allowed}
+#homeView.world-approved .world-action:not(:disabled):hover{box-shadow:inset 0 0 15px #e6b76650,0 0 9px #e6b76670}
+#homeView.world-approved :is(button,summary):focus-visible{outline:2px solid #9cdcf5!important;outline-offset:2px}
+#homeView.world-approved .world-dev{position:relative;display:grid;gap:5px;z-index:10;align-self:start}
+#homeView.world-approved #homeWallet{position:relative;display:flex;justify-content:flex-end;padding:0;z-index:2}
+#homeView.world-approved #homeWallet .ember-wallet{width:100%;justify-content:center;min-height:36px;background:#141018;border:1px solid #b48a4f;border-radius:4px}
+#homeView.world-approved #worldDevTools{position:relative;min-width:0;background:#10131d;border:1px solid #5f9ab8;border-radius:4px;box-shadow:0 3px 12px #0008;color:#efe0bc}
+#homeView.world-approved #worldDevTools summary{cursor:pointer;padding:8px 6px;text-align:center;font:700 12px/1.25 Georgia,serif;white-space:normal}
+#homeView.world-approved .world-dev-list{display:grid;gap:3px;padding:5px;background:#12151f}
+#homeView.world-approved .world-dev-list .world-action,#homeView.world-approved #worldTestSlot #testModeToggle{position:relative;inset:auto;width:100%;min-height:34px;padding:5px 6px;font:600 12px/1.25 Georgia,serif;text-align:left;background:#181923;color:#f1dfbb;border:1px solid #65553e;box-shadow:none}
+#homeView.world-approved #worldTestSlot #testModeToggle[aria-pressed=true]{background:#493216;color:#ffdb99;border-color:#e5ae59}
+#homeView.world-approved .g62-status{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px;padding:4px 8px;color:#e2cdb2;background:#0e101bd9;font:11px/1.3 system-ui,sans-serif}
+#homeView.world-approved .g62-status .g61-meta{font:inherit;color:inherit;margin:0}
+#homeView.world-approved .g62-status p:empty{display:none}
+#homeView.world-approved #homeError{color:#ffb1a0}
+@media(min-width:851px) and (min-aspect-ratio: 5/4){
+ #front #homeView.world-approved.world-art-ready{width:min(100vw,calc(100dvh * 1672 / 941));height:auto;min-height:0;aspect-ratio:1672/941;background:none;margin:auto;align-self:center;justify-self:center}
+ #homeView.world-approved.world-art-ready .world-stage{width:100%;height:100%;aspect-ratio:1672/941;display:block;padding:0;margin:0;background:#10121b url('assets/ui/world-approved-menu.png') center/100% 100% no-repeat;container-type:inline-size;isolation:isolate}
+ /* Cover the baked developer mockup only; the real wallet/dropdown are drawn above it. */
+ #homeView.world-approved.world-art-ready .world-stage::before{content:"";position:absolute;right:0;top:0;width:12%;height:25.2%;background:url('assets/ui/world-approved-menu.png') left top / 833.333% 396.825% no-repeat;transform:scaleX(-1);pointer-events:none}
+ #homeView.world-approved.world-art-ready :is(.world-campaign,.world-chambers,.world-legacy,.world-utility){position:static;display:contents;padding:0;background:none;border:0}
+ #homeView.world-approved.world-art-ready :is(.world-brand,.world-campaign h2,.world-legacy h2){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;margin:0}
+ #homeView.world-approved.world-art-ready .world-action:not(.world-lab){position:absolute;display:block;min-height:0;min-width:0;padding:0!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none;color:transparent!important;text-shadow:none!important;border-radius:5px;font:700 1.5cqw/1.1 Georgia,serif}
+ #homeView.world-approved.world-art-ready .world-action:not(.world-lab):not(:disabled):hover{border-color:#ffd68f!important;background:#ffca7317!important;box-shadow:0 0 14px #ffc16f85,inset 0 0 16px #ffc16f38}
+ #homeView.world-approved.world-art-ready .world-action:not(.world-lab):focus-visible{outline-offset:0}
+ #homeView.world-approved.world-art-ready .world-continue:disabled{opacity:1;background:#080a10a8!important}
+ #homeView.world-approved.world-art-ready:not(.has-save) .world-new{box-shadow:0 0 13px #ffc66e7a,inset 0 0 13px #ffc66e35;border-color:#ffca73!important}
+ #homeView.world-approved.world-art-ready .world-continue{left:36.2%;top:34.1%;width:27.8%;height:7.5%}
+ #homeView.world-approved.world-art-ready .world-new{left:36.2%;top:42.6%;width:27.8%;height:7.5%}
+ #homeView.world-approved.world-art-ready .world-hub{left:25.6%;top:55.1%;width:21.1%;height:5%}
+ #homeView.world-approved.world-art-ready .world-warlord{left:25.8%;top:61.8%;width:10%;height:14.9%}
+ #homeView.world-approved.world-art-ready .world-summoner{left:36.4%;top:61.8%;width:9.9%;height:14.9%}
+ #homeView.world-approved.world-art-ready .world-sanctum{left:49.3%;top:61.8%;width:6.5%;height:14.8%}
+ #homeView.world-approved.world-art-ready .world-codex{left:56.5%;top:61.8%;width:6.5%;height:14.8%}
+ #homeView.world-approved.world-art-ready .world-treasury{left:63.5%;top:61.8%;width:6.5%;height:14.8%}
+ #homeView.world-approved.world-art-ready .world-scores{left:70.6%;top:61.8%;width:6.6%;height:14.8%}
+ #homeView.world-approved.world-art-ready .world-academy{left:25.6%;top:81.6%;width:16%;height:8.7%}
+ #homeView.world-approved.world-art-ready .world-settings{left:42.5%;top:81.6%;width:15.8%;height:8.7%}
+ #homeView.world-approved.world-art-ready .world-credits{left:59.2%;top:81.6%;width:15.8%;height:8.7%}
+ #homeView.world-approved.world-art-ready .world-dev{position:absolute;top:1%;right:.9%;width:10.5%;gap:4px}
+ #homeView.world-approved.world-art-ready #homeWallet .ember-wallet{font:700 clamp(11px,1.15cqw,20px)/1.15 Georgia,serif;min-height:0;padding:6px 3px;gap:4px}
+ #homeView.world-approved.world-art-ready #worldDevTools summary{font-size:clamp(10px,.9cqw,16px);padding:6px 2px}
+ #homeView.world-approved.world-art-ready .world-dev-list{padding:4px}
+ #homeView.world-approved.world-art-ready .world-dev-list .world-action,#homeView.world-approved.world-art-ready #worldTestSlot #testModeToggle{font-size:clamp(10px,.85cqw,15px);min-height:28px}
+ #homeView.world-approved.world-art-ready .g62-status{position:absolute;bottom:0;left:0;right:0;min-height:0;padding:2px 8px;font-size:clamp(8px,.66cqw,12px);background:#090a10a8;justify-content:space-between;z-index:2}
+}
+@media(max-width:850px),(max-aspect-ratio:5/4){#homeView.world-approved .world-dev{grid-row:2}#homeView.world-approved .world-brand{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){#homeView.world-approved .world-action{transition:none}}

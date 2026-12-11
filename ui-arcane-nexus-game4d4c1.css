@@ -49,3 +49,19 @@ html.hudq body .wrap.hud3 .table>.hud-class-status:has(#arcaneNexus:not([hidden]
 #arcaneNexus .nexus-banner-rune kbd{position:absolute;top:-2px;left:-2px;font-size:9px;padding:1px 2px}
 #nexusInstruction{font:600 11px/1.35 system-ui;color:#e5f3ff;min-width:0;overflow-wrap:anywhere}
 #nexusEvent{font:600 10px/1.3 system-ui;border-top:1px solid #52718a;padding-top:3px}
+
+/* C.2 — animation entirely inside the existing icon and rune bounds. */
+html body .wrap #magicHud .magic-spell>.nexus-morph-fx{position:absolute!important;inset:1px!important;display:block!important;pointer-events:none!important;z-index:19!important;border-radius:inherit;overflow:hidden!important;background:url("assets/ui/arcane-electricity-game4d4c2.svg") center/100% 100% no-repeat,radial-gradient(ellipse at 25% 50%,#43eaff40,transparent 65%),radial-gradient(ellipse at 75% 50%,#e776ff40,transparent 65%);box-shadow:inset 0 0 9px #d9f9ff88;animation:nexus-slot-morph .62s ease-out both}
+@keyframes nexus-slot-morph{0%{opacity:0;transform:scale(.90)}18%{opacity:.85;transform:scale(1)}38%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+#nexusRunes{position:relative;isolation:isolate;overflow:hidden}
+#nexusRunes.nexus-morphing .nexus-banner-rune:first-child{animation:nexus-merge-left .62s cubic-bezier(.2,.7,.25,1) both}
+#nexusRunes.nexus-morphing .nexus-banner-rune:last-child{animation:nexus-merge-right .62s cubic-bezier(.2,.7,.25,1) both}
+#nexusRunes.nexus-morphing::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("assets/ui/arcane-electricity-game4d4c2.svg") center/100% 100% no-repeat,radial-gradient(ellipse,#fff 0%,#8af3ff77 22%,#ee91ff55 40%,transparent 73%);animation:nexus-merge-core .62s ease-out both}
+@keyframes nexus-merge-left{0%{transform:translateX(0);opacity:1}32%{transform:translateX(12px) scale(.86);opacity:.82}65%,100%{transform:translateX(0);opacity:1}}
+@keyframes nexus-merge-right{0%{transform:translateX(0);opacity:1}32%{transform:translateX(-12px) scale(.86);opacity:.82}65%,100%{transform:translateX(0);opacity:1}}
+@keyframes nexus-merge-core{0%,15%{opacity:0;transform:scale(.5)}38%{opacity:.88;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+#arcaneNexus .nexus-morph-title,#arcaneNexus .nexus-morph-card{animation:nexus-result-glow .62s ease-out both}
+@keyframes nexus-result-glow{0%{filter:none}35%{filter:brightness(1.35);text-shadow:-2px 0 5px #43eaff,2px 0 5px #eb79ff}100%{filter:none;text-shadow:none}}
+@media(prefers-reduced-motion:reduce){#magicHud .nexus-morph-fx,#nexusRunes.nexus-morphing .nexus-banner-rune,#nexusRunes.nexus-morphing::after,#arcaneNexus .nexus-morph-title,#arcaneNexus .nexus-morph-card{animation:none!important}#magicHud .nexus-morph-fx{opacity:.3;transform:none}}
+body.reduce-motion #magicHud .nexus-morph-fx,body.reduce-motion #nexusRunes.nexus-morphing .nexus-banner-rune,body.reduce-motion #nexusRunes.nexus-morphing::after,body.reduce-motion #arcaneNexus .nexus-morph-title,body.reduce-motion #arcaneNexus .nexus-morph-card{animation:none!important}
+body.reduce-motion #magicHud .nexus-morph-fx{opacity:.3;transform:none}

@@ -11,7 +11,8 @@ const CataclysmRules=(()=>{
  const max=4,lock=8;
  function match(attack,targets,now){for(const c of combos){if(c.attack!==attack)continue;const matched=targets.filter(t=>t.damage>0&&t.marks?.[c.mark]>now&&t.used?.[c.mark]!==t.marks[c.mark]);if(matched.length)return {combo:c.id,mark:c.mark,targets:matched};}return null;}
  function damage(id,targets,normalVitality,soldierHP){const d=defs[id];if(!d?.budget)return targets.map(()=>0);const amounts=targets.map(e=>{if(!(e.hp>0&&e.maxHp>0))return 0;return Math.min(e.hp,e.maxHp*(e.boss?d.bossCap:d.cap),soldierHP*d.flat+e.hp*(e.boss?d.bossPct:d.pct));});const sum=amounts.reduce((a,b)=>a+b,0),factor=sum?Math.min(1,Math.max(0,normalVitality)*d.budget/sum):0;return amounts.map(a=>a*factor);}
- function vector(id,dx,dy,dt,boss=false){const d=defs[id],dist=Math.hypot(dx,dy);if(!d?.pull||dist<1||dist>d.radius||boss)return {x:0,y:0};const step=Math.min(dist*.7,d.pull*dt),orbit=d.orbit*dt*Math.min(1,dist/45);return {x:dx/dist*step-dy/dist*orbit,y:dy/dist*step+dx/dist*orbit};}
- return Object.freeze({defs,combos,max,lock,match,damage,vector});
+ function targets(id,p,enemies){const d=defs[id];if(!d||!p)return [];return enemies.filter(e=>e.hp>0&&!e.gone&&!e.down&&(d.scope==='map'||d.radius&&Math.hypot(e.x-p.x,e.y-p.y)<=d.radius+Math.max(0,Number.isFinite(e.r)?e.r:0)));}
+ function vector(id,dx,dy,dt,boss=false,bodyRadius=0){const d=defs[id],dist=Math.hypot(dx,dy);if(!d?.pull||dist<1||dist>d.radius+Math.max(0,Number.isFinite(bodyRadius)?bodyRadius:0)||boss)return {x:0,y:0};const step=Math.min(dist*.7,d.pull*dt),orbit=d.orbit*dt*Math.min(1,dist/45);return {x:dx/dist*step-dy/dist*orbit,y:dy/dist*step+dx/dist*orbit};}
+ return Object.freeze({defs,combos,max,lock,match,damage,targets,vector});
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=CataclysmRules;
