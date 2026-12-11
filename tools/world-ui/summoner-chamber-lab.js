@@ -91,59 +91,114 @@
  `;document.head.append(style);
  
 
- // WORLD.UI.2C R3 — approved mockup art, live R2 DOM controls. No new game state.
- stage.classList.add('world2c-r3');
- reference.textContent='Original R3';reference.style.cssText='font:700 11px Georgia;text-decoration:none;color:#e4c1ff;white-space:nowrap';
- foot.append(reference);
+
+ // WORLD.UI.2C R4 — original complete composition with live DOM controls.
+ // All positions are normalized to the verified 1821x864 reference. No destructive cropping.
+ stage.classList.add('world2c-r4');
+ reference.textContent='Original R3';foot.append(reference);
+ const scene=make('section','r4-scene');scene.setAttribute('aria-label','Interactive Forbidden Grimoire');scene.hidden=true;stage.append(scene);
+ const backdrop=make('img','r4-backdrop');backdrop.alt='';backdrop.width=1821;backdrop.height=864;backdrop.draggable=false;scene.append(backdrop);
+ const desktop=matchMedia('(min-width: 851px) and (min-aspect-ratio: 5/4)');
+ const pos=(el,x,y,w,h)=>{Object.assign(el.style,{left:x/1753*100+'%',top:y/832*100+'%',width:w/1753*100+'%',height:h/832*100+'%'});return el};
+ const overlay=(cls,x,y,w,h)=>{const el=make('div','r4-region '+cls);scene.append(pos(el,x,y,w,h));return el};
+ const hit=(name,x,y,w,h,action)=>{const el=make('button','r4-hit');el.type='button';el.setAttribute('aria-label',name);el.title=name;el.addEventListener('click',action);scene.append(pos(el,x,y,w,h));return el};
+ const back=hit('Back',7,12,115,43,()=>document.getElementById('worldSharedBack')?.click());
+ const nbuttons=new Map();
+ for(const [i,name] of ['Summoner','Loadout','Spells','Mastery','Codex'].entries()){
+  const el=hit(name,96,138+i*49,180,49,()=>nav.querySelector('[data-tab="'+name+'"]')?.click());nbuttons.set(name,el);
+ }
+ const walletView=overlay('r4-wallet',1501,12,180,43);
+ // Preserve the real wallet icon and actual lab value, not a second currency state.
+ const liveWallet=wallet.querySelector('.ember-wallet');
+ if(liveWallet){const copy=liveWallet.cloneNode(true);copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));copy.removeAttribute('id');copy.addEventListener('click',()=>liveWallet.click());walletView.append(copy)}
+ const fields=[
+  overlay('r4-value',1250,234,80,24),overlay('r4-value r4-mana',1248,269,80,24),
+  overlay('r4-value',1535,234,96,24),overlay('r4-value',1535,270,96,24)
+ ];
+ const tracks=[],plus=[];
+ for(let i=0;i<4;i++){
+  const t=overlay('r4-track',1418,379+i*59,151,37);
+  for(const n of ['I','II','III']){const d=make('span','r4-diamond');d.append(make('b','',n));t.append(d)}
+  tracks.push(t);
+  plus.push(hit('Upgrade '+data[i][1],1589,379+i*59,38,38,()=>rows.children[i]?.querySelector('button')?.click()));
+ }
+ const pointNote=overlay('r4-points',1090,624,530,24);
+ const slots=[];const slotX=[190,413,634,845];
+ for(let i=0;i<4;i++){
+  const el=hit('Active spell '+(i+1),slotX[i],521,184,158,()=>{tab('Loadout');loadout.querySelector('[data-hc-slot="'+i+'"]')?.click()});el.classList.add('r4-slot');slots.push(el);
+ }
+ const upgrade=hit('UPGRADE',1131,663,448,94,()=>{tab('Mastery');plus.find(b=>!b.disabled)?.focus()});
+ const resetR4=hit('Reset demo upgrades',1340,628,285,30,()=>reset.click());resetR4.classList.add('r4-reset');resetR4.textContent='Reset demo upgrades';
+ const originalLink=make('a','r4-original','Original R3');originalLink.href='summoner-reference.html';scene.append(pos(originalLink,1500,777,154,27));
+ const css=make('style');css.textContent=String.raw`
+ #world2cStage.world2c-r4 .hc-mana-guide[hidden]{display:none!important}
+ #world2cStage.world2c-r4 .r4-scene[hidden]{display:none!important}
+ #world2cStage.world2c-r4 .r4-scene{position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:inline-size;background:#080710;z-index:10}
+ #world2cStage .r4-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+ #world2cStage .r4-region,#world2cStage .r4-hit,#world2cStage .r4-original{position:absolute;box-sizing:border-box;margin:0;min-width:0;min-height:0}
+ #world2cStage .r4-hit{border:1px solid transparent;background:transparent;color:transparent;padding:0;border-radius:4px;cursor:pointer;font:700 1.05cqw Georgia;box-shadow:none;transform:none}
+ #world2cStage .r4-hit:hover,#world2cStage .r4-hit:focus-visible{outline:0;border-color:#f2bdff;box-shadow:inset 0 0 10px #a32eff80,0 0 10px #c848ff}
+ #world2cStage .r4-hit:disabled{cursor:not-allowed;background:#05071180;box-shadow:none;border-color:transparent}
+ #world2cStage .r4-hit[aria-pressed=true]:not(:nth-child(3)){border-color:#c460ff;box-shadow:inset 0 0 10px #ac36ff80,0 0 8px #bb4bff}
+ #world2cStage .r4-value{display:flex;align-items:center;justify-content:flex-end;background:#0b101a;color:#75f1ff;font:700 1.12cqw/1 Georgia;white-space:nowrap;padding-right:.25cqw;text-shadow:0 1px #000}
+ #world2cStage .r4-mana{color:#f0e8e2}
+ #world2cStage .r4-track{display:flex;align-items:center;justify-content:space-around;background:#080d17;padding:0 .45cqw;gap:.48cqw}
+ #world2cStage .r4-track::before{content:'';position:absolute;left:14%;right:14%;height:1px;background:#65a4c0;z-index:-1}
+ #world2cStage .r4-diamond{width:1.22cqw;height:1.22cqw;display:grid;place-items:center;border:1px solid #7794b3;transform:rotate(45deg);background:#101c2b;color:#d8e9ff;position:relative;z-index:1}
+ #world2cStage .r4-diamond b{transform:rotate(-45deg);font:700 .8cqw Georgia}
+ #world2cStage .r4-diamond.is-unlocked{border-color:#9defff;box-shadow:0 0 5px #4bcaff;background:#123750}
+ #world2cStage .r4-diamond.is-current{border-color:#fff;box-shadow:0 0 8px #dc60ff,0 0 12px #a544ff;background:#64148b;color:white}
+ #world2cStage .r4-points{font:italic .83cqw Georgia;color:#e1cce9;padding:.12cqw .4cqw;text-shadow:0 1px 4px #000;pointer-events:none}
+ #world2cStage .r4-reset{color:#e9ccff;background:#100b20;border-color:#a176be;font-size:.85cqw}
+ #world2cStage .r4-original{font:700 .7cqw Georgia;color:#e8d4f8;text-align:right;text-decoration:underline;text-shadow:0 1px 4px #000}
+ #world2cStage .r4-wallet{background:#100c0b;border:1px solid #9e773a;border-radius:4px;display:grid;place-items:center}
+ #world2cStage .r4-wallet .ember-wallet{width:100%;height:100%;border:0!important;background:transparent!important;font:700 1.1cqw Georgia;justify-content:center;padding:0 .3cqw;gap:.3cqw}
+ #world2cStage .r4-slot.r4-changed{color:#fff4e8;background:linear-gradient(#20132e,#090d19);border:1px solid #bb9c90;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:.25cqw;gap:.12cqw;overflow:hidden}
+ #world2cStage .r4-slot.r4-changed canvas{display:block;width:95%;height:64%;object-fit:contain;pointer-events:none}
+ #world2cStage .r4-slot.r4-changed .r4-slot-name{font:700 .95cqw Georgia}
+ #world2cStage .r4-slot.r4-changed .r4-slot-tier{font:700 .78cqw Georgia;color:#dcb2ff}
+ #world2cStage.r4-mode{padding:0!important;margin:0!important;display:block!important;background:#080710!important;overflow:hidden!important}
+ #world2cStage.r4-mode::before{display:none!important}
+ #world2cStage.r4-mode> :not(.r4-scene){visibility:hidden!important;pointer-events:none!important}
+ #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){width:min(100vw,calc(100dvh * 1821 / 864))!important;height:min(100dvh,calc(100vw * 864 / 1821))!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:1821/864!important}
+ body.r4-overview #worldSharedBack{opacity:0!important;pointer-events:none!important}
+ #world2cStage:not(.r4-mode) .w2c-hero{background:transparent!important;border:0!important}
+ #world2cStage:not(.r4-mode) .r2-portrait{clip-path:none;mask-image:none}
+ @media(prefers-reduced-motion:reduce){#world2cStage .r4-hit{transition:none}}
+ `;document.head.append(css);
+ const originals=['Infernal Fire','Chain Lightning','Frost Nova',"Death's Grasp"];
+ function refreshR4(){
+  const on=stage.classList.contains('r4-art-ready')&&desktop.matches&&!view.hidden&&!front.hidden&&['Summoner','Mastery'].includes(stage.dataset.r2Tab);
+  scene.hidden=!on;stage.classList.toggle('r4-mode',on);front.classList.toggle('r4-mode-parent',on);document.body.classList.toggle('r4-overview',on);
+  for(const child of [head,layout,foot])child.inert=on;
+  if(!on)return;
+  data.forEach((d,i)=>{fields[i].textContent=d[5](d[3]+(rank[i]-1)*d[4]);tracks[i].querySelectorAll('span').forEach((e,j)=>{e.classList.toggle('is-unlocked',j+1<=rank[i]);e.classList.toggle('is-current',j+1===rank[i])});plus[i].disabled=rank[i]===3||points===0});
+  pointNote.textContent=points+' demo points · no Embers spent';
+  resetR4.hidden=stage.dataset.r2Tab!=='Mastery';
+  for(const [name,b] of nbuttons)b.setAttribute('aria-pressed',String(name===stage.dataset.r2Tab));
+  slots.forEach((b,i)=>{const original=loadout.querySelector('[data-hc-slot="'+i+'"]'),name=original?.querySelector('small')?.textContent||'Empty';b.setAttribute('aria-label','Active spell '+(i+1)+': '+name);b.classList.toggle('r4-changed',name!==originals[i]);b.replaceChildren();if(name===originals[i])return;const id=names[name],im=images.get(id);if(im&&frames[id]){const [x,y,w,h]=frames[id],cv=make('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);b.append(cv)}else b.append(make('span','','✦'));b.append(make('span','r4-slot-name',name),make('span','r4-slot-tier','Tier '+(['I','II','III'][(tiers[id]||1)-1])))});
+ }
+ // Observe existing lab state; never duplicate or persist upgrades/loadout.
+ new MutationObserver(refreshR4).observe(stage,{attributes:true,attributeFilter:['data-r2-tab']});
+ new MutationObserver(refreshR4).observe(rows,{childList:true});
+ new MutationObserver(refreshR4).observe(document.getElementById('hcLoadoutSlots'),{childList:true,subtree:true});
+ desktop.addEventListener('change',refreshR4);
  let r3Promise=null;
- const r3Style=make('style');r3Style.textContent=`
- #world2cStage.world2c-r3{background:radial-gradient(ellipse at 36% 40%,#3d1069 0%,#190c32 46%,#090614 80%);padding:1.1cqw 4.5cqw 1.2cqw;gap:.75cqw}
- #world2cStage.world2c-r3.r3-art-ready::before{background:var(--r3-left) left center/7% 100% no-repeat,var(--r3-right) right center/7% 100% no-repeat,var(--r3-floor) center bottom/100% 9% no-repeat;opacity:.9}
- #world2cStage.world2c-r3 .hc-head h2{text-shadow:0 0 5px #fff,0 0 13px #af34ff,0 0 24px #7b1dc6!important}
- #world2cStage.world2c-r3 .w2c-sub{color:#fff;text-shadow:0 0 10px #c146ff}
- #world2cStage.world2c-r3 .r2-nav button{border:1px solid #81628f;background:linear-gradient(95deg,#0a0913f5,#160d25e8);box-shadow:inset 0 -1px #c7aab140}
- #world2cStage.world2c-r3 .r2-nav button[aria-pressed=true]{border-color:#f7caff;background:linear-gradient(100deg,#500b87,#260b43);box-shadow:inset 0 0 9px #e352ff,0 0 12px #bc35ff}
- #world2cStage.world2c-r3 .r2-panel,#world2cStage.world2c-r3 .hc-loadout,#world2cStage.world2c-r3 .hc-library{border:2px solid #b8a0ab!important;background:linear-gradient(145deg,#17111f,#090e17 65%)!important;box-shadow:inset 0 0 0 2px #352444,inset 0 0 0 4px #a686a04d,0 0 11px #9c39f560}
- #world2cStage.world2c-r3 .r2-panel h3{color:#fff0e4;border-bottom:1px solid #b6a0ac;text-shadow:0 1px #000}
- #world2cStage.world2c-r3 .r2-level strong{background:linear-gradient(#681624,#2a0814);clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);padding-bottom:.65cqw}
- #world2cStage.world2c-r3 .r2-row:nth-child(1) .r2-icon{color:#ff9e50;text-shadow:0 0 10px #ff611a}
- #world2cStage.world2c-r3 .r2-row:nth-child(2) .r2-icon{color:#68e9ff}
- #world2cStage.world2c-r3 .r2-row:nth-child(3) .r2-icon{color:#749fff}
- #world2cStage.world2c-r3 .r2-row:nth-child(4) .r2-icon{color:#eadce6;text-shadow:none}
- #world2cStage.world2c-r3 .r2-tiers span{border-color:#927d94;transform:rotate(0);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:.28cqw .56cqw;background:linear-gradient(135deg,#927d94,#161122 30%,#161122 70%,#927d94)}
- #world2cStage.world2c-r3 .r2-tiers span.r2-selected{background:radial-gradient(#68258c,#260d43 55%,#e7abff);filter:drop-shadow(0 0 4px #cf40ff)}
- #world2cStage.world2c-r3 .r2-tiers span.r2-selected:nth-child(2){background:radial-gradient(#186a97,#062b4c 55%,#9cffff);filter:drop-shadow(0 0 4px #42dfff)}
- #world2cStage.world2c-r3 .hc-slot{border:1px solid #c3a4a2;background:linear-gradient(0deg,#080c14,#221629);box-shadow:inset 0 0 0 2px #3a2637}
- #world2cStage.world2c-r3 .r2-cta{background:linear-gradient(120deg,#130826,#6902ab 40%,#2a0648 75%,#11071d);border-color:#ffe3ff;box-shadow:inset 0 0 10px #fff,inset 0 0 24px #d528ff,0 0 18px #d528ff}
- #world2cStage.world2c-r3.r3-art-ready .w2c-hero-art{background:radial-gradient(ellipse at 50% 45%,#47116e,#140a29 70%);overflow:hidden}
- #world2cStage.world2c-r3.r3-art-ready .w2c-hero-art::before,#world2cStage.world2c-r3.r3-art-ready .w2c-hero-art::after{display:none}
- #world2cStage.world2c-r3.r3-art-ready .r2-portrait{background:none;mask-image:none;clip-path:none;display:grid;place-items:center;overflow:hidden}
- #world2cStage.world2c-r3 .r3-hero-canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;touch-action:auto}
- #world2cStage.world2c-r3 .r2-slot-art{object-fit:contain;height:5.6cqw}
- #world2cStage.world2c-r3 .hc-foot a{margin-left:auto}
- @media(max-width:850px),(max-aspect-ratio:5/4){#world2cStage.world2c-r3{padding:12px;gap:10px}#world2cStage.world2c-r3 .r2-slot-art{height:56px}#world2cStage.world2c-r3 .r2-tiers span{padding:4px 7px}}
- `;document.head.append(r3Style);
- function cropR3(img,x,y,w,h){const cv=make('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,x,y,w,h,0,0,w,h);return cv}
  function warmR3(){
   if(r3Promise)return r3Promise;
   r3Promise=(async()=>{
-   const chunks=await Promise.all(Array.from({length:13},(_,i)=>fetch('assets/ui/summoner-reference/r3-'+String(i).padStart(2,'0')+'.b64').then(r=>{if(!r.ok)throw Error('missing R3 art');return r.text()})));
+   const chunks=await Promise.all(Array.from({length:13},(_,i)=>fetch('assets/ui/summoner-reference/r3-'+String(i).padStart(2,'0')+'.b64').then(r=>{if(!r.ok)throw Error('missing source image');return r.text()})));
    const bytes=Uint8Array.from(atob(chunks.map(x=>x.trim()).join('')),x=>x.charCodeAt(0));
-   if(bytes.length!==3827581)throw Error('R3 byte length');
-   if(globalThis.crypto?.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(digest!=='4ed197b595efd0500d90a311865d075484729a7c2a7d36dbc132c55aaf2ae55d')throw Error('R3 hash mismatch')}
-   const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'})),img=new Image();
-   try{img.src=url;await img.decode();if(img.naturalWidth!==1821||img.naturalHeight!==864)throw Error('R3 dimensions');
-    const cv=cropR3(img,285,83,815,407);cv.className='r3-hero-canvas';cv.setAttribute('aria-hidden','true');
-    // Remove only the baked-in subtitle above the book, not the character or its crown.
-    const ctx=cv.getContext('2d');ctx.clearRect(460,0,355,54);
-    const fade=ctx.createLinearGradient(0,54,0,68);fade.addColorStop(0,'rgba(20,10,41,1)');fade.addColorStop(1,'rgba(20,10,41,0)');ctx.fillStyle=fade;ctx.fillRect(460,54,355,14);
-    portrait.replaceChildren(cv);portrait.setAttribute('aria-label','Summoner artwork from the approved Forbidden Grimoire mockup');art.setAttribute('aria-label','Approved R3 Summoner artwork');
-    for(const [name,x,y,w,h] of [['left',0,85,94,779],['right',1732,85,89,779],['floor',0,808,1821,56]])stage.style.setProperty('--r3-'+name,'url("'+cropR3(img,x,y,w,h).toDataURL('image/png')+'")');
-    stage.classList.add('r3-art-ready');
-   }finally{URL.revokeObjectURL(url)}
-  })().catch(()=>{stage.classList.add('r3-art-fallback')});
-  return r3Promise;
+   if(bytes.length!==3827581)throw Error('image byte length');
+   if(globalThis.crypto?.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(digest!=='4ed197b595efd0500d90a311865d075484729a7c2a7d36dbc132c55aaf2ae55d')throw Error('image checksum mismatch')}
+   const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+   try{backdrop.src=url;await backdrop.decode();if(backdrop.naturalWidth!==1821||backdrop.naturalHeight!==864)throw Error('image dimensions');
+    // Full original is retained for desktop; the narrow alternate view uses the existing hero asset.
+    stage.classList.add('r4-art-ready');refreshR4();
+    window.addEventListener('pagehide',e=>{if(!e.persisted)URL.revokeObjectURL(url)},{once:true});
+   }catch(e){URL.revokeObjectURL(url);throw e}
+  })().catch(()=>{stage.classList.add('r4-art-fallback');refreshR4()});return r3Promise;
  }
- function sync(){const active=!view.hidden&&!front.hidden;front.classList.toggle('world2c-active',active);document.body.classList.toggle('world2c-on',active);if(active){warm();decorate();slotArt();warmR3()}}
+ function sync(){const active=!view.hidden&&!front.hidden;front.classList.toggle('world2c-active',active);document.body.classList.toggle('world2c-on',active);if(active){warm();decorate();slotArt();warmR3()}refreshR4()}
  new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['hidden']});new MutationObserver(decorate).observe(list,{childList:true});sync();decorate();
 })();

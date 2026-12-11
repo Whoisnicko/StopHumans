@@ -41,23 +41,26 @@ jobs:
            await p.locator('#homeView [data-chamber="summoner"]').click();
            const stage=p.locator('#world2cStage');await stage.waitFor();
            await p.waitForFunction(()=>document.querySelectorAll('#hcSpellList .w2c-art').length===6);
-           await p.locator('#world2cStage.r3-art-ready .r3-hero-canvas').waitFor({timeout:30000});
-           assert.equal(await p.locator('.r3-hero-canvas').evaluate(e=>e.width),815);
-           assert.equal(await p.locator('#world2cStage.r3-art-fallback').count(),0);
-           assert.equal(await stage.locator('a[href="summoner-reference.html"]').count(),1);
+           await p.locator('#world2cStage.r4-art-ready').waitFor({timeout:30000});
+           assert.equal(await p.locator('.r4-backdrop').evaluate(e=>e.naturalWidth),1821);
+           assert.equal(await p.locator('#world2cStage.r4-art-fallback').count(),0);
+           const wide=width>850;
+           const navButton=name=>wide?p.locator('.r4-scene').getByRole('button',{name,exact:true}):p.locator('[data-tab="'+name+'"]');
+           if(wide){await p.locator('.r4-scene').waitFor();assert.ok(await p.locator('.r4-backdrop').isVisible());const b=await stage.boundingBox();assert.ok(Math.abs(b.width/b.height-1821/864)<.005,'reference aspect ratio');assert.ok(Math.abs(b.width-Math.min(width,height*1821/864))<3,'reference fill');assert.ok(await p.locator('.r4-value').first().isVisible());assert.equal(await p.locator('.hc-mana-guide').isVisible(),false);}
+           
            assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
            assert.equal(await p.locator('.r2-row').count(),4);
-           await p.getByRole('button',{name:'Upgrade Spell Damage'}).click();
+           await p.getByRole('button',{name:'Upgrade Spell Damage',exact:true}).click();
            assert.ok((await p.locator('.r2-stats').innerText()).includes('+56.0%'));
-           await p.locator('[data-tab="Mastery"]').click();await p.getByRole('button',{name:'Reset demo upgrades'}).click();await p.locator('[data-tab="Summoner"]').click();
+           if(wide)assert.equal(await p.locator('.r4-value').first().innerText(),'+56.0%');await navButton('Mastery').click();await p.getByRole('button',{name:'Reset demo upgrades',exact:true}).click();await navButton('Summoner').click();
            assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
-           const back=p.locator('#worldSharedBack');await back.waitFor();
+           const back=p.locator('#worldSharedBack');await back.waitFor({state:'attached'});
            const bb=await back.boundingBox();assert.equal(Math.round(bb.x),16);assert.equal(Math.round(bb.y),16);
            assert.ok(await stage.locator('.ember-wallet .currency-icon img').evaluate(e=>e.complete&&e.naturalWidth>0&&e.src.includes('currency-ember-v75e1b.svg')));
            assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
-           if(width>850){const b=await stage.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(b[k]-home[k])<=2,'viewport mismatch '+k+': '+JSON.stringify({b,home}));assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow')}
+           if(wide){assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow')}
            await p.screenshot({path:'summoner-ui-evidence/'+width+'x'+height+'.png'});
-           await p.locator('[data-tab="Loadout"]').click();
+           await navButton('Loadout').click();await p.locator('.r4-scene').waitFor({state:'hidden'});
            await p.locator('[data-hc-filter="Control"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),2);
            await p.locator('[data-hc-filter="all"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
            await p.locator('[data-hc-slot="0"]').click();
@@ -73,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Summoner-Chamber-R3-evidence
+          name: Summoner-Chamber-R4-evidence
           path: summoner-ui-evidence/
       - name: Verify Cloudflare file identity
         run: |
