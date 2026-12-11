@@ -12,11 +12,14 @@ function announce(e,msg){floatText(e.x,e.y-42,msg,'gold',12);log(msg);}
 function allies(e,r){return S.enemies.filter(u=>u!==e&&alive(u)&&!u.army2Aux&&!u.army1Flight&&near(u,e,r));}
 function guardians(e,r){return S.units.filter(u=>alive(u)&&!infusionHidden(u)&&near(u,e,r));}
 function choose(e,d){
- if(['phoenix','siege','artillery'].includes(e.army1Id))return {x:WALL_X,y:e.y};
- if(e.army1Id==='ashbreaker')return e.x<=WALL_X+e.r+d.range?{x:WALL_X,y:e.y}:null;
+ if(['phoenix','siege','artillery','bell'].includes(e.army1Id))return {x:WALL_X,y:e.y};
+ if(['ashbreaker','relic'].includes(e.army1Id))return e.x<=WALL_X+e.r+d.range?{x:WALL_X,y:e.y}:null;
+ if(e.army1Id==='saint'){const corpses=(S.catCorpses||[]).filter(c=>!c.army1Id&&c.until>now()+d.cast&&near(c,e,d.range)).sort((a,b)=>b.maxHp-a.maxHp).slice(0,d.maxTargets);if(!e.army4Revived&&corpses.length)return {x:e.x,y:e.y,corpses};const t=allies(e,d.range).filter(u=>u.hp<u.maxHp*.88).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];return t?{x:t.x,y:t.y,heal:t}:null;}
  if(['frost','captain','drummer'].includes(e.army1Id))return allies(e,d.range).length?{x:e.x,y:e.y}:null;
  if(e.army1Id==='root')return {x:e.x,y:e.y};
  const units=guardians(e,d.range);
+ if(e.army1Id==='inquisitor')return units.sort((a,b)=>Number(['A','B','N'].includes(b.type))-Number(['A','B','N'].includes(a.type))||a.x-b.x||dist(a,e)-dist(b,e))[0]||null;
+ if(e.army1Id==='archbishop')return units.filter(u=>!(u.army4SilenceGrace>now())).sort((a,b)=>units.filter(u=>near(u,b,d.radius)).length-units.filter(u=>near(u,a,d.radius)).length||dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='icearcher')return units.filter(u=>['L','W','K'].includes(u.type)).sort((a,b)=>Number(b.type==='L')-Number(a.type==='L')||dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='binder')return units.filter(u=>!locked(u)&&!(u.army3LockGrace>now())).sort((a,b)=>b.lvl-a.lvl||b.maxHp-a.maxHp||dist(a,e)-dist(b,e))[0]||null;
  if(e.army1Id==='conduit')return units.sort((a,b)=>units.filter(u=>near(u,b,d.jump)).length-units.filter(u=>near(u,a,d.jump)).length||dist(a,e)-dist(b,e))[0]||null;
@@ -32,14 +35,22 @@ function choose(e,d){
  return null;
 }
 function status(u,key,duration,value){u.army1Effects??={};const old=u.army1Effects[key];const low=['walk','rate','defense'].includes(key);if(old?.until>now()&&(low?old.value<value:old.value>value))return;u.army1Effects[key]={until:now()+duration,value};}
-function value(u,key,fallback=1){const x=u?.army1Effects?.[key];if(!active())return fallback;let v=x?.until>now()?x.value:fallback;if(key==='walk'||key==='rate'){if(locked(u))return 0;if(linked(u))v=Math.min(v,D.dragon.slow);}if(key==='speed'&&u?.army1Id==='revenant'&&u.army3Broken)v*=D.revenant.speed;return v;}
+function value(u,key,fallback=1){const x=u?.army1Effects?.[key];if(!active())return fallback;let v=x?.until>now()?x.value:fallback;if(key==='walk'||key==='rate'){if(locked(u))return 0;if(linked(u))v=Math.min(v,D.dragon.slow);}if(key==='speed'&&u?.army1Id==='revenant'&&u.army3Broken)v*=D.revenant.speed;if(key==='attack'&&holyAura(u))v=Math.max(v,D.standard.attack);return v;}
 function aux(e,kind,hp){const p={kind:'sol',army2Aux:kind,army2Owner:e,hp,maxHp:hp,x:e.x,y:e.y,r:8,dmg:0,sp:0,range:0,armor:0,cd:0,root:0,flash:0,ph:0};S.enemies.push(p);return p;}
 function locked(u){const p=u?.army3Prison;return active()&&alive(p)&&p.army2Aux==='prison'&&p.army3Due>now()&&alive(u);}
+function silenced(u){return active()&&u?.army1Effects?.silence?.until>now();}
+function holyAura(u){return !!u&&!u.army2Aux&&!u.army1Flight&&S.enemies.includes(u)&&S.enemies.some(e=>e!==u&&alive(e)&&e.army1Id==='standard'&&!spellEnemyRooted(e)&&near(u,e,D.standard.range));}
 function linked(u){const p=u?.army3Anchor;return active()&&alive(p)&&p.army3Due>now()&&alive(p.army2Owner)&&alive(u);}
 function valid(t,e,d){return alive(t)&&S.units.includes(t)&&!infusionHidden(t)&&near(e,t,d.range);}
 function hitGuardian(t,amount){if(!alive(t))return 0;const dealt=heroDamageTarget(t,guardianDamage(t,amount));if(dealt>0){feelNumber(t.x,t.y-radius(t)-10,dealt,'ally');t.flash=.15;}return dealt;}
 function finish(e,d,c){
  const id=e.army1Id,t=c.target;
+ if(id==='saint'){if(t.heal){const u=t.heal;if(alive(u)&&near(u,e,d.range)){const before=u.hp;u.hp=Math.min(u.maxHp,u.hp+u.maxHp*d.heal);announce(e,'HOLY HEAL +'+Math.round(u.hp-before));}return;}let count=0;for(const corpse of t.corpses||[]){const i=(S.catCorpses||[]).indexOf(corpse);if(i<0||corpse.until<=now()||!near(corpse,e,d.range)||corpse.army1Id)continue;S.catCorpses.splice(i,1);const {until,...q}=corpse;S.enemies.push({...q,hp:q.maxHp*d.reviveFactor,cd:.3,flash:0,root:0,ph:0,catResurrected:true});S.fx.push({k:'ring',x:q.x,y:q.y,r:32,c:'gold',t:.7,T:.7});count++;}if(count)e.army4Revived=true;announce(e,'RESURRECTION ×'+count);return;}
+ if(id==='bell'){hitAltar(d.nexus);announce(e,'JUDGMENT −'+d.nexus+' HP');return;}
+ if(id==='relic'){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'RELIC BREACH −'+d.nexus+' HP');return;}
+ if(id==='inquisitor'&&valid(t,e,d)){hitGuardian(t,t.maxHp*(['A','B','N'].includes(t.type)?d.holyDamage:d.damage));S.fx.push({k:'zap',x1:e.x,y1:e.y,x2:t.x,y2:t.y,t:.28,T:.28});announce(e,'HOLY VERDICT');return;}
+ if(id==='archbishop'){const hit=S.units.filter(u=>alive(u)&&!infusionHidden(u)&&near(u,c,d.radius)&&!(u.army4SilenceGrace>now()));for(const u of hit){status(u,'silence',d.duration,1);u.army4SilenceGrace=now()+d.duration+d.grace;}S.fx.push({k:'ring',x:c.x,y:c.y,r:d.radius,c:'soul',t:.8,T:.8});announce(e,'SILENCE ×'+hit.length);return;}
+ if(id==='inquisitor'){announce(e,'TARGET LOST');return;}
  if(id==='siege'){const p=e.army3Crystal;if(alive(p)){p.army2Aux='siegebolt';p.army3Target={x:WALL_X,y:e.y};p.army3Due=now()+10;announce(e,'GLACIAL CRYSTAL RELEASED');}return;}
  if(id==='artillery'){const p=aux(e,'emberbolt',Math.max(1,e.maxHp*.45));p.army3Target={x:WALL_X,y:e.y};p.army3Due=now()+10;announce(e,'EMBER ARTILLERY FIRED');return;}
  if(id==='ashbreaker'){e.breached=true;e.hp=0;hitAltar(d.nexus);explode(e);announce(e,'ASH BREACH −1 HP');return;}
@@ -88,39 +99,40 @@ function advance(e,dt){
  if(!active()||!alive(e))return false;
  if(e.army2Aux)return advanceAux(e,dt);
  if(e.army2Role==='archer'){const leader=squadLeader(e);if(leader&&!spellEnemyRooted(e)&&!(typeof warlordForcedTarget==='function'&&warlordForcedTarget(e))){const dest={x:Math.min(worldW()-e.r,leader.x+D.squad.spacing),y:fieldY(leader.y+e.army2Offset,e.r,WORLD_H-e.r)};if(dist(e,dest)>12){moveHuman(e,(dest.x-e.x)/dist(e,dest)*Math.min(dist(e,dest),e.sp*dt),(dest.y-e.y)/dist(e,dest)*Math.min(dist(e,dest),e.sp*dt),dt);return true;}}return false;}
- if(!e.army1Id||['squad','bramble','revenant','banner'].includes(e.army1Id))return false;
+ if(!e.army1Id||['squad','bramble','revenant','banner','standard'].includes(e.army1Id))return false;
  const d=D[e.army1Id];if(!d)return false;
  if(e.army1Flight){e.kbv=0;delete e.heroKbx;delete e.heroKby;frostClearMotion(e);e.x-=175*dt;e.moving=true;if(e.x<=WALL_X+e.r){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'NEXUS −'+d.nexus+' HP');}return true;}
  if(e.army1Cast){
   if(spellEnemyRooted(e)||combatDazeFactor(e)<.99||(typeof ascensionControlled==='function'&&ascensionControlled(e))||(e.army1Id==='siege'&&!alive(e.army3Crystal))){if(e.army3Crystal?.army2Aux==='crystal')e.army3Crystal.hp=0;delete e.army1Cast;e.army1Ready=now()+d.cooldown;announce(e,'INTERRUPTED');return true;}
-  e.army1Cast.left-=dt;if(e.army1Cast.left<=0){const c=e.army1Cast;delete e.army1Cast;e.army1Ready=now()+d.cooldown;finish(e,d,c);}return true;
+  e.army1Cast.left-=dt;if(e.army1Id==='bell'){const c=e.army1Cast,n=Math.min(d.tolls,Math.floor((c.total-Math.max(0,c.left))/(c.total/d.tolls)+1e-7));while((c.tolls||0)<n){c.tolls=(c.tolls||0)+1;announce(e,'JUDGMENT BELL '+c.tolls+'/'+d.tolls);if(typeof sfx==='function')sfx('horn');}}if(e.army1Cast.left<=0){const c=e.army1Cast;delete e.army1Cast;e.army1Ready=now()+d.cooldown;finish(e,d,c);}return true;
  }
  if(spellEnemyRooted(e)||(typeof ascensionControlled==='function'&&ascensionControlled(e))||now()<(e.army1Ready??1.2)||(e.army1Id==='root'&&alive(e.army2Seed)))return false;
- const t=choose(e,d);if(!t)return false;
- e.army1Cast={left:d.cast,total:d.cast,target:t,x:t.x,y:t.y};if(e.army1Id==='siege'){const p=aux(e,'crystal',Math.max(1,e.maxHp*d.crystalHp));p.x=e.x-12;e.army3Crystal=p;}frostClearMotion(e);announce(e,d.name+' · CAST');return true;
+ const t=choose(e,d);if(!t){if(e.army1Id==='relic'&&!guardians(e,e.r+22).some(u=>u.x<e.x)){const target={x:WALL_X+e.r+2,y:e.y};if(e.x>target.x){moveHuman(e,-Math.min(e.x-target.x,e.sp*dt),0,dt);return true;}}return false;}
+ const duration=e.army1Id==='saint'&&t.heal?d.healCast:d.cast;e.army1Cast={left:duration,total:duration,target:t,x:t.x,y:t.y};if(e.army1Id==='siege'){const p=aux(e,'crystal',Math.max(1,e.maxHp*d.crystalHp));p.x=e.x-12;e.army3Crystal=p;}frostClearMotion(e);announce(e,d.name+' · CAST');return true;
 }
 function mitigate(e,amount,o){
  if(!active())return amount;if(e.army1Flight)return 0;
  if(amount<=0)return amount;
  if(e.army2Aux==='prison'&&o?.army1Fire)return Math.max(amount,e.hp);
  if(e.army1Id==='revenant'){const d=D.revenant;if(!e.army3Broken){e.army3Shell??=e.maxHp*d.shell;const absorbed=Math.min(e.army3Shell,o?.army1Fire?e.army3Shell:amount*d.resist);e.army3Shell-=absorbed;if(e.army3Shell<=1e-6){e.army3Broken=true;announce(e,'GLACIAL ARMOR BROKEN');}if(!o?.army1Fire)amount-=absorbed;}else amount*=d.exposed;}
- if(!e.army2Aux&&S.enemies.some(u=>u!==e&&alive(u)&&u.army1Id==='banner'&&!spellEnemyRooted(u)&&near(e,u,D.banner.range)))amount*=D.banner.defense;
+ if(!e.army2Aux){const frost=S.enemies.some(u=>u!==e&&alive(u)&&u.army1Id==='banner'&&!spellEnemyRooted(u)&&near(e,u,D.banner.range));amount*=Math.min(frost?D.banner.defense:1,holyAura(e)?D.standard.defense:1);}
  if(e.army1Id==='bramble'&&o?.army2Projectile){return 0;}
  if(e.army2Role==='archer'&&o?.army2Projectile){const l=squadLeader(e);if(l&&o.source&&o.source.x<l.x&&near(e,l,90)){const blocked=amount*D.squad.protection;l.hp=Math.max(0,l.hp-blocked);return amount-blocked;}}
 
  if(e.army1ShieldUntil>now()&&e.army1Shield>0&&amount>0){if(o?.army1Fire){e.army1Shield=0;announce(e,'FROST SHIELD SHATTERED');}else{const blocked=Math.min(amount,e.army1Shield);e.army1Shield-=blocked;return amount-blocked;}}return amount;
 }
-function resetEffects(){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)]){delete u.army1Effects;delete u.army3Prison;delete u.army3Anchor;delete u.army3LockGrace;}}
+function resetEffects(){for(const u of [...(S.units||[]),...(S.bench||[]).filter(Boolean)]){delete u.army1Effects;delete u.army3Prison;delete u.army3Anchor;delete u.army3LockGrace;delete u.army4SilenceGrace;}}
+function magicFactor(u){return silenced(u)&&['A','M'].includes(u.type)?D.archbishop.magic:1;}
 function guardianDamage(u,amount){return active()&&S.units.includes(u)?amount*value(u,'mark'):amount;}
 function draw(ctx){
  if(!active()||S.phase!=='fight')return;
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 10px system-ui';
  for(const e of S.enemies){if(!alive(e))continue;const d=D[e.army1Id];if(e.army2Aux){ctx.fillStyle=e.army2Aux==='seed'?'#9ce06b':['crystal','siegebolt','prison'].includes(e.army2Aux)?'#9de4ff':e.army2Aux==='emberbolt'?'#ff9d50':'#dbc18b';ctx.strokeStyle=ctx.fillStyle;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,Math.PI*2);ctx.stroke();ctx.beginPath();if(e.army2Aux==='seed'){ctx.ellipse(e.x,e.y,5,8,-.45,0,Math.PI*2);}else if(e.army2Aux!=='falcon'){ctx.moveTo(e.x,e.y-12);ctx.lineTo(e.x+9,e.y);ctx.lineTo(e.x,e.y+12);ctx.lineTo(e.x-9,e.y);ctx.closePath();}else{const wing=5+5*Math.sin(now()*18);ctx.moveTo(e.x-10,e.y-wing);ctx.lineTo(e.x,e.y+3);ctx.lineTo(e.x+10,e.y-wing);ctx.lineTo(e.x+3,e.y+6);ctx.lineTo(e.x-3,e.y+6);ctx.closePath();}ctx.fill();ctx.fillText(e.army2Aux==='seed'?'SEED '+Math.max(0,e.army2Due-now()).toFixed(1)+'s':e.army2Aux.toUpperCase(),e.x,e.y-22);if(e.army2Aux==='seed'){ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(WALL_X,e.y);ctx.stroke();ctx.setLineDash([]);}continue;}if(e.army2Role==='archer'){const l=squadLeader(e);if(l){ctx.strokeStyle='#9fb78c';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(l.x,l.y);ctx.stroke();ctx.setLineDash([]);}}if(e.army1ShieldUntil>now()&&e.army1Shield>0){ctx.strokeStyle='#9de4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r+8,0,Math.PI*2);ctx.stroke();}
- if(!d)continue;if(e.army1Id==='banner'||(e.army1Id==='revenant'&&!e.army3Broken)){ctx.strokeStyle=d.color;ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(e.x,e.y,e.army1Id==='banner'?d.range:e.r+6,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.fillStyle=d.color;ctx.fillText(d.name,e.x,e.y-e.r-30);
+ if(!d)continue;if(['banner','standard'].includes(e.army1Id)||(e.army1Id==='revenant'&&!e.army3Broken)){ctx.strokeStyle=d.color;ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(e.x,e.y,['banner','standard'].includes(e.army1Id)?d.range:e.r+6,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.fillStyle=d.color;ctx.fillText(d.name,e.x,e.y-e.r-30);
  if(e.army1Flight){ctx.fillStyle='#f8b44d';ctx.beginPath();ctx.moveTo(e.x-22,e.y);ctx.lineTo(e.x+5,e.y-16);ctx.lineTo(e.x-2,e.y);ctx.lineTo(e.x+6,e.y+16);ctx.closePath();ctx.fill();continue;}
  const c=e.army1Cast;if(!c)continue;ctx.fillStyle='#25212b';ctx.fillRect(e.x-30,e.y-e.r-22,60,5);ctx.fillStyle=d.color;ctx.fillRect(e.x-30,e.y-e.r-22,60*Math.max(0,1-c.left/c.total),5);ctx.strokeStyle=d.color;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(e.x,e.y,e.r+12,0,Math.PI*2);ctx.stroke();
- if(['blight','alchemist'].includes(e.army1Id)){ctx.beginPath();ctx.arc(c.x,c.y,d.radius,0,Math.PI*2);ctx.stroke();}else if(['dragon','exorcist','phoenix','falcon','root','pathfinder','purifier','siege','artillery','icearcher','binder','conduit','priest','vanguard','ashbreaker'].includes(e.army1Id)){ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(c.target?.x??c.x,c.target?.y??c.y);ctx.stroke();}ctx.setLineDash([]);}
- for(const u of S.units){if(!alive(u))continue;if(value(u,'mark')>1){ctx.strokeStyle='#eac28c';ctx.beginPath();ctx.arc(u.x,u.y,radius(u)+7,0,Math.PI*2);ctx.stroke();}if(locked(u)||linked(u)){const p=locked(u)?u.army3Prison:u.army3Anchor;ctx.strokeStyle=locked(u)?'#a9e4ff':'#efaa72';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.strokeRect(u.x-radius(u),u.y-radius(u),radius(u)*2,radius(u)*2);}if(value(u,'walk')===0){ctx.fillStyle='#a4dd7d';ctx.fillText('ROOTED',u.x,u.y-radius(u)-26);}if(value(u,'rate')<1){ctx.fillStyle='#bbdf9e';ctx.fillText('↓ ATK',u.x,u.y-radius(u)-16);}}
+ if(e.army1Id==='saint'&&c.target?.corpses){for(const q of c.target.corpses){ctx.beginPath();ctx.arc(q.x,q.y,19,0,Math.PI*2);ctx.stroke();}}else if(['blight','alchemist','archbishop'].includes(e.army1Id)){ctx.beginPath();ctx.arc(c.x,c.y,d.radius,0,Math.PI*2);ctx.stroke();}else if(['dragon','exorcist','phoenix','falcon','root','pathfinder','purifier','siege','artillery','icearcher','binder','conduit','priest','vanguard','ashbreaker','bell','relic','inquisitor'].includes(e.army1Id)){ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(c.target?.x??c.x,c.target?.y??c.y);ctx.stroke();}ctx.setLineDash([]);}
+ for(const u of S.units){if(!alive(u))continue;if(silenced(u)){ctx.fillStyle='#d9c0fa';ctx.fillText('SILENCED',u.x,u.y-radius(u)-34);}if(value(u,'mark')>1){ctx.strokeStyle='#eac28c';ctx.beginPath();ctx.arc(u.x,u.y,radius(u)+7,0,Math.PI*2);ctx.stroke();}if(locked(u)||linked(u)){const p=locked(u)?u.army3Prison:u.army3Anchor;ctx.strokeStyle=locked(u)?'#a9e4ff':'#efaa72';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.strokeRect(u.x-radius(u),u.y-radius(u),radius(u)*2,radius(u)*2);}if(value(u,'walk')===0){ctx.fillStyle='#a4dd7d';ctx.fillText('ROOTED',u.x,u.y-radius(u)-26);}if(value(u,'rate')<1){ctx.fillStyle='#bbdf9e';ctx.fillText('↓ ATK',u.x,u.y-radius(u)-16);}}
  ctx.restore();
 }
 function load(){
@@ -130,7 +142,7 @@ function load(){
  const count=Math.max(0,Math.min(4,+el('army1allies').value||0));
  const regular=sandboxEnemyEncounter('sol',d.region,wave,1).queue[0];
  base.queue=[{...base.queue[0],army1Id:id,army2NexusFalcon:!!el('army2nexus')?.checked},...Array.from({length:count},()=>({...regular}))];
- if(id==='squad'){const archer=sandboxEnemyEncounter('ranger','forest',wave,1).queue[0];base.queue[0].army2Group='forest-squad';base.queue.splice(1,0,...[-25,25].map(offset=>({...archer,army2Role:'archer',army2Group:'forest-squad',army2Offset:offset})));}base.name='ARMY.3 · '+d.name;
+ if(id==='squad'){const archer=sandboxEnemyEncounter('ranger','forest',wave,1).queue[0];base.queue[0].army2Group='forest-squad';base.queue.splice(1,0,...[-25,25].map(offset=>({...archer,army2Role:'archer',army2Group:'forest-squad',army2Offset:offset})));}base.name='ARMY.4 · '+d.name;
  if(S.phase==='fight')sandboxResetBattle('Switching specialist.');resetEffects();S.army1=true;events=[];snapshot=null;
  if(sandboxLoadEncounter(base,false)){S.army1=true;S.sandboxGod=false;log('Ready · '+d.name+' · '+heroClass(S).id+' · real damage ON');sync();}
 }
@@ -146,12 +158,12 @@ function mount(){
  if(el('army1panel'))return;
  const target=el('sandboxPanel');if(!target)return;
  const p=document.createElement('section');p.id='army1panel';p.hidden=true;p.style.cssText='padding:12px;border:1px solid #8e7555;background:#201c2a;border-radius:8px;margin:10px 0;color:#efe9dc;';
- p.innerHTML='<strong>ARMY.3 · FROST &amp; FLAME</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
+ p.innerHTML='<strong>ARMY.4 · THE HOLY INQUISITION</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
  target.prepend(p);el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active())return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
 }
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
 const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}return oldLoad(enc,...a);};
-window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,onDeath,definitions:D,resetEffects};
+window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects};
 mount();
 })();
