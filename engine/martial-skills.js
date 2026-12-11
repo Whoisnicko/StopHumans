@@ -82,7 +82,8 @@ function martialCryTargets(h,d){return S.units.filter(u=>!u.down&&u.hp>0&&(!u.ty
 function martialCast(id){
  if(martialAvailability(id)!=='Ready')return false;
  const h=S.hero,m=h.martial,d=talentSkill(id,h),lab=martialLab(),input=martialMovement(),dir=input.len?martialDirection(input.dx,input.dy,h.facing):m.direction;
- if(id==='charge'){const end=heroClampLanding({x:h.x+dir.x*d.distance,y:h.y+dir.y*d.distance});if(!end||Math.hypot(end.x-h.x,end.y-h.y)<1)return false;}
+ const parryBoss=id==='charge'?bossLabParryCandidate(S,h,input):null;
+ if(id==='charge'&&!parryBoss){const end=heroClampLanding({x:h.x+dir.x*d.distance,y:h.y+dir.y*d.distance});if(!end||Math.hypot(end.x-h.x,end.y-h.y)<1)return false;}
  if((id==='cry'||id==='provoke')&&!(id==='provoke'||martialLegacyTaunt(h)?martialNearby(h,d.radius):martialCryTargets(h,d)).length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
  const rendTarget=id==='rend'?martialRendTarget(h,dir):null,pulseTargets=id==='pulse'?martialNearby(h,d.radius):[];
  if(id==='rend'&&!rendTarget||id==='pulse'&&!pulseTargets.length){floatText(h.x,h.y-45,'No eligible targets','gold',11);return false;}
@@ -101,7 +102,7 @@ function martialCast(id){
  }else if(id==='storm'){
   m.storm={left:d.duration,pulses:1};martialStormPulse(h);
  }else if(id==='charge'){
-  if(WarlordControls.mouse())heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');
+  if(parryBoss){heroStopMove(h);bossLabBeginParry(h,S,parryBoss);}else{if(WarlordControls.mouse())heroStopMove(h);m.direction=dir;m.charge={left:d.duration,dx:dir.x,dy:dir.y};sfx('heroCharge');}
  }else if(id==='skin'){
   m.skinLeft=d.duration;martialEvent('skin',h.x,h.y,{r:29,t:.65,T:.65});if(typeof WR31_AUDIO!=='undefined')WR31_AUDIO.cue('skin',h);else sfx('heroSkin');
  }else if(id==='provoke'||id==='cry'&&martialLegacyTaunt(h)){
