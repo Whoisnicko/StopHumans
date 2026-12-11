@@ -323,8 +323,8 @@ function waveInfo(w){
   return { boss, n, table, hp:HUM.hp * Math.pow(HUM.grow, Math.min(4,w-1)) * Math.pow(HUM.lateGrow,Math.max(0,w-5)), dmg:HUM.dmg + w * HUM.dmgW, sp:30 + w * 2, armor:2 + Math.floor(w / 3) };
 }
 /* La oleada se sortea al empezar la preparación, así el panel muestra exactamente lo que viene. */
-function rollWave(w,region='valley',difficulty='normal',director=0,variant=0){
-  if(director===2&&globalThis.ArmyDirector&&w>=1&&w<=5)return globalThis.ArmyDirector.build(w,region,difficulty,variant);
+function rollWave(w,region='valley',difficulty='normal',director=0,variant=0,fullCampaign=false){
+  if(director===2&&globalThis.ArmyDirector&&w>=1&&w<=5)return globalThis.ArmyDirector.build(w,region,difficulty,variant,fullCampaign);
   if(director===1&&typeof invasionBuild==='function'&&w>=1&&w<=5)return invasionBuild(w,region,difficulty);
   const W = waveInfo(w);
   const regional=regionalSlots(w,region);
