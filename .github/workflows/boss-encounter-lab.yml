@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check engine/boss-encounter-lab.js && node --check engine/huntsman-encounter.js && node --check engine/game.js && node --check engine/renderer.js && node --check engine/heroes.js && node --check engine/biomes-bosses.js && node --check engine/sandbox.js
+      - run: node --check engine/boss-encounter-lab.js && node --check engine/huntsman-encounter.js && node --check engine/game.js && node --check engine/renderer.js && node --check engine/heroes.js && node --check engine/biomes-bosses.js && node --check engine/sandbox.js && node --check engine/martial-skills.js
       - run: node tests/boss-encounter-lab.test.cjs
