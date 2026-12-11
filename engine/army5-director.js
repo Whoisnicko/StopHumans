@@ -15,16 +15,16 @@ function selection(region,w,difficulty,variant=0){
 function build(w,region,difficulty='hard',variant=0){
  w=validWave(w);difficulty=level(difficulty);
  // Use exact existing invasion recipes and their native difficulty stats.
- const base=invasionBuild(w,region,difficulty);
+ const native={easy:'normal',normal:'veteran',hard:'nightmare'}[difficulty];const base=invasionBuild(w,region,native);
  if(!Array.isArray(base))throw Error('ARMY.5A missing base wave');
  const q=base.filter(e=>!e.boss).map(e=>({...e})),boss=base.find(e=>e.boss);
  const plan=selection(region,w,difficulty,variant),used=new Set(),W=waveInfo(w);
- const diff=DIFFICULTIES[difficultyId(difficulty)];
+ const diff=DIFFICULTIES[difficultyId(native)];
  const slot=(kind,prefer,used)=>{const available=q.map((e,i)=>i).filter(i=>!used.has(i));return available.find(i=>q[i].kind===kind)??available.find(i=>q[i].kind==='sol')??available.find(i=>prefer.includes(q[i].kind))??available[0];};
  function replace(i,kind,tag){const old=q[i],K=KIND[kind];if(!old||!K)throw Error('Invalid specialist slot '+kind);q[i]={...old,kind,hp:W.hp*K.hp*diff.hp,dmg:W.dmg*K.dmg*diff.damage,sp:W.sp*K.sp,r:K.r,range:K.range||0,armor:K.armor?W.armor:0,snipeAllowed:false,...tag};used.add(i);}
  for(const id of plan.ids){const d=D[id],i=slot(d.kind,[],used);if(i===undefined)break;const group=region+'-'+w+'-'+id;
   replace(i,d.kind,{army1Id:id,army5Threat:R.critical[id]||0,army2NexusFalcon:id==='falcon'&&difficulty!=='easy'&&w>=3,...(id==='squad'?{army2Group:group}:{})});
-  if(id==='squad')for(const offset of [-25,25]){const j=slot('ranger',['bal'],used);if(j===undefined)throw Error('Squad needs three existing slots');replace(j,'ranger',{army2Group:group,army2Role:'archer',army2Offset:offset});}
+  if(id==='squad')for(const offset of [-25,25]){const j=q.findIndex((e,j)=>!used.has(j)&&e.invasionGroup===q[i].invasionGroup&&['sol','ranger','bal'].includes(e.kind));const ix=j>=0?j:slot('ranger',['bal'],used);if(ix===undefined)throw Error('Squad needs three existing slots');replace(ix,'ranger',{army2Group:group,army2Role:'archer',army2Offset:offset});}
  }
  if(w===5){if(!boss)throw Error('Missing regional boss');q.push({...boss,invasionGroup:Math.max(0,...q.map(e=>e.invasionGroup||0))+1,invasionGroupStart:true,invasionLabel:'Regional Boss',army5Boss:true,invasionDelay:1});}
  return q;
