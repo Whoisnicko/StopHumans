@@ -203,6 +203,7 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   feelDraw('front');
+  if(typeof huntsmanDrawTrapMarkers==='function')huntsmanDrawTrapMarkers(S);
   for (const p of S.parts) { ctx.globalAlpha = Math.max(0, p.t / p.T); ctx.fillStyle = colors[p.c]; ctx.beginPath();ctx.ellipse(p.x,p.y,p.s*.65,p.s*.35,.6,0,Math.PI*2);ctx.fill(); }
   ctx.globalAlpha = 1;
   const shotDetail=vfxBudget().detailShots;
