@@ -10,7 +10,7 @@ function choices(run,nodes=[]){
  if(!run?.routePending)return [];
  const p=run.routePending,stage=regions.indexOf(p.region)*5+p.wave;
  const fallback={icon:'forge',name:'Forgotten Forge',color:'#f0a17c'};
- const alt=nodes.find(n=>n&&['vault','crypt','forge','shrine'].includes(n.icon))||fallback;
+ const alt=nodes.find(n=>n&&['vault','crypt','forge'].includes(n.icon))||fallback;
  const options=[{id:stage+':heal',icon:'sanctuary',name:'Soul Shrine',color:'#9bcba6',heal:2,souls:0},
  {id:stage+':supply',icon:alt.icon,name:alt.name,color:alt.color||'#e8bd73',heal:0,souls:6}];
  return options;
