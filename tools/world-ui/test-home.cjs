@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const dir='world-ui-1-evidence';fs.mkdirSync(dir,{recursive:true});
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
+const root=process.cwd(),server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),p=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!p.startsWith(root+path.sep))return res.writeHead(403).end();fs.stat(p,(e,s)=>{if(e||!s.isFile())return res.writeHead(404).end();res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res)})}catch{return res.writeHead(400).end()}});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const base='http://127.0.0.1:'+server.address().port+'/';const checks=[];try{
+ for(const [w,h] of [[1366,768],[1920,1080],[2560,1440],[390,844],[844,390]]){
+ const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(String(e)));try{
+ await page.goto(base,{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});await page.locator('#homeView').waitFor({state:'visible'});await page.evaluate(()=>document.fonts.ready);
+ const metrics=await page.evaluate(()=>{const v=document.querySelector('#homeView'),f=document.querySelector('#front'),buttons=[...v.querySelectorAll('button')].filter(b=>!b.hidden),boxes=buttons.map(b=>{const r=b.getBoundingClientRect();return {label:b.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}});const overlap=boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>Math.min(a.right,b.right)-Math.max(a.x,b.x)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>2).map(b=>[a.label,b.label]));return {boxes,overlap,client:f.clientWidth,scrollWidth:f.scrollWidth,scrollHeight:f.scrollHeight,clientHeight:f.clientHeight,style:getComputedStyle(v).getPropertyValue('--world-gold').trim()};});
+ fs.writeFileSync(dir+'/'+w+'x'+h+'.json',JSON.stringify({metrics,errors},null,2));await page.screenshot({path:dir+'/'+w+'x'+h+'.png'});
+ assert.equal(metrics.style,'#e6c068');assert.equal(metrics.boxes.length,13);assert.equal(metrics.overlap.length,0,JSON.stringify(metrics.overlap));assert.ok(metrics.scrollWidth<=metrics.client+2,'horizontal overflow');assert.ok(metrics.boxes.every(b=>b.w>=40&&b.h>=24&&b.x>=-1&&b.right<=w+1),JSON.stringify(metrics.boxes));if(w>=1366)assert.ok(metrics.scrollHeight<=metrics.clientHeight+3,'desktop vertical overflow');assert.equal(await page.locator('#continueBtn').isDisabled(),true);assert.deepEqual(errors,[]);
+ if(w===1366){
+ const nav=[['#newGameBtn','#campaignMapView'],['[data-chamber="hub"]','#heroChambersView'],['[data-front="settings"]','#settingsView'],['[data-front="credits"]','#creditsView'],['.g61-home-collections [data-front="sanctum"]','#sanctumView'],['[data-front="codex"]','#codexView'],['[data-front="treasury"]','#treasuryView'],['[data-front="scores"]','#scoresView']];
+ for(const [selector,target] of nav){await page.locator('#homeView '+selector).click();await page.locator(target).waitFor({state:'visible'});await page.keyboard.press('Escape');await page.locator('#homeView').waitFor({state:'visible'});}
+ await page.evaluate(()=>localStorage.setItem('world-ui-qa-marker','preserve'));await page.locator('#testModeToggle').click();await page.waitForURL('**testMode=on');await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});assert.equal(await page.locator('#testModeToggle').getAttribute('aria-pressed'),'true');assert.equal(await page.evaluate(()=>localStorage.getItem('world-ui-qa-marker')),null);await page.locator('#testModeToggle').click();await page.waitForURL(base);await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});assert.equal(await page.evaluate(()=>localStorage.getItem('world-ui-qa-marker')),'preserve');assert.deepEqual(errors,[]);checks.push('Native navigation + test profile isolation');
+ }
+ checks.push(w+'x'+h+' layout, native controls and no page errors');
+ }finally{await page.close()}
+ }
+ fs.writeFileSync(dir+'/report.json',JSON.stringify({passed:checks},null,2));console.log(checks.join('\n'));
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
