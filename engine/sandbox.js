@@ -158,7 +158,7 @@ function sandboxLoadEncounter(encounter,autoFight=false){
  if(!sandboxActive()||academyActive()||!encounter)return false;
  if(S.phase==='fight')sandboxResetBattle('Switching test encounter.');
  S.biomeId=encounter.region;if(typeof fieldNormalizeArmy==='function')fieldNormalizeArmy();S.wave=encounter.w;sbPerfStart=0;sbPerfFrames=0;sbPerfWorst=0;sbEl('sbPerf').textContent='FPS —';
- heroResetWave();magicResetWave();sandboxHeal();sandboxCards();S.nextQueue=sbStressActive(S)?sbStressQueue(encounter.queue,sbStressGet(S)):encounter.queue.map(q=>({...q}));
+ heroResetWave();magicResetWave();sandboxHeal();sandboxCards();S.nextQueue=sbStressActive(S)&&!encounter.army5Run?sbStressQueue(encounter.queue,sbStressGet(S)):encounter.queue.map(q=>({...q}));
  S.sandboxEncounter={region:encounter.region,w:encounter.w,name:encounter.name,bossId:encounter.bossId||null,queue:encounter.queue.map(q=>({...q}))};
  sbEl('sbBoss').value=encounter.bossId||encounter.queue.find(q=>q.boss)?.bossId||(encounter.queue.some(q=>q.boss)?'classic':'');
  sbEl('sbRegion').value=encounter.region;sandboxRefreshWaveOptions();sandboxRefreshRoster(encounter.region);sbEl('sbWave').value=String(encounter.w);
