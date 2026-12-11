@@ -1,0 +1,61 @@
+name: WORLD.UI.2A Menu Lab
+on:
+  push:
+    branches: ['dev/menu-lab']
+permissions:
+  contents: read
+concurrency:
+  group: stophumans-menu-lab
+  cancel-in-progress: true
+jobs:
+  menu-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and package visual-only site
+        run: |
+          node --check tools/world-ui/menu-lab.js
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          node tools/world-ui/pack-menu-lab.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StopHumans-MenuLab
+          path: menu-lab-dist/
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/menu-lab-test playwright
+          /tmp/menu-lab-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Verify independent menu navigation
+        env:
+          NODE_PATH: /tmp/menu-lab-test/node_modules
+        run: node tools/world-ui/test-menu-lab.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MenuLab-screenshots
+          path: menu-lab-evidence/
+      - name: Deploy isolated Cloudflare preview if configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/dev/menu-lab
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare credentials unavailable. Portable artifact available; online publication not verified."
+            exit 0
+          fi
+          npx --yes wrangler@4 pages deploy menu-lab-dist --project-name stophumans --branch menu-lab --commit-hash "$GITHUB_SHA"
+          url=https://menu-lab.stophumans.pages.dev
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 15 "$url/?v=$GITHUB_SHA" -o /tmp/menu-lab-live && cmp -s menu-lab-dist/index.html /tmp/menu-lab-live; then
+              echo "VERIFIED_MENU_LAB=$url"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Preview could not be verified."; exit 1
