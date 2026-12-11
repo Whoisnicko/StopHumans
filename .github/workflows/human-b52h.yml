@@ -1,8 +1,8 @@
-name: HUMAN.BATCH B5.2j Pathfinder rig optimization
+name: HUMAN.BATCH B5.2k Pathfinder anatomical refinement
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-pathfinder-rig*.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','tests/human-b52i*.cjs','tests/human-b52j*.cjs','.github/workflows/human-b52h.yml']
+    paths: ['engine/human-pathfinder-rig*.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','tests/human-b52i*.cjs','tests/human-b52j*.cjs','tests/human-b52k*.cjs','.github/workflows/human-b52h.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,19 +29,25 @@ jobs:
           /tmp/humanrig/node_modules/.bin/playwright install chromium --with-deps
           python3 -m http.server 8765 >/tmp/humanrig-server.log 2>&1 &
           NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52h-browser.cjs
-          NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52j-browser.cjs
+          NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52k-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: human-b52h-comparison
           path: |
             human-b52h-comparison.png
-            human-b52j-*.png
+            human-b52k-*.png
       - name: Preview byte verification
         run: |
           set -eu
           url=https://human-army-animation.stophumans.pages.dev
-          for f in engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
-            curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || { echo "::warning::B52j preview not verified"; exit 0; }
+          verify() {
+            for f in engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
+              curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || return 1
+            done
+          }
+          for attempt in 1 2 3; do
+            if verify; then echo "VERIFIED_B52K=$url/human-art-b52.html"; exit 0; fi
+            if [ "$attempt" != 3 ]; then sleep 10; fi
           done
-          echo "VERIFIED_B52J=$url/human-art-b52.html"
+          echo "::warning::B52k preview not verified"
