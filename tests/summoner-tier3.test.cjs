@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), crypto=require('node:crypto');
+const ids=['fire','frost','lightning','barrier','grasp','harvest'];
+const expected=['0f1bff8fb6ad0e4d5ab57e428e2a1f8b1dbdf11e','316cd37b2c8fceb5bbd4501bd7ed5886c779ac0b','72c61fed61dc7adc7b3dc69b7b1da52789b86725','dc5e645d2efc73a68845a3f5690d90510bf99d66','36eb429356751f0a15226310e764716d3ca94ebd','b0740179470357a27887fca032078401cbd09c6c'];
+for(const [i,id] of ids.entries()){const b=fs.readFileSync('assets/visual-lab/summoner-tier3/'+id+'.png');assert.equal(b.readUInt32BE(16),1536);assert.equal(b.readUInt32BE(20),1024);assert.equal(b[25],6);assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),expected[i]);}
+const loaded=[],sandbox={Image:class {set src(v){this.naturalWidth=1536;this.naturalHeight=1024;loaded.push(v);this.onload();}},masteryTier:()=>3};
+vm.createContext(sandbox);vm.runInContext(fs.readFileSync('engine/summoner-a9-fx.js','utf8'),sandbox);
+const fx=vm.runInContext('SUMMONER_T3_FX',sandbox);fx.warm({});assert.equal(fx.status().loaded.length,6);
+const calls=[];let depth=0;const c={save(){depth++;},restore(){depth--;},translate(){},rotate(){},beginPath(){},lineTo(){},closePath(){},clip(){},drawImage(...a){calls.push(a);assert(a.slice(1).every(Number.isFinite));assert(a[1]>=0&&a[2]>=0&&a[1]+a[3]<=1536&&a[2]+a[4]<=1024);},set globalAlpha(a){assert(a>=0&&a<=1);}};
+for(const id of ids){for(const tier of [1,2]){const n=calls.length;assert.equal(fx.draw(c,{x:100,y:100,r:60,tier},id,.4,.3,false,{},640,360),false);assert.equal(calls.length,n);}
+ for(const soft of [false,true]){const f=Object.freeze({x:100,y:100,r:60,tier:3,points:[{x:100,y:100},{x:170,y:110}]});const n=calls.length;for(let i=0;i<=20;i++)assert.equal(fx.draw(c,f,id,i/20,i/25,soft,{},640,360),true);assert(calls.length>n,id);assert.equal(depth,0);}}
+const fail={Image:class {set src(v){this.onerror();}}};vm.createContext(fail);vm.runInContext(fs.readFileSync('engine/summoner-a9-fx.js','utf8'),fail);assert.equal(vm.runInContext('SUMMONER_T3_FX',fail).draw(c,{x:100,y:100,tier:3},'fire',.4,.3,false,{},640,360),false);
+const code=fs.readFileSync('engine/spell-effects.js','utf8');assert.equal((code.match(/tier:d\.tier/g)||[]).length,6);
+console.log('Tier 3: original PNG integrity, six tier gates, source bounds, soft/normal, context balance, missing asset fallback and event metadata passed.');
