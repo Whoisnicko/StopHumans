@@ -13,6 +13,8 @@ function add(file){
  }
 }
 add('menu-lab.html');
+add('summoner-reference.html');
+for(let i=0;i<13;i++)add('assets/ui/summoner-reference/r3-'+String(i).padStart(2,'0')+'.b64');
 for(const asset of ['assets/ui/world-approved-menu.png','assets/ui/world2a-frost-chamber.svg','assets/ui/world2a-arcane-chamber.svg','assets/ui/gothic-controls-v61.webp','assets/ui/gothic-controls-wide-v63.webp','assets/ui/home-primary-v66.webp','assets/ui/home-secondary-v66.webp','assets/ui/campaign-nav-v65.webp','assets/ui/campaign-nav-v66.webp','assets/ui/campaign-cards-v67.webp','assets/ui/region-plaques-v64.webp','assets/ui/map-mask-repair-v64.webp'])add(asset);
 fs.copyFileSync(path.join(out,'menu-lab.html'),path.join(out,'index.html'));
 fs.writeFileSync(path.join(out,'README.txt'),'STOP HUMANS! Menu Lab\nExtract this folder and open menu-lab.html. No game engine, no persistence. Demo content only.\n');
