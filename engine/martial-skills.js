@@ -35,7 +35,7 @@ function martialNormalize(raw,facing=1,h=null){
  }
  return m;
 }
-function martialLab(){return S?.sandbox&&heroClass(S).id==='warlord'?(S.martialLab ||= {infinite:false,noCooldown:false}):null;}
+function martialLab(){return S?.sandbox&&!S.army5Run?.journeyVersion&&heroClass(S).id==='warlord'?(S.martialLab ||= {infinite:false,noCooldown:false}):null;}
 function martialGain(amount,scale=true){if(!heroActive()||!Number.isFinite(amount)||amount<=0)return;const h=S.hero,m=h.martial,cap=typeof armoryMaxRage==='function'?armoryMaxRage(h):MARTIAL_RULES.maxRage;const gain=scale&&typeof armoryBonus==='function'?1+armoryBonus(h,'rageGain'):1;m.rage=Math.min(cap,m.rage+amount*gain);}
 function martialMovement(){
  if(S?.hero&&WarlordControls.mouse()){const h=S.hero,p=h.moveTarget,dx=p?p.x-h.x:0,dy=p?p.y-h.y:0;return {dx,dy,len:Math.hypot(dx,dy)};}
