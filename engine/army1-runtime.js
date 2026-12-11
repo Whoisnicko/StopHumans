@@ -6,7 +6,7 @@ const alive=u=>!!u&&u.hp>0&&!u.down;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<=r;
 const now=()=>S.fightT||0;
 const el=id=>document.getElementById(id);
-let events=[],snapshot=null,lastUi=0,progressProfile=null,progressOK=true;
+let events=[],snapshot=null,lastUi=0,progressProfile=null,progressOK=true,checkpointRevision=0,checkpointOK=true;
 function log(message){events.push(message);if(events.length>30)events.shift();if(el('army1log'))el('army1log').textContent=events.join('\n');}
 function announce(e,msg){floatText(e.x,e.y-42,msg,'gold',12);log(msg);}
 function allies(e,r){return S.enemies.filter(u=>u!==e&&alive(u)&&!u.army2Aux&&!u.army1Flight&&near(u,e,r));}
@@ -153,13 +153,73 @@ function saveVictory(run){
  progressProfile=saved.profile;progressOK=saved.ok;
  return saved.ok;
 }
+function managed(){return !!S?.sandbox&&S.army5Run?.journeyVersion===1&&!!globalThis.ArmyJourney;}
+function checkpointRead(){try{return globalThis.ArmyJourney.read(localStorage);}catch(e){return {ok:false,value:null};}}
+function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build};}
+function saveCheckpoint(){
+ if(!managed()||S.phase!=='prep')return false;
+ try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok)checkpointRevision=result.value.revision;}catch(e){checkpointOK=false;}
+ if(!checkpointOK)sandboxStatus('Campaign checkpoint could not be saved. Retry before continuing.');
+ return checkpointOK;
+}
+function routeNodes(run){const p=run.routePending;if(!p)return [];try{return Journey.options((run.variant+1)*7919+(globalThis.ArmyProgress.rules.regions.indexOf(p.region)+1)*104729,Math.min(p.wave,4),5,1);}catch(e){return [];}}
+function campaignPrompt(){
+ if(!managed()||S.phase!=='prep')return;
+ const run=S.army5Run,J=globalThis.ArmyJourney;
+ if(run.finished)return;
+ if(run.routePending){
+ const nodes=J.choices(run,routeNodes(run));const cards=nodes.map((n,i)=>'<button type="button" class="j-choice" data-army5route="'+n.id+'" style="--node-color:'+n.color+'"><span class="j-choice-icon"><svg viewBox="-18 -18 36 36">'+(typeof journeyIcon==='function'?journeyIcon(n,0,0):'')+'</svg></span><span><small>ROUTE '+(i?'II':'I')+'</small><strong>'+n.name+'</strong><span>'+(n.heal?'Restore '+Math.min(n.heal,S.wallMax-S.wallHp)+' Nexus HP (up to 2)':'Gain '+n.souls+' souls')+'</span></span><span>›</span></button>').join('');
+ showOv('<section class="journey-screen"><div class="j-heading"><div><small>CAMPAIGN · THE UNDERWORLD JOURNEY</small><h2>Choose your path</h2><p>Nexus '+S.wallHp+'/'+S.wallMax+' · Next: '+BIOME_DATA[run.region].name+' · Wave '+run.expectedWave+'</p></div></div><div class="j-map"><svg viewBox="0 0 340 120" role="img" aria-label="Two possible routes to the next battle"><path d="M30 60 Q85 60 170 25 Q255 60 310 60 M30 60 Q85 60 170 95 Q255 60 310 60" fill="none" stroke="#b8a273" stroke-width="2"/><circle cx="30" cy="60" r="16" fill="#15303a" stroke="#8bd5e6"/><circle cx="310" cy="60" r="16" fill="#252133" stroke="#b8a273"/>'+nodes.map((n,i)=>'<circle cx="170" cy="'+(i?95:25)+'" r="19" fill="#17252a" stroke="'+n.color+'"/>'+(typeof journeyIcon==='function'?journeyIcon(n,170,i?95:25):'')).join('')+'</svg></div><div class="j-choices">'+cards+'</div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button> <button type="button" class="j-menu" data-front="home">Save &amp; menu</button></section>');
+ return;
+ }
+ if(run.heroPending){showOv('<section class="journey-screen"><small>REGIONAL HERO SELECTION</small><h2>'+BIOME_DATA[run.region].name+'</h2><p>Choose your hero for the next five waves. Nexus '+S.wallHp+'/'+S.wallMax+' · Guardians and souls retained.</p><div class="j-choices"><button type="button" class="j-choice" data-army5hero="warlord"><strong>Warlord</strong><span>Melee combat</span></button><button type="button" class="j-choice" data-army5hero="sorcerer"><strong>Summoner</strong><span>Spell casting</span></button></div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button></section>');}
+}
+function chooseRoute(id){
+ if(!managed()||S.phase!=='prep')return false;
+ const J=globalThis.ArmyJourney,r=J.choose(S.army5Run,id,S.wallHp,S.wallMax,S.gold,routeNodes(S.army5Run));if(!r)return false;
+ const old={run:S.army5Run,hp:S.wallHp,gold:S.gold};S.army5Run=r.run;S.wallHp=r.hp;S.gold=r.gold;
+ if(!saveCheckpoint()){S.army5Run=old.run;S.wallHp=old.hp;S.gold=old.gold;return false;}
+ log(r.choice.name+' · Nexus '+S.wallHp+'/'+S.wallMax);hideOv();renderUI();campaignPrompt();return true;
+}
+function setCampaignHero(id){
+ heroCancelAim(false);heroClearKeys();magicCancel();S.hero=heroNew(id,id==='warlord'?S.hero?.build:null,S.wave,null);S.magic={infinite:false,noCooldown:false,testTier:1};heroResetWave();magicResetWave();loadoutInitRun(S);
+}
+function chooseHero(id){
+ if(!managed()||S.phase!=='prep')return false;
+ const r=globalThis.ArmyJourney.hero(S.army5Run,id);if(!r)return false;
+ const old=S.army5Run,oldHero=S.hero,oldMagic=S.magic;S.army5Run=r;setCampaignHero(id);
+ if(!saveCheckpoint()){S.army5Run=old;S.hero=oldHero;S.magic=oldMagic;return false;}
+ hideOv();renderUI();return true;
+}
+function beforeFight(){
+ if(!managed())return true;
+ if(S.army5Run.routePending||S.army5Run.heroPending){campaignPrompt();return false;}
+ if(S.army5Run.finished)return false;
+ S.sandboxGod=false;if(S.magic){S.magic.infinite=false;S.magic.noCooldown=false;S.magic.testTier=1;}
+ return saveCheckpoint();
+}
+function resumeCampaign(){
+ if(!S?.sandbox||academyActive()||S.phase!=='prep'||!globalThis.ArmyJourney)return;
+ const read=checkpointRead(),v=read.value;if(!read.ok||!v){sandboxStatus('No valid campaign checkpoint.');return;}
+ if(v.run.finished){if(!v.run.failed)saveVictory(v.run);sandboxStatus('Campaign already ended. Start another campaign.');return;}
+ if(!globalThis.ArmyProgress.unlocked(getProgress(true),v.run.difficulty)){sandboxStatus('Campaign difficulty is locked.');return;}
+ if(!v.grid.every(x=>Object.hasOwn(SYM,x))){sandboxStatus('Checkpoint contains an invalid reel symbol.');return;}
+ checkpointRevision=v.revision;checkpointOK=true;resetEffects();S.army5Run=v.run;S.army1=true;S.sandboxGod=false;
+ S.wallMax=v.maxHp;S.mods=v.mods;S.gold=v.gold;S.maxUnits=v.maxUnits;S.spinsLeft=v.spins;S.grid=v.grid;S.held.clear();S.wins.clear();S.relic=RELICS[v.relicIndex]||null;S.artifacts=v.artifacts.filter(x=>Object.hasOwn(SHOP_ARTIFACTS,x));S.hero=heroNew(v.run.hero,v.build,v.run.expectedWave,null);
+ const rebuild=u=>{if(!u)return null;const q=Object.assign(makeUnit(u.type,u.lvl),u);refreshHp(q);return q;};
+ S.units=v.units.map(rebuild);S.bench=v.bench.map(rebuild);
+ if(!sandboxLoadEncounter(runEncounter(v.run,v.run.expectedWave),false)){sandboxStatus('Could not restore checkpoint encounter.');return;}
+ S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
+}
 function loadCampaign(){
  const P=globalThis.ArmyProgress;if(!P||!S?.sandbox||academyActive()||S.phase==='relic')return;
- const run=P.newRun(getProgress(true),el('army5campaignLevel').value,Math.floor(Math.random()*1000));
+ let run=P.newRun(getProgress(true),el('army5campaignLevel').value,Math.floor(Math.random()*1000));
  if(!run){sandboxStatus('Complete the previous full campaign first.');return;}
+ const J=globalThis.ArmyJourney;if(J){const prior=checkpointRead();if(!prior.ok){sandboxStatus('Checkpoint storage unavailable or invalid. Existing data was not overwritten.');return;}if(prior.value&&!prior.value.run.finished&&!confirm('Replace the saved experimental campaign?'))return;checkpointRevision=prior.value?.revision||0;run=J.init(run,'army-'+Date.now()+'-'+Math.floor(Math.random()*1000000),heroClass(S).id);}
  if(S.phase==='fight')sandboxResetBattle('Switching campaign.');
  delete S.army5Run;resetEffects();events=[];snapshot=null;
- if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Full campaign · '+run.difficulty.toUpperCase()+' · 25 waves / 5 bosses');renderUI();}
+ if(J){S.army5Run=run;S.gold=10;S.spinsLeft=3;S.wallHp=S.wallMax;S.magic={infinite:false,noCooldown:false,testTier:1};}
+ if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Full campaign · '+run.difficulty.toUpperCase()+' · 25 waves / 5 bosses');if(J)saveCheckpoint();renderUI();if(J)campaignPrompt();}
 }
 function loadRegional(){
  if(!S?.sandbox||academyActive()||!globalThis.ArmyDirector||S.phase==='relic')return;
@@ -177,11 +237,12 @@ function completeWave(){
  if(run.campaign){
   const P=globalThis.ArmyProgress,step=P?.recordWave(run,w,S.biomeId);
   if(!step||S.phase!=='fight'||S.queue?.length||S.enemies?.length||(w===5&&!Number.isFinite(S.army5BossStart))){failRun();return true;}
-  sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,step.run);
-  if(step.kind==='campaign'){S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
-  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave')S.wallHp=Math.min(hp,S.wallMax);else log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
+  const previousRegion=run.region,J=globalThis.ArmyJourney;const journey=managed();
+  sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
+  if(step.kind==='campaign'){S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
+  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
    setResult(step.kind==='region'?'Region conquered':'Wave '+w+' survived','Prepare '+BIOME_DATA[run.region].name+' · wave '+next+'/5');}
-  S.sandboxGod=false;renderUI();return true;
+  S.sandboxGod=false;renderUI();if(journey&&!run.finished)campaignPrompt();return true;
  }
  run.completed=w;
  sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);
@@ -191,7 +252,7 @@ function completeWave(){
 }
 function failRun(){
  if(!globalThis.ArmyDirector?.running(S))return false;
- const run=S.army5Run;run.finished=true;run.failed=true;sandboxResetBattle('Regional trial failed. Load a new region to retry.');S.wallHp=0;S.nextQueue=[];setResult('Nexus destroyed','Regional trial failed on wave '+S.wave+'.');renderUI();return true;
+ const run=S.army5Run;run.finished=true;run.failed=true;sandboxResetBattle('Regional trial failed. Load a new region to retry.');S.wallHp=0;S.nextQueue=[];if(managed())saveCheckpoint();setResult('Nexus destroyed','Regional trial failed on wave '+S.wave+'.');renderUI();return true;
 }
 function load(){
  if(!S?.sandbox||academyActive())return;
@@ -222,14 +283,15 @@ function mount(){
  if(el('army1panel'))return;
  const target=el('sandboxPanel');if(!target)return;
  const p=document.createElement('section');p.id='army1panel';p.hidden=true;p.style.cssText='padding:12px;border:1px solid #8e7555;background:#201c2a;border-radius:8px;margin:10px 0;color:#efe9dc;';
- p.innerHTML='<strong>ARMY.5B · PROGRESSIVE DIFFICULTY</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
+ p.innerHTML='<strong>ARMY.5C · PERSISTENT NEXUS &amp; JOURNEY</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
  p.innerHTML+='<hr><strong>Regional trial · five waves</strong><p>Actual invasion queues, escalating specialists and a boss after the final assault. Practice only; no campaign saves.</p><label>Region <select id="army5region">'+Object.entries(BIOME_DATA).map(([id,b])=>'<option value="'+id+'">'+b.name+'</option>').join('')+'</select></label> <label>Difficulty <select id="army5difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard" selected>Hard</option></select></label> <button type="button" id="army5load">Load regional trial</button><p id="army5summary"></p>';
- p.innerHTML+='<hr><strong>Full campaign · 25 waves / 5 bosses</strong><p>Easy first; conquer all five regions to unlock Normal, then Hard. Full campaign scaling, separate progress. Inter-region restoration is temporary until ARMY.5C.</p><label>Campaign <select id="army5campaignLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label> <button type="button" id="army5campaignLoad">Start full campaign</button><p id="army5campaignStatus"></p>';
- target.prepend(p);const alert=document.createElement('div');alert.id='army5alerts';alert.hidden=true;alert.setAttribute('role','status');alert.style.cssText='position:fixed;z-index:1050;top:12%;left:50%;transform:translateX(-50%);max-width:85vw;text-align:center;padding:8px 16px;border:1px solid #b66e51;border-radius:8px;background:#281c23;color:#ffda9a;font:bold 13px system-ui;pointer-events:none;';document.body.append(alert);el('army5campaignLoad').onclick=loadCampaign;el('army5load').onclick=loadRegional;el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active()||S.army5Run)return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
+ p.innerHTML+='<hr><strong>Full campaign · 25 waves / 5 bosses</strong><p>Easy first; conquer all five regions to unlock Normal, then Hard. Persistent Nexus, route choices, regional hero selection and preparation checkpoints.</p><label>Campaign <select id="army5campaignLevel"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label> <button type="button" id="army5campaignLoad">Start full campaign</button> <button type="button" id="army5resume">Resume checkpoint</button> <button type="button" id="army5save">Save checkpoint</button><p id="army5campaignStatus"></p>';
+ target.prepend(p);const alert=document.createElement('div');alert.id='army5alerts';alert.hidden=true;alert.setAttribute('role','status');alert.style.cssText='position:fixed;z-index:1050;top:12%;left:50%;transform:translateX(-50%);max-width:85vw;text-align:center;padding:8px 16px;border:1px solid #b66e51;border-radius:8px;background:#281c23;color:#ffda9a;font:bold 13px system-ui;pointer-events:none;';document.body.append(alert);el('army5resume').onclick=resumeCampaign;el('army5save').onclick=()=>{if(saveCheckpoint()&&S.army5Run.finished&&!S.army5Run.failed)saveVictory(S.army5Run);};el('army5campaignLoad').onclick=loadCampaign;el('army5load').onclick=loadRegional;el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active()||S.army5Run)return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
 }
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
 const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.army5Run){delete S.army5Run;if(!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}}return oldLoad(enc,...a);};
-window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun};
+window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,saveCheckpoint};
+if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest('[data-army5route],[data-army5hero],[data-army5save]');if(!b||!managed())return;let ok;if(b.dataset.army5route)ok=chooseRoute(b.dataset.army5route);else if(b.dataset.army5hero)ok=chooseHero(b.dataset.army5hero);else ok=saveCheckpoint();if(!ok&&el('army5notice'))el('army5notice').textContent='Could not save this decision. Retry; no reward was applied.';});
 mount();
 })();
