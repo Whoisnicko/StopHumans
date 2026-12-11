@@ -21,3 +21,6 @@ Next proposed phase: A9.3 Frost Nova, after A9.2B visual approval.
 ## R3 acceptance gate (supersedes R2 radius criteria)
 Same Cloudflare URL: https://lab-a92b-official-spell-art.stophumans.pages.dev/summoner-fire-tiers-lab
 Refresh and verify A9.2B R3. Check proposed radii 60/70/85, visually distinct tiers, transition through contact at 0.25x and 1x, continuity of sparks and smoke, optional AoE outline, and real FPS. Compare on maps. Production balance unchanged; no Frost Nova until approval. If art still falls short, create dedicated source frames for tiers I/II instead of further procedural layering.
+
+## R4 acceptance gate
+Same lab URL; verify header A9.2B R4. Test Tier III at 1x and 0.25x: head follows curved path, body visibly flexes, trail particles follow, head hits selected target. Check atlas continuity/seams and FPS. Symbol fixed at 50 canvas px with high-quality resampling; true high-resolution source still pending. All three experimental AoEs remain 60/70/85. No Frost Nova before approval. No production push.
