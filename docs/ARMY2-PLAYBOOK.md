@@ -1,0 +1,5 @@
+# ARMY.2 — Playbook
+Repo: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Expected preview (not verified): https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html
+Production: https://stophumans.pages.dev/
+Open dedicated lab, select Free Sandbox and hero, add guardians, select forest specialist in ARMY.2 panel, select wave and escort count, Load specialist then Fight. Optional Falcon nexus fallback checkbox. For squad use two rear ranged guardians; for seed destroy before 6s or allow impact; for Pathfinder and Purifier include vulnerable rear or melee guardians. Blight compare compact and scattered formation, Captain include escorts. Re-run six ARMY.1 prototypes. Keep all test progression transient; no profile/campaign grants. Technical checks done 32/32 isolated + 5 JS syntax. Browser, preview, performance, art and full balance remain pending. Fast Track: no mandatory user test after each step, autonomous technical tests and final comprehensive QA after pre-release gate. Next ARMY.3 Frozen & Ashen.
