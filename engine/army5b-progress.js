@@ -27,6 +27,11 @@ function award(p,run){
  const profile=normalize(p);if(!run?.campaign||!run.finished||run.failed||run.completed!==5||run.expectedWave!==6||run.regionIndex!==4||run.region!==R.regions[4]||!valid(run.difficulty)||!unlocked(profile,run.difficulty)||run.completedRegions?.length!==5||!run.completedRegions.every((id,i)=>id===R.regions[i]))return profile;
  return normalize({...profile,completed:[...profile.completed,run.difficulty]});
 }
+function startingArmy(d,formation='balanced'){
+ if(!valid(d))throw Error('Invalid campaign difficulty');
+ const types=Object.hasOwn(R.formations,formation)?R.formations[formation]:R.formations.balanced;
+ return types.map((type,i)=>({type,lvl:R.startingRanks[d][i]}));
+}
 function scale(d,region,w){
  if(!valid(d)||!R.regions.includes(region)||!Number.isInteger(w)||w<1||w>5)throw Error('Invalid campaign stage');
  const stage=R.regions.indexOf(region)*5+w, t=(stage-1)/24,C=R.curve[d],lerp=a=>a[0]+(a[1]-a[0])*t;
@@ -48,5 +53,5 @@ function apply(queue,d,region,w,base,first,native){
 }
 function read(store,legacy={}){try{const raw=store.getItem(R.storageKey);if(raw===null)return {profile:normalize(null,legacy),ok:true};const parsed=JSON.parse(raw);if(parsed?.version!==1)return {profile:normalize(null,legacy),ok:false};return {profile:normalize(parsed,legacy),ok:true};}catch(e){return {profile:normalize(null,legacy),ok:false};}}
 function write(store,p,legacy={}){try{const current=read(store,legacy);if(!current.ok)return {profile:normalize(p,legacy),ok:false};const merged=merge(current.profile,p);store.setItem(R.storageKey,JSON.stringify(merged));const check=read(store,legacy);return {profile:merged,ok:check.ok&&check.profile.completed.join(',')===merged.completed.join(',')};}catch(e){return {profile:normalize(p,legacy),ok:false};}}
-window.ArmyProgress={rules:R,normalize,merge,unlocked,newRun,recordWave,defeat,award,scale,apply,read,write};
+window.ArmyProgress={rules:R,normalize,merge,unlocked,newRun,recordWave,defeat,award,startingArmy,scale,apply,read,write};
 })();
