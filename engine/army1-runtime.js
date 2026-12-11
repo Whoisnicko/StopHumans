@@ -138,7 +138,7 @@ function draw(ctx){
  ctx.restore();
 }
 function runEncounter(run,w){
- const queue=rollWave(w,run.region,run.difficulty,2);
+ const queue=rollWave(w,run.region,run.difficulty,2,run.variant);
  return {region:run.region,w,name:'ARMY.5A · '+BIOME_DATA[run.region].name+' · '+globalThis.ArmyDirector.rules.labels[w-1],queue,army5Run:true};
 }
 function loadRegional(){
@@ -147,7 +147,7 @@ function loadRegional(){
  if(!Object.hasOwn(BIOME_DATA,region))return;
  if(S.phase==='fight')sandboxResetBattle('Switching encounter.');
  delete S.army5Run;resetEffects();events=[];snapshot=null;
- const run={region,difficulty,completed:0,finished:false,failed:false};
+ const run={region,difficulty,variant:Math.floor(Math.random()*1000),completed:0,finished:false,failed:false};
  if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Regional trial · 5 waves + boss · '+difficulty.toUpperCase());renderUI();}
 }
 function completeWave(){
@@ -181,7 +181,7 @@ function sync(){
  const t=performance.now();if(t-lastUi<100)return;lastUi=t;
  const c=active()&&S.enemies.find(e=>e.army1Cast||e.army1Flight);
  el('army1state').textContent=(S.phase==='fight'?'Nexus '+S.wallHp+'/'+S.wallMax+(c?' · '+(c.army1Flight?'FLIGHT':c.army1Cast.left.toFixed(1)+'s'):''):'Preparation')+(snapshot?' · Last battle: '+snapshot:'');
- el('army1interrupt').disabled=!c?.army1Cast;
+ el('army1interrupt').disabled=!c?.army1Cast||!!S.army5Run;
  const run=S.army5Run,summary=el('army5summary'),alerts=el('army5alerts');
  if(summary)summary.textContent=run?(run.failed?'DEFEAT':run.finished?'VICTORY':BIOME_DATA[run.region].name+' · Wave '+S.wave+'/5')+' · '+run.difficulty.toUpperCase()+' · Nexus '+S.wallHp+'/'+S.wallMax:'No regional trial loaded.';
  if(alerts){const list=globalThis.ArmyDirector?.alerts(S)||[];const bossWait=run&&S.phase==='fight'&&Number.isFinite(S.army5BossAt)&&!S.army5BossStart;const message=bossWait?'REGIONAL BOSS APPROACHING · '+Math.max(0,S.army5BossAt-now()).toFixed(1)+'s':list.map(a=>a.name+' · '+a.phase+(a.left!=null?' '+a.left.toFixed(1)+'s':'')+' · Nexus −'+a.damage+' HP').join(' | ');alerts.hidden=!message||S.phase!=='fight'||!!menuOpen;if(alerts.textContent!==message)alerts.textContent=message;}
@@ -192,7 +192,7 @@ function mount(){
  const p=document.createElement('section');p.id='army1panel';p.hidden=true;p.style.cssText='padding:12px;border:1px solid #8e7555;background:#201c2a;border-radius:8px;margin:10px 0;color:#efe9dc;';
  p.innerHTML='<strong>ARMY.5A · INTELLIGENT WAVE DIRECTOR</strong><p>Real Sandbox · select a hero in the existing launchpad, add guardians, load a specialist and press Fight.</p><label>Specialist <select id="army1pick">'+Object.entries(D).map(([id,d])=>'<option value="'+id+'">'+d.name+'</option>').join('')+'</select></label> <label>Wave <select id="army1wave"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select></label> <label>Escort <input id="army1allies" type="number" min="0" max="4" value="2" style="width:50px"></label> <label><input id="army2nexus" type="checkbox"> Falcon nexus variant</label> <button id="army1load" type="button">Load specialist</button> <button id="army1interrupt" type="button" disabled>Test interrupt (root)</button><p id="army1state"></p><pre id="army1log" style="max-height:125px;overflow:auto;white-space:pre-wrap"></pre>';
  p.innerHTML+='<hr><strong>Regional trial · five waves</strong><p>Actual invasion queues, escalating specialists and a boss after the final assault. Practice only; no campaign saves.</p><label>Region <select id="army5region">'+Object.entries(BIOME_DATA).map(([id,b])=>'<option value="'+id+'">'+b.name+'</option>').join('')+'</select></label> <label>Difficulty <select id="army5difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard" selected>Hard</option></select></label> <button type="button" id="army5load">Load regional trial</button><p id="army5summary"></p>';
- target.prepend(p);const alert=document.createElement('div');alert.id='army5alerts';alert.hidden=true;alert.setAttribute('role','status');alert.style.cssText='position:fixed;z-index:1050;top:12%;left:50%;transform:translateX(-50%);max-width:85vw;text-align:center;padding:8px 16px;border:1px solid #b66e51;border-radius:8px;background:#281c23;color:#ffda9a;font:bold 13px system-ui;pointer-events:none;';document.body.append(alert);el('army5load').onclick=loadRegional;el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active())return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
+ target.prepend(p);const alert=document.createElement('div');alert.id='army5alerts';alert.hidden=true;alert.setAttribute('role','status');alert.style.cssText='position:fixed;z-index:1050;top:12%;left:50%;transform:translateX(-50%);max-width:85vw;text-align:center;padding:8px 16px;border:1px solid #b66e51;border-radius:8px;background:#281c23;color:#ffda9a;font:bold 13px system-ui;pointer-events:none;';document.body.append(alert);el('army5load').onclick=loadRegional;el('army1load').onclick=load;el('army1interrupt').onclick=()=>{if(!active()||S.army5Run)return;const e=S.enemies.find(x=>x.army1Cast);if(e)e.root=Math.max(e.root||0,1);};sync();
 }
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
