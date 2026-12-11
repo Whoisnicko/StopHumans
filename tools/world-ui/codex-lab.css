@@ -43,3 +43,23 @@
  #codexView.ic-lab .ic-detail{overflow:visible}
  #codexView.ic-lab #codexSearch{width:min(220px,62vw)}
 }
+
+/* CODEX.1: keep the outer viewport and flex/grid min-content widths under control. */
+html body #front:has(> #codexView.ic-lab:not([hidden])):not([hidden]){
+ position:fixed!important;inset:0!important;width:100%!important;max-width:100%!important;height:100dvh!important;box-sizing:border-box!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;place-items:center!important;padding:16px!important;margin:0!important;gap:0!important;overflow:auto!important;
+}
+html body #front>#codexView.ic-lab:not([hidden]){width:min(1500px,100%)!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;flex:none!important}
+#codexView.ic-lab *,#codexView.ic-lab *::before,#codexView.ic-lab *::after{box-sizing:border-box}
+#codexView.ic-lab :is(.codex-header,.codex-header>div,#codexFilters,.codex-tools,#codexTabs,#codexContent,.ic-shell,.ic-detail-head,.ic-detail-head>div){min-width:0;max-width:100%}
+#codexView.ic-lab .codex-tools label{min-width:0;max-width:100%;flex-wrap:wrap}
+#codexView.ic-lab :is(input,select){max-width:100%;min-width:0}
+#codexView.ic-lab .ic-rank-wrap{max-width:100%;overflow:auto}
+#codexView.ic-lab .ic-ranks{width:100%;border-collapse:collapse;font:12px system-ui;color:#eadcc5}
+#codexView.ic-lab .ic-ranks :is(th,td){padding:8px 6px;text-align:left;border-bottom:1px solid #574c51;white-space:nowrap}
+#codexView.ic-lab .ic-ranks th{color:#eac898}
+@media(max-width:850px),(max-aspect-ratio:5/4){
+ html body #front:has(> #codexView.ic-lab:not([hidden])):not([hidden]){display:block!important;padding:12px 8px 70px!important}
+ #codexView.ic-lab .ic-detail-head{flex-wrap:wrap}
+ #codexView.ic-lab .ic-shell{grid-template-columns:minmax(0,1fr)}
+}

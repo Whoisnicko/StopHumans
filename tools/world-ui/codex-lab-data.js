@@ -223,24 +223,123 @@ const MARTIAL_SKILLS=Object.freeze({
  provoke:JUGGERNAUT_RULES.taunt,
  skin:JUGGERNAUT_RULES.skin
 });
+/* Canonical baseline functions. Neutral context deliberately excludes all run and profile modifiers.
+ * In production the Codex uses this same neutral state. Runtime-only hooks return their neutral values. */
+const artifactOwned=(id,state)=>Array.isArray(state?.artifacts)&&state.artifacts.includes(id);
+const infusionStats=(st,u)=>st; // no infusion in neutral preview
+const guardianForgeStats=st=>st; // no progression in neutral preview
+const guardianForgeGuard=base=>base;
+const balGuardian=st=>st; // no active regional balance plan in neutral preview
+const balHeroStats=d=>d; // no active run
+const MERGEABLE = ['W','A','M','N','B'];
+const WEREWOLF_MULT=Object.freeze([1,2,4]);
+const WEREWOLF_NAMES=Object.freeze(['Wolf','Dire Wolf','Werewolf']);
+const LV_MULT = [1, 3.2, 10], LV_CD = [1, .85, .7], LV_RANGE = [1, 1.1, 1.2];
+const guardOf = (u,state=S) => guardianForgeGuard(BASE[u.type].guard * [1, 1.15, 1.3][u.lvl - 1],u.type,state);
+const bansheeBuff = lvl => [.3, .5, .8][lvl - 1];
+const skelCap = lvl => [3, 4, 6][lvl - 1];
+const BANSHEE_RANGE = [120, 165, 220];
+const GUARDIAN_BALANCE_LEVELS=Object.freeze([50,65,75,100]);
+const GUARDIAN_BALANCE_PERCENT=(()=>{const q=typeof location==='undefined'?null:new URLSearchParams(location.search).get('guardianPower');const n=Number(q);return GUARDIAN_BALANCE_LEVELS.includes(n)?n:65;})();
+function guardianBalancePercent(){return GUARDIAN_BALANCE_PERCENT;}
+function guardianBalanceStats(st){const f=guardianBalancePercent()/100;return {...st,hp:Math.max(1,Math.round(st.hp*f)),dmg:Math.round(st.dmg*f)};}
+function guardianTraining(u){return Number.isFinite(u?.train)?Math.max(0,Math.min(3,u.train)):0;}
+function stats(type, lvl, u, state=S){
+  const b = BASE[type], m = LV_MULT[lvl - 1];
+  let hp = b.hp * m, dmg = b.dmg * m, cd = b.cd * LV_CD[lvl - 1], splash = (b.splash || 0), range = b.range * LV_RANGE[lvl - 1];
+  if (type === 'K') { const f = [1, 2, 3.5][((u && u.nl) || 1) - 1]; hp = (b.hp + 18 * state.wave) * f; dmg = (b.dmg + .8 * state.wave) * f; }
+  if (type === 'B') range = BANSHEE_RANGE[lvl - 1];
+  if (type === 'W') hp *= state.mods.warHp;
+  if (type === 'A') cd /= state.mods.archSpd;
+  if (type === 'M') { dmg *= state.mods.mageDmg; splash *= state.mods.splash; }
+  if (type === 'L') { const factor=WEREWOLF_MULT[lvl-1]||1;hp = (b.hp + 10 * state.wave)*factor; dmg = (b.dmg + 2 * state.wave)*factor; }
+  if (u && u.train) { const factor=1+.5*guardianTraining(u); hp *= factor; dmg *= factor; } // entrenamiento en la reserva: +50% por oleada
+  if (u && u.pile > 1) { hp *= u.pile; dmg *= u.pile; } // una pila de 2 pelea como 2 monsters juntos
+  if(artifactOwned("bloodfang",state)) dmg*=1.2;
+  if(artifactOwned("boneplate",state)) hp*=1.25;
+  if(artifactOwned("hourglass",state) && !b.support) cd/=1.2;
+  if(artifactOwned("lens",state) && b.ranged) range*=1.15;
+  return balGuardian(guardianForgeStats(guardianBalanceStats(infusionStats({ hp:Math.round(hp), dmg:Math.round(dmg), cd, range, splash },u)),type,state),type,lvl,u,state);
+}
+const INFUSIONS=Object.freeze({
+ veil:{name:'Spectral Veil',icon:'◌',color:'#a8c9e1',cost:12,desc:'Untargetable by direct attacks for the first 5 seconds.'},
+ bone:{name:'Bone Armor',icon:'⬡',color:'#e0cda3',cost:8,desc:'20% less incoming damage.',reduction:.20},
+ fury:{name:'Infernal Fury',icon:'▲',color:'#f38b42',cost:10,desc:'+25% attack damage.',damage:1.25,attackOnly:true},
+ speed:{name:'Soul Acceleration',icon:'ϟ',color:'#eac85c',cost:9,desc:'+20% attack / raise speed.',speed:1.20,notBanshee:true},
+ blood:{name:'Blood Pact',icon:'♥',color:'#e45b6e',cost:10,desc:'Heal 15% of actual damage dealt.',leech:.15,attackOnly:true},
+ sight:{name:'Far Sight',icon:'◎',color:'#75c4c8',cost:7,desc:'+20% attack reach or ability radius.',range:1.20},
+ death:{name:"Death's Protection",icon:'✦',color:'#c4a2ef',cost:14,desc:'Survive one lethal hit per wave with 1 HP.'}
+});
+function infusionCompatible(u,id){const d=Object.hasOwn(INFUSIONS,id)?INFUSIONS[id]:null;return !!(u&&!u.temp&&BASE[u.type]&&d&&(!d.attackOnly||!BASE[u.type].support)&&(!d.notBanshee||u.type!=='B'));}
+const HERO_CLASSES=Object.freeze({
+ sorcerer:Object.freeze({id:'sorcerer',name:'The Sorcerer',resource:'Mana',maxResource:100,magic:true,combatReady:true}),
+ warlord:Object.freeze({id:'warlord',name:'The Warlord',resource:'Rage',maxResource:100,maxHp:300,damage:18,attackInterval:.8,range:32,moveSpeed:100,magic:false,combatReady:true,radius:17,descentDuration:.65,descentRadius:52,descentDamage:24,descentKnockback:55})
+});
+function classHealthFactor(w){return 1+Math.max(0,classWave(w)-CLASS_BALANCE.startAfter)*CLASS_BALANCE.healthPerWave;}
+const TALENT_BRANCHES=Object.freeze({
+ berserker:{name:'Berserker',color:'#e38373',nodes:[{name:'Cruel Edge',desc:'+20% basic and Cleave damage'},{name:'Bloodlust',desc:'+2 rage per basic hit'},{name:'Crimson Tempest',desc:'+40% Bloodstorm damage per pulse'}]},
+ juggernaut:{name:'Juggernaut',color:'#a7c8df',nodes:[{name:"Death's Challenge",desc:'+20% maximum health; Death’s Challenge is a separate Defense skill (legacy campaigns retain original War Cry taunt)'},{name:'Retaliation',desc:'Equip Retaliation in a combat slot: 15% counter chance, +5 points per failed eligible hit up to 65%; 24 area damage'},{name:'Iron Skin',desc:'Equip doctrine Iron Skin in a combat slot: 60% damage reduction for 5s'}]},
+ commander:{name:'Commander',color:'#e7c27f',nodes:[{name:'Rallying Banner',desc:'+30% War Cry radius'},{name:'Unyielding Legion',desc:'+2s War Cry duration'},{name:'Lord of the Horde',desc:'War Cry +35% damage and +30% attack rate in total'}]}
+});
+function talentHas(h,id,rank){return h?.build?.branch===id&&h.build.rank>=rank;}
+function talentHeroStats(h){
+ const d={...HERO_CLASSES.warlord};
+ if(talentHas(h,'berserker',1))d.damage=Math.round(d.damage*1.2);
+ if(talentHas(h,'juggernaut',1))d.maxHp=Math.round(d.maxHp*1.2);
+ d.maxHp=Math.round(d.maxHp*classHealthFactor(h?.wave));d.damage=classDamage(d.damage,h?.wave);d.descentDamage=classDamage(d.descentDamage,h?.wave);
+ if(typeof WR31_COMBO!=='undefined'&&WR31_COMBO.active(h))d.range+=WR31_COMBO.rules.rangeBonus;
+ return balHeroStats(typeof armoryHeroStats==='function'?armoryHeroStats(d,h):d,h);
+}
+const SYNERGIES=Object.freeze([
+ Object.freeze({id:'boneguard',name:'Boneguard',source:'W',targets:Object.freeze(['A','M']),radius:100,effect:'damageTaken',factor:.85,description:'Wraiths and Dragons within 100 px of a living Zombie take 15% less incoming damage.'}),
+ Object.freeze({id:'spectralchoir',name:'Spectral Choir',source:'B',targets:Object.freeze(['A']),radius:'aura',effect:'attackRate',factor:1.15,description:'Wraiths within a living Banshee’s aura attack 15% faster, in addition to the normal aura.'}),
+ Object.freeze({id:'ashritual',name:'Ash Ritual',source:'M',targets:Object.freeze(['N']),radius:110,effect:'raiseCooldown',factor:.75,description:'Necromancers within 110 px of a living Dragon have a 25% shorter cooldown after raising a skeleton. The normal summon cap and death-radius requirement remain.'}),
+ Object.freeze({id:'graveescort',name:'Grave Escort',source:'W',targets:Object.freeze(['N']),radius:95,effect:'summonAnchor',corpseRadius:90,anchorOffset:28,description:'Skeletons raised near a living, unfrozen Zombie receive a patrol home just behind it, provided the corpse is nearby. They still spawn on the corpse, walk normally and count toward the existing summon cap. Experimental.'})
+]);
+const BOSS_LAB_CONFIG=Object.freeze({crusader:Object.freeze({
+ id:'crusader', title:'The Last Bastion of Mankind', limit:45, limits:Object.freeze({easy:45,normal:45,veteran:35,hard:25,nightmare:25}), transform:.30,
+ arrival:1.8, transformation:1.0, shieldDuration:2.2, shieldReduction:.55,
+ attackInterval:.95, phase2Interval:.68, moveFactor:1.35, phase2Move:1.65, attackPower:1.20,
+ sweep:Object.freeze({name:'Consecrated Sweep',windup:1.5,radius:68,damage:.8}),
+ breaker:Object.freeze({name:'Shield Bash',windup:3,radius:42,damage:0,push:100,pushTime:.35,reach:75,phase1Period:15,phase2Period:10}),
+ lastSweep:Object.freeze({name:'Last Stand Sweep',windup:1.1,radius:80,damage:1.1}),
+ heavy:Object.freeze({name:'Crushing Blow',windup:2,radius:30,damage:2.8,recovery:3.6,phase2Recovery:3.4}),
+ interruptFraction:.08, interruptCooldown:3.5, abilityCooldown:3.8,
+ siegeWindup:1.6, rageWindup:2.5, rageSpeed:260, parryWindow:.30
+})});
+const SHOP_ARTIFACTS=Object.freeze({
+ bloodfang:{name:'Bloodfang',icon:'⚔',price:8,kind:'Offense',desc:'All damaging monsters deal 20% more damage.'},
+ boneplate:{name:'Boneplate',icon:'⛨',price:8,kind:'Defense',desc:'All monsters gain 25% maximum health.'},
+ hourglass:{name:'Crypt Hourglass',icon:'⌛',price:10,kind:'Offense',desc:'Attacking monsters attack 20% more often.'},
+ lens:{name:'Spectral Lens',icon:'◈',price:9,kind:'Range',desc:'Ranged monsters gain 15% attack range.'},
+ altarstone:{name:'Altar Stone',icon:'✧',price:10,kind:'Altar',desc:'Altar gains 2 segments and restores 2.'},
+ spincharm:{name:'Fortune Charm',icon:'⟳',price:14,kind:'Economy',desc:'Gain 1 extra spin now and each future preparation phase.'}
+});
+function guardianRows(id,wave){const b=BASE[id],state={wave,mods:{warHp:1,archSpd:1,mageDmg:1,splash:1},artifacts:[]};
+ return [1,2,3].map(rank=>{const lvl=id==='K'?1:rank,u=id==='K'?{temp:true,nl:rank}:null,s=stats(id,lvl,u,state);const special=b.guard?'Patrol '+fmt(guardOf({type:id,lvl},state))+' px':id==='B'?'Aura +'+fmt(bansheeBuff(rank)*100)+'%':id==='N'?'Max '+skelCap(rank)+' summons':s.splash?'Blast '+fmt(s.splash)+' px':'—';return [id==='K'?'Caster '+rank:id==='L'?WEREWOLF_NAMES[rank-1]:'Rank '+rank,s.hp,b.support?'—':s.dmg,id==='B'?'—':fmt(s.cd)+' s',fmt(s.range)+' px',special]});
+}
+function firstWave(id,k){return k.region?k.firstWave:Array.from({length:10},(_,i)=>i+1).find(w=>k.boss?waveInfo(w).boss:waveInfo(w).table.some(([x])=>x===id))}
+
 const source="2655fae2198b7a2a7b0e919b95c65ab57ce31c58";
 const fmt=n=>String(Math.round(n*100)/100);
 const regions=Object.values(BIOME_DATA);
-const groups={guardians:'Guardians',humans:'Human Invaders',bosses:'Bosses',spells:'Spells',cards:'Cards',relics:'Relics & Blessings',heroes:'Heroes & Abilities',regions:'Regions'};
+const groups={guardians:'Guardians',humans:'Human Invaders',bosses:'Bosses',spells:'Spells',cards:'Cards',relics:'Relics, Artifacts & Blessings',heroes:'Heroes & Abilities',regions:'Regions'};
 const entries=[];
 function add(group,id,name,tag,desc,facts,extra={}){entries.push({group,id,name,tag,desc,facts,...extra})}
 for(const [id,b] of Object.entries(BASE)){
- const l=BESTIARY_LORE[id];add('guardians',id,id==='L'?'Wolf / Dire Wolf / Werewolf':NAMES[id],TAC_ROLES[id][0],l.lore,()=>[['Base HP definition',b.hp],['Base ATK definition',b.support?'—':b.dmg],['Base reach',b.range+' px'],['Base interval',b.cd+' s']],{art:USPR[id],note:l.tactic+' Raw definitions only; rank, balance and run modifiers are excluded.'});
+ const l=BESTIARY_LORE[id],rules=SYNERGIES.filter(r=>r.source===id||r.targets.includes(id));
+ add('guardians',id,id==='L'?'Wolf / Dire Wolf / Werewolf':NAMES[id],TAC_ROLES[id][0],TAC_ROLES[id][1]+' '+l.lore,()=>[['Reference balance',guardianBalancePercent()+'% HP / ATK']],{art:USPR[id],rankRows:wave=>guardianRows(id,wave),note:l.tactic+(id==='L'?' Howl merges equal ranks to Tier III; map-bound and capacity-exempt. Each copy is spent once per map.':'')+' Neutral Codex reference before training, relics, progression, stacks, infusions and synergies. '+rules.map(r=>r.name+': '+r.description).join(' ')});
 }
 for(const [id,k] of Object.entries(KIND)){
  if(k.boss)continue;
- add('humans',id,k.n,k.region?BIOME_DATA[k.region].name:'Standard invader',k.description||FOE_NOTE[id],wave=>{const w=waveInfo(wave);return [['HP',fmt(w.hp*k.hp)],['Attack',fmt(w.dmg*k.dmg)],['Nominal speed',fmt(w.sp*k.sp)+' px/s'],['Armor',k.armor?w.armor:0],['Reach',k.range?k.range+' px':'Contact'],['Spawn pool',k.region?(k.counts[wave-1]?'Regional · possible':'Not in regional pool'):(w.table.some(([x])=>x===id)?'Possible':'Not in base pool')]]},{art:k.spr,artNote:k.region?'Base unit portrait · regional art pending':'',region:k.region||'',note:'Reference values for the normal base wave, before difficulty or encounter modifiers.'});
+ add('humans',id,k.n,k.region?BIOME_DATA[k.region].name:'Standard invader',k.description||FOE_NOTE[id],wave=>{const w=waveInfo(wave);return [['First possible wave',firstWave(id,k)],['HP',fmt(w.hp*k.hp)],['Attack',fmt(w.dmg*k.dmg)],['Nominal speed',fmt(w.sp*k.sp)+' px/s'],['Armor',k.armor?w.armor:0],['Reach',k.range?k.range+' px':'Contact'],['Spawn pool',k.region?(k.counts[wave-1]?'Regional · possible':'Not in regional pool'):(w.table.some(([x])=>x===id)?'Possible':'Not in base pool')]]},{art:k.spr,artNote:k.region?'Base unit portrait · regional art pending':'',region:k.region||'',note:'Normal base wave, before difficulty, invasion recipes or encounter modifiers. Ordinary movement speed varies by ±15%.'});
 }
 for(const d of Object.values(BOSS_DATA)){
  const region=regions.find(x=>x.bossId===d.id);
- const special=d.id==='huntsman';
- add('bosses',d.id,d.name,region.name,special?'Legacy encounter: '+d.description:d.description,()=>[['Encounter','Wave '+d.wave],['Legacy ability',d.ability],['Legacy windup',d.windup+' s'],['Legacy radius',d.radius+' px'],['Legacy cooldown',d.cooldown+' s'],['Legacy damage',fmt(d.damageFactor*100)+'% ATK']],{art:d.sprite,artNote:'Base unit portrait · official encounter artwork pending',region:region.id,note:'Legacy regional definition. Runtime encounter overrides may apply; verify before tactical reliance.',special:special?Object.entries(HUNTSMAN_CONFIG).filter(([k,v])=>v&&v.name&&typeof v.damage==='number').map(([k,v])=>[v.name,v.windup+' s · '+v.radius+' px · '+fmt(v.damage*100)+'% ATK']):null,specialNote:special?'R7 encounter configuration (conditional runtime): transforms at '+fmt(HUNTSMAN_CONFIG.transform*100)+'% HP; normal timer '+HUNTSMAN_CONFIG.limits.normal+' s.':null});
+ const special=d.id==='huntsman'?HUNTSMAN_CONFIG:d.id==='crusader'?BOSS_LAB_CONFIG.crusader:null;
+ add('bosses',d.id,d.name,region.name,special?'Legacy definition: '+d.description:d.description,()=>[['Encounter','Wave '+d.wave],[special?'Legacy ability':'Ability',d.ability],['Windup',d.windup+' s'],['Radius',d.radius+' px'],['Cooldown',d.cooldown+' s'],['Damage',fmt(d.damageFactor*100)+'% ATK'],...(d.freezeDuration?[['Freeze',d.freezeDuration+' s']]:[]),...(d.burnGround?[['Burning ground',d.burnGround+' s']]:[]),...(d.ascension?[['Ascension','50% HP · +25% ATK · +20% speed · 8 s cooldown']]:[])],{art:d.sprite,artNote:'Base unit portrait · official encounter artwork pending',region:region.id,note:special?'Encounter runtime is active outside Academy and momentum/resonance labs; legacy values above are not the active encounter.':'Regional baseline; difficulty and run modifiers may apply.',special:special?Object.entries(special).filter(([k,v])=>v&&v.name&&typeof v.damage==='number').map(([k,v])=>[v.name,v.windup+' s · '+v.radius+' px · '+fmt(v.damage*100)+'% ATK'+(v.push?' · push '+v.push+' px':'')]):null,specialTitle:d.id==='huntsman'?'Encounter R7':'Crusader encounter',specialNote:special?'Transformation: '+fmt(special.transform*100)+'% HP · Difficulty timers: '+Object.entries(special.limits).map(([k,v])=>k+' '+v+' s').join(' / '):null});
 }
+add('bosses','com','The Crusader · Commander reference','Classic/base kind com','Base kind used by regional boss stamping. This is a reference alias, not a sixth regional boss.',wave=>{const k=KIND.com,w=waveInfo(wave);return [['First possible wave',firstWave('com',k)],['HP',fmt(w.hp*k.hp)],['Attack',fmt(w.dmg*k.dmg)],['Nominal speed',fmt(w.sp*k.sp)+' px/s'],['Armor',w.armor],['Reach','Contact'],['Spawn pool',w.boss?'Possible':'Not in base pool']]},{art:KIND.com.spr,note:'The runtime can stamp this kind into a regional or Crusader encounter.'});
 for(const r of RUNE_DEFS){
  const u=SPELL_UNLOCKS[r.id],l=GRIMOIRE_LORE[r.id];
  add('spells',r.id,r.name,l.school,l.lore,(wave,tier)=>{const d=masterySpell(r.id,tier),p=grimoireProperties(r.id,d,wave);return [...p.stats,...(d.splashShield?[['Splash shield',fmt(d.splashShield*100)+'% max HP · '+d.splashRange+' px']]:[]),...(d.afterSlow?[['After-root slow',fmt(d.afterSlow*100)+'% · '+d.afterDuration+' s']]:[]),...(d.freezeDuration?[['Freeze',d.freezeDuration+' s · bosses '+d.bossFreezeDuration+' s']]:[])]},{rune:r.points,color:r.color,effect:(wave,tier)=>grimoireProperties(r.id,masterySpell(r.id,tier),wave).effect,evolutions:MASTERY_EVOLUTIONS[r.id],note:r.hint+' '+(u.kind==='starter'?'Starter spell.':u.kind==='wave'?'Learn after surviving wave '+u.wave+' as Sorcerer.':'Scroll: '+u.price+' souls.')});
@@ -248,9 +347,12 @@ for(const r of RUNE_DEFS){
 for(const [id,c] of Object.entries(CARDS))add('cards',id,c.n,({atk:'Attack',ctl:'Control',sup:'Support',sum:'Summon'}[c.t]||c.t),wave=>c.d(wave),()=>[['Timing',c.prep?'Preparation':'Combat'],['Target',c.aim?'Aim · '+c.aim+' px marker':'Automatic']],{card:id,symbol:c.ic||'▤'});
 for(const [i,r] of RELICS.entries())add('relics',r.id||'relic-'+i,r.n,r.disabled?'Inactive starting relic':r.region?'Regional relic':'Starting relic',r.d,()=>[['Region',r.region?BIOME_DATA[r.region].name:'—']],{symbol:r.ic,region:r.region||''});
 for(const [i,b] of BLESS.entries())add('relics','bless-'+i,b.n,'Blessing',b.d,()=>[],{symbol:b.ic});
-add('heroes','summoner','Summoner','Hero · Mana','Base resource values from magic.js.',()=>[['Mana',MAGIC_MAX],['Regeneration',MAGIC_REGEN+' / s']],{symbol:'✧',note:'Spell costs and tiers are listed separately.'});
-add('heroes','warlord','Warlord','Hero · Rage','Base martial resource values from martial-skills.js.',()=>[['Starting rage',MARTIAL_RULES.startRage],['Maximum rage',MARTIAL_RULES.maxRage]],{symbol:'⚔',note:'Full hero talents and equipment comparison are deferred.'});
-for(const [id,d] of Object.entries(MARTIAL_SKILLS))add('heroes',id,d.name,'Warlord skill','Base skill definition; talents and equipment may modify it.',wave=>[['Rage',d.cost],['Cooldown',d.cd+' s'],...(d.key?[['Key',d.key]]:[]),...(d.damage!==undefined?[['Damage'+(d.pulses?' / pulse':''),classDamage(d.damage,wave)]]:[]),...(d.pulses?[['Pulses',d.pulses]]:[]),...(d.radius?[['Radius',d.radius+' px']]:[]),...(d.duration?[['Duration',d.duration+' s']]:[])],{symbol:'⚔'});
+add('heroes','summoner',HERO_CLASSES.sorcerer.name,'Summoner · Mana','Draw learned runes and aim spells during combat.',()=>[['Mana',MAGIC_MAX],['Regeneration',MAGIC_REGEN+' / s'],['Cast','Q']],{symbol:'✧',note:'Spell costs and tiers are listed separately.'});
+add('heroes','warlord',HERO_CLASSES.warlord.name,'Hero · Rage','Deploy once per wave; legacy movement WASD or arrow keys. Current mouse combat can use a different loadout.',wave=>{const h=talentHeroStats({wave,build:{branch:'none',rank:0}});return [['HP',h.maxHp],['Basic damage',h.damage],['Attack interval',h.attackInterval+' s'],['Movement',h.moveSpeed+' px/s'],['Descent damage',h.descentDamage],['Deploy','Q'],['Starting rage',MARTIAL_RULES.startRage],['Maximum rage',MARTIAL_RULES.maxRage]]},{symbol:'⚔',note:'Neutral reference, without talents, equipment or active balance plan.'});
+for(const [id,d] of Object.entries(MARTIAL_SKILLS))add('heroes',id,d.name,'Warlord skill','Base skill definition; talents and equipment may modify it.',wave=>[['Rage',d.cost],['Cooldown',d.cd+' s'],...(d.key?[['Key',d.key]]:[]),...(d.damage!==undefined?[['Damage'+(d.pulses?' / pulse':''),classDamage(d.damage,wave)]]:[]),...(d.pulses?[['Pulses',d.pulses]]:[]),...(d.radius?[['Radius',d.radius+' px']]:[]),...(d.duration?[['Duration',d.duration+' s']]:[]),...(d.distance?[['Dash distance',d.distance+' px']]:[]),...(d.damageBonus?[['Damage bonus','+'+fmt(d.damageBonus*100)+'%'],['Attack rate','+'+fmt(d.speedBonus*100)+'%']]:[]),...(d.reduction?[['Damage reduction',fmt(d.reduction*100)+'%']]:[])],{symbol:'⚔',note:id==='skin'?'Requires Juggernaut rank 3.':id==='charge'?'Briefly invulnerable while dashing.':'Base skill; active loadout and talents may modify it.'});
+for(const [id,a] of Object.entries(SHOP_ARTIFACTS))add('relics','artifact-'+id,a.name,'Artifact · '+a.kind,a.desc,()=>[['Base price',a.price+' souls']],{symbol:a.icon,note:'Run-local; route discounts and balance restrictions may apply.'});
+for(const [id,d] of Object.entries(INFUSIONS))add('relics','infusion-'+id,d.name,'Guardian infusion',d.desc,()=>[['Base price',d.cost+' souls'],['Compatible',Object.keys(BASE).filter(type=>infusionCompatible({type,temp:!MERGEABLE.includes(type)},id)).map(type=>NAMES[type]).join(', ')]],{symbol:d.icon,note:'One infusion per guardian or stack. Route discounts may apply.'});
+for(const [id,b] of Object.entries(TALENT_BRANCHES))for(const [i,n] of b.nodes.entries())add('heroes','talent-'+id+'-'+(i+1),n.name,'Warlord talent · '+b.name+' '+(i+1),n.desc,()=>[['Rank',i+1]],{symbol:'✦'});
 for(const r of regions)add('regions',r.id,r.name,'Campaign region',r.terrain,()=>[['Waves',r.firstWave+'–'+r.lastWave],['Regional boss',BOSS_DATA[r.bossId].name],['Modifier',r.modifier]],{symbol:'♜',region:r.id,note:'Reference biome definition.'});
-window.InfernalCodexLabData=Object.freeze({source,groups,entries,regions,mastery:MASTERY_RULES});
+window.InfernalCodexLabData=Object.freeze({source,groups,entries,regions,mastery:MASTERY_RULES,guardianRows});
 })();

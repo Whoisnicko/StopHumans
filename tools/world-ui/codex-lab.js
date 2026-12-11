@@ -41,13 +41,14 @@ function renderDetail(e){
   if(tier>1){detail.append(make('p','ic-evolution',e.evolutions[tier]),make('p','ic-subtle','Ritual requirement · '+data.mastery[tier].xp+' XP · '+data.mastery[tier].cost+' souls'))}
  }
  detail.append(facts(e.facts(w,tier)));
- if(e.special){detail.append(make('h4','','Encounter R7'),make('p','ic-subtle',e.specialNote),facts(e.special))}
+ if(e.rankRows){const wrap=make('div','ic-rank-wrap'),table=make('table','ic-ranks'),thead=make('thead'),tr=make('tr');['Rank','HP','ATK','Interval','Reach','Special'].forEach(t=>tr.append(make('th','',t)));thead.append(tr);const body=make('tbody');for(const row of e.rankRows(w)){const rr=make('tr');row.forEach((v,i)=>rr.append(make(i?'td':'th','',v)));body.append(rr)}table.append(thead,body);wrap.append(table);detail.append(wrap)}
+ if(e.special){detail.append(make('h4','',e.specialTitle||'Encounter R7'),make('p','ic-subtle',e.specialNote),facts(e.special))}
  if(e.note){detail.append(make('h4','','Field notes'),make('p','ic-note',e.note))}
 }
 function render(){
  const w=Number(wave.value)||1,q=search.value.trim().toLowerCase(),r=region.value;
  const all=data.entries.filter(e=>e.group===group);
- const filtered=all.filter(e=>(!r||e.region===r)&&[e.name,e.tag,description(e,w),e.note||''].join(' ').toLowerCase().includes(q));
+ const filtered=all.filter(e=>(!r||e.region===r)&&[e.name,e.tag,description(e,w),e.note||'',...e.facts(w,tier).flat().map(String),...(e.special||[]).flat().map(String)].join(' ').toLowerCase().includes(q));
  if(!filtered.some(e=>e.id===selected))selected=filtered[0]?.id||null;
  for(const b of tabs.querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.icGroup===group));b.textContent=data.groups[b.dataset.icGroup]+' · '+data.entries.filter(e=>e.group===b.dataset.icGroup).length}
  region.disabled=!all.some(e=>e.region);

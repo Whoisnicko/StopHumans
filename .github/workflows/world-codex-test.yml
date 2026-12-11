@@ -1,4 +1,4 @@
-name: WORLD.CODEX.0 reference lab
+name: WORLD.CODEX.1 data integrity
 on:
   push:
     branches: ['menu-lab']
@@ -25,10 +25,19 @@ jobs:
           vm.runInNewContext(fs.readFileSync('tools/world-ui/codex-lab-data.js','utf8'),ctx);
           const d=ctx.window.InfernalCodexLabData;
           a.equal(d.entries.filter(e=>e.group==='spells').length,6);
-          a.equal(d.entries.filter(e=>e.group==='bosses').length,5);
+          a.equal(d.entries.filter(e=>e.group==='bosses').length,6);
           a.equal(d.entries.filter(e=>e.group==='regions').length,5);
           a.equal(d.entries.filter(e=>e.group==='guardians').length,7);
           a.equal(d.entries.filter(e=>e.group==='cards').length,12);
+          a.equal(d.entries.filter(e=>e.id.startsWith('artifact-')).length,6);
+          a.equal(d.entries.filter(e=>e.id.startsWith('infusion-')).length,7);
+          a.equal(d.entries.filter(e=>e.id.startsWith('talent-')).length,9);
+          a.equal(d.entries.length,105);
+          a.equal(new Set(d.entries.map(e=>e.group+':'+e.id)).size,d.entries.length);
+          for(const e of d.entries.filter(e=>e.group==='guardians'))for(let w=1;w<=10;w++){const rows=e.rankRows(w);a.equal(rows.length,3);a.ok(rows.every(r=>r.length===6&&Number.isFinite(r[1])))}
+          a.equal(d.entries.find(e=>e.id==='W').rankRows(1)[0][1],94);
+          a.equal(d.entries.find(e=>e.id==='artifact-bloodfang').facts(1)[0][1],'8 souls');
+          a.ok(d.entries.find(e=>e.id==='crusader').special.length>=4);
           for(const e of d.entries)for(const w of [1,5,10])for(const t of [1,2,3]){a.ok(Array.isArray(e.facts(w,t)));if(typeof e.desc==='function')a.equal(typeof e.desc(w),'string')}
           const fire=d.entries.find(e=>e.id==='fire'&&e.group==='spells');
           for(const [t,r] of [[1,60],[2,70],[3,85]])a.equal(fire.facts(1,t).find(row=>row[0]==='Radius')[1],r+' px');
@@ -50,7 +59,7 @@ jobs:
             await p.goto('http://127.0.0.1:8765/menu-lab.html');await p.locator('#homeView.world-art-ready').waitFor();
             if(width>850&&await p.locator('#labFullscreenOffer').isVisible())await p.locator('#labFullscreenOffer').getByRole('button',{name:'Continue in window'}).click();
             await p.locator('#homeView [data-front="codex"]').click();await p.locator('#codexView.ic-lab').waitFor();
-            a.equal(await p.locator('.ic-entry').count(),5);await p.locator('.ic-entry[data-entry="huntsman"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('Encounter R7'));
+            a.equal(await p.locator('.ic-entry').count(),6);await p.locator('.ic-entry[data-entry="huntsman"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('Encounter R7'));
             await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-boss.png'});
             await p.locator('[data-ic-group="spells"]').click();a.equal(await p.locator('.ic-entry').count(),6);
             await p.locator('.ic-entry[data-entry="fire"]').click();await p.locator('[data-tier="3"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('85 px'));
@@ -58,7 +67,10 @@ jobs:
             await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-spell.png'});
             await p.locator('#codexSearch').fill('no such entry');a.equal(await p.locator('.ic-entry').count(),0);
             await p.locator('[data-ic-group="humans"]').click();await p.locator('#icRegion').selectOption('forest');a.equal(await p.locator('.ic-entry').count(),3);
-            a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+            a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'front horizontal overflow');
+            await p.locator('[data-ic-group="guardians"]').click();a.equal(await p.locator('.ic-ranks tbody tr').count(),3);
+            await p.locator('[data-ic-group="relics"]').click();await p.locator('#codexSearch').fill('Bloodfang');a.equal(await p.locator('.ic-entry').count(),1);a.ok((await p.locator('.ic-detail').innerText()).includes('8 souls'));
+            const geometry=await p.locator('#codexView').evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,viewport:innerWidth,scroll:e.scrollWidth,client:e.clientWidth}});a.ok(geometry.left>=-1&&geometry.right<=geometry.viewport+1&&geometry.scroll<=geometry.client+2,JSON.stringify(geometry));
             a.equal(await p.evaluate(()=>localStorage.length),0);a.deepEqual(errors,[]);
             await p.locator('#codexView [data-front="back"]').click();await p.locator('#homeView').waitFor();await p.close();console.log(width+'x'+height+' PASS');
            }
