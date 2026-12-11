@@ -1,0 +1,107 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stop Humans! · A9.2 · Infernal Fire Evolution</title><style>
+*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} </style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.2</small><h1>Infernal Fire — Three Tiers</h1><p>Compará tres evoluciones visuales en los cinco mapas reales. Tier I y II reutilizan los atlas A5; Tier III conserva íntegro el master R3 de 192 cuadros. Summoner a 120 px. Sin cambios mecánicos. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Evolución <select id="tier"><option value="1">I · Infernal Flame</option><option value="2">II · Infernal Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II usan arte A5 existente con composición animada (no son nuevos spritesheets dibujados). Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. El área es una referencia, no un cambio de daño. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
+'use strict';
+const M={"version":"VIS.UI.2D A9.1 R3","source":"R2 16-frame GIF; A9.1 approved master supporting assets","method":"warm-color matte, aligned keyframes, bidirectional optical-flow interpolation; R2 cropped impact detail combined with complete A9.1 master impact","assets":{"serpent":{"file":"serpent.webp","cell":[448,256],"columns":6,"frames":48,"fps":48,"pivot":[438,144],"loop":false},"impact":{"cell":[512,352],"columns":6,"frames":48,"fps":40,"pivot":[256,333],"loop":false,"files":["impact-0.webp","impact-1.webp","impact-2.webp","impact-3.webp"],"frames_per_file":12},"residual":{"file":"residual.webp","cell":[192,128],"columns":6,"frames":36,"fps":30,"pivot":[96,122],"loop":true},"smoke":{"file":"smoke.webp","cell":[96,64],"columns":6,"frames":36,"fps":24,"pivot":[48,32],"loop":true},"ember":{"file":"ember.webp","cell":[48,48],"columns":6,"frames":24,"fps":24,"pivot":[24,24],"loop":true}},"base_url":"/assets/visual-lab/fire-r3/","web_encoding":"WebP quality 94; alpha lossless; hero lossless","source_pngs":"retained in Drive"};
+const TIERS=Object.freeze({
+  1:Object.freeze({name:'Infernal Flame',charge:.20,arrival:.56,impact:.80,duration:1.45,radius:39,particles:14,description:'Llamarada compacta, un núcleo incandescente, impacto breve y brasas finas.'}),
+  2:Object.freeze({name:'Infernal Surge',charge:.27,arrival:.93,impact:1.43,duration:2.65,radius:86,particles:36,description:'Oleada de fuego en abanico, tres frentes enlazados, impacto expansivo y fuego residual.'}),
+  3:Object.freeze({name:'Infernal Serpent',charge:.30,arrival:1.30,impact:2.50,duration:4,radius:138.46,particles:94,description:'Master R3 original: serpiente, explosión, humo y brasas.'})
+});
+const BASE='/assets/visual-lab/fire-r3/';
+const DATA={serpent:BASE+'serpent.webp',residual:BASE+'residual.webp',smoke:BASE+'smoke.webp',ember:BASE+'ember.webp',hero:BASE+'hero.webp'};
+const MAPS={valley:['/assets/battlefield-full-v19.webp',79,198,203.5,135],forest:['/assets/battlefield-forest-v39.webp',88,207.5,189.2,135],frozen:['/assets/battlefield-frozen-v38.webp',85.8,160,198,130],ashen:['/assets/battlefield-ashen-v43.webp',97.9,215,198,160],cathedral:['/assets/battlefield-cathedral-v44.webp',86.9,185,214.5,160]};
+let mapRevision=0,atlasReady=false;
+const $=id=>document.getElementById(id), c=$('stage').getContext('2d'),W=1100,H=500,TAU=Math.PI*2,images={};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},hash=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+let t=0,last=0,paused=false,target={x:745,y:330},lastPhase='';const anchor={x:203.5,y:400.8},heroH=120,heroW=128*heroH/122;
+function load(k,url){return new Promise(resolve=>{const im=new Image();im.onload=()=>{images[k]=im;resolve(true)};im.onerror=()=>resolve(false);im.src=url;});}
+function stamp(k,x,y,scale,angle,time,alpha=1,frameOverride=null){const d=M.assets[k];if(alpha<=0||scale<=0)return;let frame=frameOverride===null?Math.floor(Math.max(0,time)*d.fps):frameOverride;frame=d.loop?frame%d.frames:clamp(frame,0,d.frames-1);const [w,h]=d.cell,[px,py]=d.pivot;const part=Math.floor(frame/12),im=k==='impact'?images['impact-'+part]:images[k],row=k==='impact'?Math.floor((frame%12)/d.columns):Math.floor(frame/d.columns);c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=false;if(im)c.drawImage(im,frame%d.columns*w,row*h,w,h,-px,-py,w,h);else{c.strokeStyle='#ff9c28';c.lineWidth=2;c.beginPath();c.ellipse(0,0,15,10,0,0,TAU);c.stroke();}c.restore();if($('grid').checked){c.save();c.strokeStyle='#e3bd80';c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.moveTo(x,y-5);c.lineTo(x,y+5);c.stroke();c.restore();}}
+function glow(x,y,r,col,a){if(a<=0)return;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=clamp(a,0,1);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();}
+function oval(x,y,rx,ry){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU)}
+function hero(){const hover=8+2.8*Math.sin(t*TAU/3.2),top=anchor.y-hover-heroH,left=anchor.x-heroW/2,k=heroH/122;oval(anchor.x,anchor.y,66,17);c.fillStyle='#401f5f55';c.fill();c.strokeStyle='#b32dff';c.lineWidth=1; c.stroke();oval(anchor.x,anchor.y,62,15);c.strokeStyle='#12cfff';c.stroke();if(images.hero){c.imageSmoothingEnabled=false;c.drawImage(images.hero,left,top,heroW,heroH)}else{c.fillStyle='#71385c';c.fillRect(left,top,heroW,heroH)}const b={x:left+107*k,y:top+45*k};glow(b.x,b.y,11,'#b32dff',.4);return b;}
+function area(alpha){c.save();c.globalAlpha=alpha;c.fillStyle='#ef642531';c.strokeStyle='#ff9c28';c.lineWidth=1.8;oval(target.x,target.y,72*500/260,72*500/260);c.fill();c.stroke();c.restore();}
+function curve(b,u){return {x:b.x+(target.x-b.x)*u,y:b.y+(target.y-b.y)*u}}
+function background(){c.setTransform(1,0,0,1,0,0);c.fillStyle='#182421';c.fillRect(0,0,W,H);if(images.map){c.drawImage(images.map,0,0,W,H)}else{c.strokeStyle='#ffffff09';for(let i=0;i<W;i+=50){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}for(let j=0;j<H;j+=50){c.beginPath();c.moveTo(0,j);c.lineTo(W,j);c.stroke()}}}
+function selectedTier(){return Number($('tier').value)||3;}
+function a5(row,x,y,w,h,angle,q,alpha=1){
+ if(!(alpha>0&&w>0&&h>0))return;
+ const frame=Math.min(11,Math.floor(clamp(q,0,1)*12));c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=false;
+ if(images.a5)c.drawImage(images.a5,frame*64,row*64,64,64,-w*.5,-h*.5,w,h);
+ else{const g=c.createRadialGradient(0,0,0,0,0,Math.max(1,w*.5));g.addColorStop(0,'#fff2a0');g.addColorStop(.35,'#ff9a20');g.addColorStop(1,'#ed481000');c.fillStyle=g;c.fillRect(-w*.5,-h*.5,w,h);}
+ c.restore();
+}
+function lesser(n){
+ const d=TIERS[n],r=d.radius,b=hero(),o={x:b.x,y:anchor.y-8-2.8*Math.sin(d.charge*TAU/3.2)-heroH+45*heroH/122},dx=target.x-o.x,dy=target.y-o.y,angle=Math.atan2(dy,dx),dist=Math.hypot(dx,dy);
+ const pt=(u,side=0)=>({x:o.x+dx*u-Math.sin(angle)*side,y:o.y+dy*u+Math.cos(angle)*side});
+ const fade=1-ease((t-d.impact)/(d.duration-d.impact));
+ c.save();c.globalAlpha=.27*fade;c.fillStyle='#f66e2b44';c.strokeStyle='#ffab45';oval(target.x,target.y,r,r*.66);c.fill();c.stroke();c.restore();
+ if(t<d.charge){
+   const q=ease(t/d.charge);glow(b.x,b.y,n===1?23:39,'#ff8e28',q*.65);
+   for(let i=0;i<(n===1?6:12);i++){const a=i*TAU/(n===1?6:12)+t*5,rr=(n===1?18:29)*(1-q)+3;stamp('ember',b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,.13+q*.1,a,t,q);}
+   return 'Conjuración · '+d.name;
+ }
+ if(t<d.arrival){
+   const u=clamp((t-d.charge)/(d.arrival-d.charge),0,1),p=pt(u),a=ease(u/.09),length=n===1?70:124,spread=n===1?0:31*Math.sin(Math.PI*u);
+   // Fixed release pivot, clipped to travelled length. Fan grows and converges on target.
+   c.save();c.translate(o.x,o.y);c.rotate(angle);c.beginPath();c.rect(0,-100,dist*u+8,200);c.clip();c.rotate(-angle);c.translate(-o.x,-o.y);
+   const strands=n===1?[0]:[-1,0,1];
+   for(const s of strands){
+     for(let j=3;j>=0;j--){const q=clamp(u-j*length/(4*Math.max(1,dist)),0,1),v=pt(q,s*spread*(.7+.3*j/3));const k=(n===1?44:68)*(1-j*.15)*(s===0?1:.78);a5(0,v.x,v.y,k*1.55,k,angle+Math.PI*.5,(u*.8+j*.12)%1,a*(1-j*.19)*(s===0?1:.83));}
+   }
+   glow(p.x,p.y,n===1?27:45,'#ff941e',a*.5);
+   for(let i=0;i<d.particles;i++){const birth=d.charge+i*(d.arrival-d.charge)/d.particles,age=t-birth,life=.18+hash(i)*.35;if(age<=0||age>=life)continue;const f=age/life,v=pt(clamp((birth-d.charge)/(d.arrival-d.charge),0,1));stamp('ember',v.x+(hash(i+5)-.5)*r*f,v.y+(hash(i+12)-.5)*r*f-18*f,.12+hash(i)*.13,i,t+i*.1,Math.sin(Math.PI*f)*.85);}
+   c.restore();return 'Trayectoria · '+d.name;
+ }
+ const age=t-d.arrival,hit=d.impact-d.arrival,q=clamp(age/hit,0,1);
+ if(q<1){
+   const burst=ease(q/.13)*(1-ease((q-.43)/.57));a5(1,target.x,target.y-r*.35,r*(n===1?1.45:2.05),r*(n===1?1.4:1.65),0,q,burst);
+   glow(target.x,target.y,r*1.3,'#ff982e',(1-ease(q/.45))*.67);
+   c.save();c.globalAlpha=(1-ease(q))*.75;c.strokeStyle='#ffb05d';c.lineWidth=n===1?2:3;oval(target.x,target.y,8+r*ease(q),4+r*.58*ease(q));c.stroke();c.restore();
+   if(n===2){for(let j=-1;j<=1;j++){const delay=Math.abs(j)*.13,k=clamp((q-delay)/(1-delay),0,1);if(q>delay)a5(0,target.x+j*r*.55*ease(q),target.y-r*.40, r*.82,r*1.34,j*.24,k,ease(k/.12)*(1-ease(k))*.9);}}
+ }
+ if(n===2&&age>.15){stamp('residual',target.x,target.y,.61,0,age,ease((age-.15)/.28)*fade*.78);}
+ for(let i=0;i<d.particles;i++){const birth=hash(i+31)*.22,dt=age-birth,life=(n===1?.35:.65)+hash(i+22)*(n===1?.30:.65);if(dt<=0||dt>=life)continue;const f=dt/life,a=i*2.399,rr=r*(.3+hash(i+11)*.75)*ease(f);stamp('ember',target.x+Math.cos(a)*rr,target.y+Math.sin(a)*rr*.5-r*.7*Math.sin(f*Math.PI),.12+hash(i)*.16,a+dt,t+i*.1,ease(f/.10)*(1-ease(f)));}
+ if(n===2){for(let i=0;i<8;i++){const dt=age-i*.065,life=.65+hash(i+21)*.65;if(dt<=0||dt>=life)continue;const f=dt/life;stamp('smoke',target.x+(hash(i+1)-.5)*r*1.5,target.y-r*.9*f,.4+.45*f,0,dt,Math.sin(Math.PI*f)*.5);}}
+ return (age<hit?'Impacto':'Disipación')+' · '+d.name;
+}
+function render(){
+ background();const mode=$('view').value;let phase='';
+ if(mode!=='sequence'){
+  const d=M.assets[mode],frame=Math.min(d.frames-1,Math.floor(t*d.fps));stamp(mode,mode==='serpent'?740:550,mode==='impact'||mode==='residual'?385:250,mode==='ember'?3:mode==='smoke'?2:1,0,t,1,frame);phase=mode+' · cuadro '+(frame+1)+'/'+d.frames;
+ }else if(selectedTier()!==3){phase=lesser(selectedTier());
+ }else{
+  area(.65*(1-ease((t-2.5)/1.5)));const b=hero(),flightStart=.3,arrival=1.3;
+  // Keep the origin fixed at release, independent of idle levitation.
+  const origin={x:b.x,y:anchor.y-8-2.8*Math.sin(flightStart*TAU/3.2)-heroH+45*heroH/122};
+  const dx=target.x-origin.x,dy=target.y-origin.y,angle=Math.atan2(dy,dx);
+  const point=u=>({x:origin.x+dx*u,y:origin.y+dy*u});
+  if(t<flightStart){phase='Conjuración';const q=ease(t/flightStart);glow(b.x,b.y,44,'#ff7f24',q*.70);for(let i=0;i<20;i++){const a=i*TAU/20+t*4,r=30*(1-q)+5;stamp('ember',b.x+Math.cos(a)*r,b.y+Math.sin(a)*r,.18+.07*hash(i),a,t+i*.1,q);}}
+  else if(t<arrival){phase='Trayectoria recta';const u=clamp((t-flightStart)/(arrival-flightStart),0,1),p=point(u),grow=ease(u/.20),alpha=ease(u/.065),scale=.30+.48*grow;
+   // Smoke and embers have independent lifetimes, positions and sizes.
+   for(let i=0;i<38;i++){const birth=flightStart+i*.019,age=t-birth,life=.55+hash(i+19)*.7;if(age<=0||age>=life)continue;const f=age/life,pp=point(clamp((birth-flightStart)/(arrival-flightStart),0,1));const x=pp.x+(hash(i+8)-.5)*34*f,y=pp.y+(hash(i+2)-.5)*24-40*f;stamp('smoke',x,y,.52+.62*f,0,age+i*.1,.78*Math.sin(Math.PI*f));}
+   for(let i=0;i<64;i++){const birth=flightStart+i*.013,age=t-birth,life=.40+hash(i+11)*.55;if(age<=0||age>=life)continue;const f=age/life,pp=point(clamp((birth-flightStart)/(arrival-flightStart),0,1)),a=i*2.399,r=18+hash(i+4)*48;stamp('ember',pp.x+Math.cos(a)*r*f,pp.y+Math.sin(a)*r*f-22*f,.13+.20*hash(i),a+age,t+i*.08,Math.sin(Math.PI*Math.min(1,f*1.4))*(1-ease(f))*.95);}
+   // Clip body to the already travelled segment so it cannot emerge behind the caster.
+   c.save();c.translate(origin.x,origin.y);c.rotate(angle);c.beginPath();c.rect(0,-160,Math.hypot(dx,dy)*u+10,320);c.clip();c.rotate(-angle);c.translate(-origin.x,-origin.y);stamp('serpent',p.x,p.y,scale,angle,u,alpha,Math.min(47,Math.floor(u*48)));c.restore();glow(p.x,p.y,36,'#ff8d28',alpha*.32);
+  }else{
+   const age=t-arrival;phase=age<1.2?'Impacto':'Disipación';
+   // Ground shockwave is distinct from the art and expands monotonically.
+   if(age<.72){for(let j=0;j<2;j++){const q=clamp((age-j*.08)/.64,0,1);if(q<=0)continue;c.save();c.globalAlpha=(1-ease(q))*.80;c.strokeStyle=j?'#ffca73':'#e96425';c.lineWidth=3-j;oval(target.x,target.y,20+155*ease(q),8+68*ease(q));c.stroke();c.restore();}}
+   const residualFade=ease((age-.16)/.35)*(1-ease((age-1.05)/1.5));if(residualFade>0)stamp('residual',target.x,target.y,1.18,0,age,residualFade);
+   // Independent plumes continue through the dissipation phase.
+   for(let i=0;i<28;i++){const birth=i*.035-.035,dt=age-birth,life=1.1+hash(i+22)*1.45;if(dt<=0||dt>=life)continue;const q=dt/life,a=i*2.399,r=(20+hash(i*31)*122)*ease(Math.min(1,dt/.72));const x=target.x+Math.cos(a)*r+(hash(i+3)-.5)*30*q,y=target.y+Math.sin(a)*r*.38-120*q;stamp('smoke',x,y,.70+1.18*q,0,dt+i*.13,.86*ease(q/.15)*(1-ease(q)));}
+   if(age<1.2){stamp('impact',target.x,target.y,1.05,0,age,1);glow(target.x,target.y,118,'#ff992c',(1-ease(age/.24))*.64);}
+   for(let i=0;i<94;i++){const birth=hash(i+20)*.45,dt=age-birth,life=.50+hash(i+22)*1.65;if(dt<=0||dt>=life)continue;const q=dt/life,a=i*2.399,r=(46+hash(i*31)*147)*ease(q),x=target.x+Math.cos(a)*r,y=target.y+Math.sin(a)*r*.48-(25+hash(i+8)*88)*Math.sin(q*Math.PI);stamp('ember',x,y,.17+hash(i)*.22,a+dt,t+i*.1,ease(q/.07)*(1-ease(q)));}
+  }
+ }
+ c.fillStyle='#e6e1d5';c.font='15px system-ui';c.fillText(phase,18,28);$('timeline').value=t;$('time').value=t.toFixed(2)+' s';lastPhase=phase;
+}
+function duration(){const v=$('view').value;return v==='sequence'?TIERS[selectedTier()].duration:M.assets[v].frames/M.assets[v].fps;}
+function changeView(){t=0;$('timeline').max=duration();render()}
+function updateTier(){const d=TIERS[selectedTier()];$('view').value='sequence';$('tierInfo').textContent=d.description+' · radio visual '+Math.round(d.radius)+' px · duración '+d.duration.toFixed(2)+' s';$('legend').textContent='Conjuración 0–'+d.charge.toFixed(2)+' s · Trayectoria hasta '+d.arrival.toFixed(2)+' s · Impacto hasta '+d.impact.toFixed(2)+' s · Disipación hasta '+d.duration.toFixed(2)+' s';changeView();} $('tier').onchange=updateTier;updateTier();
+function tick(now){if(last&&!paused){t+=Math.min(.05,(now-last)/1000)*Number($('speed').value);if(t>=duration()){if($('loop').checked)t%=duration();else{t=duration()-.0001;paused=true;$('pause').textContent='Reanudar'}}}last=now;render();requestAnimationFrame(tick)}
+$('cast').onclick=()=>{t=0;paused=false;$('pause').textContent='Pausa';};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Reanudar':'Pausa'};function step(n){paused=true;$('pause').textContent='Reanudar';const v=$('view').value,fps=v==='sequence'?48:M.assets[v].fps;t=clamp(t+n/fps,0,duration()-.0001);render()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('view').onchange=changeView;$('timeline').oninput=()=>{paused=true;$('pause').textContent='Reanudar';t=Number($('timeline').value);render()};$('stage').onpointerdown=e=>{if($('view').value!=='sequence')return;const r=$('stage').getBoundingClientRect();target={x:clamp((e.clientX-r.left)*W/r.width,440,850),y:clamp((e.clientY-r.top)*H/r.height,190,380)};$('cast').click()};
+function status(){const n=['serpent','residual','smoke','ember'].filter(k=>images[k]).length+([0,1,2,3].every(i=>images['impact-'+i])?1:0);$('status').textContent=(atlasReady?'':'Cargando · ')+n+'/5 atlas WebP cargados · '+(images.a5?'A5 fuego cargado':'A5 fallback procedural')+' · '+(images.hero?'Summoner original':'Fallback Summoner')+' · '+(images.map?'Mapa real '+$('map').value:'Fondo neutro / mapa no disponible');}
+async function setMap(){const id=$('map').value,revision=++mapRevision;delete images.map;const m=MAPS[id];if(m){const crystal={x:m[1],y:m[2]};const guard=typeof WR31_THRONE_LAYOUT!=='undefined'?WR31_THRONE_LAYOUT.origin(id,'a',W,H,crystal):{x:m[3],y:m[4]};anchor.x=guard.x;anchor.y=Math.min(H-24,Math.max(2*crystal.y-guard.y,crystal.y+72+120+8+2.8));const im=new Image();await new Promise(resolve=>{im.onload=()=>resolve();im.onerror=()=>resolve();im.src=m[0]});if(revision!==mapRevision)return;if(im.naturalWidth)images.map=im;}else{anchor.x=203.5;anchor.y=400.8;}status();}
+$('map').onchange=()=>{setMap();};
+Promise.all([...['serpent','residual','smoke','ember'].map(k=>load(k,DATA[k])),...[0,1,2,3].map(i=>load('impact-'+i,BASE+'impact-'+i+'.webp')),load('hero',DATA.hero),load('a5','/assets/visual-lab/a5-fire.png'),setMap()]).then(()=>{atlasReady=true;status();if(matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true;$('pause').textContent='Reanudar'}requestAnimationFrame(tick);});
+</script></html>
