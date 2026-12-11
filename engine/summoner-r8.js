@@ -81,6 +81,22 @@ function ringTexture(power,mode){
  finally{c=original;}
  ringCache.set(key,image);return image;
 }
+// Cache only immutable glyph geometry and its halo, at native raster scale.
+// Highlight position, gain, color and phase are still computed every frame.
+const glyphCache=new WeakMap();
+function glyphTexture(paths,mode){
+ let modes=glyphCache.get(paths);if(!modes){modes=new Map();glyphCache.set(paths,modes);}
+ if(modes.has(mode))return modes.get(mode);
+ const pts=paths.flat(),pad=9,x=Math.floor(Math.min(...pts.map(p=>p[0]))-pad),y=Math.floor(Math.min(...pts.map(p=>p[1]))-pad),w=Math.ceil(Math.max(...pts.map(p=>p[0]))+pad)-x,h=Math.ceil(Math.max(...pts.map(p=>p[1]))+pad)-y;
+ const im=document.createElement('canvas');im.width=Math.ceil(w*ringRasterScale);im.height=Math.ceil(h*ringRasterScale);const previous=c;
+ try{c=im.getContext('2d');if(!c)return null;c.setTransform(ringRasterScale,0,0,ringRasterScale,-x*ringRasterScale,-y*ringRasterScale);dualInk(paths,PRESET.intensity*PRESET.neon/100*.34,mode,.65,.35);}
+ finally{c=previous;}
+ const result={im,x,y,w:im.width/ringRasterScale,h:im.height/ringRasterScale};modes.set(mode,result);return result;
+}
+function glyphHighlight(paths,power,gain,mode){
+ const tex=glyphTexture(paths,mode);if(!tex){dualInk(paths,power*gain*.34,mode,.65,.35);return;}
+ c.save();try{c.globalCompositeOperation='lighter';c.globalAlpha=Math.max(0,Math.min(1,power*gain/(PRESET.intensity*PRESET.neon/100)));c.drawImage(tex.im,tex.x,tex.y,tex.w,tex.h);}finally{c.restore();}
+}
 function ring(p,t,s,mode){
  const n=PRESET.neon/100,f=.97+.03*Math.sin(t*.65),power=s*n*f;
  c.save();try{
@@ -92,7 +108,7 @@ function ring(p,t,s,mode){
  if(PRESET.seal){
  for(const band of [RUNE_OUTER,RUNE_INNER]){
  const phase=(t*.24)%band.length;
- for(let i=0;i<band.length;i++){const dist=Math.min(Math.abs(i-phase),band.length-Math.abs(i-phase)),gain=Math.max(0,1-dist/1.5);if(gain>.02)dualInk(band[i],power*gain*.34,mode,.65,.35);}
+ for(let i=0;i<band.length;i++){const dist=Math.min(Math.abs(i-phase),band.length-Math.abs(i-phase)),gain=Math.max(0,1-dist/1.5);if(gain>.02)glyphHighlight(band[i],power,gain,mode);}
  }
  }
  }finally{c.restore();}
