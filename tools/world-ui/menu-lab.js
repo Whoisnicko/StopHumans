@@ -31,6 +31,15 @@
  if($('hcComboSummary'))$('hcComboSummary').innerHTML='<h4>Resonance combinations</h4><span class="hc-combo-chip">Sample synergy</span>';
  const placeholders={treasuryGrid:'Regional relics',codexContent:'Field reference',sanctumBody:'Permanent progression',academyLessons:'Training exercises',skillMasteryGrid:'Skill mastery cards',armoryGrid:'Equipment cards',forgeGrid:'Guardian upgrades',emberExchangeGrid:'Ember exchange',deckBuilderBody:'Starting deck cards',talentTree:'Martial doctrines',cmNodes:'Campaign regions'};
  for(const [id,label] of Object.entries(placeholders)){const el=$(id);if(el&&!el.children.length){const p=document.createElement('p');p.className='lab-placeholder';p.textContent=label+' · dynamic content not rendered in this visual-only build.';el.append(p)}}
+ // WORLD.UI.3A: viewport mode only affects the decorative margins, never interactive geometry.
+ const toolbar=$('labToolbar'),frameControls=document.createElement('div');frameControls.className='lab-frame-controls';
+ const frameButton=document.createElement('button'),fullscreenButton=document.createElement('button');frameButton.type=fullscreenButton.type='button';
+ function frameMode(immersive){document.body.classList.toggle('lab-immersive',immersive);frameButton.textContent=immersive?'Frame: Immersive':'Frame: Cinema';frameButton.setAttribute('aria-pressed',String(immersive))}
+ frameButton.id='labFrameMode';frameButton.addEventListener('click',()=>frameMode(!document.body.classList.contains('lab-immersive')));frameMode(true);
+ fullscreenButton.id='labFullscreen';function syncFullscreen(){fullscreenButton.textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';fullscreenButton.disabled=!document.fullscreenEnabled}
+ fullscreenButton.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{note('Fullscreen is unavailable in this browser; F11 may work.')}});
+ document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();frameControls.append(frameButton,fullscreenButton);toolbar.append(frameControls);
+ front.addEventListener('load',e=>{const im=e.target;if(im?.classList?.contains('r4-backdrop')&&im.src)front.style.setProperty('--lab-summoner-art','url("'+im.src+'")')},true);
  renderSpells();picker.addEventListener('change',()=>go(picker.value));$('labHome').addEventListener('click',()=>go('homeView'));$('labBack').addEventListener('click',back);
  document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled||b.closest('#labToolbar')||b.id==='worldSharedBack')return;

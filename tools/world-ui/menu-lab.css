@@ -8,3 +8,33 @@
 .lab-placeholder{padding:20px;border:1px dashed #72674e;background:#161923;color:#c6bba6;font:13px system-ui;min-width:0}
 body.world2-nav-active #testModeToggle{bottom:68px!important}
 #front{min-width:0}#front .front-view{min-width:0}
+
+/* WORLD.UI.3A: Lab-only viewport experiment. Keep each original artwork and hit map undistorted. */
+@media(min-width:851px) and (min-aspect-ratio:5/4){
+ /* The baked mockup includes the expanded developer panel. Cover it with the mirrored architectural sample,
+    but feather the two interior boundaries instead of abruptly cutting the column and magical effects. */
+ #front #homeView.world-approved.world-art-ready .world-stage::before{
+  right:0!important;top:0!important;width:12.7%!important;height:28.5%!important;
+  background:url('../../assets/ui/world-approved-menu.png') left top / 787.401575% 350.877193% no-repeat!important;
+  transform:scaleX(-1)!important;
+  -webkit-mask-image:linear-gradient(to left,transparent 0%,#000 9%,#000 100%),linear-gradient(to bottom,#000 0%,#000 89%,transparent 100%)!important;
+  mask-image:linear-gradient(to left,transparent 0%,#000 9%,#000 100%),linear-gradient(to bottom,#000 0%,#000 89%,transparent 100%)!important;
+  mask-composite:intersect!important;-webkit-mask-composite:source-in!important;
+  pointer-events:none!important;
+ }
+ #front:has(#homeView.world-art-ready:not([hidden])),
+ #front.world2b-active,#front.r4-mode-parent{isolation:isolate}
+ body.lab-immersive #front:has(#homeView.world-art-ready:not([hidden])){--lab-ambient-art:url('../../assets/ui/world-approved-menu.png');--lab-ambient-shade:#100a16}
+ body.lab-immersive #front.world2b-active{--lab-ambient-art:url('../../assets/ui/world2b-ice-regent.webp');--lab-ambient-shade:#07111d}
+ body.lab-immersive #front.r4-mode-parent{--lab-ambient-art:var(--lab-summoner-art,linear-gradient(120deg,#160825,#391253,#0b1227));--lab-ambient-shade:#11071d}
+ body.lab-immersive #front:is(.world2b-active,.r4-mode-parent)::after,
+ body.lab-immersive #front:has(#homeView.world-art-ready:not([hidden]))::after{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;
+  background-image:linear-gradient(0deg,var(--lab-ambient-shade,#080912) 0%,transparent 45%,var(--lab-ambient-shade,#080912) 100%),var(--lab-ambient-art)!important;
+  background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
+  filter:blur(24px) brightness(.52) saturate(.9)!important;transform:scale(1.09)!important;
+  pointer-events:none!important;opacity:1!important;
+ }
+}
+#labToolbar .lab-frame-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#labToolbar .lab-frame-controls button:focus-visible{outline:2px solid #f1d7ff;outline-offset:2px}
