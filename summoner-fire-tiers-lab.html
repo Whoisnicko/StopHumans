@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stop Humans! · A9.3 · Spell Evolution</title><style>
-*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} .spell-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}.spell-icon-item{display:flex;align-items:center;gap:8px;font-size:12px}.spell-icon{width:40px;height:40px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;background:#14191b;color:var(--tone);border:1px solid var(--tone);overflow:hidden}.spell-icon:after{content:'';position:absolute;inset:0;background-image:url('/assets/visual-lab/a92b/spell-icons.svg');background-size:600% 100%;background-position:var(--offset) 0;border-radius:50%}</style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.3 · Frost Nova R3</small><h1>Summoner — Official Spell Evolution</h1><p>Infernal Fire R5 aprobado: 60 / 70 / 85 unidades. Frost Nova R3 experimental: atlas original, perspectiva por mapa, 60 / 80 / 110 unidades y ralentización 15 / 25 / 40% (propuesta). Summoner a 150 px · símbolo de 50 px. Sin cambios nuevos a producción. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Hechizo <select id="spell"><option value="fire" selected>Infernal Fire · R5</option><option value="frost">Frost Nova · R3</option></select></label><label>Evolución <select id="tier"><option value="1">I · Ember Flame</option><option value="2">II · Blazing Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="aoe" type="checkbox" checked> AoE propuesto</label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><section class="panel"><strong>Iconos oficiales · 6 familias</strong><div class="spell-gallery"><div class="spell-icon-item"><span class="spell-icon" style="--offset:0%;--tone:#ff6b22">IF</span><span>Infernal Fire</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:20%;--tone:#66caff">FN</span><span>Frost Nova</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:40%;--tone:#477dff">SC</span><span>Storm Call</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:60%;--tone:#bc72ff">AB</span><span>Arcane Barrier</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:80%;--tone:#a071ce">GD</span><span>Grasp of the Dead</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:100%;--tone:#42d7b2">SV</span><span>Spirit Vortex</span></div></div></section><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II reutilizan los sprites A5/R3 en una composición de fuego por capas; no son spritesheets nuevos. Las explosiones de los tres tiers quedan recortadas al círculo propuesto de daño. Desactivá la guía AoE para juzgar el arte sin marcas. Los seis iconos son recortes compactos de la lámina oficial; cuatro familias se muestran solo como referencia. Frost Nova R3 usa los fragmentos y escarcha del atlas original para los tres tiers. La superficie congelada y la guía visual se proyectan según el mapa; los cristales verticales no se aplastan. El combate no se modifica. Los radios y porcentajes de Frost son propuestas, no cambios al combate. Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. Los radios de fuego coinciden con las reglas actuales del juego; la escala uniforme del laboratorio es 500/260. El Tier III conserva el atlas original, con una composición de impacto ajustada al área. El fuego residual visual no representa una simulación del daño por segundo. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
+*{box-sizing:border-box}body{margin:0;background:#14191b;color:#e5e0d8;font:15px/1.5 system-ui}main{max-width:1160px;margin:auto;padding:24px}h1{font:32px Georgia;margin:4px 0}small,p{color:#b9bfc0}canvas{width:100%;height:auto;display:block;background:#182421;border:1px solid #48514d;border-radius:9px;cursor:crosshair}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}button,select,input{font:inherit;accent-color:#d56e32}button,select{background:#282e30;border:1px solid #65635c;color:#f0e5d7;padding:8px 13px;border-radius:6px}button:hover{background:#3d3830}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f8be7e}label{display:flex;align-items:center;gap:7px}.panel{background:#1e2527;border:1px solid #404b48;border-radius:8px;padding:15px;margin-top:14px}a{color:#f1b97e}#status{font-size:13px} #timeline{width:100%} .legend{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:#b9bfc0} .spell-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:12px}.spell-icon-item{display:flex;align-items:center;gap:8px;font-size:12px}.spell-icon{width:40px;height:40px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;background:#14191b;color:var(--tone);border:1px solid var(--tone);overflow:hidden}.spell-icon:after{content:'';position:absolute;inset:0;background-image:url('/assets/visual-lab/a92b/spell-icons.svg');background-size:600% 100%;background-position:var(--offset) 0;border-radius:50%}</style><main><small>STOP HUMANS! · EXPERIMENTAL · VIS.UI.2D A9.3 · Frost Nova R4</small><h1>Summoner — Official Spell Evolution</h1><p>Infernal Fire R5 aprobado: 60 / 70 / 85 unidades. Frost Nova R4 experimental: formación cristalina, estelas originales y hielo con bruma en perspectiva, 60 / 80 / 110 unidades y ralentización 15 / 25 / 40% (propuesta). Summoner a 150 px · símbolo de 50 px. Sin cambios nuevos a producción. <a href="/summoner-pixel-atlas-lab.html">Volver al Visual Lab A5</a> · <a href="/">Juego principal</a>.</p><div class="controls"><label>Hechizo <select id="spell"><option value="fire" selected>Infernal Fire · R5</option><option value="frost">Frost Nova · R4</option></select></label><label>Evolución <select id="tier"><option value="1">I · Ember Flame</option><option value="2">II · Blazing Surge</option><option value="3" selected>III · Infernal Serpent (R3 original)</option></select></label><label>Mapa <select id="map"><option value="valley">Valley</option><option value="forest">Forest</option><option value="frozen">Frozen</option><option value="ashen">Ashen</option><option value="cathedral">Cathedral</option><option value="neutral">Fondo neutro</option></select></label><button id="cast">Lanzar / reiniciar</button><button id="pause">Pausa</button><button id="prev">−1 cuadro</button><button id="next">+1 cuadro</button><label>Velocidad <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option></select></label><label><input id="loop" type="checkbox" checked> Repetir</label><label>Vista <select id="view"><option value="sequence">Secuencia completa</option><option value="serpent">Serpiente</option><option value="impact">Impacto</option><option value="residual">Fuego residual</option><option value="smoke">Humo</option><option value="ember">Brasas</option></select></label><label><input id="aoe" type="checkbox" checked> AoE propuesto</label><label><input id="grid" type="checkbox"> Guías y pivotes</label></div><section class="panel"><strong>Iconos oficiales · 6 familias</strong><div class="spell-gallery"><div class="spell-icon-item"><span class="spell-icon" style="--offset:0%;--tone:#ff6b22">IF</span><span>Infernal Fire</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:20%;--tone:#66caff">FN</span><span>Frost Nova</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:40%;--tone:#477dff">SC</span><span>Storm Call</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:60%;--tone:#bc72ff">AB</span><span>Arcane Barrier</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:80%;--tone:#a071ce">GD</span><span>Grasp of the Dead</span></div><div class="spell-icon-item"><span class="spell-icon" style="--offset:100%;--tone:#42d7b2">SV</span><span>Spirit Vortex</span></div></div></section><canvas id="stage" width="1100" height="500"></canvas><div class="controls"><label style="flex:1">Tiempo <input id="timeline" type="range" min="0" max="4.0" step=".001" value="0"></label><output id="time">0.00 s</output></div><div class="legend" id="legend"></div><p id="tierInfo"></p><p id="status">Cargando atlas...</p><section class="panel"><strong>Prueba:</strong> clic en el campo para fijar el objetivo y lanzar. Pausá y avanzá cuadro a cuadro para evaluar continuidad, bordes y pivotes. Los tiers I y II reutilizan los sprites A5/R3 en una composición de fuego por capas; no son spritesheets nuevos. Las explosiones de los tres tiers quedan recortadas al círculo propuesto de daño. Desactivá la guía AoE para juzgar el arte sin marcas. Los seis iconos son recortes compactos de la lámina oficial; cuatro familias se muestran solo como referencia. Frost Nova R3 usa los fragmentos y escarcha del atlas original para los tres tiers. La superficie congelada y la guía visual se proyectan según el mapa; los cristales verticales no se aplastan. El combate no se modifica. Los radios y porcentajes de Frost son propuestas, no cambios al combate. Los 192 cuadros del Tier III se derivan del arte aprobado mediante extracción e interpolación óptica, no son dibujos independientes. Los radios de fuego coinciden con las reglas actuales del juego; la escala uniforme del laboratorio es 500/260. El Tier III conserva el atlas original, con una composición de impacto ajustada al área. El fuego residual visual no representa una simulación del daño por segundo. Las duraciones son solo de estudio artístico, no cambios al combate.</section></main><script src="/engine/winter-regent-throne-layout.js"></script><script>
 'use strict';
 const M={"version":"VIS.UI.2D A9.1 R3","source":"R2 16-frame GIF; A9.1 approved master supporting assets","method":"warm-color matte, aligned keyframes, bidirectional optical-flow interpolation; R2 cropped impact detail combined with complete A9.1 master impact","assets":{"serpent":{"file":"serpent.webp","cell":[448,256],"columns":6,"frames":48,"fps":48,"pivot":[438,144],"loop":false},"impact":{"cell":[512,352],"columns":6,"frames":48,"fps":40,"pivot":[256,333],"loop":false,"files":["impact-0.webp","impact-1.webp","impact-2.webp","impact-3.webp"],"frames_per_file":12},"residual":{"file":"residual.webp","cell":[192,128],"columns":6,"frames":36,"fps":30,"pivot":[96,122],"loop":true},"smoke":{"file":"smoke.webp","cell":[96,64],"columns":6,"frames":36,"fps":24,"pivot":[48,32],"loop":true},"ember":{"file":"ember.webp","cell":[48,48],"columns":6,"frames":24,"fps":24,"pivot":[24,24],"loop":true}},"base_url":"/assets/visual-lab/fire-r3/","web_encoding":"WebP quality 94; alpha lossless; hero lossless","source_pngs":"retained in Drive"};
 // R3 proposal: no changes to production balance.
@@ -265,11 +265,44 @@ function frostSprite(rect,x,y,w,h,angle,alpha){
 }
 function frostProjectile(n,x,y,size,angle,alpha,seed){
  if(alpha<=0||size<=0)return;
- const rect=FROST_R3_ART.shards[n],h=size,w=h*rect[2]/rect[3];
- frostGlow(x,y,size*.62,alpha*.20);
+ const rect=FROST_R4_ART.shards[n],h=size,w=h*rect[2]/rect[3];
+ frostGlow(x,y,size*.62,alpha*.11);
  // The original shard points down-left. Rotate its intact texture to the travel tangent.
  if(!frostSprite(rect,x,y,w,h,angle-2.31,alpha)){
   iceShard(x-Math.cos(angle)*h*.36,y-Math.sin(angle)*h*.36,size*.25,h,angle+Math.PI/2,alpha,seed);
+ }
+}
+// R4: crops measured against the original 1536 x 1024 artwork.
+const FROST_R4_ART=Object.freeze({
+ focus:[5,119,167,128],
+ mist:[[526,575,101,111],[633,601,108,92],[747,575,130,117]],
+ shards:{1:[12,380,58,71],2:[96,348,94,115],3:[300,340,120,149]},
+ trail:{1:[186,346,117,137],2:[419,312,153,197],3:[645,296,152,225]}
+});
+const FROST_R4_STYLE=Object.freeze({
+ 1:{focus:68,trail:1.30,mist:3,ground:.76},
+ 2:{focus:122,trail:1.48,mist:5,ground:.83},
+ 3:{focus:196,trail:1.65,mist:7,ground:.89}
+});
+function frostFocus(n,d){
+ const first=frostShot(n,0),last=frostShot(n,d.count-1);
+ const x=(first.x+frostShot(n,(n===3?5:d.count)-1).x)/2,y=first.y+d.size*.43;
+ const grow=ease(t/d.charge),fade=1-ease((t-d.charge)/(last.release-d.charge+.12));
+ if(grow<=0||fade<=0)return;
+ const w=FROST_R4_STYLE[n].focus*(.72+.28*grow);
+ frostSprite(FROST_R4_ART.focus,x,y,w,w*.55,0,grow*fade*.78);
+}
+function frostWake(n,d,p,u,angle){
+ const rect=FROST_R4_ART.trail[n],pos=frostPosition(p,u);
+ const q=ease(u/.15),size=d.size*FROST_R4_STYLE[n].trail;
+ if(q<=0)return;
+ const back=size*.32;
+ frostSprite(rect,pos.x-Math.cos(angle)*back,pos.y-Math.sin(angle)*back,
+  size*rect[2]/rect[3],size,angle-2.31,q*.62);
+ for(let j=1;j<=3;j++){
+  const v=u-j*.055;if(v<0)continue;
+  const wake=frostPosition(p,v),a=(1-j/4)*q;
+  frostA5(1,wake.x,wake.y,Math.max(3,d.size*.26),t+j*.05,a*.55,angle);
  }
 }
 function frostFootprint(x,y,r,ratio,q=1){
@@ -297,11 +330,18 @@ function frostGround(n,d,age){
  }
  c.restore();
  // Original low ice-ground crop: anchored to the footprint, no upright shards baked into the texture.
- frostSprite(FROST_R3_ART.ground,x,y,rx*2.08,ry*2.12,0,fade*.78);
+ frostSprite(FROST_R3_ART.ground,x,y,rx*2.08,ry*2.12,0,fade*FROST_R4_STYLE[n].ground);
  // Several individually anchored frost patches soften the edge without spilling outside the ground footprint.
  for(let i=0;i<3+n;i++){
   const a=i*2.399963,rr=rx*(.28+.38*hash(i+79)),w=rx*(.40+.13*hash(i+37));
   frostSprite(FROST_R3_ART.ground,x+Math.cos(a)*rr,y+Math.sin(a)*rr*ratio,w,w*ratio*.70,0,fade*.20);
+ }
+ // Ground-level drifting vapor remains clipped to the same projected footprint.
+ const style=FROST_R4_STYLE[n];
+ for(let i=0;i<style.mist;i++){
+  const a=i*2.399963,rr=rx*(.26+.43*hash(i+91)),drift=Math.sin(age*.76+i*1.7)*rx*.052;
+  const w=rx*(.32+.16*hash(i+66)),opacity=fade*ease(age/.40)*(.18+.06*Math.sin(age*1.6+i));
+  frostSprite(FROST_R4_ART.mist[i%3],x+Math.cos(a)*rr+drift,y+Math.sin(a)*rr*ratio,w,w*.38,0,opacity);
  }
  c.restore();
 }
@@ -317,27 +357,27 @@ function frostImpactAtlas(n,x,y,size,hit,alpha){
 function frostSequence(){
  const n=selectedTier(),d=FROST_TIERS[n],b=hero(),age=t-d.arrival;
  if(age>=0)frostGround(n,d,age);
+ frostFocus(n,d);
  let active=0;
  for(let i=0;i<d.count;i++){
   const p=frostShot(n,i),birth=i*Math.min(.027,d.charge/(d.count+2)),grow=ease((t-birth)/Math.max(.10,d.charge-birth));
   if(t<p.release){
-   const formationAngle=-Math.PI/2+(i-(d.count-1)/2)*.10;
+   const next=frostPosition(p,.015),releaseAngle=Math.atan2(next.y-p.y,next.x-p.x);
+   const resting=-Math.PI/2+(i-(d.count-1)/2)*.10;
+   const turn=Math.atan2(Math.sin(releaseAngle-resting),Math.cos(releaseAngle-resting));
+   const formationAngle=resting+turn*ease((t-(p.release-.15))/.15);
    frostProjectile(n,p.x,p.y,d.size*grow,formationAngle,grow,i);
    if(grow>0)frostGlow(p.x,p.y,d.size*.55,grow*.25);
   }else if(t<p.arrival){
    active++;
    const u=clamp((t-p.release)/d.flight,0,1),pos=frostPosition(p,u),next=frostPosition(p,Math.min(1,u+.015)),prev=frostPosition(p,Math.max(0,u-.015));
    const angle=Math.atan2(next.y-prev.y,next.x-prev.x);
-   for(let j=1;j<=5;j++){
-    const v=u-j*.042;if(v<0)continue;const wake=frostPosition(p,v);
-    frostGlow(wake.x,wake.y,d.size*(.48-j*.045),.28*(1-j/6));
-    c.save();c.globalAlpha=.48*(1-j/6);c.fillStyle='#d8f8ff';c.fillRect(wake.x,wake.y,Math.max(1,d.size*.07),Math.max(1,d.size*.07));c.restore();
-   }
+   frostWake(n,d,p,u,angle);
    frostProjectile(n,pos.x,pos.y,d.size,angle,1,i);
   }else{
    const hit=t-p.arrival;
    if(hit>.65)continue;
-   const alpha=(1-ease(hit/.65))*ease((hit+.015)/.045),r=d.size*(.7+1.6*ease(hit/.25));
+   const alpha=(1-ease(hit/.65))*ease(hit/.045),r=d.size*(.7+1.6*ease(hit/.25));
    const ratio=frostRatio();
    // Ground light and ring share the same ellipse, but upright ice is free to rise above it.
    c.save();frostFootprint(target.x,target.y,d.radius,ratio);c.clip();
