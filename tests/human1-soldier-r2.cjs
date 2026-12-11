@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({headless:true});try{
 const p=await b.newPage({viewport:{width:1280,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.addInitScript(()=>{window.r5Draws=[];const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){if(im?.src?.includes('soldier-faithful-r5-atlas.png')&&this.canvas.id==='inspect'){window.r5Draws.push({sx:args[0],sy:args[1],flip:this.getTransform().a<0});if(window.r5Draws.length>100)window.r5Draws.shift();}return orig.call(this,im,...args);};});
-await p.goto('http://127.0.0.1:8765/soldier-master-lab.html');await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Assets 5/5'),null,{timeout:20000});
+await p.goto('http://127.0.0.1:8765/soldier-master-lab.html');await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Assets 6/6'),null,{timeout:20000});
 assert.equal(await p.evaluate(()=>soldierR2.snapshot.r5Loaded),true);assert.equal(await p.evaluate(()=>soldierR2.snapshot.atlasHeight),480);
 assert.equal(await p.evaluate(()=>soldierR2.snapshot.candidateLoaded),false);assert.equal(await p.locator('#art').inputValue(),'new');assert.equal(await p.locator('#references img').count(),3);
 await p.click('#play');await p.locator('#frame').evaluate(el=>{el.value=7;el.dispatchEvent(new Event('input'));});
