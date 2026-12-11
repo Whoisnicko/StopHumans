@@ -194,5 +194,6 @@ function spellDraw(){
   }
   ctx.restore();
  }
+ if(typeof SUMMONER_A9_FX!=='undefined')SUMMONER_A9_FX.draw(ctx,S,{width:worldW(),height:WORLD_H,off:minimal,soft,reduced});
  ctx.restore();
 }
