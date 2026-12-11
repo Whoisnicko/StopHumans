@@ -1,0 +1,70 @@
+name: WORLD.UI.2B Ice Regent visual acceptance
+on:
+  push:
+    branches: ['menu-lab']
+    paths: ['menu-lab.html','ui-world2b-ice-regent.css','tools/world-ui/ice-regent-lab.js','.github/workflows/world-ui-2b-test.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build checks
+        run: |
+          node --check tools/world-ui/ice-regent-lab.js
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          npm install --prefix /tmp/ice-test playwright
+          /tmp/ice-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Check desktop and mobile interaction
+        env:
+          NODE_PATH: /tmp/ice-test/node_modules
+        run: |
+          python -m http.server 8765 >/tmp/ice-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+          (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          fs.mkdirSync('ice-evidence',{recursive:true});
+          try{for(const [width,height] of [[1366,768],[1920,1080],[390,844]]){
+           const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+           await p.goto('http://127.0.0.1:8765/menu-lab.html');await p.locator('#homeView.world-art-ready').waitFor();
+           await p.locator('#homeView [data-chamber="warlord"]').click();
+           await p.locator('#warlordChamberView.world2b-ready').waitFor();
+           const back=p.locator('#worldSharedBack');await back.waitFor();const box=await back.boundingBox();assert.equal(Math.round(box.x),16);assert.equal(Math.round(box.y),16);
+           assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
+           const scope=width>850?'#world2bStage':'#world2bMobile';await p.locator(scope).waitFor();
+           const ember=p.locator(scope+' .currency-icon img');assert.ok(await ember.evaluate(e=>e.complete&&e.naturalWidth>0));
+           await p.screenshot({path:'ice-evidence/'+width+'x'+height+'.png'});
+           await p.locator(scope).getByRole('button',{name:/Upgrade Warlord/}).click();await p.locator('#world2bDialog').waitFor();
+           await p.locator('#world2bDialog').getByRole('button',{name:'View',exact:true}).first().click();
+           await p.locator('#world2bDialog').getByRole('button',{name:'Upgrade · 1 demo point'}).click();
+           assert.ok((await p.locator('#world2bDialog').innerText()).includes('Level 4'));
+           await p.keyboard.press('Escape');await p.locator('#world2bDialog').waitFor({state:'hidden'});await back.click();await p.locator('#homeView').waitFor();
+           assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.length),0);await p.close();console.log(width+'x'+height+' PASS');
+          }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ice-Regent-R1-evidence
+          path: ice-evidence/
+      - name: Verify live lab assets
+        run: |
+          set -eu
+          url=https://menu-lab.stophumans.pages.dev
+          for i in $(seq 1 12); do
+            if curl -fsSL --max-time 10 "$url/menu-lab?v=$GITHUB_SHA" -o /tmp/live-menu && cmp -s menu-lab.html /tmp/live-menu; then
+              for asset in ui-world2b-ice-regent.css tools/world-ui/ice-regent-lab.js assets/ui/world2b-ice-regent.webp assets/ui/currency-ember-v75e1b.svg; do
+                curl -fsSL --max-time 15 "$url/$asset?v=$GITHUB_SHA" -o /tmp/live-asset
+                cmp "$asset" /tmp/live-asset
+              done
+              echo "VERIFIED_ICE_REGENT=$url/menu-lab"; exit 0
+            fi
+            sleep 8
+          done
+          exit 1
