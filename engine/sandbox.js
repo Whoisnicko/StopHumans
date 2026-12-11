@@ -186,6 +186,7 @@ function sandboxSummonRank(rank,count){
 }
 function sandboxAction(a){
  if(!sandboxCanEdit())return;
+ if(S.army5Run&&['god','heal','stop','stressApply','stressReset','wavePrev','waveNext','reinforce','retry','enemy','clearEnemies','magicMana','magicCooldown','magicRefill'].includes(a)){sandboxStatus('Regional trial: load a regular encounter to use combat debug controls.');return;}
  const prep=S.phase==='prep';let msg='';
  if(a==='exit'){sandboxExit();return;}
  if(a==='configure'){sandboxLaunchOpen(true);return;}
@@ -220,7 +221,7 @@ function renderSandbox(){
  for(const b of p.querySelectorAll('[data-sb-boss]')){b.disabled=spinning||!ready;b.setAttribute('aria-pressed',String(S.sandboxEncounter?.bossId===b.dataset.sbBoss));}
  if(heroUsesMagic(S))magicRenderSandbox();
  sbEl('sbGod').textContent='God mode: '+(S.sandboxGod?'ON':'OFF');sbEl('sbGod').setAttribute('aria-pressed',String(S.sandboxGod));const damageMode=sbEl('sbDamageMode');damageMode.textContent=S.sandboxGod?'IMMUNE':'DAMAGE ON';damageMode.setAttribute('data-immune',String(S.sandboxGod));
- for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(academyActive()&&['unit1','unit2','unit3','stressApply','stressReset','wavePrev','waveNext','reinforce','selectedDeck'].includes(a))||(a==='wavePrev'&&S.wave<=1)||(a==='waveNext'&&S.wave>=sbStressMaxWave(biomeId(S)))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
+ for(const b of p.querySelectorAll('[data-sb]')){const a=b.dataset.sb;b.disabled=spinning||!ready||(!!S.army5Run&&['god','heal','stop','stressApply','stressReset','wavePrev','waveNext','reinforce','retry','enemy','clearEnemies','magicMana','magicCooldown','magicRefill'].includes(a))||(academyActive()&&['unit1','unit2','unit3','stressApply','stressReset','wavePrev','waveNext','reinforce','selectedDeck'].includes(a))||(a==='wavePrev'&&S.wave<=1)||(a==='waveNext'&&S.wave>=sbStressMaxWave(biomeId(S)))||(['fight','unit','unit1','unit2','unit3','clearUnits'].includes(a)&&!prep)||(a==='retry'&&!S.sandboxEncounter)||(['enemy','enemyOnly'].includes(a)&&!sbEl('sbEnemy').value);}
 }
 function sandboxDrawerAction(action){
  const p=sbEl('sandboxPanel');
