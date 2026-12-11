@@ -107,7 +107,7 @@
  const back=hit('Back',7,12,115,43,()=>document.getElementById('worldSharedBack')?.click());
  const nbuttons=new Map();
  for(const [i,name] of ['Summoner','Loadout','Spells','Mastery','Codex'].entries()){
-  const el=hit(name,96,138+i*49,180,49,()=>{if(name==='Codex'){const picker=document.getElementById('labScreen');if(picker){picker.value='codexView';picker.dispatchEvent(new Event('change',{bubbles:true}))}}else{tab(name);refreshR4()}});nbuttons.set(name,el);
+  const el=hit(name,96,138+i*49,180,49,()=>{if(name==='Codex'){const picker=document.getElementById('labScreen');if(picker){picker.value='codexView';picker.dispatchEvent(new Event('change',{bubbles:true}))}}else{tab(name);refreshR4()}});el.classList.add('r4-nav-hit');el.dataset.r4Nav=name;el.textContent=({'Summoner':'▤','Loadout':'⚔','Spells':'♨','Mastery':'♧','Codex':'▤'}[name])+'  '+name;nbuttons.set(name,el);
  }
  const walletView=overlay('r4-wallet',1501,12,180,43);
  // Preserve the real wallet icon and actual lab value, not a second currency state.
@@ -115,11 +115,11 @@
  if(liveWallet){const copy=liveWallet.cloneNode(true);copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));copy.removeAttribute('id');copy.addEventListener('click',()=>liveWallet.click());walletView.append(copy)}
  const fields=[
   overlay('r4-value',1250,234,80,24),overlay('r4-value r4-mana',1248,269,80,24),
-  overlay('r4-value',1535,234,96,24),overlay('r4-value',1535,270,96,24)
+  overlay('r4-value',1560,234,71,24),overlay('r4-value',1560,270,71,24)
  ];
  const tracks=[],plus=[];
  for(let i=0;i<4;i++){
-  const t=overlay('r4-track',1418,379+i*59,151,37);
+  const t=overlay('r4-track',1402,373+i*59,177,50);
   for(const n of ['I','II','III']){const d=make('span','r4-diamond');d.append(make('b','',n));t.append(d)}
   tracks.push(t);
   plus.push(hit('Upgrade '+data[i][1],1589,379+i*59,38,38,()=>{spendUpgrade(i);refreshR4()}));
@@ -141,7 +141,7 @@
  #world2cStage .r4-hit{border:1px solid transparent;background:transparent;color:transparent;padding:0;border-radius:4px;cursor:pointer;font:700 1.05cqw Georgia;box-shadow:none;transform:none}
  #world2cStage .r4-hit:hover,#world2cStage .r4-hit:focus-visible{outline:0;border-color:#f2bdff;box-shadow:inset 0 0 10px #a32eff80,0 0 10px #c848ff}
  #world2cStage .r4-hit:disabled{cursor:not-allowed;background:#05071180;box-shadow:none;border-color:transparent}
- #world2cStage .r4-hit[aria-pressed=true]:not(:nth-child(3)){border-color:#c460ff;box-shadow:inset 0 0 10px #ac36ff80,0 0 8px #bb4bff}
+ #world2cStage .r4-nav-hit{white-space:nowrap;text-align:left}
  #world2cStage .r4-value{display:flex;align-items:center;justify-content:flex-end;background:#0b101a;color:#75f1ff;font:700 1.12cqw/1 Georgia;white-space:nowrap;padding-right:.25cqw;text-shadow:0 1px #000}
  #world2cStage .r4-mana{color:#f0e8e2}
  #world2cStage .r4-track{display:flex;align-items:center;justify-content:space-around;background:#080d17;padding:0 .45cqw;gap:.48cqw}
@@ -166,6 +166,19 @@
  body.r4-overview #worldSharedBack{opacity:0!important;pointer-events:none!important}
  #world2cStage:not(.r4-mode) .w2c-hero{background:transparent!important;border:0!important}
 
+ /* R4.2: isolate invisible hit targets from inherited game button skins. */
+ #front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed){appearance:none!important;background:transparent!important;background-image:none!important;color:transparent!important;border:1px solid transparent!important;box-shadow:none!important;outline:none!important;text-shadow:none!important;filter:none!important;transform:none!important;padding:0!important;min-height:0!important}
+ #front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed)::before,#front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed)::after{content:none!important;display:none!important}
+ #front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed):hover{box-shadow:inset 0 0 7px #bf57ff55!important;border-color:#d9a7f9a0!important}
+ #front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed):focus-visible{outline:2px solid #e5baff!important;outline-offset:-2px!important}
+ #front #summonerChamberView #world2cStage .r4-scene button.r4-hit:not(.r4-reset):not(.r4-changed):disabled{background:rgba(7,7,17,.48)!important;cursor:not-allowed!important;box-shadow:none!important}
+ #front #summonerChamberView #world2cStage[data-r2-tab="Mastery"] .r4-scene button[data-r4-nav="Summoner"]{background:linear-gradient(90deg,#10101a,#151120)!important;color:#f4e7ff!important;text-align:left!important;padding-left:1cqw!important;font:700 1.1cqw Georgia!important;border:1px solid #62506c!important}
+ #front #summonerChamberView #world2cStage[data-r2-tab="Mastery"] .r4-scene button[data-r4-nav="Mastery"]{background:linear-gradient(90deg,#350c60,#170d2b)!important;color:#fff0ff!important;text-align:left!important;padding-left:1cqw!important;font:700 1.1cqw Georgia!important;border:1px solid #e5a8ff!important;box-shadow:inset 0 0 12px #a93cf8,0 0 10px #c152ff!important}
+ #world2cStage .r4-track{isolation:isolate;background:linear-gradient(180deg,#090e17,#0b101a);padding:0 .55cqw;gap:.55cqw}
+ #world2cStage .r4-track::before{z-index:0;background:linear-gradient(90deg,#35536a,#73bdde,#35536a)}
+ #world2cStage .r4-diamond{width:1.48cqw;height:1.48cqw}
+ #world2cStage .r4-diamond b{font:700 .94cqw Georgia}
+ #world2cStage .r4-value{font-size:1.05cqw;padding-right:.1cqw}
  @media(prefers-reduced-motion:reduce){#world2cStage .r4-hit{transition:none}}
  `;document.head.append(css);
  const originals=['Infernal Fire','Chain Lightning','Frost Nova',"Death's Grasp"];
@@ -177,7 +190,7 @@
   data.forEach((d,i)=>{fields[i].textContent=d[5](d[3]+(rank[i]-1)*d[4]);tracks[i].querySelectorAll('span').forEach((e,j)=>{e.classList.toggle('is-unlocked',j+1<=rank[i]);e.classList.toggle('is-current',j+1===rank[i])});plus[i].disabled=rank[i]===3||points===0});
   pointNote.textContent=points+' demo points · no Embers spent';
   resetR4.hidden=stage.dataset.r2Tab!=='Mastery';
-  for(const [name,b] of nbuttons)b.setAttribute('aria-pressed',String(name===stage.dataset.r2Tab));
+  for(const [name,b] of nbuttons){if(name===stage.dataset.r2Tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   slots.forEach((b,i)=>{const original=loadout.querySelector('[data-hc-slot="'+i+'"]'),name=original?.querySelector('small')?.textContent||'Empty';b.setAttribute('aria-label','Active spell '+(i+1)+': '+name);b.classList.toggle('r4-changed',name!==originals[i]);b.replaceChildren();if(name===originals[i])return;const id=names[name],im=images.get(id);if(im&&frames[id]){const [x,y,w,h]=frames[id],cv=make('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);b.append(cv)}else b.append(make('span','','✦'));b.append(make('span','r4-slot-name',name),make('span','r4-slot-tier','Tier '+(['I','II','III'][(tiers[id]||1)-1])))});
  }
  // Observe existing lab state; never duplicate or persist upgrades/loadout.

@@ -46,13 +46,13 @@ jobs:
            assert.equal(await p.locator('#world2cStage.r4-art-fallback').count(),0);
            const wide=width>850;
            const navButton=name=>wide?p.locator('.r4-scene').getByRole('button',{name,exact:true}):p.locator('[data-tab="'+name+'"]');
-           if(wide){await p.locator('.r4-scene').waitFor();assert.ok(await p.locator('.r4-backdrop').isVisible());const b=await stage.boundingBox();assert.ok(Math.abs(b.width/b.height-1821/864)<.005,'reference aspect ratio');assert.ok(Math.abs(b.width-Math.min(width,height*1821/864))<3,'reference fill');assert.ok(await p.locator('.r4-value').first().isVisible());assert.equal(await p.locator('.hc-mana-guide').isVisible(),false);}
+           if(wide){await p.locator('.r4-scene').waitFor();assert.ok(await p.locator('.r4-backdrop').isVisible());const b=await stage.boundingBox();assert.ok(Math.abs(b.width/b.height-1821/864)<.005,'reference aspect ratio');assert.ok(Math.abs(b.width-Math.min(width,height*1821/864))<3,'reference fill');assert.ok(await p.locator('.r4-value').first().isVisible());assert.equal(await p.locator('.hc-mana-guide').isVisible(),false);const selected=navButton('Summoner');assert.equal(await selected.getAttribute('aria-current'),'page');assert.equal(await selected.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.equal(await selected.evaluate(e=>getComputedStyle(e).backgroundImage),'none');assert.equal(await selected.evaluate(e=>getComputedStyle(e,'::before').content),'none');await selected.hover();assert.equal(await selected.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.equal(await p.locator('.r4-track .is-current').count(),4);}
            
            assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
            assert.equal(await p.locator('.r2-row').count(),4);
            await p.getByRole('button',{name:'Upgrade Spell Damage',exact:true}).click();
            assert.ok((await p.locator('.r2-stats').textContent()).includes('+56.0%'));
-           if(wide)assert.equal(await p.locator('.r4-value').first().innerText(),'+56.0%');await navButton('Mastery').click();await p.getByRole('button',{name:'Reset demo upgrades',exact:true}).click();await navButton('Summoner').click();
+           if(wide)assert.equal(await p.locator('.r4-value').first().innerText(),'+56.0%');await navButton('Mastery').click();if(wide){assert.equal(await navButton('Mastery').getAttribute('aria-current'),'page');assert.equal(await navButton('Summoner').getAttribute('aria-current'),null);await p.screenshot({path:'summoner-ui-evidence/'+width+'x'+height+'-mastery.png'});}await p.getByRole('button',{name:'Reset demo upgrades',exact:true}).click();await navButton('Summoner').click();
            assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
            const back=p.locator('#worldSharedBack');await back.waitFor({state:'attached'});
            const bb=await back.boundingBox();assert.equal(Math.round(bb.x),16);assert.equal(Math.round(bb.y),16);
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Summoner-Chamber-R4-evidence
+          name: Summoner-Chamber-R4.2-evidence
           path: summoner-ui-evidence/
       - name: Verify Cloudflare file identity
         run: |
