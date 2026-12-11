@@ -1,0 +1,35 @@
+name: GAME.4D.4C.2 Spell Morphing
+on:
+  push:
+    branches: [main, release-game4d4c2-spell-morphing]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check engine/arcane-nexus-game4d4c1.js
+          node --check tools/balance/test-game4d4c2.cjs
+          node tests/game4d4c1-nexus.test.cjs
+          node tests/game4d4b-fusion.test.cjs
+          node tests/game4d4a-contact.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - run: |
+          npm install --prefix /tmp/game4d4c2 playwright
+          /tmp/game4d4c2/node_modules/.bin/playwright install chromium --with-deps
+      - name: Spell morph, immediate casting, electric recharge and HUD regression
+        env:
+          NODE_PATH: /tmp/game4d4c2/node_modules
+        run: node tools/balance/test-game4d4c2.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d4c2-evidence
+          path: game4d4c2-evidence/
