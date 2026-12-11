@@ -1,0 +1,29 @@
+name: GAME.4D.6B Combat Simulation Lab
+on:
+  push:
+    branches: [lab-game4d6b-combat]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/balance/game4d6b-combat-lab.cjs
+      - run: |
+          npm install --prefix /tmp/game4d6b playwright
+          /tmp/game4d6b/node_modules/.bin/playwright install chromium --with-deps
+      - name: Paired real engine combat simulations
+        env:
+          NODE_PATH: /tmp/game4d6b/node_modules
+        run: node tools/balance/game4d6b-combat-lab.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game4d6b-evidence
+          path: game4d6b-evidence/
