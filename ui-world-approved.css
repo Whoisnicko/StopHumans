@@ -59,3 +59,12 @@
 }
 @media(max-width:850px),(max-aspect-ratio:5/4){#homeView.world-approved .world-dev{grid-row:2}#homeView.world-approved .world-brand{padding-top:18px}}
 @media(prefers-reduced-motion:reduce){#homeView.world-approved .world-action{transition:none}}
+
+/* WORLD.UI.1R responsive fix: keep approved artwork and aligned hit targets inside the viewport. */
+#front:not([hidden]):has(#homeView.world-approved:not([hidden])){grid-template-columns:minmax(0,1fr)!important;box-sizing:border-box!important}
+#front #homeView.world-approved{min-width:0!important;max-width:100%!important}
+@media(min-width:851px) and (min-aspect-ratio:5/4){
+ #front:not([hidden]):has(#homeView.world-approved.world-art-ready:not([hidden])){grid-template-rows:minmax(0,1fr)!important}
+ #front #homeView.world-approved.world-art-ready{width:min(100vw,calc(100dvh * 1672 / 941))!important;height:min(100dvh,calc(100vw * 941 / 1672))!important;max-width:100vw!important;max-height:100dvh!important;min-width:0!important;min-height:0!important;aspect-ratio:1672/941!important;box-sizing:border-box!important;padding:0!important}
+ #front #homeView.world-approved.world-art-ready .world-stage{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:1672/941!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+}
