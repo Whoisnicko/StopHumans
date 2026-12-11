@@ -51,12 +51,12 @@ jobs:
            assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
            assert.equal(await p.locator('.r2-row').count(),4);
            await p.getByRole('button',{name:'Upgrade Spell Damage',exact:true}).click();
-           assert.ok((await p.locator('.r2-stats').innerText()).includes('+56.0%'));
+           assert.ok((await p.locator('.r2-stats').textContent()).includes('+56.0%'));
            if(wide)assert.equal(await p.locator('.r4-value').first().innerText(),'+56.0%');await navButton('Mastery').click();await p.getByRole('button',{name:'Reset demo upgrades',exact:true}).click();await navButton('Summoner').click();
            assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
            const back=p.locator('#worldSharedBack');await back.waitFor({state:'attached'});
            const bb=await back.boundingBox();assert.equal(Math.round(bb.x),16);assert.equal(Math.round(bb.y),16);
-           assert.ok(await stage.locator('.ember-wallet .currency-icon img').evaluate(e=>e.complete&&e.naturalWidth>0&&e.src.includes('currency-ember-v75e1b.svg')));
+           assert.ok(await stage.locator(wide?'.r4-wallet .currency-icon img':'.hc-head .ember-wallet .currency-icon img').evaluate(e=>e.complete&&e.naturalWidth>0&&e.src.includes('currency-ember-v75e1b.svg')));
            assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
            if(wide){assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow')}
            await p.screenshot({path:'summoner-ui-evidence/'+width+'x'+height+'.png'});
@@ -66,8 +66,9 @@ jobs:
            await p.locator('[data-hc-slot="0"]').click();
            await p.locator('#hcSpellList [data-spell="barrier"] summary').click();
            await p.locator('[data-lab-equip="barrier"]').click();assert.ok((await p.locator('[data-hc-slot="0"]').innerText()).includes('Soul Barrier'));
+           if(wide){await p.locator('[data-tab="Summoner"]').click();await p.locator('.r4-scene').waitFor();assert.ok((await p.locator('.r4-slot').first().getAttribute('aria-label')).includes('Soul Barrier'));await p.locator('.r4-scene').getByRole('button',{name:'Loadout',exact:true}).click()}
            await p.locator('#hcResetLoadout').click();
-           await back.click();await p.locator('#homeView').waitFor();
+           if(wide){await p.locator('[data-tab="Summoner"]').click();await p.locator('.r4-scene').getByRole('button',{name:'Back',exact:true}).click()}else await back.click();await p.locator('#homeView').waitFor();
            await p.locator('#homeView [data-chamber="warlord"]').click();await p.locator('#warlordChamberView.world2b-ready').waitFor();
            assert.equal(await stage.isVisible(),false);await back.click();await p.locator('#homeView').waitFor();
            assert.deepEqual(errors,[]);assert.equal(await p.evaluate(()=>localStorage.length),0);await p.close();console.log(width+'x'+height+' PASS');

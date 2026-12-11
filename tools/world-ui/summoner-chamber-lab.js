@@ -32,9 +32,11 @@
  const rank=[1,1,1,1];let points=4;
  const top=make('div','r2-level');top.append(make('strong','','Lv. 12'),make('span','','Power Score'),make('b','','78,540'));
  overview.append(make('h3','','♛ Arcane Overview'),top,values);up.append(make('h3','','✧ Arcane Upgrades'),rows,note);
- const reset=btn('Reset demo upgrades',()=>{rank.fill(1);points=4;draw()});reset.classList.add('r2-reset');
+ function resetDemo(){rank.fill(1);points=4;draw()}
+ function spendUpgrade(i){if(points&&rank[i]<3){rank[i]++;points--;draw();return true}return false}
+ const reset=btn('Reset demo upgrades',resetDemo);reset.classList.add('r2-reset');
  const cta=btn('⇈ UPGRADE',()=>{tab('Mastery');rows.querySelector('button:not(:disabled)')?.focus()});cta.classList.add('r2-cta');
- function draw(){rows.replaceChildren();values.replaceChildren();data.forEach(([icon,name,desc,base,step,fmt],i)=>{const stat=make('div','r2-stat');stat.append(make('span','',name),make('b','',fmt(base+(rank[i]-1)*step)));values.append(stat);const row=make('div','r2-row'),label=make('div','r2-label'),track=make('div','r2-tiers');label.append(make('strong','',name),make('small','',desc));['I','II','III'].forEach((n,j)=>track.append(make('span',rank[i]===j+1?'r2-selected':'',n)));const plus=btn('+',()=>{if(points&&rank[i]<3){rank[i]++;points--;draw();rows.children[i]?.querySelector('button')?.focus()}});plus.setAttribute('aria-label','Upgrade '+name);plus.disabled=rank[i]===3||points===0;row.append(make('span','r2-icon',icon),label,track,plus);rows.append(row)});note.textContent=points+' demo points · no Embers spent'}
+ function draw(){rows.replaceChildren();values.replaceChildren();data.forEach(([icon,name,desc,base,step,fmt],i)=>{const stat=make('div','r2-stat');stat.append(make('span','',name),make('b','',fmt(base+(rank[i]-1)*step)));values.append(stat);const row=make('div','r2-row'),label=make('div','r2-label'),track=make('div','r2-tiers');label.append(make('strong','',name),make('small','',desc));['I','II','III'].forEach((n,j)=>track.append(make('span',rank[i]===j+1?'r2-selected':'',n)));const plus=btn('+',()=>{if(spendUpgrade(i))rows.children[i]?.querySelector('button')?.focus()});plus.setAttribute('aria-label','Upgrade '+name);plus.disabled=rank[i]===3||points===0;row.append(make('span','r2-icon',icon),label,track,plus);rows.append(row)});note.textContent=points+' demo points · no Embers spent'}
  function tab(name){const lib=name==='Loadout'||name==='Spells';stage.dataset.r2Tab=name;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===name)));library.hidden=!lib;overview.hidden=lib;up.hidden=lib;cta.hidden=lib;reset.hidden=name!=='Mastery';loadout.classList.toggle('r2-edit',lib)}
  for(const [name,symbol] of [['Summoner','♜'],['Loadout','⚔'],['Spells','✦'],['Mastery','◎'],['Codex','▤']]){const b=btn(symbol+' '+name,()=>{if(name==='Codex'){const picker=document.getElementById('labScreen');if(picker){picker.value='codexView';picker.dispatchEvent(new Event('change',{bubbles:true}))}}else tab(name)});b.dataset.tab=name;nav.append(b)}
  // WORLD.UI.2C R3: preserve functional R2 and open the exact uploaded reference separately.
@@ -105,7 +107,7 @@
  const back=hit('Back',7,12,115,43,()=>document.getElementById('worldSharedBack')?.click());
  const nbuttons=new Map();
  for(const [i,name] of ['Summoner','Loadout','Spells','Mastery','Codex'].entries()){
-  const el=hit(name,96,138+i*49,180,49,()=>nav.querySelector('[data-tab="'+name+'"]')?.click());nbuttons.set(name,el);
+  const el=hit(name,96,138+i*49,180,49,()=>{if(name==='Codex'){const picker=document.getElementById('labScreen');if(picker){picker.value='codexView';picker.dispatchEvent(new Event('change',{bubbles:true}))}}else{tab(name);refreshR4()}});nbuttons.set(name,el);
  }
  const walletView=overlay('r4-wallet',1501,12,180,43);
  // Preserve the real wallet icon and actual lab value, not a second currency state.
@@ -120,15 +122,15 @@
   const t=overlay('r4-track',1418,379+i*59,151,37);
   for(const n of ['I','II','III']){const d=make('span','r4-diamond');d.append(make('b','',n));t.append(d)}
   tracks.push(t);
-  plus.push(hit('Upgrade '+data[i][1],1589,379+i*59,38,38,()=>rows.children[i]?.querySelector('button')?.click()));
+  plus.push(hit('Upgrade '+data[i][1],1589,379+i*59,38,38,()=>{spendUpgrade(i);refreshR4()}));
  }
  const pointNote=overlay('r4-points',1090,624,530,24);
  const slots=[];const slotX=[190,413,634,845];
  for(let i=0;i<4;i++){
-  const el=hit('Active spell '+(i+1),slotX[i],521,184,158,()=>{tab('Loadout');loadout.querySelector('[data-hc-slot="'+i+'"]')?.click()});el.classList.add('r4-slot');slots.push(el);
+  const el=hit('Active spell '+(i+1),slotX[i],521,184,158,()=>{tab('Loadout');refreshR4();loadout.querySelector('[data-hc-slot="'+i+'"]')?.click()});el.classList.add('r4-slot');slots.push(el);
  }
  const upgrade=hit('UPGRADE',1131,663,448,94,()=>{tab('Mastery');plus.find(b=>!b.disabled)?.focus()});
- const resetR4=hit('Reset demo upgrades',1340,628,285,30,()=>reset.click());resetR4.classList.add('r4-reset');resetR4.textContent='Reset demo upgrades';
+ const resetR4=hit('Reset demo upgrades',1340,628,285,30,()=>{resetDemo();refreshR4()});resetR4.classList.add('r4-reset');resetR4.textContent='Reset demo upgrades';
  const originalLink=make('a','r4-original','Original R3');originalLink.href='summoner-reference.html';scene.append(pos(originalLink,1500,777,154,27));
  const css=make('style');css.textContent=String.raw`
  #world2cStage.world2c-r4 .hc-mana-guide[hidden]{display:none!important}
@@ -163,7 +165,7 @@
  #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){width:min(100vw,calc(100dvh * 1821 / 864))!important;height:min(100dvh,calc(100vw * 864 / 1821))!important;max-width:100vw!important;max-height:100dvh!important;aspect-ratio:1821/864!important}
  body.r4-overview #worldSharedBack{opacity:0!important;pointer-events:none!important}
  #world2cStage:not(.r4-mode) .w2c-hero{background:transparent!important;border:0!important}
- #world2cStage:not(.r4-mode) .r2-portrait{clip-path:none;mask-image:none}
+
  @media(prefers-reduced-motion:reduce){#world2cStage .r4-hit{transition:none}}
  `;document.head.append(css);
  const originals=['Infernal Fire','Chain Lightning','Frost Nova',"Death's Grasp"];
