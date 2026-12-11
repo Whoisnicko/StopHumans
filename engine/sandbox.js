@@ -58,7 +58,7 @@ function sandboxRefreshWaveOptions(){
  sbEl('sbWave').value=String(selected);
 }
 function sandboxBossOptions(){
- return [...Object.values(BOSS_DATA).map(d=>({id:d.id,name:d.name,region:Object.values(BIOME_DATA).find(b=>b.bossId===d.id)?.id||'valley',wave:d.wave})),{id:'classic',name:'Commander · Classic',region:'valley',wave:10}];
+ return [...Object.values(BOSS_DATA).map(d=>({id:d.id,name:d.name,region:Object.values(BIOME_DATA).find(b=>b.bossId===d.id)?.id||'valley',wave:d.wave})),{id:'classic',name:'The Crusader · Wave 10',region:'valley',wave:10}];
 }
 function sandboxEncounter(region,w,bossId=null){
  if(!Object.hasOwn(BIOME_DATA,region))return null;
@@ -69,7 +69,7 @@ function sandboxEncounter(region,w,bossId=null){
   region=d.region;w=d.wave;
   const W=waveInfo(w),K=KIND.com;
   const q=bossStamp({kind:'com',hp:W.hp*K.hp,dmg:W.dmg*K.dmg,sp:W.sp*K.sp,r:K.r,range:K.range||0,armor:W.armor,boss:true},w,region);
-  if((q.bossId||'classic')!==d.id)return null;
+  if(q.bossId!==(d.id==='classic'?'crusader':d.id))return null;
   return {region,w,name:d.name,bossId:d.id,queue:[q]};
  }
  return {region,w,name:BIOME_DATA[region].name+' · Wave '+w,queue:rollWave(w,region,'normal',typeof invasionVersion==='function'?invasionVersion(S):0)};
