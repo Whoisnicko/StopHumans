@@ -42,6 +42,10 @@ jobs:
            const stage=p.locator('#world2cStage');await stage.waitFor();
            await p.waitForFunction(()=>document.querySelectorAll('#hcSpellList .w2c-art').length===6);
            assert.equal(await p.locator('#hcLoadoutSlots .hc-slot').count(),4);
+           assert.equal(await p.locator('.r2-row').count(),4);
+           await p.getByRole('button',{name:'Upgrade Spell Damage'}).click();
+           assert.ok((await p.locator('.r2-stats').innerText()).includes('+56.0%'));
+           await p.locator('[data-tab="Mastery"]').click();await p.getByRole('button',{name:'Reset demo upgrades'}).click();await p.locator('[data-tab="Summoner"]').click();
            assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
            const back=p.locator('#worldSharedBack');await back.waitFor();
            const bb=await back.boundingBox();assert.equal(Math.round(bb.x),16);assert.equal(Math.round(bb.y),16);
@@ -49,11 +53,12 @@ jobs:
            assert.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'horizontal overflow');
            if(width>850){const b=await stage.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(b[k]-home[k])<=2,'viewport mismatch '+k+': '+JSON.stringify({b,home}));assert.ok(await p.locator('#front').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical overflow')}
            await p.screenshot({path:'summoner-ui-evidence/'+width+'x'+height+'.png'});
+           await p.locator('[data-tab="Loadout"]').click();
            await p.locator('[data-hc-filter="Control"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),2);
            await p.locator('[data-hc-filter="all"]').click();assert.equal(await p.locator('#hcSpellList .hc-spell').count(),6);
            await p.locator('[data-hc-slot="0"]').click();
-           await p.locator('#hcSpellList [data-spell="grasp"] summary').click();
-           await p.locator('[data-lab-equip="grasp"]').click();assert.ok((await p.locator('[data-hc-slot="0"]').innerText()).includes("Death's Grasp"));
+           await p.locator('#hcSpellList [data-spell="barrier"] summary').click();
+           await p.locator('[data-lab-equip="barrier"]').click();assert.ok((await p.locator('[data-hc-slot="0"]').innerText()).includes('Soul Barrier'));
            await p.locator('#hcResetLoadout').click();
            await back.click();await p.locator('#homeView').waitFor();
            await p.locator('#homeView [data-chamber="warlord"]').click();await p.locator('#warlordChamberView.world2b-ready').waitFor();
@@ -64,7 +69,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Summoner-Chamber-R1-evidence
+          name: Summoner-Chamber-R2-evidence
           path: summoner-ui-evidence/
       - name: Verify Cloudflare file identity
         run: |
