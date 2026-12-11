@@ -155,10 +155,11 @@ function saveVictory(run){
 }
 function managed(){return !!S?.sandbox&&S.army5Run?.journeyVersion===1&&!!globalThis.ArmyJourney;}
 function checkpointRead(){try{return globalThis.ArmyJourney.read(localStorage);}catch(e){return {ok:false,value:null};}}
+function syncRewards(v){if(!globalThis.ArmyRewards||!v)return true;const ok=globalThis.ArmyRewards.sync(v);if(!ok)sandboxStatus('Permanent rewards pending. Retry save before next battle.');return ok;}
 function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build,progression:S.progression,spellLoadout:S.spellLoadout,deck:S.deck,hand:S.hand,held:S.held?[...S.held]:[],bought:S.bought,cardBuys:S.cardBuys,slotBuys:S.slotBuys,spinsPer:S.spinsPer,holdsMax:S.holdsMax,handSize:S.handSize,exhaustedHowl:S.exhaustedHowl};}
 function saveCheckpoint(){
  if(!managed()||S.phase!=='prep'||(typeof spinning!=='undefined'&&spinning)||S.drag||S.pendingMerge)return false;
- try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok)checkpointRevision=result.value.revision;}catch(e){checkpointOK=false;}
+ try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok){checkpointRevision=result.value.revision;syncRewards(result.value);}}catch(e){checkpointOK=false;}
  if(!checkpointOK)sandboxStatus('Campaign checkpoint could not be saved. Retry before continuing.');
  return checkpointOK;
 }
@@ -206,11 +207,12 @@ function beforeFight(){
  if(S.army5Run.routePending||S.army5Run.heroPending){campaignPrompt();return false;}
  if(S.army5Run.finished)return false;
  S.sandboxGod=false;if(S.magic){S.magic.infinite=false;S.magic.noCooldown=false;S.magic.testTier=1;}
- return saveCheckpoint();
+ if(!saveCheckpoint())return false;return syncRewards(checkpointRead().value);
 }
 function resumeCampaign(){
  if(!S?.sandbox||academyActive()||S.phase!=='prep'||!globalThis.ArmyJourney)return;
  const read=checkpointRead(),v=read.value;if(!read.ok||!v){sandboxStatus('No valid campaign checkpoint.');return;}
+ if(!syncRewards(v))return;
  if(v.run.finished){if(!v.run.failed)saveVictory(v.run);sandboxStatus('Campaign already ended. Start another campaign.');return;}
  if(!globalThis.ArmyProgress.unlocked(getProgress(true),v.run.difficulty)){sandboxStatus('Campaign difficulty is locked.');return;}
  if(!v.grid.every(x=>Object.hasOwn(SYM,x))){sandboxStatus('Checkpoint contains an invalid reel symbol.');return;}
@@ -225,7 +227,7 @@ function loadCampaign(){
  const P=globalThis.ArmyProgress;if(!P||!S?.sandbox||academyActive()||S.phase==='relic')return;
  let run=P.newRun(getProgress(true),el('army5campaignLevel').value,Math.floor(Math.random()*1000));
  if(!run){sandboxStatus('Complete the previous full campaign first.');return;}
- const J=globalThis.ArmyJourney;if(J){const prior=checkpointRead();if(!prior.ok){sandboxStatus('Checkpoint storage unavailable or invalid. Existing data was not overwritten.');return;}if(prior.value&&!prior.value.run.finished&&!confirm('Replace the saved experimental campaign?'))return;checkpointRevision=prior.value?.revision||0;run=J.init(run,'army-'+Date.now()+'-'+Math.floor(Math.random()*1000000),heroClass(S).id);}
+ const J=globalThis.ArmyJourney;if(J){const prior=checkpointRead();if(!prior.ok){sandboxStatus('Checkpoint storage unavailable or invalid. Existing data was not overwritten.');return;}if(prior.value&&!syncRewards(prior.value))return;if(prior.value&&!prior.value.run.finished&&!confirm('Replace the saved experimental campaign?'))return;if(typeof regionalRelicAvailable==='function'&&!regionalRelicAvailable(S.relic,{sandbox:false})){sandboxStatus('Choose an unlocked starting relic.');return;}checkpointRevision=prior.value?.revision||0;run=J.init(run,'army-'+Date.now()+'-'+Math.floor(Math.random()*1000000),heroClass(S).id);}
  if(S.phase==='fight')sandboxResetBattle('Switching campaign.');
  delete S.army5Run;resetEffects();events=[];snapshot=null;
  if(J){
