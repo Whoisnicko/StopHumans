@@ -130,7 +130,7 @@ function magicRenderSandbox(){
  for(const b of magicEl('magicSandbox').querySelectorAll('[data-sb-magic]'))b.disabled=menuOpen||!['prep','fight'].includes(S.phase)||spinning||!$('#ov').hidden||!$('#ov2').hidden||$('#unitBestiary').open||$('#runePractice').open;
 }
 function magicSandboxAction(a){
- if(!S?.sandbox||!heroUsesMagic(S))return;magicSync();magicCancel();const m=magicData();
+ if(!S?.sandbox||!heroUsesMagic(S)||globalThis.ArmyLab?.managed())return;magicSync();magicCancel();const m=magicData();
  if(a==='magicMana'){m.infinite=!m.infinite;if(m.infinite)m.mana=MAGIC_MAX;}
  else if(a==='magicCooldown'){m.noCooldown=!m.noCooldown;if(m.noCooldown)for(const id of Object.keys(SPELL_DATA))m.cooldowns[id]=0;}
  else if(a==='magicRefill'){m.mana=MAGIC_MAX;for(const id of Object.keys(SPELL_DATA))m.cooldowns[id]=0;}
@@ -164,7 +164,7 @@ function magicDraw(now){
 function initMagicControls(){
  nexusInit();
  magicEl('magicCast').addEventListener('click',()=>magicBegin());
- magicEl('sbSpellTier').addEventListener('change',e=>{if(!S?.sandbox||!heroUsesMagic(S)||!sandboxCanEdit())return;magicCancel();magicData().testTier=masteryInt(Number(e.target.value),1,3);magicRender();});
+ magicEl('sbSpellTier').addEventListener('change',e=>{if(!S?.sandbox||!heroUsesMagic(S)||!sandboxCanEdit()||globalThis.ArmyLab?.managed())return;magicCancel();magicData().testTier=masteryInt(Number(e.target.value),1,3);magicRender();});
  magicEl('magicSpells').addEventListener('click',e=>{const b=e.target.closest('[data-magic-quick]');if(b&&!b.disabled)magicQuickSelect(b.dataset.magicQuick);});
  magicEl('magicSandbox').addEventListener('click',e=>{const b=e.target.closest('[data-sb-magic]');if(b&&!b.disabled&&sandboxCanEdit())magicSandboxAction(b.dataset.sbMagic);});
  document.addEventListener('keydown',e=>{
