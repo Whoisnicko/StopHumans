@@ -1,0 +1,8 @@
+# GAME.4D.7A — Combined Validation playbook
+Production unchanged: https://stophumans.pages.dev/?v=game4d5a
+Production test mode: https://stophumans.pages.dev/?testMode=on&v=game4d5a
+Candidate: https://github.com/Whoisnicko/StopHumans/tree/candidate-game4d7a-combined
+CI: https://github.com/Whoisnicko/StopHumans/actions/runs/48710190100
+Download playable artifact StopHumans-GAME4D7A-RC from CI artifacts (GitHub authentication may be required). Extract the outer and inner ZIP, open terminal in directory containing index.html, run py -m http.server 8087 (Windows Python) or python3 -m http.server 8087; open http://localhost:8087/?testMode=on. No Cloudflare candidate deployment verified. A separate localhost port isolates local storage from production. Candidate version label GAME.4D.7A RC.
+Test all five direct costs 40,36,48,48,44, exact mana threshold, both cooldowns, reactive and free ritual behavior, full 7s shield at T1–T3, shield expiration, Fusion toggle/cancel, Warlord, geometry, HUD and actual cast. No deployment on main. 
+Reproduce simulations on branch with full git history: npm install --prefix /tmp/game4d7a playwright; /tmp/game4d7a/node_modules/.bin/playwright install chromium; LAB_TIER=1 NODE_PATH=/tmp/game4d7a/node_modules node tools/balance/game4d7a-combined-lab.cjs (repeat 2,3). Separate contexts and exact baseline index/engine files from 583c115. 5 maps, 3 difficulties, 3 mastery tiers, 8 seeds per existing stress encounter and 4 per added scenario, 15 builds, 3 policies, paired baseline/candidate, 7560 planned runs. Candidate source served unmodified. Artifacts for each tier. No balance or HUD changes beyond the approved two candidates and related accurate text. Do not merge until approval.
