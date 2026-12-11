@@ -214,7 +214,7 @@ function sync(){
  el('army1interrupt').disabled=!c?.army1Cast||!!S.army5Run;
  const run=S.army5Run,summary=el('army5summary'),alerts=el('army5alerts');
  if(summary)summary.textContent=run?(run.failed?'DEFEAT':run.finished?'VICTORY':BIOME_DATA[run.region].name+' · Wave '+S.wave+'/5')+' · '+run.difficulty.toUpperCase()+' · Nexus '+S.wallHp+'/'+S.wallMax:'No regional trial loaded.';
- if(run?.campaign&&summary)summary.textContent+=' · Region '+(run.regionIndex+1)+'/5 · '+(run.completedRegions.length*5+(run.finished?0:run.completed))+'/25 cleared';
+ if(run?.campaign&&summary)summary.textContent+=' · Region '+(run.regionIndex+1)+'/5 · '+(run.completedRegions.length*5+(run.finished&&!run.failed?0:run.completed))+'/25 cleared';
  const cp=el('army5campaignLevel'),cs=el('army5campaignStatus'),P=globalThis.ArmyProgress;if(cp&&cs&&P){const profile=getProgress();for(const option of cp.options)option.disabled=!P.unlocked(profile,option.value);if(cp.selectedOptions[0]?.disabled)cp.value='easy';const message='Completed campaigns: '+(profile.completed.join(' · ')||'none')+(progressOK?'':' · progress storage unavailable')+' · Legacy progress preserved separately.';if(cs.textContent!==message)cs.textContent=message;}
  if(alerts){const list=globalThis.ArmyDirector?.alerts(S)||[];const bossWait=run&&S.phase==='fight'&&Number.isFinite(S.army5BossAt)&&!S.army5BossStart;const message=bossWait?'REGIONAL BOSS APPROACHING · '+Math.max(0,S.army5BossAt-now()).toFixed(1)+'s':list.map(a=>a.name+' · '+a.phase+(a.left!=null?' '+a.left.toFixed(1)+'s':'')+' · Nexus −'+a.damage+' HP').join(' | ');alerts.hidden=!message||S.phase!=='fight'||!!menuOpen;if(alerts.textContent!==message)alerts.textContent=message;}
 }
