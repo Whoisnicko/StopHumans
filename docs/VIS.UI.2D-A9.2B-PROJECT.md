@@ -1,0 +1,22 @@
+# VIS.UI.2D A9.2B — Official Spell Art Integration
+Status: experimental implementation; visual approval and Cloudflare preview pending.
+Base main: ced06fc7d36e9bf8ad930d85d90cd73460d9875d (VIS-T3.3).
+Previous lab: lab-a92-fire-tiers (3 ahead / 8 behind at audit).
+Parallel branches reviewed: dev/summoner-tier3-atlases, dev/summoner-visual, dev/visuals, dev/world-ui-chambers. No changes to these or main.
+
+## Art
+Official board: six spell families, 18 tier references. Lab displays six 40px icon crops taken from the provided board, compressed for preview; full-size source should be retained.
+- Infernal Fire: Ember Flame / Blazing Surge / Infernal Serpent.
+- Frost Nova: Ice Shards / Crystal Burst / Glacial Cathedral.
+- Storm Call: Spark Strike / Thunder Pillar / Storm Overlord.
+- Arcane Barrier: Rune Shield / Energy Dome / Arcane Fortress.
+- Grasp of the Dead: Rising Hands / Necrotic Burst / The Grave Awakening.
+- Spirit Vortex: Soul Whispers / Spiral Souls / Soul Maelstrom.
+Other five families only have icon previews; no new tier animation implemented.
+
+## Implementation
+New continuous procedural fire ribbons with distinct length, height, filaments and smoke for tiers I and II. A5 impact and R3 smoke, embers, ground fire retained. T3 render block from prior lab unchanged, original atlas files inherited from main. Shared hero 150px and animated fire icon over book. No combat, damage, persistence, production or other branches modified.
+Visual timings: 1.45 / 2.65 / 4.00 seconds; radii 39 / 86 / 138.46px. No balance change.
+
+## QA
+JavaScript compiled. Mock DOM/canvas: 2,476 timeline/atlas renders, assets present and missing, six maps (including neutral), two target locations, all tiers and atlas inspection views. Finite geometry and balanced canvas state. R3 render block comparison passed. This is not a real browser visual or FPS test. Actual Cloudflare deployment not confirmed. No claim of exact visual parity with the static board.
