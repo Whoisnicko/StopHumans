@@ -155,7 +155,7 @@ function saveVictory(run){
 }
 function managed(){return !!S?.sandbox&&S.army5Run?.journeyVersion===1&&!!globalThis.ArmyJourney;}
 function checkpointRead(){try{return globalThis.ArmyJourney.read(localStorage);}catch(e){return {ok:false,value:null};}}
-function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build};}
+function checkpointValue(){return {run:S.army5Run,hp:Math.max(0,S.wallHp),maxHp:S.wallMax,gold:S.gold,spins:S.spinsLeft,maxUnits:S.maxUnits,units:S.units.filter(u=>!u.temp&&!u.gone),bench:S.bench,grid:S.grid,mods:S.mods,relicIndex:RELICS.indexOf(S.relic),artifacts:S.artifacts,build:S.hero?.build,deck:S.deck,hand:S.hand,held:S.held?[...S.held]:[],bought:S.bought,cardBuys:S.cardBuys,slotBuys:S.slotBuys,spinsPer:S.spinsPer,holdsMax:S.holdsMax,handSize:S.handSize};}
 function saveCheckpoint(){
  if(!managed()||S.phase!=='prep')return false;
  try{const result=globalThis.ArmyJourney.write(localStorage,checkpointValue(),checkpointRevision);checkpointOK=result.ok;if(result.ok)checkpointRevision=result.value.revision;}catch(e){checkpointOK=false;}
@@ -181,8 +181,9 @@ function chooseRoute(id){
  if(!saveCheckpoint()){S.army5Run=old.run;S.wallHp=old.hp;S.gold=old.gold;return false;}
  log(r.choice.name+' · Nexus '+S.wallHp+'/'+S.wallMax);hideOv();renderUI();campaignPrompt();return true;
 }
+function finiteMagic(){return typeof magicNewData==='function'?magicNewData({infinite:false,noCooldown:false,testTier:1},true):{infinite:false,noCooldown:false,testTier:1};}
 function setCampaignHero(id){
- heroCancelAim(false);heroClearKeys();magicCancel();S.hero=heroNew(id,id==='warlord'?S.hero?.build:null,S.wave,null);S.magic={infinite:false,noCooldown:false,testTier:1};heroResetWave();magicResetWave();loadoutInitRun(S);
+ heroCancelAim(false);heroClearKeys();magicCancel();S.hero=heroNew(id,id==='warlord'?S.hero?.build:null,S.wave,null);S.magic=finiteMagic();heroResetWave();magicResetWave();loadoutInitRun(S);
 }
 function chooseHero(id){
  if(!managed()||S.phase!=='prep')return false;
@@ -209,7 +210,7 @@ function resumeCampaign(){
  const rebuild=u=>{if(!u)return null;const q=Object.assign(makeUnit(u.type,u.lvl),u);refreshHp(q);return q;};
  S.units=v.units.map(rebuild);S.bench=v.bench.map(rebuild);
  if(!sandboxLoadEncounter(runEncounter(v.run,v.run.expectedWave),false)){sandboxStatus('Could not restore checkpoint encounter.');return;}
- S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
+ S.wallHp=v.hp;S.gold=v.gold;S.spinsLeft=v.spins;for(const k of ['bought','cardBuys','slotBuys','spinsPer','holdsMax','handSize'])if(Number.isFinite(v[k]))S[k]=v[k];if(v.deck.length&&v.deck.every(id=>Object.hasOwn(CARDS,id))&&v.hand.every(h=>Object.hasOwn(CARDS,h.id))){S.deck=v.deck;S.hand=v.hand;}S.held=new Set(v.held);S.sandboxGod=false;setCampaignHero(v.run.hero);renderUI();campaignPrompt();log('Campaign checkpoint restored · '+v.run.region);
 }
 function loadCampaign(){
  const P=globalThis.ArmyProgress;if(!P||!S?.sandbox||academyActive()||S.phase==='relic')return;
@@ -218,7 +219,7 @@ function loadCampaign(){
  const J=globalThis.ArmyJourney;if(J){const prior=checkpointRead();if(!prior.ok){sandboxStatus('Checkpoint storage unavailable or invalid. Existing data was not overwritten.');return;}if(prior.value&&!prior.value.run.finished&&!confirm('Replace the saved experimental campaign?'))return;checkpointRevision=prior.value?.revision||0;run=J.init(run,'army-'+Date.now()+'-'+Math.floor(Math.random()*1000000),heroClass(S).id);}
  if(S.phase==='fight')sandboxResetBattle('Switching campaign.');
  delete S.army5Run;resetEffects();events=[];snapshot=null;
- if(J){S.army5Run=run;S.gold=10;S.spinsLeft=3;S.wallHp=S.wallMax;S.magic={infinite:false,noCooldown:false,testTier:1};}
+ if(J){S.army5Run=run;S.gold=10;S.spinsLeft=3;S.wallHp=S.wallMax;S.magic=finiteMagic();}
  if(sandboxLoadEncounter(runEncounter(run,1),false)){S.army5Run=run;S.army1=true;S.sandboxGod=false;globalThis.ArmyDirector.resetBattle(S);log('Full campaign · '+run.difficulty.toUpperCase()+' · 25 waves / 5 bosses');if(J)saveCheckpoint();renderUI();if(J)campaignPrompt();}
 }
 function loadRegional(){
@@ -240,7 +241,7 @@ function completeWave(){
   const previousRegion=run.region,J=globalThis.ArmyJourney;const journey=managed();
   sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
   if(step.kind==='campaign'){S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
-  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
+  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
    setResult(step.kind==='region'?'Region conquered':'Wave '+w+' survived','Prepare '+BIOME_DATA[run.region].name+' · wave '+next+'/5');}
   S.sandboxGod=false;renderUI();if(journey&&!run.finished)campaignPrompt();return true;
  }
@@ -291,7 +292,7 @@ function mount(){
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
 const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(S?.army1&&!enc?.army5Run){delete S.army5Run;if(!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}}return oldLoad(enc,...a);};
-window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,saveCheckpoint};
+window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,saveCheckpoint,resumeCampaign};
 if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest('[data-army5route],[data-army5hero],[data-army5save]');if(!b||!managed())return;let ok;if(b.dataset.army5route)ok=chooseRoute(b.dataset.army5route);else if(b.dataset.army5hero)ok=chooseHero(b.dataset.army5hero);else ok=saveCheckpoint();if(!ok&&el('army5notice'))el('army5notice').textContent='Could not save this decision. Retry; no reward was applied.';});
 mount();
 })();
