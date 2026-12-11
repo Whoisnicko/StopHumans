@@ -24,3 +24,6 @@ Refresh and verify A9.2B R3. Check proposed radii 60/70/85, visually distinct ti
 
 ## R4 acceptance gate
 Same lab URL; verify header A9.2B R4. Test Tier III at 1x and 0.25x: head follows curved path, body visibly flexes, trail particles follow, head hits selected target. Check atlas continuity/seams and FPS. Symbol fixed at 50 canvas px with high-quality resampling; true high-resolution source still pending. All three experimental AoEs remain 60/70/85. No Frost Nova before approval. No production push.
+
+## R5 acceptance gate
+Same lab URL; verify A9.2B R5. Compare Tier II and III at 1x and slow motion; serpent silhouette must remain intact, wake must flow naturally and impact must reach selected target. Confirm 50px icon and AoE 60/70/85. No other spell or production change before approval.
