@@ -4,8 +4,8 @@ const P=window.ArmyProgress;if(!P)return;
 const KEY='stophumans.army5c.checkpoint.v1',regions=P.rules.regions;
 const heroes=['sorcerer','warlord'],types=['W','A','M','N','B','L'],int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,finite=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
 const copy=x=>JSON.parse(JSON.stringify(x));
-function init(run,id,hero){return {...run,journeyVersion:1,id,hero,heroPending:true,routePending:null,route:[]};}
-function next(run,step,previousRegion,w){const n={...step.run,heroPending:step.kind==='region',routePending:step.kind==='campaign'?null:{region:previousRegion,wave:w},route:[...run.route]};return n;}
+function init(run,id,hero){return {...run,journeyVersion:1,id,hero,heroPending:true,routePending:null,route:[],rewardStart:0,rewardHeroes:[]};}
+function next(run,step,previousRegion,w){const n={...step.run,heroPending:step.kind==='region',routePending:step.kind==='campaign'?null:{region:previousRegion,wave:w},route:[...run.route],rewardStart:run.rewardStart??(regions.indexOf(previousRegion)*5+w-1),rewardHeroes:[...(run.rewardHeroes||[]),run.hero]};return n;}
 function choices(run,nodes=[]){
  if(!run?.routePending)return [];
  const p=run.routePending,stage=regions.indexOf(p.region)*5+p.wave;
@@ -31,7 +31,8 @@ function cleanRun(r){
  const expected=won?24:Math.max(0,cleared-(pending?1:0));
  if(stages.length!==expected||!stages.every((x,i)=>x===i+1))throw Error('Invalid route history');
  if(r.heroPending&&r.completed!==0)throw Error('Invalid hero selection');
- return {campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route]};
+ const rewardStart=r.rewardStart??cleared,rewardHeroes=r.rewardHeroes??[];if(!int(rewardStart,0,cleared)||!Array.isArray(rewardHeroes)||rewardHeroes.length!==cleared-rewardStart||rewardHeroes.some(x=>!heroes.includes(x))||rewardHeroes.length&&r.id.length>95)throw Error('Invalid reward history');
+ return {campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
 }
 function validate(v){
  if(!v||v.version!==1||!int(v.revision,1,1000000))throw Error('Invalid checkpoint version');
@@ -41,5 +42,13 @@ function validate(v){
 }
 function read(store){try{const raw=store.getItem(KEY);return {ok:true,value:raw===null?null:validate(JSON.parse(raw))};}catch(e){return {ok:false,value:null};}}
 function write(store,value,expectedRevision){try{const old=read(store);if(!old.ok||(old.value?.revision||0)!==expectedRevision)return {ok:false,value:null};const v=validate({...value,version:1,revision:expectedRevision+1});const raw=JSON.stringify(v);store.setItem(KEY,raw);const after=read(store);return {ok:after.ok&&JSON.stringify(after.value)===raw,value:v};}catch(e){return {ok:false,value:null};}}
-window.ArmyJourney={key:KEY,init,next,choices,choose,hero,validate,read,write};
+function rewardPlan(run){
+ const r=cleanRun(run),embers=[],xp=[],regionsWon=[],mastery={},heroWins={warlord:0,sorcerer:0},difficulty={easy:'normal',normal:'veteran',hard:'nightmare'}[r.difficulty],rank=P.rules.levels.indexOf(r.difficulty)+1;
+ for(let i=0;i<r.rewardHeroes.length;i++){const stage=r.rewardStart+i,regionIndex=Math.floor(stage/5),w=stage%5+1,region=regions[regionIndex],id=r.id+'-r'+regionIndex,hero=r.rewardHeroes[i];heroWins[hero]++;
+ embers.push('wave:'+id+':'+w);if(hero==='warlord')xp.push('x2:'+id+':'+w+':'+difficulty+':5');
+ if(w===5){embers.push('boss:'+id,'first:'+region+':'+id);if(difficulty!=='normal')embers.push('difficulty:'+id+':'+difficulty);regionsWon.push(region);mastery[region]=rank;}
+ }
+ return {embers,xp,regionsWon,mastery,heroWins};
+}
+window.ArmyJourney={key:KEY,init,next,choices,choose,hero,validate,read,write,rewardPlan};
 })();
