@@ -662,7 +662,7 @@ function drawHand(){
   S.aim = null; S.cardBuys = 0;
   if (keep.length && drawn.length) setTimeout(() => tip('keep'), 900);
 }
-const cardCost = () => sandboxActive()?0:5 + S.cardBuys * 3;
+const cardCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:5 + S.cardBuys * 3;
 function buyable(){ return S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
 function buyCard(){
   if (!(S.phase === 'prep' || S.phase === 'fight')) return;
@@ -685,14 +685,14 @@ function useCard(i){
   if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   if (C.aim) { S.aim = S.aim === i ? null : i; if(S.aim!==null)sfx('cardAim');renderHand(); return; }
   if(S.phase==='prep'){if(spinning||S.drag||S.pendingMerge)return;prepUndoRecord('Play '+C.n);}
-  C.play(); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
+  C.play(); c.used = !sandboxActive()||!!globalThis.ArmyLab?.managed(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
 }
 function castAim(p){
   const c = S.hand[S.aim];
   if (!c||c.used||!usableNow(c.id)) { S.aim = null; return; }
   if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   const result=CARDS[c.id].play(p);if(c.id==='aullido'&&!result){S.aim=null;setResult('Howl unavailable','No clear position for a Wolf. Card retained.');renderUI();return;}
-  howlExhaust(S,c);c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
+  howlExhaust(S,c);c.used = !sandboxActive()||!!globalThis.ArmyLab?.managed(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
 }
 
 /* ================= Máquina ================= */
@@ -755,9 +755,9 @@ function evaluate(){
   if(hits.length&&window.infernalTower?.enabled()){try{window.infernalTower.celebrate(matchedLines,hits);}catch(e){sfx('line');}}
 }
 function nearMerge(){ return MERGEABLE.some(t => [1,2].some(l => countOf(t, l) >= 2)); }
-const spinCost = () => sandboxActive()?0:4 + S.bought * 2;
+const spinCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:4 + S.bought * 2;
 /* Ampliar el valle: +1 al límite de monsters en el campo, cada vez más caro (10, 16, 22...). */
-const slotCost = () => sandboxActive()?0:10 + S.slotBuys * 6;
+const slotCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:10 + S.slotBuys * 6;
 function buySlot(){
   if(sandboxActive()&&S.maxUnits>=SANDBOX_MAX_UNITS)return;
   const cost = slotCost();
@@ -1338,7 +1338,7 @@ function renderUI(){
   $('#reels').dataset.phase=spinning?'rolling':prep?'prep':'locked';
   if($('#pay').dataset.mergeN!==String(S.mods.mergeN))renderPay();
   $('#btns').innerHTML = `
-    <div class="spin-counter" aria-live="polite">⟳ <b>${sandboxActive()?"∞":S.spinsLeft}</b> ${S.spinsLeft === 1 ? "spin" : "spins"} remaining</div>
+    <div class="spin-counter" aria-live="polite">⟳ <b>${sandboxActive()&&!globalThis.ArmyLab?.managed()?"∞":S.spinsLeft}</b> ${S.spinsLeft === 1 ? "spin" : "spins"} remaining</div>
     <button class="btn ${prep && S.spinsLeft === 0 && canBuy ? 'nudge' : ''}" data-act="buy" ${canBuy ? '' : 'disabled'}><span class="tower-icon tower-soul" aria-hidden="true"></span><span>Get Extra Spin · <span class="s">${cost} souls</span></span></button>
     <button class="btn" data-act="slot" ${prep && S.gold >= slotCost() && !spinning && (!sandboxActive()||S.maxUnits<SANDBOX_MAX_UNITS) ? '' : 'disabled'} title="Increase field capacity"><span class="tower-icon tower-slot" aria-hidden="true"></span><span>Add +1 slot (${S.maxUnits}→${S.maxUnits + 1}) · <span class="s">${slotCost()} souls</span></span></button>
     <button class="btn fight ${S.confirmFight ? 'warn' : ''} ${prep && S.spinsLeft === 0 && !canBuy ? 'nudge' : ''}" data-act="fight" ${prep && !spinning ? '' : 'disabled'}><span class="tower-icon tower-shield" aria-hidden="true"></span><span>${S.confirmFight ? 'DEFEND ANYWAY' : 'DEFEND!'}</span></button>`;
