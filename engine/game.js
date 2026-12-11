@@ -546,7 +546,7 @@ function syncReservePositions(){if(S)S.bench.forEach((u,i)=>{if(u&&S.drag?.u!==u
    to the original entity/board margin. No interior obstacle or lower-art mask. */
 const WALKABLE_BANDS=Object.freeze({valley:.24,forest:.20,frozen:.20,ashen:.31,cathedral:.40});
 function walkableBand(region,min,max){const top=WALKABLE_BANDS[region];return [Math.min(max,Math.max(min,Number.isFinite(top)?WORLD_H*top:min)),max];}
-function fieldY(y,min=14,max=WORLD_H-14,region=biomeId(S)){const [lo,hi]=walkableBand(region,min,max);return clamp(y,lo,Math.max(lo,hi));}
+function fieldY(y,min=14,max=WORLD_H-14,region=biomeId(S)){const [lo,hi]=walkableBand(region,min,max);return typeof huntsmanArenaActive==='function'&&huntsmanArenaActive(S)?huntsmanArenaY(y,lo,hi):clamp(y,lo,Math.max(lo,hi));}
 function fieldNormalizeArmy(){
  if(!WALKABLE_BANDS[biomeId(S)])return;
  const top=walkableBand(biomeId(S),0,WORLD_H)[0];
@@ -833,6 +833,7 @@ function update(dt){
   for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
 
+  if(huntsmanArenaActive(S)){for(const u of S.units)if(!u.down&&u.hp>0)huntsmanClamp(u);if(heroActive())huntsmanClamp(S.hero);}
   heroAdvance(dt);ashAdvance(Wd);catAdvance();relicAdvance();
   ascensionAdvance();snipeSweep();
   const alive = S.enemies.filter(e => e.hp > 0);
@@ -840,7 +841,7 @@ function update(dt){
   for (const u of S.units) {
     u.flash = Math.max(0, u.flash - dt); u.lunge = Math.max(0, u.lunge - dt); u.moving = false;
     const visual=VISUAL.get(u);if(visual)visual.target=null;
-    if (u.down||u.hp<=0||frostFrozen(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if (u.down||u.hp<=0||frostFrozen(u)||huntsmanStunned(u,S)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
     if(bossLabPushStep(u,dt))continue;
     const st = stats(u.type, u.lvl, u);
     // Aura de la Banshee: +30/50/80% de daño y velocidad de ataque a los monsters cercanos
