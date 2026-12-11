@@ -1,7 +1,7 @@
 /* Permanent mastery; profile and run data remain separate. */
 const MASTERY_RULES=Object.freeze({2:{xp:8,cost:15},3:{xp:20,cost:30}});
 const MASTERY_EVOLUTIONS=Object.freeze({
- fire:{2:'Hellfire · +30% damage, +20% radius',3:'Eternal Inferno · burning field: 6 damage/s for 4s'},
+ fire:{2:'Hellfire · +30% damage, radius 70',3:'Eternal Inferno · radius 85, burning field: 6 damage/s for 4s'},
  barrier:{2:'Spectral Aegis · +30% absorption',3:'Soul Bastion · nearby guardians gain 25% max HP shields'},
  lightning:{2:'Storm Chain · fourth target (8 damage)',3:'Thunder Requiem · fourth strike deals 18 damage'},
  grasp:{2:'Grave Bind · +0.5s root',3:'Sepulchral Grip · 35% slow for 2s after root'},
@@ -22,7 +22,7 @@ function masteryTier(id,allowTest=true){return allowTest&&S?.sandbox&&!S.army5Ru
 function masterySpell(id,tier=masteryTier(id)){
  const base=SPELL_DATA[id],d={...base,tier};
  if(tier>=2){
-  if(id==='fire'){d.r=Math.round(base.r*1.2);d.damageScale=1.3;}
+  if(id==='fire'){d.r=70;d.damageScale=1.3;}
   if(id==='barrier')d.hpFraction=base.hpFraction*1.3;
   if(id==='lightning')d.damage=[...base.damage,tier>=3?18:8];
   if(id==='grasp')d.duration=base.duration+.5;
@@ -30,7 +30,7 @@ function masterySpell(id,tier=masteryTier(id)){
   if(id==='harvest')d.bonusCap=base.bonusCap+tier-1;
  }
  if(tier>=3){
-  if(id==='fire'){d.burnDuration=4;d.burnDps=6;}
+  if(id==='fire'){d.r=85;d.burnDuration=4;d.burnDps=6;}
   if(id==='barrier'){d.splashShield=.25;d.splashRange=80;}
   if(id==='grasp'){d.afterSlow=.35;d.afterDuration=2;}
   if(id==='frost'){d.freezeDuration=1;d.bossFreezeDuration=.5;}

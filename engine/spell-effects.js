@@ -85,8 +85,9 @@ function spellExecute(id,target){
   const resonanceBefore=resonanceCapture(targets,true);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
-  spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r,tier:d.tier});
-  burst(target.x,target.y,'m',24,140);burst(target.x,target.y,'gold',15,110);S.shake=Math.max(S.shake,3);
+  spellEvent('arcaneFire',target.x,target.y,[1.45,2.65,4][Math.max(0,Math.min(2,d.tier-1))]||1.45,{r:d.r,tier:d.tier});
+  // Fire particles are drawn inside the radius by the spell renderer, not global unbounded bursts.
+  S.shake=Math.max(S.shake,3);
   sfx('arcaneFire');return targets.length+' enemies hit.'+(d.burnDuration?' Burning field '+d.burnDuration+'s.':'')+resonanceAfter('fire',resonanceBefore,target);
  }
  if(id==='barrier'){
@@ -166,9 +167,11 @@ function spellDraw(){
   ctx.save();
   if(f.k==='arcaneFire'){
    const r=f.r,rr=reduced?r:r*Math.min(1,.22+p*2.4);
-   if(!minimal)glow(f.x,f.y,rr,'#ff7e26',a*(soft?.3:.60));
+   circle(f.x,f.y,r);ctx.clip();
+   const rich=!minimal&&!reduced&&typeof SUMMONER_A9_FX!=='undefined'&&SUMMONER_A9_FX.fireReady(f);
+   if(!minimal&&!rich)glow(f.x,f.y,rr,'#ff7e26',a*(soft?.3:.60));
    ctx.globalAlpha=a;ctx.strokeStyle='#ffb95e';ctx.lineWidth=3;circle(f.x,f.y,rr);ctx.stroke();ctx.strokeStyle='#8c3027';ctx.lineWidth=1.5;circle(f.x,f.y,r);ctx.stroke();
-   if(!minimal){
+   if(!minimal&&!rich){
     const n=soft?10:22;
     for(let i=0;i<n;i++){const ang=i*2.399963+f.seed,dist=r*(.15+.77*((i*17%23)/23))*Math.min(1,.3+p*2.1),x=f.x+Math.cos(ang)*dist,y=f.y+Math.sin(ang)*dist;const w=5+(i%4)*3,h=(10+(i%5)*5)*(1-p*.5);ctx.globalAlpha=a*.85;ctx.fillStyle=i%3?'#ec5e29':'#ffce67';ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.5,y-h*.45,x+Math.sin(ang)*5,y-h);ctx.quadraticCurveTo(x+w,y-h*.4,x+w,y);ctx.closePath();ctx.fill();ctx.fillStyle='#fff0b2';ctx.fillRect(x-1,y-4,2,4);}
    }
