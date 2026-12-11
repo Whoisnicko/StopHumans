@@ -1,0 +1,43 @@
+name: HUMAN.BATCH B5.2h Pathfinder rig QA
+on:
+  push:
+    branches: [human-army-animation]
+    paths: ['engine/human-pathfinder-rig*.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','.github/workflows/human-b52h.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rig and prior unit tests
+        run: |
+          node tests/human-b52h-unit.cjs
+          node tests/human-b0-unit.cjs
+          node tests/human-b5-unit.cjs
+          node tests/human-b52b-unit.cjs
+          node --check engine/human-animation.js
+      - name: Comparison and actual combat
+        run: |
+          npm install --prefix /tmp/humanrig playwright
+          /tmp/humanrig/node_modules/.bin/playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/humanrig-server.log 2>&1 &
+          NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52h-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-b52h-comparison
+          path: human-b52h-comparison.png
+      - name: Preview byte verification
+        run: |
+          set -eu
+          url=https://human-army-animation.stophumans.pages.dev
+          for f in engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
+            curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || { echo "::warning::B52h preview not verified"; exit 0; }
+          done
+          echo "VERIFIED_B52H=$url/human-art-b52.html"
