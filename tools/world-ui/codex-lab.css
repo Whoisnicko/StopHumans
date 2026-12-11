@@ -63,3 +63,11 @@ html body #front>#codexView.ic-lab:not([hidden]){width:min(1500px,100%)!importan
  #codexView.ic-lab .ic-detail-head{flex-wrap:wrap}
  #codexView.ic-lab .ic-shell{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Preserve shared back navigation above the archive, not over its title. */
+html body #front:has(> #codexView.ic-lab:not([hidden])):not([hidden]){padding-top:64px!important}
+html body #front>#codexView.ic-lab:not([hidden]){height:min(840px,calc(100dvh - 80px))!important;max-height:calc(100dvh - 80px)!important}
+@media(max-width:850px),(max-aspect-ratio:5/4){
+ html body #front:has(> #codexView.ic-lab:not([hidden])):not([hidden]){padding-top:64px!important}
+ html body #front>#codexView.ic-lab:not([hidden]){height:auto!important;max-height:none!important}
+}

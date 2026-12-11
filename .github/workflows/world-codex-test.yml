@@ -75,7 +75,7 @@ jobs:
             await p.locator('[data-ic-group="relics"]').click();await p.locator('#codexSearch').fill('Bloodfang');a.equal(await p.locator('.ic-entry').count(),1);a.ok((await p.locator('.ic-detail').innerText()).includes('8 souls'));
             const geometry=await p.locator('#codexView').evaluate(e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,viewport:innerWidth,scroll:e.scrollWidth,client:e.clientWidth}});a.ok(geometry.left>=-1&&geometry.right<=geometry.viewport+1&&geometry.scroll<=geometry.client+2,JSON.stringify(geometry));
             a.equal(await p.evaluate(()=>localStorage.length),0);a.deepEqual(errors,[]);
-            await p.locator('#codexView [data-front="back"]').click();await p.locator('#homeView').waitFor();await p.close();console.log(width+'x'+height+' PASS');
+            await p.locator('#worldSharedBack').waitFor();await p.locator('#worldSharedBack').click();await p.locator('#homeView').waitFor();await p.close();console.log(width+'x'+height+' PASS');
            }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           JS
