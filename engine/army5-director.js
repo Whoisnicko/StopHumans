@@ -12,7 +12,7 @@ function selection(region,w,difficulty,variant=0){
  for(const id of [...desired,...rotated]){const cost=R.cost[id]||1;if(!pool.includes(id)||chosen.includes(id)||spent+cost>budget||chosen.length>=target)continue;chosen.push(id);spent+=cost;}
  return {ids:chosen,cost:spent,budget};
 }
-function build(w,region,difficulty='hard',variant=0){
+function build(w,region,difficulty='hard',variant=0,fullCampaign=false){
  w=validWave(w);difficulty=level(difficulty);
  // Use exact existing invasion recipes and their native difficulty stats.
  const native={easy:'normal',normal:'veteran',hard:'nightmare'}[difficulty];const base=invasionBuild(w,region,native);
@@ -30,7 +30,7 @@ function build(w,region,difficulty='hard',variant=0){
   if(id==='squad')for(const offset of [-25,25]){const j=q.findIndex((e,j)=>!used.has(j)&&e.invasionGroup===q[i].invasionGroup&&['sol','ranger','bal'].includes(e.kind));const ix=j>=0?j:slot('ranger',['bal'],used);if(ix===undefined)throw Error('Squad needs three existing slots');replace(ix,'ranger',{army2Group:group,army2Role:'archer',army2Offset:offset});}
  }
  if(w===5){if(!boss)throw Error('Missing regional boss');q.push({...boss,invasionGroup:Math.max(0,...q.map(e=>e.invasionGroup||0))+1,invasionGroupStart:true,invasionLabel:'Regional Boss',army5Boss:true,invasionDelay:1});}
- return q;
+ return fullCampaign&&globalThis.ArmyProgress?globalThis.ArmyProgress.apply(q,difficulty,region,w,W,waveInfo(1),diff):q;
 }
 const running=state=>!!state?.army5Run&&!!state.sandbox;
 const alive=e=>!!e&&e.hp>0&&!e.down;
