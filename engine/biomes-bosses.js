@@ -50,11 +50,11 @@ function biomeId(state){return Object.hasOwn(BIOME_DATA,state?.biomeId)?state.bi
 function biomeDef(state){return BIOME_DATA[biomeId(state)];}
 function bossForWave(w,region='valley'){const d=BOSS_DATA[BIOME_DATA[region]?.bossId];return d?.wave===w?d:null;}
 function bossDef(e){const d=BOSS_DATA[e?.bossId];return d&&e.kind===d.kind?d:null;}
-function bossStamp(q,w,region='valley'){const d=bossForWave(w,region);return d&&q.kind===d.kind?{...q,bossId:d.id,...(d.range?{range:d.range,hp:q.hp*d.hpFactor,dmg:q.dmg*d.damageScale}: {})}:q;}
+function bossStamp(q,w,region='valley'){const d=bossForWave(w,region)||(q.kind==='com'?BOSS_DATA.crusader:null);return d&&q.kind===d.kind?{...q,bossId:d.id,...(d.range?{range:d.range,hp:q.hp*d.hpFactor,dmg:q.dmg*d.damageScale}: {})}:q;}
 function enemySprite(e){const boss=bossDef(e),k=KIND[e.kind],art=boss?.ascension&&e.catAscended&&typeof SPR!=='undefined'&&SPR[boss.ascendedArt]?.length?boss.ascendedArt:boss?.art||k.art;return art&&typeof SPR!=='undefined'&&SPR[art]?.length?art:boss?.sprite||k.spr;}
 function enemyRanged(e){return e.kind==='bal'||!!regionalDef(e)?.range||bossDef(e)?.id==='huntsman';}
 function enemyDisplayName(e){return bossDef(e)?.name||globalThis.ArmyLab?.definitions[e.army1Id]?.name||(e.army2Aux&&globalThis.ArmyLab?.active()?e.army2Aux.toUpperCase():null)||KIND[e.kind]?.n||'Human';}
-function enemyDisplayNote(e){const note=globalThis.ArmyDirector?.rules.notes[e.army1Id];if(note)return note;if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'Classic armored Commander. Uses ordinary melee attacks, without a regional special ability.':FOE_NOTE[e.kind]||'Human invader.');}
+function enemyDisplayNote(e){const note=globalThis.ArmyDirector?.rules.notes[e.army1Id];if(note)return note;if(typeof snipeShooter==='function'&&snipeShooter(e)&&snipeEnabled())return (FOE_NOTE[e.kind]||'Ranged human')+' · '+SNIPE_RULES.description;return bossDef(e)?.description||regionalDef(e)?.description||(e.kind==='com'?'The Crusader · legacy Commander entry.':FOE_NOTE[e.kind]||'Human invader.');}
 function bossNormalize(e){
  if(!bossDef(e)){delete e.bossId;delete e.bossCast;delete e.bossCooldown;return;}
  const d=bossDef(e);
