@@ -1,0 +1,31 @@
+// ARMY.7 real Chromium smoke. Run via integration workflow; not a full playthrough.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {chromium}=require('playwright');
+const root=process.cwd(),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+name);if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);}catch(e){res.writeHead(404);res.end();}});
+(async()=>{let browser;try{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ async function ready(url){await page.goto(origin+url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.getElementById('artLoading')&&typeof sandboxEnter==='function',{},{timeout:90000});}
+ await ready('/index.html');assert.equal(await page.evaluate(()=>typeof window.ArmyLab),'undefined','legacy route remains isolated');assert.equal(await page.locator('#homeView').count(),1);
+ await ready('/army1-lab.html');assert.equal(await page.evaluate(()=>Object.keys(window.ArmyLab.definitions).length),30);
+ const keys=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>!k.startsWith('stophumans.army5')).map(k=>[k,localStorage.getItem(k)])));
+ await page.evaluate(()=>{sandboxEnter('sorcerer');if(S?.phase!=='relic')throw Error('sandbox entry');startRun(0);document.getElementById('army5campaignLevel').value='easy';document.getElementById('army6formation').value='balanced';document.getElementById('army5campaignLoad').click();});
+ assert.deepEqual(await page.evaluate(()=>({wave:S.wave,region:S.biomeId,heroPending:S.army5Run?.heroPending,army:S.units.length+S.bench.filter(Boolean).length,god:S.sandboxGod})),{wave:1,region:'valley',heroPending:true,army:6,god:false});
+ await page.locator('[data-army5hero="warlord"]').click();assert.equal(await page.evaluate(()=>heroClass(S).id),'warlord');await page.evaluate(()=>startFight());await page.waitForFunction(()=>S.phase==='fight'&&S.enemies.length>0,{},{timeout:15000});await page.waitForTimeout(1200);
+ // Controlled fixture: exercise the real transition, not a claim of an autonomous battle win.
+ await page.evaluate(()=>{S.wallHp=6;S.enemies=[];S.queue=[];endWave();});
+ assert.equal(await page.evaluate(()=>S.wallHp),6);assert.equal(await page.evaluate(()=>S.wave),2);await page.locator('[data-army5route="1:heal"]').click();assert.equal(await page.evaluate(()=>S.wallHp),8);
+ const before=await page.evaluate(()=>({hp:S.wallHp,wave:S.wave,hero:heroClass(S).id,route:[...S.army5Run.route]}));
+ // Reload on normal origin, then enter real Sandbox and restore its separate checkpoint.
+ await ready('/army1-lab.html');await page.evaluate(()=>{sandboxEnter('sorcerer');startRun(0);window.ArmyLab.resumeCampaign();});
+ assert.deepEqual(await page.evaluate(()=>({hp:S.wallHp,wave:S.wave,hero:heroClass(S).id,route:[...S.army5Run.route]})),before);
+ assert.equal(await page.evaluate(()=>window.ArmyLab.chooseRoute('1:heal')),false);
+ // Advance remaining first-region fixtures and test actual second-region hero/HP gate.
+ for(let w=2;w<=5;w++){await page.evaluate(w=>{S.phase='fight';S.queue=[];S.enemies=[];S.wallHp=5;if(w===5)S.army5BossStart=30;endWave();},w);await page.locator('[data-army5route="'+w+':supply"]').click();}
+ assert.equal(await page.evaluate(()=>S.biomeId),'forest');assert.equal(await page.evaluate(()=>S.wallHp),5);await page.locator('[data-army5hero="sorcerer"]').click();assert.equal(await page.evaluate(()=>heroClass(S).id),'sorcerer');await page.evaluate(()=>startFight());await page.waitForFunction(()=>S.phase==='fight'&&S.enemies.length>0,{},{timeout:15000});await page.waitForTimeout(1200);
+ const after=await page.evaluate(keys=>Object.fromEntries(Object.keys(keys).map(k=>[k,localStorage.getItem(k)])),keys);
+ // Existing campaign/profile keys must not be rewritten by experimental checkpoint operations.
+ for(const k of Object.keys(keys).filter(k=>/campaign|profile/i.test(k)))assert.equal(after[k],keys[k],'legacy key '+k);
+ assert.deepEqual(errors,[],'uncaught page errors');console.log('ARMY.7 browser smoke passed: legacy entry, latest candidate, both heroes, live spawn, route, region, save/reload.');
+ }catch(e){console.error(e);process.exitCode=1;}finally{if(browser)await browser.close();server.close();}})();
