@@ -309,7 +309,7 @@ const KIND = {
   jin:{ n:'Rider',      spr:'jinete',      hp:.6,  dmg:.8,  sp:2.1,  r:12 },
   cle:{ n:'Cleric',     spr:'clerigo',     hp:.8,  dmg:.5,  sp:.6,   r:11, healer:true },
   ant:{ n:'Arsonist', spr:'incendiario', hp:.8,  dmg:1,   sp:1.25, r:11, arson:true },
-  com:{ n:'Commander',  spr:'comandante',  hp:14,  dmg:2.2, sp:.6,   r:22, boss:true },
+  com:{ n:'The Crusader',  spr:'comandante',  hp:14,  dmg:2.2, sp:.6,   r:22, boss:true },
   ...REGIONAL_ENEMIES,
 };
 function waveInfo(w){
@@ -546,7 +546,7 @@ function syncReservePositions(){if(S)S.bench.forEach((u,i)=>{if(u&&S.drag?.u!==u
    to the original entity/board margin. No interior obstacle or lower-art mask. */
 const WALKABLE_BANDS=Object.freeze({valley:.24,forest:.20,frozen:.20,ashen:.31,cathedral:.40});
 function walkableBand(region,min,max){const top=WALKABLE_BANDS[region];return [Math.min(max,Math.max(min,Number.isFinite(top)?WORLD_H*top:min)),max];}
-function fieldY(y,min=14,max=WORLD_H-14,region=biomeId(S)){const [lo,hi]=walkableBand(region,min,max);return clamp(y,lo,Math.max(lo,hi));}
+function fieldY(y,min=14,max=WORLD_H-14,region=biomeId(S)){const [lo,hi]=walkableBand(region,min,max);return typeof huntsmanArenaActive==='function'&&huntsmanArenaActive(S)?huntsmanArenaY(y,lo,hi):clamp(y,lo,Math.max(lo,hi));}
 function fieldNormalizeArmy(){
  if(!WALKABLE_BANDS[biomeId(S)])return;
  const top=walkableBand(biomeId(S),0,WORLD_H)[0];
@@ -819,12 +819,12 @@ function update(dt){
   const Wd = worldW();
   S.buff.haste = Math.max(0, S.buff.haste - dt); S.buff.slow = Math.max(0, S.buff.slow - dt);
   const wasBlizzard=frostBlizzard(),wasAsh=ashCloud();S.fightT += dt;if(!wasAsh&&ashCloud()){bigMsg('ASH CLOUD · PROJECTILE DAMAGE −25%');sfx('ashCloud');}if(!wasBlizzard&&frostBlizzard()){bigMsg('BLIZZARD · RANGED REACH −30%');sfx('blizzard');}
-  if (!S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
+  if (!bossLabSoloSession(S) && !(S.queue.length===0&&S.enemies.some(e=>e.hp>0&&(bossLabOwns(e,S)||huntsmanOwns(e,S)))&&S.enemies.every(e=>e.hp<=0||bossLabOwns(e,S)||huntsmanOwns(e,S))) && !S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
   S.spawnT -= dt;
   if (S.queue.length && S.spawnT <= 0 && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
-    S.enemies.push({ ...q, maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
+    S.enemies.push({ ...q, ...(q.kind==='com'&&!q.bossId?{bossId:'crusader'}:{}), maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
     if(q.boss)sfx('bossArrival');
     if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
@@ -833,6 +833,7 @@ function update(dt){
   for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
 
+  if(huntsmanArenaActive(S)){for(const u of S.units)if(!u.down&&u.hp>0)huntsmanClamp(u);if(heroActive())huntsmanClamp(S.hero);}
   heroAdvance(dt);ashAdvance(Wd);catAdvance();relicAdvance();
   ascensionAdvance();snipeSweep();
   const alive = S.enemies.filter(e => e.hp > 0);
@@ -840,7 +841,8 @@ function update(dt){
   for (const u of S.units) {
     u.flash = Math.max(0, u.flash - dt); u.lunge = Math.max(0, u.lunge - dt); u.moving = false;
     const visual=VISUAL.get(u);if(visual)visual.target=null;
-    if (u.down||u.hp<=0||frostFrozen(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if (u.down||u.hp<=0||frostFrozen(u)||huntsmanStunned(u,S)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if(bossLabPushStep(u,dt))continue;
     const st = stats(u.type, u.lvl, u);
     // Aura de la Banshee: +30/50/80% de daño y velocidad de ataque a los monsters cercanos
     const buff = bansheeOn(u),warCry=martialGuardBuff(u),cryStats=warCry?talentSkill('cry',S.hero):null;
@@ -904,6 +906,7 @@ function update(dt){
     e.root = Math.max(0, e.root - dt);
     e.moving = false;
     e.lunge = Math.max(0, (e.lunge || 0) - dt);
+    if(bossLabAdvance(e,dt)){if(S.phase!=='fight')return;if(S.wallHp<=0)break;continue;}
     if(ascensionControlled(e)){frostClearMotion(e);e.kbv=0;delete e.heroKbx;delete e.heroKby;continue;}
     heroAdvanceKnockback(e,dt,Wd);
     if (e.kbv > 1) { const nx = e.x + e.kbv * dt; e.x = nx; e.kbv *= Math.pow(.002, dt); }
@@ -1015,8 +1018,9 @@ function update(dt){
   if (!S.queue.length && !S.enemies.length) endWave();
 }
 function damage(e, d, o = {}){
+  d *= bossLabDamageFactor(e,o,S);
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);e.hp -= d; if (!o.quiet) {
+  d=catMitigate(e,d,o);e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
@@ -1262,10 +1266,11 @@ function loop(now){
     S.shake = Math.max(0, S.shake - fdt * 14);
     renderFrame();
     magicDraw(now);
+    bossLabDrawHud(worldW());
     tacticalTick(now);
     if (S.phase === 'fight' && now-lastAutosave>150) { renderChips(); renderBuyCard(); heroRender();lastAutosave=now; }
   } else tacticalHide();
-  formationSync();tutorialTick(now);academyTick();
+  bossLabPaint();formationSync();tutorialTick(now);academyTick();
   requestAnimationFrame(loop);
 }
 
@@ -1443,7 +1448,7 @@ function restore(v){
  s.artifacts=Array.isArray(s.artifacts)?[...new Set(s.artifacts.filter(id=>Object.hasOwn(SHOP_ARTIFACTS,id)))]:[];
  for(const u of [...s.units,...s.bench.filter(Boolean)])if(!BASE[u.type]||!Number.isFinite(u.x)||!Number.isFinite(u.hp))throw Error('Invalid unit');
  for(const u of [...s.units,...s.bench.filter(Boolean)])infusionNormalize(u);
- for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');bossNormalize(e);if(!Number.isFinite(e.dazeUntil)||e.dazeUntil<=s.fightT||e.dazeUntil>s.fightT+3||e.boss||KIND[e.kind]?.boss)delete e.dazeUntil;}
+ for(const e of s.enemies){if(!KIND[e.kind]||!Number.isFinite(e.hp))throw Error('Invalid enemy');if(e.kind==='com'&&!e.bossId)e.bossId='crusader';bossNormalize(e);if(e.bossLab){const b=e.bossLab;b.target=null;const candidates=[...s.units,s.hero].filter(Boolean);const restoreTarget=old=>old?candidates.find(u=>u.x===old.x&&u.y===old.y&&u.type===old.type&&u.classId===old.classId)||null:null;if(b.cast)b.cast.target=restoreTarget(b.cast.target);if(b.hop)b.hop.target=restoreTarget(b.hop.target);b.counterTarget=restoreTarget(b.counterTarget);if(e.bossId==='huntsman'){b.bolts=(b.bolts||[]).filter(x=>x&&Number.isFinite(x.left)&&x.left>0);for(const a of b.bolts)a.target=restoreTarget(a.target);}}if(!Number.isFinite(e.dazeUntil)||e.dazeUntil<=s.fightT||e.dazeUntil>s.fightT+3||e.boss||KIND[e.kind]?.boss)delete e.dazeUntil;}
  if(!Array.isArray(s.hand)||!Array.isArray(s.deck)||!s.hand.every(c=>Object.hasOwn(CARDS,c.id)||RETIRED_TERRAIN_CARDS.has(c.id))||!s.deck.every(id=>Object.hasOwn(CARDS,id)||RETIRED_TERRAIN_CARDS.has(id)))throw Error('Invalid cards');
  // Preserve hand-to-deck indices when removing disabled terrain cards.
  const indexMap=new Map(),activeDeck=[];
