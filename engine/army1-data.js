@@ -11,5 +11,17 @@ window.ARMY1_DATA=Object.freeze({
  squad:Object.freeze({name:'Shielded Hunting Squad',region:'forest',kind:'cab',cast:0,cooldown:0,range:0,color:'#c4d2a4',spacing:36,protection:.8}),
  bramble:Object.freeze({name:'Bramble Sentinel',region:'forest',kind:'cab',cast:0,cooldown:0,range:0,color:'#a3c481'}),
  pathfinder:Object.freeze({name:'Pathfinder · Hunter’s Mark',region:'forest',kind:'pathfinder',cast:1.6,cooldown:9,range:240,color:'#e3c58c',duration:5,markDamage:1.15}),
- purifier:Object.freeze({name:'Forest Purifier · Entangling Arrow',region:'forest',kind:'purifier',cast:2,cooldown:9,range:190,color:'#b4dc85',duration:2.5,damage:.08})
+ purifier:Object.freeze({name:'Forest Purifier · Entangling Arrow',region:'forest',kind:'purifier',cast:2,cooldown:9,range:190,color:'#b4dc85',duration:2.5,damage:.08}),
+ revenant:Object.freeze({name:'Glacial Revenant',region:'frozen',kind:'frostSentinel',cast:0,cooldown:0,range:0,color:'#b8eaff',shell:.45,resist:.35,speed:1.45,exposed:1.15}),
+ siege:Object.freeze({name:'Frost Siege Mage',region:'frozen',kind:'frostHerald',cast:6,cooldown:16,range:9999,color:'#a4e9ff',crystalHp:.55,nexus:2,flightSpeed:235}),
+ icearcher:Object.freeze({name:'Glacial Archer',region:'frozen',kind:'iceMarksman',cast:1.8,cooldown:8,range:200,color:'#a7d5ff',duration:4,damage:.09,walk:.60,rate:.75}),
+ binder:Object.freeze({name:'Ice Binder',region:'frozen',kind:'frostHerald',cast:3,cooldown:13,range:200,color:'#bbdfff',duration:4,prisonHp:.55}),
+ conduit:Object.freeze({name:'Glacial Conduit',region:'frozen',kind:'frostHerald',cast:2.5,cooldown:11,range:200,color:'#9fdfff',duration:5,jump:65,maxTargets:5,walk:.65,rate:.75}),
+ banner:Object.freeze({name:'Frost Banneret',region:'frozen',kind:'frostSentinel',cast:0,cooldown:0,range:105,color:'#c2eaff',defense:.8}),
+ ashbreaker:Object.freeze({name:'Ashbreaker',region:'ashen',kind:'ant',cast:1.8,cooldown:12,range:32,color:'#ff8253',radius:66,nexus:1,damage:.20,friendly:.22}),
+ artillery:Object.freeze({name:'Ember Artillery',region:'ashen',kind:'emberMarksman',cast:5,cooldown:16,range:9999,color:'#ff9c54',nexus:2,flightSpeed:250}),
+ priest:Object.freeze({name:'Ashen Priest',region:'ashen',kind:'cinderPriest',cast:2,cooldown:9,range:210,color:'#ffa871',duration:5,markDamage:1.25}),
+ vanguard:Object.freeze({name:'Ashen Vanguard · Armor Breaker',region:'ashen',kind:'ashenVanguard',cast:2,cooldown:9,range:75,color:'#e8a37c',duration:4,damage:.10,shieldBreak:.5,markDamage:1.15}),
+ alchemist:Object.freeze({name:'Inferno Alchemist',region:'ashen',kind:'emberMarksman',cast:2.5,cooldown:11,range:220,color:'#f9a655',radius:72,duration:5,markDamage:1.20}),
+ drummer:Object.freeze({name:'Ashen War Drummer',region:'ashen',kind:'cinderPriest',cast:1.8,cooldown:10,range:115,color:'#efad72',duration:6,attack:1.25})
 });
