@@ -794,7 +794,7 @@ function startFight(){
   prepUndoClear();
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
-  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
+  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;if(typeof HumanAnimation!=='undefined')HumanAnimation.resetWave(S);ashResetBattle();catResetBattle();relicResetBattle();
   ascensionReset();snipeReset();perfectDefenseBegin(S);
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
