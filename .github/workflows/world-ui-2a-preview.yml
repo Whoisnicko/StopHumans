@@ -1,0 +1,69 @@
+name: WORLD.UI.2A Chamber Preview
+on:
+  push:
+    branches: ['dev/world-ui-chambers']
+permissions:
+  contents: read
+concurrency:
+  group: world-ui-2a-preview
+  cancel-in-progress: true
+jobs:
+  test-and-preview:
+    if: github.ref == 'refs/heads/dev/world-ui-chambers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check scripts and install browser
+        run: |
+          node --check engine/world-ui-2a.js
+          node --check tools/world-ui/test-chambers.cjs
+          npm install --prefix /tmp/world-ui-test playwright
+          /tmp/world-ui-test/node_modules/.bin/playwright install chromium --with-deps
+      - name: Browser regression and navigation tests
+        env:
+          NODE_PATH: /tmp/world-ui-test/node_modules
+        run: node tools/world-ui/test-chambers.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-ui-2a-evidence
+          path: world-ui-2a-evidence/
+      - name: Deploy only the experimental Cloudflare preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/dev/world-ui-chambers
+          git fetch origin main dev/world-ui-chambers
+          test "$(git rev-parse origin/dev/world-ui-chambers)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor f30ada4713918496ee69bb875669bd76b02f0a84 HEAD
+          test "$(git rev-parse HEAD:assets/ui/world-approved-menu.png)" = "$(git rev-parse f30ada4713918496ee69bb875669bd76b02f0a84:assets/ui/world-approved-menu.png)"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          mkdir -p /tmp/world-ui-site
+          git archive HEAD | tar -x -C /tmp/world-ui-site
+          rm -rf /tmp/world-ui-site/.github /tmp/world-ui-site/docs /tmp/world-ui-site/tools /tmp/world-ui-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/world-ui-site --project-name stophumans --branch world-ui-2a --commit-hash "$GITHUB_SHA"
+      - name: Verify published preview bytes
+        run: |
+          set -eu
+          url=https://world-ui-2a.stophumans.pages.dev
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 20 "$url/?v=$GITHUB_SHA" -o /tmp/preview.html && cmp -s index.html /tmp/preview.html; then
+              for asset in ui-world-chambers.css engine/world-ui-2a.js assets/ui/world2a-frost-chamber.svg assets/ui/world2a-arcane-chamber.svg; do
+                curl -fsSL --max-time 20 "$url/$asset?v=$GITHUB_SHA" -o /tmp/preview-asset
+                cmp "$asset" /tmp/preview-asset
+              done
+              echo "VERIFIED_PREVIEW=$url"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
