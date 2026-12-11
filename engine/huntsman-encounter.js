@@ -9,14 +9,14 @@ const HUNTSMAN_CONFIG=Object.freeze({
  blades:Object.freeze({name:'Wild Hunt',windup:1.6,radius:31,damage:1.8}),
  attackRecovery:1.25,markPeriod:8,trapPeriod:10,meleeRecovery:3.8,rageWindup:2.5,rageSpeed:260,siegeWindup:1.6
 });
-function huntsmanOwns(e,s){return bossLabSession(s)&&e?.bossId==='huntsman';}
+function huntsmanOwns(e,s){return bossLabSession(s)&&!s.momentumLab&&!s.resonanceLab&&e?.bossId==='huntsman';}
 function huntsmanNew(s){
  const c=HUNTSMAN_CONFIG;return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,cast:null,warning:0,target:null,facing:-1,shotAt:2,markAt:5,trapAt:8,veilAt:12,veilUntil:0,shieldUntil:0,retreatLeft:c.retreatBudget,traps:[]};
 }
 function huntsmanReveal(e,s){if(!huntsmanOwns(e,s)||!e.bossLab||e.bossLab.veilUntil<=e.bossLab.elapsed)return false;e.bossLab.veilUntil=0;bossLabAnnounce(e,'REVEALED');return true;}
 function huntsmanDamageFactor(e,o,s){
  if(!huntsmanOwns(e,s)||!e.bossLab||e.bossLab.veilUntil<=e.bossLab.elapsed)return 1;
- if(o?.directAbility||o?.source===s.hero||['W','L','K'].includes(o?.source?.type)||spellEnemyRooted(e)){huntsmanReveal(e,s);return 1;}
+ if(o?.directAbility||(o?.source&&o.source===s.hero)||['W','L','K'].includes(o?.source?.type)||spellEnemyRooted(e)){huntsmanReveal(e,s);return 1;}
  return ['A','M','N','B'].includes(o?.source?.type)?1-HUNTSMAN_CONFIG.veil.reduction:1;
 }
 function huntsmanHit(e,u,factor,projectile){
