@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -42,6 +44,9 @@ jobs:
       - name: Native boss combat and audio runtime checks
         if: always()
         run: node tests/qa-final2-boss-audio.cjs
+      - name: Matched Summoner renderer performance and pixel comparison
+        if: always()
+        run: node tests/qa-final3-renderer.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,4 +56,26 @@ jobs:
             world-ui-1r-evidence/
             qa-final2-evidence/
             boss2a-regression-evidence/
+            qa-final3-evidence/
+          if-no-files-found: warn
+
+  native-campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native campaigns without forced clears
+        run: node tests/qa-final3-native-campaign.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final3-native-campaign
+          path: qa-final3-evidence/
           if-no-files-found: warn
