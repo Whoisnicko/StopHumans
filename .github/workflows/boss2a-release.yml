@@ -1,4 +1,4 @@
-name: BOSS.2A R7 Production Gate
+name: BOSS.2A R7 Production Gate — compatibility retry
 on:
   push:
     branches: [release-boss2a-huntsman]
