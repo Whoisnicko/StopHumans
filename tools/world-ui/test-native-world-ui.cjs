@@ -22,7 +22,7 @@ try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[8
  a.equal(await war.locator('[data-live-stat="0"]').first().textContent(),String(actual.level));
  a.equal(await war.locator('[data-live-stat="1"]').first().textContent(),String(actual.xp));
  a.equal(await war.locator('.w2b-points').textContent(),String(actual.points));
- a.ok((await war.locator('[data-w2b-balance]').allTextContents()).every(v=>v===String(actual.embers)));
+ a.equal(await war.locator('[data-w2b-balance]').count(),2);a.ok((await war.locator('[data-w2b-balance]').allTextContents()).every(v=>v===String(actual.embers)));
  a.equal(await war.locator('[data-live-skill]').count(),6);a.equal(await war.locator('[data-live-gear]').count(),14);
  const warStage=desktop?war.locator('#world2bStage'):war.locator('#world2bMobile');await warStage.waitFor();
  await overflow();await shot('warlord');
@@ -33,7 +33,7 @@ try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[8
  if(desktop){await summ.locator('.r4-scene').waitFor();a.equal(await summ.locator('.r4-backdrop').evaluate(e=>e.naturalWidth),1821);}
  const equip=await p.evaluate(()=>({slots:chamberDraft.slice(),known:loadoutAllowed(),tiers:chamberDraft.map(id=>masteryTier(id)),embers:emberBalance()}));
  a.equal(await summ.locator('#hcLoadoutSlots .hc-slot').count(),4);
- if(desktop){a.equal(await summ.locator('.r4-slot').count(),4);a.ok((await summ.locator('.r4-wallet [data-live-summoner-balance]').allTextContents()).every(v=>v===String(equip.embers)));a.equal(await summ.locator('.r4-live-caption').first().textContent(),equip.known.length+'/6 learned · '+await p.evaluate(()=>loadoutAllowed().filter(id=>masteryTier(id)===3).length)+' mastered');}
+ if(desktop){a.equal(await summ.locator('.r4-slot').count(),4);a.equal(await summ.locator('.r4-wallet [data-live-summoner-balance]').count(),1);a.equal(await summ.locator('.r4-wallet [data-live-summoner-balance]').textContent(),String(equip.embers));a.equal(await summ.locator('.r4-live-caption').first().textContent(),equip.known.length+'/6 learned · '+await p.evaluate(()=>loadoutAllowed().filter(id=>masteryTier(id)===3).length)+' mastered');}
  await overflow();await shot('summoner');
  const nav=desktop?summ.locator('[data-r4-nav="Loadout"]'):summ.locator('[data-tab="Loadout"]');await nav.click();await summ.locator('#hcLoadoutSlots').waitFor();
  const ids=await summ.locator('#hcLoadoutSlots .hc-slot').evaluateAll(es=>es.map(e=>e.dataset.dragSpell||null));a.deepEqual(ids.slice(0,equip.slots.length),equip.slots);
