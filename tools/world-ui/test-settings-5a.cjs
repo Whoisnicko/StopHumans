@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{const browser=await chromium.launch({headless:true});
+try{for(const [width,height] of [[1920,1080],[1366,768],[768,1024],[375,667],[844,390]]){
+const page=await browser.newPage({viewport:{width,height}});
+await page.goto('file://'+process.cwd()+'/menu-lab.html');
+await page.locator('#labToolbar summary').click();
+await page.locator('#labScreen').selectOption('settingsView');
+await page.locator('#labToolbar summary').click();
+const view=page.locator('#settingsView');await view.waitFor({state:'visible'});
+assert.equal(await view.locator('.s5-panel').count(),4);
+for(const id of ['volume','musicOpt','soundOpt','musicLevel','sfxLevel','mergeConfirmOpt','motionOpt','effectsOpt'])assert.equal(await view.locator('#'+id).count(),1);
+const toggle=view.locator('#musicOpt'),before=await toggle.isChecked();await toggle.click();assert.notEqual(await toggle.isChecked(),before);
+await view.locator('#effectsOpt').selectOption('soft');assert.equal(await view.locator('#effectsOpt').inputValue(),'soft');
+await view.locator('[data-warlord-control="mouse"]').click();assert.equal(await view.locator('[data-warlord-control="mouse"]').getAttribute('aria-pressed'),'true');
+assert(await view.evaluate(el=>el.scrollWidth<=el.clientWidth+2),'settings horizontal overflow');
+await page.locator('#worldSharedBack').click();await page.locator('#homeView').waitFor({state:'visible'});
+await page.locator('#labToolbar summary').click();await page.locator('#labScreen').selectOption('settingsView');await page.locator('#labToolbar summary').click();
+await page.locator('#front').evaluate(el=>el.scrollTop=0);
+fs.mkdirSync('settings-evidence',{recursive:true});await page.screenshot({path:'settings-evidence/'+width+'x'+height+'.png'});await page.close();
+console.log('PASS',width,height);
+}}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

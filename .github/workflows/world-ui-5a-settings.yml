@@ -1,0 +1,44 @@
+name: WORLD.UI.5A Settings isolated QA
+on:
+  push:
+    branches: ['dev/world-ui-5a-settings']
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          node tools/world-ui/pack-menu-lab.cjs
+          npm install --prefix /tmp/settings-qa playwright@1.51.1
+          /tmp/settings-qa/node_modules/.bin/playwright install chromium --with-deps
+      - run: node tools/world-ui/test-settings-5a.cjs
+        env:
+          NODE_PATH: /tmp/settings-qa/node_modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WORLD-UI-5A-evidence
+          path: |
+            settings-evidence/
+            menu-lab-dist/
+      - name: Deploy isolated preview after passing QA
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/dev/world-ui-5a-settings
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::warning::Cloudflare credentials unavailable"; exit 0; fi
+          npx --yes wrangler@4 pages deploy menu-lab-dist --project-name stophumans --branch world-ui-5a-settings --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 15 "https://world-ui-5a-settings.stophumans.pages.dev/?v=$GITHUB_SHA" -o /tmp/settings-live && cmp -s menu-lab-dist/index.html /tmp/settings-live; then exit 0; fi
+            sleep 5
+          done
+          exit 1

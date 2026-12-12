@@ -1,0 +1,31 @@
+/* WORLD.UI.5A: settings only. Native controls, handlers and save schema unchanged. */
+#front #settingsView:not([hidden]){
+ --s5-gold:#d8bc88;--s5-text:#e9e2d6;--s5-muted:#c2b9ad;--s5-line:#65553e;
+ box-sizing:border-box;width:min(1060px,100%)!important;max-width:100%!important;min-width:0!important;
+ max-height:none!important;margin:0 auto!important;padding:clamp(16px,2.5vw,30px)!important;
+ text-align:left!important;zoom:1!important;border:1px solid var(--s5-line)!important;border-radius:8px!important;
+ background:radial-gradient(ellipse at 50% 0%,#302638,#171720 48%,#101019)!important;
+ color:var(--s5-text);box-shadow:0 0 0 4px #111019,0 0 0 5px #51432d,0 18px 60px #0009;
+}
+#front #settingsView .s5-head{padding:0 0 16px;border-bottom:1px solid var(--s5-line);margin-bottom:16px}
+#front #settingsView .s5-head h2{font:700 clamp(28px,3vw,44px)/1.1 Georgia,serif;color:var(--s5-gold);margin:6px 0}
+#front #settingsView .eyebrow{color:var(--s5-gold);letter-spacing:.17em}
+#front #settingsView .s5-head p,#front #settingsView .menu-small{font:13px/1.55 system-ui,sans-serif;color:var(--s5-muted);margin:8px 0}
+#front #settingsView .s5-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#front #settingsView .s5-panel{box-sizing:border-box;min-width:0;padding:16px;border:1px solid #65553e;border-radius:5px;background:linear-gradient(145deg,#25232e,#15151e);box-shadow:inset 0 0 0 3px #171720}
+#front #settingsView .s5-panel h3{font:700 18px/1.3 Georgia,serif;color:var(--s5-gold);margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid #65553e80}
+#front #settingsView .warlord-control-picker{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#front #settingsView .btn{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding:8px 10px;color:var(--s5-text);background:linear-gradient(#322d34,#1b1922);border:1px solid #827052;border-radius:4px;transition:border-color 160ms,background-color 160ms,box-shadow 160ms}
+#front #settingsView .btn[aria-pressed="true"]{border-color:#e2c38c!important;background:#493b2e!important;box-shadow:inset 0 0 0 1px #b99a61;color:#fff2d3}
+#front #settingsView .btn:hover{border-color:#e2c38c;box-shadow:0 0 12px #d8bc882b}
+#front #settingsView .audio-settings-grid{display:grid!important;grid-template-columns:1fr!important;gap:0!important}
+#front #settingsView .setting-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:43px;padding:7px 0!important;margin:0!important;border-bottom:1px solid #65553e55;font:14px/1.3 system-ui,sans-serif;color:var(--s5-text)}
+#front #settingsView input[type=range]{width:clamp(90px,42%,220px);max-width:50%;accent-color:#d8bc88;min-height:32px;cursor:pointer}
+#front #settingsView input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;accent-color:#d8bc88;cursor:pointer}
+#front #settingsView select{max-width:50%;min-height:38px;color:#f0e5d1;background:#181720;border:1px solid #827052;border-radius:4px;padding:5px}
+#front #settingsView :is(button,input,select):focus-visible{outline:2px solid #c5e9ff!important;outline-offset:3px}
+#front #settingsView .button-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin-top:14px}
+#front #settingsView .button-row .btn{flex:1 1 130px}
+@media(max-width:760px){#front #settingsView .s5-grid{grid-template-columns:1fr}#front #settingsView .s5-panel{padding:12px}#front #settingsView .warlord-control-picker{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#front #settingsView *{transition:none!important;animation:none!important}}
+html:has(#settingsView:not([hidden]) #motionOpt:checked) #settingsView *{transition:none!important;animation:none!important}
