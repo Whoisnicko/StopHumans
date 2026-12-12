@@ -1,4 +1,4 @@
-name: ARMY.VIS.3A.1 siege native revision
+name: ARMY.VIS.3A.2 clean catalog
 on:
   push:
     branches: [army-vis-audit]
