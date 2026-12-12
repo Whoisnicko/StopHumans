@@ -16,7 +16,30 @@ function hash(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.flo
 function noise(seed,t){const q=t*9,j=Math.floor(q),f=q-j,u=f*f*(3-2*f);return (hash(seed+j*53)*(1-u)+hash(seed+(j+1)*53)*u)*2-1;}
 function path(x,y,tx,ty,seed,t,depth=4,spread=.19){let points=[[x,y],[tx,ty]];for(let level=0;level<depth;level++){const next=[points[0]];for(let j=0;j<points.length-1;j++){const a=points[j],b=points[j+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,off=len*spread*noise(seed+level*83+j*17,t);next.push([(a[0]+b[0])/2-dy/len*off,(a[1]+b[1])/2+dx/len*off],b);}points=next;}return points;}
 function trace(points){c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));}
-function plasma(points,col,a,width,core=true){if(a<.005)return;c.save();c.lineJoin='round';c.lineCap='round';c.globalCompositeOperation='lighter';trace(points);c.strokeStyle=col;c.globalAlpha=a*.12;c.lineWidth=width*5.2;c.shadowColor=col;c.shadowBlur=8*(2);c.stroke();c.shadowBlur=0;c.globalAlpha=a*.24;c.lineWidth=width*2.6;c.stroke();c.globalAlpha=a*.8;c.lineWidth=width;c.stroke();if(core){c.strokeStyle=col===D.palette.violet?'#f7ceff':col===D.palette.red?'#ffd6db':'#d7faff';c.globalAlpha=a*.94;c.lineWidth=width*.34;c.stroke();}c.restore();}
+// Rasterize the expensive dynamic shadow on a bounded native-pixel scratch
+// canvas. Integer device-pixel placement keeps the original geometry, blur,
+// color and compositing; the main/core strokes remain live on the main surface.
+let plasmaScratch=null,plasmaContext=null;
+function boundedShadow(points,col,alpha,width){
+ try{
+ const m=c.getTransform();if(m.b!==0||m.c!==0||m.a<=0||m.d<=0)return false;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const [x,y] of points){const px=m.a*x+m.e,py=m.d*y+m.f;minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);}
+ const pad=Math.ceil(48+width*5.2*Math.max(m.a,m.d)/2),x0=Math.max(0,Math.floor(minX-pad)),y0=Math.max(0,Math.floor(minY-pad)),x1=Math.min(surface.width,Math.ceil(maxX+pad)),y1=Math.min(surface.height,Math.ceil(maxY+pad)),w=x1-x0,h=y1-y0;
+ if(!(w>0&&h>0)||w*h>=surface.width*surface.height*.85)return false;
+ if(!plasmaScratch){plasmaScratch=document.createElement('canvas');plasmaScratch.width=plasmaScratch.height=64;plasmaContext=plasmaScratch.getContext('2d');}
+ if(!plasmaContext)return false;
+ const p=plasmaContext;
+ if(plasmaScratch.width<w)plasmaScratch.width=Math.ceil(w/32)*32;
+ if(plasmaScratch.height<h)plasmaScratch.height=Math.ceil(h/32)*32;
+ p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,w,h);
+ p.setTransform(m.a,0,0,m.d,m.e-x0,m.f-y0);p.globalCompositeOperation='lighter';p.lineJoin='round';p.lineCap='round';p.strokeStyle=col;p.globalAlpha=alpha;p.lineWidth=width*5.2;p.shadowColor=col;p.shadowBlur=16;
+ p.beginPath();for(let i=0;i<points.length;i++){const [x,y]=points[i];if(i)p.lineTo(x,y);else p.moveTo(x,y);}p.stroke();
+ c.save();try{c.setTransform(1,0,0,1,0,0);c.shadowBlur=0;c.globalAlpha=1;c.drawImage(plasmaScratch,0,0,w,h,x0,y0,w,h);}finally{c.restore();}
+ return true;
+ }catch(e){return false;}
+}
+function plasma(points,col,a,width,core=true){if(a<.005)return;c.save();c.lineJoin='round';c.lineCap='round';c.globalCompositeOperation='lighter';trace(points);c.strokeStyle=col;if(!boundedShadow(points,col,a*.12,width)){c.globalAlpha=a*.12;c.lineWidth=width*5.2;c.shadowColor=col;c.shadowBlur=16;c.stroke();}c.shadowBlur=0;c.globalAlpha=a*.24;c.lineWidth=width*2.6;c.stroke();c.globalAlpha=a*.8;c.lineWidth=width;c.stroke();if(core){c.strokeStyle=col===D.palette.violet?'#f7ceff':col===D.palette.red?'#ffd6db':'#d7faff';c.globalAlpha=a*.94;c.lineWidth=width*.34;c.stroke();}c.restore();}
 function bolt(x,y,tx,ty,seed,t,col,a,width=.95,branches=2){const points=path(x,y,tx,ty,seed,t,5,.34);plasma(points,col,a,width);const dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy)||1;for(let j=0;j<branches;j++){const i=6+((seed*3+j*9)%20+20)%20,p=points[i],dir=j%2?1:-1,l=Math.min(19,len*.34)*(.55+.45*hash(seed+j*43)),ex=p[0]+dx/len*l*.55-dy/len*l*dir,ey=p[1]+dy/len*l*.55+dx/len*l*dir;const branch=path(p[0],p[1],ex,ey,seed+125+j*29,t,3,.38);plasma(branch,col,a*.52,width*.46,false);if(j===0&&l>8){const v=branch[4];plasma(path(v[0],v[1],v[0]+dir*5,v[1]-6,seed+310,t,2,.3),col,a*.27,width*.25,false);}}}
 // Fictional glyphs, stored as vector stroke data, not text/font dependencies.
 const RUNES=Object.freeze([[[[-3,4],[-3,-4],[0,-1],[3,-4],[3,4]],[[0,-1],[0,3]]],[[[-4,0],[0,-4],[4,0],[0,4],[-4,0]],[[0,-4],[0,4]]],[[[-3,-4],[-3,4],[3,4],[3,0],[-1,0]],[[0,-4],[3,-4],[3,-2]]],[[[-4,-3],[0,0],[4,-3]],[[0,-4],[0,4]],[[-3,3],[0,1],[3,3]]],[[[-3,4],[-3,-4],[3,-4],[3,0],[-3,0]],[[0,0],[3,4]]],[[[-4,-2],[0,-4],[4,-2],[4,2],[0,4],[-4,2],[-4,-2]],[[0,-4],[0,1]]],[[[-4,4],[0,-4],[4,4]],[[-2,0],[2,0]],[[0,0],[0,4]]],[[[-3,-4],[3,-4],[0,0],[3,4],[-3,4]],[[-3,-1],[-3,1]]]]);
