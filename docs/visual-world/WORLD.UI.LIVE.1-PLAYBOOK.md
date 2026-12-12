@@ -21,3 +21,15 @@ Main advanced to 8b6892f; merge and test exact current main first. Verify native
 - Release run: https://github.com/Whoisnicko/StopHumans/actions/runs/48924430373
 - Live site: https://stophumans.pages.dev/index.html
 - Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.
+
+## Final Production Gate — 2026-12-12
+- R4 CI: success (48924493028)
+- Fetch/Compare/Merge: success
+- Fresh native smoke: success
+- Backup and push: success
+- Exact Cloudflare files and actual index browser: success
+- Candidate: d67be4890739d44b86de719949e5fb5671ffcb9c
+- Observed main: d67be4890739d44b86de719949e5fb5671ffcb9c
+- Release run: https://github.com/Whoisnicko/StopHumans/actions/runs/48924529683
+- Live site: https://stophumans.pages.dev/index.html
+- Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.
