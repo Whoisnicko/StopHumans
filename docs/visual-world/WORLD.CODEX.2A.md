@@ -1,0 +1,3 @@
+# WORLD.CODEX.2A — The Forbidden Archives
+
+Approved original art: 1672 × 941 PNG, exact Git blob 370479c2cef75811e770213639858c2fd04071b4. No text or controls baked into the image. Desktop uses contain and aspect-ratio, mobile displays full artwork above chapter cards. Eight chapter controls are accessible HTML, with real entry counts and distinct accent colors. Chapter selection opens existing 105-entry Codex, shared Back returns to cover then previous menu. No changes to source data or gameplay. CI verifies exact artwork, all chapters, four viewports, navigation, existing spell replay and Cloudflare bytes. Visual approval of actual interface still required. Next: CODEX.2B chapter-specific visual experience. Production stays untouched.

@@ -19,7 +19,34 @@ const regionLabel=make('label','','Region');regionLabel.append(region);view.quer
 wave.replaceChildren();for(let i=1;i<=10;i++)option(wave,i,i);wave.value='5';
 const shell=make('div','ic-shell'),list=make('div','ic-list'),detail=make('article','ic-detail');list.setAttribute('aria-label','Reference entries');detail.setAttribute('aria-label','Selected reference');shell.append(list,detail);content.replaceChildren(shell);
 const button=(label,fn,cls='ic-button')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});return b};
-for(const [id,label] of Object.entries(data.groups)){const b=button(label,()=>{group=id;search.value='';region.value='';selected=null;tier=1;render()});b.dataset.icGroup=id;tabs.append(b)}
+const chapters=Object.freeze([
+ ['guardians','I','Bestiary of Darkness','Guardians','The creatures of your legion','♟','#b88ee7'],
+ ['humans','II','The Mortal Legions','Human Invaders','Study the forces of mankind','⚔','#d6bb8d'],
+ ['bosses','III','Nemesis Archives','Bosses','Know the enemies that rule the realms','♛','#e4988e'],
+ ['spells','IV','Forbidden Grimoire','Spells','Uncover the secrets of arcane power','✧','#b7a5ff'],
+ ['cards','V','Infernal Deck','Cards','Master the tools of your conquest','▤','#92d7c0'],
+ ['relics','VI','Treasures of the Abyss','Relics & Artifacts','Discover relics, infusions and blessings','◇','#e7c477'],
+ ['heroes','VII','Lords of Darkness','Heroes & Abilities','Explore the powers of your champions','♜','#a8cce6'],
+ ['regions','VIII','The Fallen Realms','Regions','Journey through the lands of mankind','✥','#b4cb9b']
+]);
+const cover=make('section','ic-cover');cover.id='icCover';cover.setAttribute('aria-label','The Forbidden Archives');
+const coverArt=make('img','ic-cover-art');coverArt.alt='';coverArt.width=1672;coverArt.height=941;coverArt.decoding='async';coverArt.loading='lazy';
+coverArt.addEventListener('load',()=>cover.dataset.artStatus='ready');coverArt.addEventListener('error',()=>{coverArt.hidden=true;cover.dataset.artStatus='fallback'});coverArt.src='assets/ui/codex/forbidden-archives-approved.png';
+const heading=make('header','ic-cover-heading');heading.append(make('span','ic-cover-kicker','STOP HUMANS!'),make('h2','','Infernal Codex'),make('p','','The Forbidden Archives'));
+const columns=make('div','ic-cover-columns');const left=make('div','ic-cover-column'),right=make('div','ic-cover-column');
+const footer=make('footer','ic-cover-footer');footer.append(make('span','','Knowledge is the deadliest weapon.'),make('small','',data.entries.length+' records · '+chapters.length+' chapters · Read-only archive'));
+const chapterTitle=make('h2','ic-chapter-title','');
+function selectChapter(id){group=id;search.value='';region.value='';selected=null;tier=1;view.dataset.icMode='chapter';view.dataset.icChapter=id;chapterTitle.textContent=chapters.find(c=>c[0]===id)[2];render();view.querySelector('.ic-chapter-title').focus({preventScroll:true});}
+function showCover(focus=false){window.CodexOfficialArt?.stop();view.dataset.icMode='cover';delete view.dataset.icChapter;if(focus)cover.querySelector('[data-ic-cover-chapter]')?.focus({preventScroll:true});document.getElementById('front').scrollTop=0}
+chapters.forEach(([id,roman,title,label,desc,glyph,color],i)=>{const b=button('',()=>selectChapter(id),'ic-chapter-card');b.dataset.icCoverChapter=id;b.style.setProperty('--chapter-accent',color);
+ const emblem=make('span','ic-chapter-emblem',glyph);emblem.setAttribute('aria-hidden','true');const text=make('span','ic-chapter-copy');text.append(make('small','ic-chapter-index','CHAPTER '+roman+' · '+data.entries.filter(e=>e.group===id).length+' RECORDS'),make('strong','',title),make('span','ic-chapter-desc',desc));b.setAttribute('aria-label',title+' — '+label);b.append(emblem,text,make('span','ic-chapter-arrow','›'));(i<4?left:right).append(b)});
+columns.append(left,right);cover.append(coverArt,heading,columns,footer);view.prepend(cover);
+const header=view.querySelector('.codex-header');const headingOld=header.querySelector('h2');headingOld.replaceWith(chapterTitle);chapterTitle.tabIndex=-1;
+const returnCover=button('← All chapters',()=>showCover(true));returnCover.classList.add('ic-return-cover');header.append(returnCover);
+header.querySelector('[data-front="back"]').addEventListener('click',e=>{if(view.dataset.icMode==='chapter'){e.stopImmediatePropagation();e.preventDefault();showCover(true)}});
+showCover();
+
+for(const [id,label] of Object.entries(data.groups)){const b=button(label,()=>selectChapter(id));b.dataset.icGroup=id;tabs.append(b)}
 function picture(entry,large=false,rank=1){
  const p=make('div','ic-picture'+(large?' ic-large':''));p.setAttribute('aria-hidden','true');
  if(entry.rune){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'polyline');s.setAttribute('viewBox','0 0 100 100');path.setAttribute('points',entry.rune.map(([x,y])=>x*100+','+y*100).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',entry.color);path.setAttribute('stroke-width','5');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');s.append(path);p.append(s);window.CodexOfficialArt?.upgrade(p,entry,rank);return p}
@@ -59,5 +86,5 @@ function render(){
  renderDetail(filtered.find(e=>e.id===selected));
 }
 search.addEventListener('input',render);wave.addEventListener('change',render);region.addEventListener('change',render);
-tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();new MutationObserver(()=>{if(view.hidden)window.CodexOfficialArt?.stop()}).observe(view,{attributes:true,attributeFilter:['hidden']});
+tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();new MutationObserver(()=>{if(view.hidden){window.CodexOfficialArt?.stop();showCover()}}).observe(view,{attributes:true,attributeFilter:['hidden']});
 })();

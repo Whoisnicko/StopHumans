@@ -83,3 +83,51 @@ html body #front>#codexView.ic-lab:not([hidden]){height:min(840px,calc(100dvh - 
 #codexView.ic-lab .ic-preview canvas{display:block;width:100%;max-width:540px;height:auto;aspect-ratio:9/5;margin:auto;border:1px solid #4a3d54}
 #codexView.ic-lab .ic-preview-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #codexView.ic-lab .ic-preview-controls .ic-subtle{flex:1;min-width:140px}
+
+/* WORLD.CODEX.2A — approved, undistorted artwork and separate HTML chapter controls. */
+html body #front>#codexView.ic-lab[data-ic-mode=cover]:not([hidden]){
+ width:min(1500px,100%,calc((100dvh - 80px)*1672/941))!important;height:auto!important;max-height:none!important;aspect-ratio:1672/941;
+ padding:0!important;gap:0!important;overflow:hidden!important;border:1px solid #b99b65!important;box-shadow:0 0 0 3px #171020,0 0 32px #7e3bb34d!important;background:#120e1e!important;
+}
+#codexView.ic-lab[data-ic-mode=cover]>:not(.ic-cover){display:none!important}
+#codexView.ic-lab[data-ic-mode=chapter]>.ic-cover{display:none!important}
+#codexView.ic-lab .ic-cover{position:relative;isolation:isolate;width:100%;height:auto;aspect-ratio:1672/941;display:grid;grid-template-rows:18% 1fr 12%;overflow:hidden;container-type:inline-size;background:radial-gradient(ellipse,#3d2154,#100d19 70%)}
+#codexView.ic-lab .ic-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-2}
+#codexView.ic-lab .ic-cover:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0b0815e6 0%,#0b081566 15%,transparent 28%,transparent 73%,#0b0815a6 91%,#0b0815e6),linear-gradient(90deg,#100c20b0,transparent 31%,transparent 69%,#100c20b0)}
+#codexView.ic-lab .ic-cover-heading{align-self:center;text-align:center;padding:1.2cqw 1cqw;color:#f7e0ac;text-shadow:0 2px 4px #000,0 0 18px #9c61d4}
+#codexView.ic-lab .ic-cover-heading h2{font:700 clamp(24px,3.5cqw,54px)/1.08 Georgia,serif;letter-spacing:.035em;margin:2px 0;color:#f9e6c4}
+#codexView.ic-lab .ic-cover-kicker{font:700 clamp(10px,1.05cqw,16px) Georgia,serif;letter-spacing:.23em;color:#e4c990}
+#codexView.ic-lab .ic-cover-heading p{font:italic clamp(12px,1.45cqw,23px) Georgia,serif;color:#e3c0ff;margin:3px 0}
+#codexView.ic-lab .ic-cover-columns{display:grid;grid-template-columns:25.5% 25.5%;justify-content:space-between;min-height:0;padding:0 2.2cqw;gap:2cqw}
+#codexView.ic-lab .ic-cover-column{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:.85cqw;min-width:0;min-height:0}
+#codexView.ic-lab .ic-chapter-card{position:relative;display:flex!important;align-items:center;gap:.75cqw;width:100%;min-width:0;min-height:0!important;text-align:left;padding:.6cqw!important;white-space:normal!important;border:1px solid #a78b60!important;border-radius:3px!important;color:#e9d7b6!important;background:linear-gradient(110deg,#16101ef5,#211829ed 65%,#0c0b15f2)!important;box-shadow:inset 0 0 0 2px #151019,inset 0 0 0 3px #91764c4d,0 3px 12px #0008!important;transform:none!important;transition:background .22s,border-color .22s,box-shadow .22s;cursor:pointer}
+#codexView.ic-lab .ic-chapter-card:before,#codexView.ic-lab .ic-chapter-card:after{content:'';position:absolute;width:8px;height:8px;border:1px solid #e8c98c;pointer-events:none}
+#codexView.ic-lab .ic-chapter-card:before{top:3px;left:3px;border-right:0;border-bottom:0}
+#codexView.ic-lab .ic-chapter-card:after{bottom:3px;right:3px;border-left:0;border-top:0}
+#codexView.ic-lab .ic-chapter-card:hover,#codexView.ic-lab .ic-chapter-card:focus-visible{border-color:var(--chapter-accent)!important;background:linear-gradient(110deg,#30213ff5,#181323f5)!important;box-shadow:inset 0 0 15px #9d5ada26,0 0 15px #9d5ada66!important}
+#codexView.ic-lab .ic-chapter-emblem{flex:none;display:grid;place-items:center;width:3.35cqw;height:3.35cqw;border:1px solid #91764c;border-radius:50%;color:var(--chapter-accent);font:clamp(20px,2.3cqw,35px) Georgia,serif;text-shadow:0 0 10px var(--chapter-accent);background:radial-gradient(#352541,#0f0c18)}
+#codexView.ic-lab .ic-chapter-copy{display:flex;flex-direction:column;gap:.22cqw;min-width:0;flex:1}
+#codexView.ic-lab .ic-chapter-index{color:var(--chapter-accent);font:600 clamp(9px,.75cqw,12px) system-ui;letter-spacing:.06em}
+#codexView.ic-lab .ic-chapter-copy strong{font:700 clamp(13px,1.4cqw,21px)/1.12 Georgia,serif;color:#f7dfb0;overflow-wrap:anywhere}
+#codexView.ic-lab .ic-chapter-desc{font:clamp(10px,.9cqw,14px)/1.22 Georgia,serif;color:#d7ccdf}
+#codexView.ic-lab .ic-chapter-arrow{font:26px Georgia;color:var(--chapter-accent)}
+#codexView.ic-lab .ic-cover-footer{align-self:end;display:grid;gap:4px;text-align:center;padding:0 8px 1.35cqw;text-shadow:0 2px 3px #000}
+#codexView.ic-lab .ic-cover-footer span{font:italic clamp(12px,1.2cqw,19px) Georgia,serif;color:#f6dfb2}
+#codexView.ic-lab .ic-cover-footer small{font:clamp(10px,.85cqw,13px) system-ui;color:#d6c7e6}
+#codexView.ic-lab .ic-return-cover{margin-left:auto;align-self:center}
+#codexView.ic-lab[data-ic-mode=chapter] .codex-header{background:linear-gradient(100deg,#24182e,#14121e);border-bottom:1px solid #95764b;padding:10px}
+@media(max-width:850px),(max-aspect-ratio:5/4){
+ html body #front>#codexView.ic-lab[data-ic-mode=cover]:not([hidden]){width:100%!important;aspect-ratio:auto;overflow:visible!important}
+ #codexView.ic-lab .ic-cover{aspect-ratio:auto;display:flex;flex-direction:column;overflow:visible}
+ #codexView.ic-lab .ic-cover-art{position:relative;width:100%;height:auto;aspect-ratio:1672/941;order:1;z-index:0}
+ #codexView.ic-lab .ic-cover-heading{order:0;padding:16px 5px;background:#140e20;width:100%}
+ #codexView.ic-lab .ic-cover-columns{order:2;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+ #codexView.ic-lab .ic-cover-column{grid-template-rows:repeat(4,minmax(85px,auto));gap:8px}
+ #codexView.ic-lab .ic-chapter-card{padding:8px!important;gap:6px;flex-wrap:wrap;align-content:center}
+ #codexView.ic-lab .ic-chapter-emblem{width:30px;height:30px;font-size:20px}
+ #codexView.ic-lab .ic-chapter-copy strong{font-size:15px}
+ #codexView.ic-lab .ic-chapter-desc{font-size:12px}
+ #codexView.ic-lab .ic-chapter-arrow{display:none}
+ #codexView.ic-lab .ic-cover-footer{order:3;width:100%;padding:14px 8px}
+}
+@media(prefers-reduced-motion:reduce){#codexView.ic-lab .ic-chapter-card{transition:none}}
