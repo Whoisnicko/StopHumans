@@ -1,4 +1,4 @@
-name: WORLD.CODEX.2A Forbidden Archives
+name: WORLD.CODEX.2B Secrets of the Forbidden Archives
 on:
   push:
     branches: ['menu-lab']
@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +25,7 @@ jobs:
           git show 2655fae2198b7a2a7b0e919b95c65ab57ce31c58:engine/summoner-a9-fx.js | cmp - tools/world-ui/codex-production-fx.js
           node --check tools/world-ui/codex-lab.js
           node --check tools/world-ui/codex-lab-data.js
+          test "$(git hash-object tools/world-ui/codex-lab-data.js)" = 24997fa3c03df96a65c42aa02c591c6c8aa02249
           node tools/world-ui/build-menu-lab.cjs
           git diff --exit-code -- menu-lab.html
           node <<'JS'
@@ -69,7 +70,19 @@ jobs:
             await p.locator('#icCover[data-art-status="ready"]').waitFor();a.equal(await p.locator('[data-ic-cover-chapter]:visible').count(),8);a.ok(await p.locator('.ic-cover-art').evaluate(e=>e.naturalWidth===1672&&e.naturalHeight===941&&getComputedStyle(e).objectFit==='contain'));
             a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'cover overflow');
             await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-cover.png',fullPage:true});
-            for(const id of ['guardians','humans','spells','cards','relics','heroes','regions']){await p.locator('[data-ic-cover-chapter="'+id+'"]').click();a.equal(await p.locator('#codexView').getAttribute('data-ic-chapter'),id);a.ok(await p.locator('.ic-entry').count()>0);await p.locator('.ic-return-cover').click()}
+            const identities=new Set();let recordTotal=0;
+            for(const id of ['guardians','humans','bosses','spells','cards','relics','heroes','regions']){
+              await p.locator('[data-ic-cover-chapter="'+id+'"]').click();
+              a.equal(await p.locator('#codexView').getAttribute('data-ic-chapter'),id);
+              const n=await p.locator('.ic-entry').count();a.ok(n>0);recordTotal+=n;
+              a.ok((await p.locator('.ic-chapter-eyebrow').innerText()).includes(n+' RECORDS'));
+              const style=await p.locator('#codexView').evaluate(e=>{const s=getComputedStyle(e);return [s.getPropertyValue('--ic-accent').trim(),s.getPropertyValue('--ic-pattern').trim()]});
+              a.ok(style.every(Boolean));identities.add(style[0]);
+              a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+2),'chapter horizontal overflow '+id);
+              await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-'+id+'.png',fullPage:true});
+              await p.locator('.ic-return-cover').click();
+            }
+            a.equal(identities.size,8);a.equal(recordTotal,105);
             await p.locator('[data-ic-cover-chapter="bosses"]').click();a.equal(await p.locator('.ic-entry').count(),6);await p.locator('.ic-entry[data-entry="huntsman"]').click();a.ok((await p.locator('.ic-detail').innerText()).includes('Encounter R7'));
             await p.locator('.ic-detail .ic-picture[data-art-status="official"]').waitFor();a.ok((await p.locator('.ic-detail .ic-picture').getAttribute('data-art-source')).includes('regional-bosses-v42'));await p.screenshot({path:'codex-evidence/'+width+'x'+height+'-boss.png'});
             await p.locator('[data-ic-group="spells"]').click();a.equal(await p.locator('.ic-entry').count(),6);
@@ -93,14 +106,4 @@ jobs:
           name: codex-reference-evidence
           path: codex-evidence/
       - name: Check published files
-        run: |
-          set -eu
-          for i in $(seq 1 25); do
-            ok=1
-            for f in menu-lab.html tools/world-ui/codex-lab.js tools/world-ui/codex-lab-data.js tools/world-ui/codex-lab.css tools/world-ui/codex-art.js tools/world-ui/codex-production-fx.js assets/ui/codex/forbidden-archives-approved.png; do
-              if ! curl -fsSL --max-time 10 "https://menu-lab.stophumans.pages.dev/$f?v=$GITHUB_SHA" -o /tmp/codex-live || ! cmp -s "$f" /tmp/codex-live; then ok=0; break; fi
-            done
-            if [ "$ok" = 1 ]; then echo VERIFIED_CODEX; exit 0; fi
-            sleep 8
-          done
-          exit 1
+        run: bash tools/world-ui/verify-preview.sh tools/world-ui/codex-lab.js tools/world-ui/codex-lab-data.js tools/world-ui/codex-lab.css tools/world-ui/codex-art.js tools/world-ui/codex-production-fx.js assets/ui/codex/forbidden-archives-approved.png

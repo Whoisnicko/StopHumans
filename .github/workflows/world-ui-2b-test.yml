@@ -8,7 +8,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,19 +56,4 @@ jobs:
           name: Ice-Regent-R1-evidence
           path: ice-evidence/
       - name: Verify live lab assets
-        run: |
-          set -eu
-          url=https://menu-lab.stophumans.pages.dev
-          for i in $(seq 1 12); do
-            if curl -fsSL --max-time 10 "$url/menu-lab?v=$GITHUB_SHA" -o /tmp/live-menu && cmp -s menu-lab.html /tmp/live-menu; then
-              ok=1
-              for asset in ui-world2b-ice-regent.css tools/world-ui/ice-regent-lab.js assets/ui/world2b-ice-regent.webp assets/ui/currency-ember-v75e1b.svg; do
-                if ! curl -fsSL --max-time 15 "$url/$asset?v=$GITHUB_SHA" -o /tmp/live-asset || ! cmp -s "$asset" /tmp/live-asset; then
-                  echo "Waiting for matching $asset"; ok=0; break
-                fi
-              done
-              if [ "$ok" = 1 ]; then echo "VERIFIED_ICE_REGENT=$url/menu-lab"; exit 0; fi
-            fi
-            sleep 8
-          done
-          exit 1
+        run: bash tools/world-ui/verify-preview.sh ui-world2b-ice-regent.css tools/world-ui/ice-regent-lab.js assets/ui/world2b-ice-regent.webp assets/ui/currency-ember-v75e1b.svg

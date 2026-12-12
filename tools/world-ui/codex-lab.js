@@ -36,13 +36,33 @@ const heading=make('header','ic-cover-heading');heading.append(make('span','ic-c
 const columns=make('div','ic-cover-columns');const left=make('div','ic-cover-column'),right=make('div','ic-cover-column');
 const footer=make('footer','ic-cover-footer');footer.append(make('span','','Knowledge is the deadliest weapon.'),make('small','',data.entries.length+' records · '+chapters.length+' chapters · Read-only archive'));
 const chapterTitle=make('h2','ic-chapter-title','');
-function selectChapter(id){group=id;search.value='';region.value='';selected=null;tier=1;view.dataset.icMode='chapter';view.dataset.icChapter=id;chapterTitle.textContent=chapters.find(c=>c[0]===id)[2];render();view.querySelector('.ic-chapter-title').focus({preventScroll:true});}
+const identity=Object.freeze({
+ guardians:['CRYPT BESTIARY','Ancestral stone · violet sigils','W'],
+ humans:['MILITARY INTELLIGENCE','Bronze dispatches · mortal steel','pathfinder'],
+ bosses:['SEALED DOSSIER','Crimson seals · forbidden encounters','crusader'],
+ spells:['ARCANE MANUSCRIPT','Astral ink · ritual geometry','fire'],
+ cards:['TACTICAL COLLECTION','Emerald filigree · infernal strategy',null],
+ relics:['VAULT INVENTORY','Ancient gold · consecrated treasures','fallenHeart'],
+ heroes:['CHAMPION ARCHIVE','Glacial steel · sovereign power','warlord'],
+ regions:['CAMPAIGN ATLAS','Spectral terrain · fallen kingdoms','valley']
+});
+const chapterIdentity=make('div','ic-chapter-identity'),chapterSeal=make('span','ic-chapter-seal'),chapterMeta=make('div','ic-chapter-meta'),chapterEyebrow=make('small','ic-chapter-eyebrow'),chapterSubtitle=make('span','ic-chapter-subtitle'),chapterArt=make('div','ic-chapter-art');
+chapterSeal.setAttribute('aria-hidden','true');chapterArt.setAttribute('aria-hidden','true');
+chapterMeta.append(chapterEyebrow,chapterSubtitle);chapterIdentity.append(chapterSeal,chapterMeta,chapterArt);
+function updateIdentity(id){
+ const c=chapters.find(x=>x[0]===id),[kind,subtitle,preferred]=identity[id],entries=data.entries.filter(e=>e.group===id);
+ chapterSeal.textContent=c[1];chapterEyebrow.textContent=kind+' · '+entries.length+' RECORDS';chapterSubtitle.textContent=subtitle;
+ const representative=entries.find(e=>e.id===preferred)||entries[0];
+ chapterArt.replaceChildren();if(representative)chapterArt.append(picture(representative,true));
+ for(const b of tabs.querySelectorAll('[data-ic-group]')){const theme=chapters.find(x=>x[0]===b.dataset.icGroup);if(theme)b.style.setProperty('--tab-accent',theme[6])}
+}
+function selectChapter(id){group=id;search.value='';region.value='';selected=null;tier=1;view.dataset.icMode='chapter';view.dataset.icChapter=id;chapterTitle.textContent=chapters.find(c=>c[0]===id)[2];updateIdentity(id);render();view.querySelector('.ic-chapter-title').focus({preventScroll:true});}
 function showCover(focus=false){window.CodexOfficialArt?.stop();view.dataset.icMode='cover';delete view.dataset.icChapter;if(focus)cover.querySelector('[data-ic-cover-chapter]')?.focus({preventScroll:true});document.getElementById('front').scrollTop=0}
 chapters.forEach(([id,roman,title,label,desc,glyph,color],i)=>{const b=button('',()=>selectChapter(id),'ic-chapter-card');b.dataset.icCoverChapter=id;b.style.setProperty('--chapter-accent',color);
  const emblem=make('span','ic-chapter-emblem',glyph);emblem.setAttribute('aria-hidden','true');const text=make('span','ic-chapter-copy');text.append(make('small','ic-chapter-index','CHAPTER '+roman+' · '+data.entries.filter(e=>e.group===id).length+' RECORDS'),make('strong','',title),make('span','ic-chapter-desc',desc));b.setAttribute('aria-label',title+' — '+label);b.append(emblem,text,make('span','ic-chapter-arrow','›'));(i<4?left:right).append(b)});
 columns.append(left,right);cover.append(coverArt,heading,columns,footer);view.prepend(cover);
 const header=view.querySelector('.codex-header');const headingOld=header.querySelector('h2');headingOld.replaceWith(chapterTitle);chapterTitle.tabIndex=-1;
-const returnCover=button('← All chapters',()=>showCover(true));returnCover.classList.add('ic-return-cover');header.append(returnCover);
+const returnCover=button('← All chapters',()=>showCover(true));returnCover.classList.add('ic-return-cover');header.append(returnCover);header.querySelector('.ic-source').before(chapterIdentity);
 header.querySelector('[data-front="back"]').addEventListener('click',e=>{if(view.dataset.icMode==='chapter'){e.stopImmediatePropagation();e.preventDefault();showCover(true)}});
 showCover();
 
@@ -59,7 +79,7 @@ function facts(rows){const dl=make('dl','ic-facts');rows.forEach(([label,value])
 function description(entry,w){return typeof entry.desc==='function'?entry.desc(w):entry.desc}
 function renderDetail(e){
  window.CodexOfficialArt?.stop();detail.replaceChildren();if(!e){detail.append(make('p','ic-empty','No matching entries. Try a different filter.'));return}
- const w=Number(wave.value)||1,head=make('div','ic-detail-head'),meta=make('div');meta.append(make('small','ic-kicker',e.tag),make('h3','',e.name));head.append(picture(e,true),meta);detail.append(head);
+ const w=Number(wave.value)||1,head=make('div','ic-detail-head'),meta=make('div');meta.append(make('small','ic-kicker',e.tag),make('h3','',e.name));meta.append(make('span','ic-record-number','RECORD '+String(data.entries.filter(x=>x.group===e.group).findIndex(x=>x.id===e.id)+1).padStart(2,'0')));head.append(picture(e,true),meta);detail.append(head);
  if(e.artNote)detail.append(make('p','ic-subtle','Original regional artwork when available; base portrait fallback.'));
  detail.append(make('p','ic-description',description(e,w)));
  if(e.group==='spells'){
