@@ -51,7 +51,7 @@ function inquisitorCancel(e,source,x=e.x,y=e.y){
 function inquisitorFireCounter(target,r,s){
  if(!inquisitorMagicDuel(s))return 0;let count=0;
  for(const e of s.enemies||[]){if(!inquisitorOwns(e,s)||e.hp<=0)continue;const a=e.bossLab?.cast;if(a?.counter?.aim==='zone'&&a.counter.spell==='fire'&&Math.hypot(a.x-target.x,a.y-target.y)<=r){inquisitorCancel(e,'fire',a.x,a.y);count++;}}
- for(const u of s.units||[]){const own=u.inquisitorFreeze;if(!own||u.down||u.hp<=0)continue;if((s.fightT||0)>=own.until){delete u.inquisitorFreeze;continue;}if(Math.hypot(u.x-target.x,u.y-target.y)>r+radius(u))continue;
+ for(const u of s.units||[]){const own=u.inquisitorFreeze;if(!own||u.down||u.hp<=0)continue;if((s.fightT||0)>=own.until||!(u.frostUntil>(s.fightT||0))){delete u.inquisitorFreeze;continue;}if(Math.hypot(u.x-target.x,u.y-target.y)>r+radius(u))continue;
  if((u.frostUntil||0)<=own.until+1e-6){u.frostUntil=Math.max(own.prior||0,s.fightT||0);floatText(u.x,u.y-28,'THAWED','gold',11);count++;}delete u.inquisitorFreeze;}
  return count;
 }
