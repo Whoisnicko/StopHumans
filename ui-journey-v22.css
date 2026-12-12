@@ -19,3 +19,9 @@
 /* JOURNEY.3H.2C — keep the map viewport stable while the SVG camera moves. */
 .j-map .j3h-native-map{width:100%;height:min(44vh,420px);max-height:none;display:block;background:#101923}
 @media(max-width:700px){.j-map .j3h-native-map{height:min(34vh,260px)}}
+
+/* 3H.2C fit correction: root SVG viewport matches its camera aspect, never stretch art. */
+.j-map{min-width:0;width:100%;box-sizing:border-box}
+.j-map>.j-map-wide,.j-map>.j3h-native-map{width:100%;height:auto;aspect-ratio:1000/520;max-height:none;overflow:hidden}
+.j-map>.j-map-focus{width:100%;height:auto;aspect-ratio:380/405;max-height:none;overflow:hidden}
+@media(max-width:700px){.j-map>.j-map-focus{width:min(100%,calc(37dvh * 380 / 405));margin-inline:auto}.j-map:has(>.j-map-focus){background:transparent;border:0}.j-map>.j3h-native-map{width:100%;height:auto;max-height:none}}
