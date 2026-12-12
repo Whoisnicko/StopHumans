@@ -42,3 +42,19 @@
 #campaignMapView .cux-enemy p,#campaignMapView .cux-enemy small{font-size:clamp(12px,1.45dvh,18px);line-height:1.4;margin:3px 0;color:#ddcbb0}
 #campaignMapView .cux-enemy[data-eligible=false] strong{color:#c2b5a0}
 #campaignMapView .cux-roster :focus-visible{outline:2px solid #8fd6f4;outline-offset:2px}
+
+/* UX.3: preserve map art and fixed actions; only the selected panel scrolls. */
+#front #campaignMapView[data-campaign-mode=full] #cmDetail{grid-template-rows:auto auto minmax(0,1fr) auto}
+#campaignMapView .cux-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px 0;min-width:0}
+#campaignMapView .cux-tabs button{min-width:0;min-height:44px;padding:5px 2px;border:1px solid #97734b;border-radius:4px;background:#201825;color:#dfc8a4;font:700 clamp(12px,1.6dvh,19px)/1.2 Georgia,serif}
+#campaignMapView .cux-tabs button[aria-selected=true]{background:#644326;color:#fff1ce;border-color:#f1c477}
+#campaignMapView .cux-tabs button:focus-visible{outline:2px solid #8fd6f4;outline-offset:-3px}
+#campaignMapView [data-cux-panel][hidden]{display:none!important}
+#campaignMapView .cux-body{padding:5px;align-content:start}
+#campaignMapView .cux-enemy{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px 0}
+#campaignMapView .cux-enemy .cm-portrait{width:72px;height:72px}
+#campaignMapView .cux-enemy strong{font-size:clamp(15px,1.8dvh,22px);line-height:1.25}
+#campaignMapView .cux-enemy p,#campaignMapView .cux-enemy small,#campaignMapView .cux-note,#campaignMapView .cux-setup small{font-size:clamp(14px,1.6dvh,19px);line-height:1.45}
+#campaignMapView .cux-roster select,#campaignMapView .cux-setup select{min-height:44px}
+#campaignMapView .cux-route .cm-boss span{line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:1000px){#campaignMapView .cux-enemy{grid-template-columns:64px minmax(0,1fr)}#campaignMapView .cux-enemy .cm-portrait{width:64px;height:64px}}
