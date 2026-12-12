@@ -4,8 +4,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{execFileSync}=
 const lab=fs.readFileSync('tools/world-ui/codex-lab-data.js','utf8');
 const sha=lab.match(/const source="([0-9a-f]{40})"/)?.[1];
 assert.ok(sha,'Missing pinned source SHA');
-const cache=new Map();
-function source(path){if(!cache.has(path))cache.set(path,execFileSync('git',['show',sha+':'+path],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(path)}
+const cache=new Map(),current=process.argv.includes('--current');
+function source(path){if(!cache.has(path))cache.set(path,execFileSync('git',['show',(current?'HEAD':sha)+':'+path],{encoding:'utf8',maxBuffer:8*1024*1024}));return cache.get(path)}
 let checked=0;
 function match(path,start,end,transform=x=>x){const text=source(path),i=text.indexOf(start),j=text.indexOf(end,i+start.length);assert.ok(i>=0&&j>i,path+' '+start+' missing');const expected=transform(text.slice(i,j).trim());assert.ok(lab.includes(expected),'Pinned source drift: '+path+' '+start);checked++}
 function line(path,prefix){const value=source(path).split('\n').find(l=>l.startsWith(prefix));assert.ok(value&&lab.includes(value),'Pinned source drift: '+path+' '+prefix);checked++}
@@ -38,4 +38,4 @@ match('engine/warlord-talents.js','const TALENT_BRANCHES=','const talentInt');
 line('engine/warlord-talents.js','function talentHas(');
 match('engine/warlord-talents.js','function talentHeroStats(','function talentSkill(');
 match('engine/synergies.js','const SYNERGIES=','function synergyEligible');
-console.log('PINNED SOURCE PASS',sha,checked,'fragments');
+console.log(current?'CURRENT SOURCE PASS':'PINNED SOURCE PASS',current?'HEAD':sha,checked,'fragments');
