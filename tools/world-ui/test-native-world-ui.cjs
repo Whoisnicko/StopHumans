@@ -42,7 +42,7 @@ try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[8
  await shot('summoner-loadout');
  if(desktop)await summ.locator('[data-r4-nav="Codex"]').click();else await summ.locator('[data-tab="Codex"]').click();
  await codex.waitFor();a.equal(await codex.getAttribute('data-live-codex'),'ready');await codex.locator('#icCover[data-art-status="ready"]').waitFor();
- a.equal(await codex.locator('[data-ic-cover-chapter]').count(),8);await shot('codex-cover');
+ a.equal(await codex.locator('[data-ic-cover-chapter]').count(),8);await shot('codex-cover');const army=await p.evaluate(()=>Object.keys(window.ARMY1_DATA||{}));a.ok(army.length>0,'Current army data required');await codex.locator('[data-ic-cover-chapter="humans"]').click();for(const id of army) a.equal(await codex.locator('.ic-entry[data-entry="army-'+id+'"]').count(),1);await shot('codex-humans');await codex.locator('.ic-return-cover').click();await codex.locator('#icCover').waitFor();
  await codex.locator('[data-ic-cover-chapter="spells"]').click();await codex.locator('.ic-entry[data-entry="fire"]').click();await codex.locator('[data-tier="3"]').click();a.ok((await codex.locator('.ic-detail').textContent()).includes('85 px'));await shot('codex-spells');
  await codex.locator('.ic-motion-layer').waitFor({state:'detached',timeout:6500});
  await back.click();await codex.locator('#icCover').waitFor();await back.click();await summ.waitFor();if(desktop){await summ.locator('.r4-scene').getByRole('button',{name:'Back',exact:true}).click()}else await back.click();await home.waitFor();
