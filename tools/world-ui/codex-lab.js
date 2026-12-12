@@ -20,20 +20,20 @@ wave.replaceChildren();for(let i=1;i<=10;i++)option(wave,i,i);wave.value='5';
 const shell=make('div','ic-shell'),list=make('div','ic-list'),detail=make('article','ic-detail');list.setAttribute('aria-label','Reference entries');detail.setAttribute('aria-label','Selected reference');shell.append(list,detail);content.replaceChildren(shell);
 const button=(label,fn,cls='ic-button')=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',e=>{e.stopPropagation();fn()});return b};
 for(const [id,label] of Object.entries(data.groups)){const b=button(label,()=>{group=id;search.value='';region.value='';selected=null;tier=1;render()});b.dataset.icGroup=id;tabs.append(b)}
-function picture(entry,large=false){
+function picture(entry,large=false,rank=1){
  const p=make('div','ic-picture'+(large?' ic-large':''));p.setAttribute('aria-hidden','true');
- if(entry.rune){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'polyline');s.setAttribute('viewBox','0 0 100 100');path.setAttribute('points',entry.rune.map(([x,y])=>x*100+','+y*100).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',entry.color);path.setAttribute('stroke-width','5');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');s.append(path);p.append(s);return p}
+ if(entry.rune){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'polyline');s.setAttribute('viewBox','0 0 100 100');path.setAttribute('points',entry.rune.map(([x,y])=>x*100+','+y*100).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',entry.color);path.setAttribute('stroke-width','5');path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');s.append(path);p.append(s);window.CodexOfficialArt?.upgrade(p,entry,rank);return p}
  const fallback=make('span','ic-symbol',entry.symbol||'◆');p.append(fallback);
  const src=typeof BAKED_ART!=='undefined'?(entry.card?BAKED_ART.cards[entry.card]:BAKED_ART.portraits[entry.art]):null;
  if(src){const img=make('img');img.alt='';img.addEventListener('load',()=>fallback.hidden=true,{once:true});img.addEventListener('error',()=>img.remove(),{once:true});img.src=src;p.append(img)}
- return p;
+ window.CodexOfficialArt?.upgrade(p,entry,rank);return p;
 }
 function facts(rows){const dl=make('dl','ic-facts');rows.forEach(([label,value])=>{const div=make('div');div.append(make('dt','',label),make('dd','',value));dl.append(div)});return dl}
 function description(entry,w){return typeof entry.desc==='function'?entry.desc(w):entry.desc}
 function renderDetail(e){
- detail.replaceChildren();if(!e){detail.append(make('p','ic-empty','No matching entries. Try a different filter.'));return}
+ window.CodexOfficialArt?.stop();detail.replaceChildren();if(!e){detail.append(make('p','ic-empty','No matching entries. Try a different filter.'));return}
  const w=Number(wave.value)||1,head=make('div','ic-detail-head'),meta=make('div');meta.append(make('small','ic-kicker',e.tag),make('h3','',e.name));head.append(picture(e,true),meta);detail.append(head);
- if(e.artNote)detail.append(make('p','ic-subtle',e.artNote));
+ if(e.artNote)detail.append(make('p','ic-subtle','Original regional artwork when available; base portrait fallback.'));
  detail.append(make('p','ic-description',description(e,w)));
  if(e.group==='spells'){
   const controls=make('div','ic-tier-controls');[1,2,3].forEach(n=>{const b=button('Tier '+['I','II','III'][n-1],()=>{tier=n;renderDetail(e);detail.querySelector('[data-tier="'+n+'"]').focus()});b.dataset.tier=n;b.setAttribute('aria-pressed',String(tier===n));controls.append(b)});detail.append(controls);
@@ -41,6 +41,8 @@ function renderDetail(e){
   if(tier>1){detail.append(make('p','ic-evolution',e.evolutions[tier]),make('p','ic-subtle','Ritual requirement · '+data.mastery[tier].xp+' XP · '+data.mastery[tier].cost+' souls'))}
  }
  detail.append(facts(e.facts(w,tier)));
+ if(e.group==='spells'&&window.CodexOfficialArt)detail.append(window.CodexOfficialArt.preview(e,tier,w));
+ if(e.group==='guardians'){const gallery=make('div','ic-rank-gallery');[1,2,3].forEach(n=>{const item=make('div','ic-rank-item');item.append(picture(e,true,n),make('small','','Rank '+n));gallery.append(item)});detail.append(gallery)}
  if(e.rankRows){const wrap=make('div','ic-rank-wrap'),table=make('table','ic-ranks'),thead=make('thead'),tr=make('tr');['Rank','HP','ATK','Interval','Reach','Special'].forEach(t=>tr.append(make('th','',t)));thead.append(tr);const body=make('tbody');for(const row of e.rankRows(w)){const rr=make('tr');row.forEach((v,i)=>rr.append(make(i?'td':'th','',v)));body.append(rr)}table.append(thead,body);wrap.append(table);detail.append(wrap)}
  if(e.special){detail.append(make('h4','',e.specialTitle||'Encounter R7'),make('p','ic-subtle',e.specialNote),facts(e.special))}
  if(e.note){detail.append(make('h4','','Field notes'),make('p','ic-note',e.note))}
@@ -57,5 +59,5 @@ function render(){
  renderDetail(filtered.find(e=>e.id===selected));
 }
 search.addEventListener('input',render);wave.addEventListener('change',render);region.addEventListener('change',render);
-tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();
+tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();new MutationObserver(()=>{if(view.hidden)window.CodexOfficialArt?.stop()}).observe(view,{attributes:true,attributeFilter:['hidden']});
 })();
