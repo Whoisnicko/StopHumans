@@ -5,7 +5,7 @@ const KEY='stophumans.army5c.checkpoint.v1',regions=P.rules.regions;
 const heroes=['sorcerer','warlord'],types=['W','A','M','N','B','L'],int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,finite=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
 const copy=x=>JSON.parse(JSON.stringify(x));
 function init(run,id,hero){return {...run,journeyVersion:1,id,hero,heroPending:true,routePending:null,route:[],rewardStart:0,rewardHeroes:[],challengeTrack:{regionIndex:0,failed:false,earned:[]}};}
-function next(run,step,previousRegion,w){const n={...step.run,heroPending:step.kind==='region',routePending:step.kind==='campaign'?null:{region:previousRegion,wave:w},route:[...run.route],rewardStart:run.rewardStart??(regions.indexOf(previousRegion)*5+w-1),rewardHeroes:[...(run.rewardHeroes||[]),run.hero]};return n;}
+function next(run,step,previousRegion,w){const n={...step.run,heroPending:step.kind==='region',routePending:step.kind==='campaign'?null:{region:previousRegion,wave:w},route:[...run.route],rewardStart:run.rewardStart??(regions.indexOf(previousRegion)*5+w-1),rewardHeroes:[...(run.rewardHeroes||[]),run.hero]};if(run.challengeTrack&&step.kind==='region')n.challengeTrack={regionIndex:step.run.regionIndex,failed:false,earned:[...run.challengeTrack.earned]};return n;}
 function choices(run,nodes=[]){
  if(!run?.routePending)return [];
  const p=run.routePending,stage=regions.indexOf(p.region)*5+p.wave;
