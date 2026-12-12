@@ -1,0 +1,39 @@
+name: JOURNEY.3H.2C cinematic framing gate
+on:
+  push:
+    branches: [dev/journey-3h2c-cinematic-framing]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and durable route tests
+        run: |
+          node --check engine/journey-expedition-3h.js
+          node --check engine/journey.js
+          node --check engine/army1-runtime.js
+          node --check tests/army7-browser-smoke.cjs
+          node tests/army5c-journey.cjs
+          node tests/army5c-resume.cjs
+          node tests/qa-final3-rewards.cjs
+          node tools/balance/test-journey-bal5a.cjs
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install chromium --with-deps
+      - name: Native route and reload smoke
+        run: node tests/army7-browser-smoke.cjs
+      - name: Classic motion regression
+        if: always()
+        run: node tests/journey3h-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey3h2c-evidence
+          path: journey3g-evidence/
