@@ -1,0 +1,77 @@
+name: CAMPAIGN.UX.1 isolated map navigation
+on:
+  push:
+    branches: [campaign-ux1]
+permissions:
+  contents: read
+jobs:
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in engine/campaign-ux-model.js engine/campaign-ux.js engine/campaign-map.js engine/army7-launcher.js engine/game.js tests/campaign-ux1.cjs; do node --check "$f" || exit 1; done
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: New navigation and coexistence of saves
+        run: node tests/campaign-ux1.cjs
+      - name: Existing campaign transition and reward smoke
+        if: always()
+        run: node tests/army7-browser-smoke.cjs
+      - name: Existing approved menu regression
+        if: always()
+        run: node tools/world-ui/test-approved.cjs
+      - name: Existing progression regressions
+        if: always()
+        run: |
+          for f in tests/army5a-director.cjs tests/army5b-progress.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/qa-final3-rewards.cjs; do node "$f" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-ux1-desktop-mobile
+          path: campaign-ux1-evidence/
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CUX_ORIGIN: https://campaign-ux1.stophumans.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact preview and preserve production
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          main="$(git rev-parse origin/main)"
+          for f in index.html engine/army7-launcher.js; do
+            git show "$main:$f" >/tmp/expected
+            curl -fsSL --max-time 20 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/live
+            cmp /tmp/expected /tmp/live
+          done
+          deadline=$((SECONDS+360))
+          while (( SECONDS < deadline )); do
+            ok=1
+            for f in index.html engine/campaign-map.js engine/campaign-ux.js engine/campaign-ux-model.js ui-campaign-ux1.css engine/game.js engine/army7-launcher.js; do
+              if ! curl -fsSL --max-time 15 "$CUX_ORIGIN/$f?v=$GITHUB_SHA" -o /tmp/remote || ! cmp -s "$f" /tmp/remote; then ok=0; break; fi
+            done
+            if [[ "$ok" == 1 ]]; then echo "VERIFIED_CUX_PREVIEW=$CUX_ORIGIN SHA=$GITHUB_SHA"; exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: node tests/campaign-ux1.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-ux1-live-screens
+          path: campaign-ux1-evidence/
