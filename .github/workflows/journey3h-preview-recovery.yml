@@ -1,0 +1,51 @@
+name: JOURNEY.3H.2A isolated preview recovery
+on:
+  push:
+    branches: [dev/journey-3h-living-expedition]
+    paths: ['.github/workflows/journey3h-preview-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Package experimental site
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dev/journey-3h-living-expedition
+          mkdir -p /tmp/journey-site
+          git archive HEAD | tar -x -C /tmp/journey-site
+          rm -rf /tmp/journey-site/.github /tmp/journey-site/docs /tmp/journey-site/tests /tmp/journey-site/tools
+          test -f /tmp/journey-site/engine/journey-expedition-3h.js
+      - name: Verify or recover preview only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          branch=dev/journey-3h-living-expedition
+          url=https://dev-journey-3h-living-expedition.stophumans.pages.dev
+          verify() {
+            for file in index.html engine/journey.js engine/journey-expedition-3h.js engine/army1-runtime.js ui-journey-v22.css assets/journey/3g-frozen.webp; do
+              curl -fsSL --max-time 15 "$url/$file?verify=$GITHUB_SHA" -o /tmp/live || return 1
+              cmp -s "/tmp/journey-site/$file" /tmp/live || return 1
+            done
+          }
+          if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Cloudflare deployment credentials unavailable"; exit 1
+          fi
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/stophumans" -o /tmp/project.json
+          jq -e '.success == true and .result.name == "stophumans" and .result.production_branch == "main"' /tmp/project.json >/dev/null
+          test "$branch" != main
+          npx --yes wrangler@4 pages deploy /tmp/journey-site --project-name stophumans --branch "$branch" --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do
+            if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+            sleep 5
+          done
+          echo "::error::Preview byte verification failed"; exit 1
