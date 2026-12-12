@@ -1,0 +1,69 @@
+name: WORLD UI LIVE 1 native home gate
+on:
+  push:
+    branches: [integration-live-world-ui-20261211]
+    paths: ['.github/workflows/world-ui-live1.yml','engine/world-approved.js','ui-world-approved.css','index.html','menu-lab.html']
+permissions:
+  contents: read
+jobs:
+  native-home:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source and isolated lab generation
+        run: |
+          node --check engine/world-approved.js
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          npm install --prefix /tmp/world-live playwright
+          /tmp/world-live/node_modules/.bin/playwright install chromium --with-deps
+      - name: Test actual production menu and native routes
+        env:
+          NODE_PATH: /tmp/world-live/node_modules
+        run: |
+          node tools/world-ui/test-approved.cjs
+          node tools/world-ui/test-chambers.cjs
+      - name: Test native viewport controls and confirm no laboratory demo
+        env:
+          NODE_PATH: /tmp/world-live/node_modules
+        run: |
+          python -m http.server 8765 >/tmp/live-ui-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),a=require('node:assert/strict'),fs=require('node:fs');
+          (async()=>{const b=await chromium.launch({headless:true,args:['--no-sandbox']});fs.mkdirSync('world-ui-live-evidence',{recursive:true});try{
+          for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844]]) {
+          const p=await b.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+          await p.goto('http://127.0.0.1:8765/index.html');await p.locator('#artLoading').waitFor({state:'detached',timeout:30000});await p.locator('#homeView.world-art-ready').waitFor();
+          a.equal(await p.locator('#labToolbar,#labScreen,#labFullscreenOffer').count(),0);
+          a.ok(await p.locator('body').evaluate(e=>e.classList.contains('world-live-menu')));
+          const desktop=width>=851&&width/height>=1.25;
+          if(desktop){
+            const offer=p.locator('#worldLiveFullscreenOffer');if(await offer.isVisible())await p.locator('#worldLiveWindowed').click();
+            const rect=await p.locator('#homeView').boundingBox();
+            a.ok(Math.abs(rect.width-Math.min(width-24,(height-24)*1672/941))<3);
+            a.ok(Math.abs(rect.width/rect.height-1672/941)<.005);
+            a.ok(await p.locator('#front').evaluate(e=>getComputedStyle(e,'::after').backgroundImage.includes('world-approved-menu.png')));
+            await p.locator('#worldLiveFrame').click();
+            a.equal(await p.locator('body').evaluate(e=>e.classList.contains('world-live-immersive')),false);
+            await p.locator('#worldLiveFrame').click();
+            const full=p.locator('#worldLiveFullscreen');if(await full.isVisible()){await full.click();await p.waitForFunction(()=>!!document.fullscreenElement);await full.click();await p.waitForFunction(()=>!document.fullscreenElement);}
+          }else a.equal(await p.locator('#worldLiveFrame').isVisible(),false);
+          await p.screenshot({path:'world-ui-live-evidence/'+width+'x'+height+'-home.png'});
+          await p.locator('#homeView [data-front="codex"]').click();await p.locator('#codexView').waitFor();a.equal(await p.locator('#worldLiveFullscreenOffer').isVisible(),false);await p.locator('#worldSharedBack').click();await p.locator('#homeView').waitFor();
+          a.deepEqual(errors,[]);await p.close();console.log(width+'x'+height+' native home PASS');
+          }
+          const lab=await b.newPage({viewport:{width:1366,height:768}});await lab.goto('http://127.0.0.1:8765/menu-lab.html');await lab.locator('#homeView.world-art-ready').waitFor();a.equal(await lab.locator('#worldLiveFullscreen').count(),0);await lab.close();
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-home-evidence
+          path: |
+            world-ui-live-evidence/
+            world-ui-1r-evidence/
+            world-ui-2a-evidence/
