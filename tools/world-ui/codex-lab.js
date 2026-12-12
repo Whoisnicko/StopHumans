@@ -1,8 +1,16 @@
 /* WORLD.CODEX.0 — visual reference only; independent of game state. */
 (()=>{
 'use strict';
-const data=window.InfernalCodexLabData,view=document.getElementById('codexView');
-if(!view||!data)return;
+const baseline=window.InfernalCodexLabData,view=document.getElementById('codexView');
+if(!view||!baseline)return;
+const native=!document.getElementById('labToolbar');
+const regional= native ? Object.entries(window.ARMY1_DATA||{}).map(([id,d])=>({
+ group:'humans',id:'army-'+id,name:d.name,tag:'Regional special · '+d.region,region:d.region,art:d.kind,symbol:'⚔',
+ desc:window.ARMY5_RULES?.notes?.[id]||'Regional special unit.',
+ facts:()=>[['Region',d.region],['Base unit',d.kind],['Cast time',d.cast+' s'],['Cooldown',d.cooldown+' s'],['Range',d.range===9999?'Map-wide':String(d.range)+' px']],
+ note:'Ability definitions come directly from the current regional army roster; health and attack scaling depend on the campaign and difficulty.',artNote:true
+ })) : [];
+const data={...baseline,entries:[...baseline.entries,...regional]};
 function createCodexMotion(view){
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const profiles=Object.freeze({
@@ -57,7 +65,7 @@ function createCodexMotion(view){
 const motion=createCodexMotion(view);
 const $=id=>document.getElementById(id),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
 const tabs=$('codexTabs'),search=$('codexSearch'),wave=$('codexWave'),content=$('codexContent'),count=$('codexCount');
-const native=!document.getElementById('labToolbar');view.classList.add('ic-lab');
+view.classList.add('ic-lab');
 view.querySelector('h2').textContent='Infernal Codex';
 view.querySelector('.codex-header p').textContent='Field intelligence · Read-only reference · No discoveries or rewards are saved.';
 view.querySelector('.eyebrow').textContent='STOP HUMANS! · ARCHIVES OF THE UNDERWORLD';
