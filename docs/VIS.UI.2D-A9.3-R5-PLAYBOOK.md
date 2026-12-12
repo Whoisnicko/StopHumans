@@ -39,3 +39,8 @@
 
 ### R5.2A deployment evidence refresh
 Cloudflare Pages: stophumans completed SUCCESS for f72cb9fb651cc763f555069c30baeb62d6eea14a. Immutable preview: https://61fae96f.stophumans.pages.dev/summoner-fire-tiers-lab ; evidence https://github.com/Whoisnicko/StopHumans/commit/f72cb9fb651cc763f555069c30baeb62d6eea14a/checks . This supersedes the pending provider-deployment status above, not the browser/visual gate. CI browser was still running at observation; direct preview rendering not independently verified. No production changes.
+
+## R5.2B handoff
+- [R5.2A CI](https://github.com/Whoisnicko/StopHumans/actions/runs/48917867125) SUCCESS: 216/216 Fire pixel hashes, 18 Frost cases, 60 FPS CI, 0 errors. [12 real before/after GIFs](https://github.com/Whoisnicko/StopHumans/actions/runs/48917867125/artifacts/16592013974) reviewed via frame contact sheets; Frozen T1/T2 remain faint.
+- Correction [9002007](https://github.com/Whoisnicko/StopHumans/commit/900200722dd4212d498f749f06c5843622051cae): cached original crop alpha reinforcement for Frozen primary T1/T2 only. Original atlas, T3, Ashen, Fire and production preserved; main independently advanced to 184cee668813f1da45fbf6360ca1c6dbaf2bafa4. 
+- [R5.2B browser run 48922239949](https://github.com/Whoisnicko/StopHumans/actions/runs/48922239949) pending at observation. Verify artifact frost-r52b-visual-evidence and exact stophumans deployment; prior verified-provider preview https://61fae96f.stophumans.pages.dev/summoner-fire-tiers-lab is R5.2A, not R5.2B. See [PROJECT](VIS.UI.2D-A9.3-R5-PROJECT.md). Artistic gate open; no production release.
