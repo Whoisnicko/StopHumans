@@ -1,0 +1,25 @@
+name: Verify Menu Lab Current automatic Cloudflare preview
+on:
+  push:
+    branches: ['menu-lab-current']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify actual preview
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            for route in menu-lab menu-lab.html; do
+              url="https://menu-lab-current.stophumans.pages.dev/$route"
+              if curl -fsSL --max-time 10 "$url?v=$GITHUB_SHA" -o /tmp/live && cmp -s menu-lab.html /tmp/live && curl -fsSL --max-time 10 "https://menu-lab-current.stophumans.pages.dev/tools/world-ui/menu-lab.js?v=$GITHUB_SHA" -o /tmp/router && cmp -s tools/world-ui/menu-lab.js /tmp/router; then
+                echo "VERIFIED_PREVIEW=$url"; exit 0
+              fi
+            done
+            sleep 8
+          done
+          exit 1
