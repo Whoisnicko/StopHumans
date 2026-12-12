@@ -14,5 +14,5 @@ body.world-live-menu #front.world2b-active > #warlordChamberView.world2b-ready:n
 @media(min-width:851px) and (min-aspect-ratio:5/4){
  body.world-live-menu #front.world2b-active > #warlordChamberView.world2b-ready:not([hidden]):not(.world2b-fallback){width:var(--world-frame-width)!important;height:var(--world-frame-height)!important}
  body.world-live-menu.world-live-immersive #front.world2b-active{isolation:isolate}
- body.world-live-menu.world-live-immersive #front.world2b-active::after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#07111d,transparent 45%,#07111d),url('../assets/ui/world2b-ice-regent.webp') center/cover no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9);pointer-events:none}
+ body.world-live-menu.world-live-immersive #front.world2b-active::after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#07111d,transparent 45%,#07111d),url('../../assets/ui/world2b-ice-regent.webp') center/cover no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9);pointer-events:none}
 }
