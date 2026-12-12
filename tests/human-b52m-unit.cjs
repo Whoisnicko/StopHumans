@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),R=require('../engine/human-pathfinder-rig.js'),F=require('../engine/human-pathfinder-fidelity.js');
+for(let i=0;i<240;i++){const q=F.gait(i/240);assert(q.solved.some(s=>s.target.stance));for(const s of q.solved){assert(s.error<.05,'reachable ankle '+i+' '+s.foot+' '+s.error);if(s.target.stance)assert.equal(s.target.tilt,0);}}
+for(const l of R.legs){for(const p of [0,F.contact]){const t=p-l.phase,eps=1e-6,a=F.target(l,t-eps),b=F.target(l,t),c=F.target(l,t+eps);assert(Math.hypot(a.x-c.x,a.y-c.y)<.001);assert(Math.abs((b.x-a.x)/eps-(c.x-b.x)/eps)<.01,'horizontal velocity continuity');assert(Math.abs((b.y-a.y)/eps-(c.y-b.y)/eps)<.01,'vertical velocity continuity');}}
+for(let f=0;f<12;f++){const q=F.pose('walk',f),k=F.gait(f/12);for(const s of k.solved){const l=R.legs.find(x=>x.foot===s.foot),m=R.matrix(s.foot,q),[x,y]=l.ankle;assert(Math.hypot(m[0]*x+m[2]*y+m[4]-s.target.x,m[1]*x+m[3]*y+m[5]-s.target.y)<.05);if(s.target.stance)assert(Math.abs(m[1])<1e-6);}}
+for(const [k,s] of Object.entries(R.specs))for(let f=0;f<s.count;f++)for(const l of ['head','dagger','footL','footR'])assert(R.matrix(l,F.pose(k,f)).every(Number.isFinite));
+assert.deepEqual(R.matrix('dagger',F.pose('attack',0)),[1,0,0,1,0,0]);assert.deepEqual(R.matrix('dagger',F.pose('attack',11)),[1,0,0,1,0,0]);assert.notDeepEqual(R.matrix('dagger',F.pose('attack',4)),R.matrix('dagger',R.pose('attack',4)));
+console.log('B52M contact continuity, IK, wrist and neutral endpoints PASS');
