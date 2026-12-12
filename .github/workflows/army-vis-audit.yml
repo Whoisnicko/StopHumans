@@ -1,0 +1,42 @@
+name: ARMY.VIS.0 specialist visual audit
+on:
+  push:
+    branches: [army-vis-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/army-vis-audit-unit.cjs
+      - name: Exact source catalog browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/army-vis-http.log 2>&1 &
+          node tests/army-vis-audit-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: army-vis-regional-catalogs
+          path: army-vis-*.png
+      - name: Verify exact Cloudflare preview
+        run: |
+          set -e
+          url=https://army-vis-audit.stophumans.pages.dev
+          for attempt in $(seq 1 12); do
+            ok=1
+            for f in army-specialist-audit.html assets/visual-lab/army-vis/audit-data.js assets/forest-enemies-v40.png assets/frozen-enemies-v41.png assets/ashen-enemies-v43.png assets/cathedral-enemies-v44.png assets/baked-v22/frames-3.webp assets/baked-v22/frames-4.webp; do
+              if ! curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/army-vis-live || ! cmp -s "$f" /tmp/army-vis-live; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then echo "VERIFIED_ARMY_VIS=$url/army-specialist-audit.html"; exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Published catalog browser
+        run: AUDIT_ORIGIN=https://army-vis-audit.stophumans.pages.dev node tests/army-vis-audit-browser.cjs
