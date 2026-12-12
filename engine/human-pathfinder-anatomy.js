@@ -37,7 +37,7 @@ function pose(clip,f){
 let result=null,pending=null;
 function prepare(){if(pending)return pending;pending=(async()=>{
  const im=new Image();im.src=D.source;await im.decode();if(im.width!==288||im.height!==96)throw Error('Unexpected forest source');
- const src=document.createElement('canvas');src.width=src.height=96;src.getContext('2d').drawImage(im,0,0,96,96);const t=performance.now();
+ const src=document.createElement('canvas');src.width=src.height=96;src.getContext('2d').drawImage(im,0,0,96,96,0,0,96,96);const t=performance.now();
  const parts=R.split(src,{radius:{thighL:6,thighR:6,shinL:5,shinR:5,footL:4,footR:4,armL:5,forearmL:5,armR:4,handR:3,head:2,dagger:2,cape:3,torso:4}});
  if(!parts.exact||Object.values(parts.counts).some(n=>!n))throw Error('Original source reconstruction failed');
  result=R.bakeLayers(parts,{source:src,pose,groundDeath:true});result.counts=parts.counts;result.exact=parts.exact;result.bakeMs=performance.now()-t;return result;
