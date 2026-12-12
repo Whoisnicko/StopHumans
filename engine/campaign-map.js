@@ -19,12 +19,17 @@ function campaignMapData(){return campaignMapModel(campaignProfileInit(),scores(
 function campaignMapDefault(rows){return rows.find(r=>r.unlocked&&!r.conquered)?.id||rows.filter(r=>r.unlocked).at(-1)?.id||'valley';}
 function campaignMapCanStart(id,rows=campaignMapData()){return rows.some(r=>r.id===id&&r.unlocked)&&biomeUnlocked(id);}
 function campaignMapPortrait(e){const key=enemySprite(e),src=URL_[key];return src?'<img src="'+src+'" alt="">':'<span class="cm-portrait-fallback" aria-hidden="true">⚔</span>';}
+function campaignMapRenderNodes(rows,selected,count,label){
+ $('#cmNodes').innerHTML=rows.map(d=>'<button type="button" class="cm-node '+d.status+(d.id===selected.id?' selected':'')+'" data-cm-region="'+d.id+'" data-medal-tier="'+d.mastery+'" aria-pressed="'+(d.id===selected.id)+'" aria-label="'+d.def.name+' — '+d.status+'" style="--nx:'+d.x+'%;--ny:'+d.y+'%;--nw:'+d.w+'%;--nh:'+d.h+'%;--accent:'+d.color+'"><span class="cm-rank">'+d.roman+'</span><span class="cm-node-name">'+d.def.name+'</span><span class="cm-node-status" aria-hidden="true">'+(d.conquered?'✓':d.unlocked?'◆':'🔒')+'</span></button>').join('');
+ $('#cmProgressText').textContent=count+' / 5 Regions Conquered';$('#cmProgressPct').textContent=count*20+'%';$('#cmProgressFill').style.width=count*20+'%';$('#cmProgress').setAttribute('aria-valuenow',count);
+ $('#cmProgress').setAttribute('aria-label',label);
+}
 function campaignMapRender(){
+ if(globalThis.CampaignUX?.renderFull())return;
  const rows=campaignMapData(),selected=rows.find(r=>r.id===campaignMapSelected)||rows[0],count=rows.filter(r=>r.conquered).length;
  campaignMapSelected=selected.id;
  if(!difficultyUnlocked(campaignProfileInit(),selected.id,campaignMapDifficulty))campaignMapDifficulty='normal';
- $('#cmNodes').innerHTML=rows.map(d=>'<button type="button" class="cm-node '+d.status+(d.id===selected.id?' selected':'')+'" data-cm-region="'+d.id+'" data-medal-tier="'+d.mastery+'" aria-pressed="'+(d.id===selected.id)+'" aria-label="'+d.def.name+' — '+d.status+'" style="--nx:'+d.x+'%;--ny:'+d.y+'%;--nw:'+d.w+'%;--nh:'+d.h+'%;--accent:'+d.color+'"><span class="cm-rank">'+d.roman+'</span><span class="cm-node-name">'+d.def.name+'</span><span class="cm-node-status" aria-hidden="true">'+(d.conquered?'✓':d.unlocked?'◆':'🔒')+'</span></button>').join('');
- $('#cmProgressText').textContent=count+' / 5 Regions Conquered';$('#cmProgressPct').textContent=count*20+'%';$('#cmProgressFill').style.width=count*20+'%';$('#cmProgress').setAttribute('aria-valuenow',count);
+ campaignMapRenderNodes(rows,selected,count,'Regions conquered');
  const d=selected,b=BOSS_DATA[d.def.bossId],relic=REGIONAL_RELICS.find(r=>r.region===d.id),enemies=Object.entries(REGIONAL_ENEMIES).filter(([id,e])=>e.region===d.id).map(([id])=>id),roster=enemies.length?enemies:['sol','bal','cab'];
  $('#cmDetail').style.setProperty('--accent',d.color);
  $('#cmDetail').innerHTML='<div class="cm-detail-title"><span class="cm-rank">'+d.roman+'</span><div><h2>'+d.def.name+'</h2><small>'+(d.id==='cathedral'?'Final Region':'Region '+d.roman)+' · '+(d.conquered?'Conquered':d.unlocked?'Available':'Locked')+'</small></div></div>'+
@@ -38,6 +43,7 @@ function campaignMapRender(){
  '<button class="btn cm-start g61-button" type="button" data-front="campaign-start" data-art-state="'+(d.conquered?'revisit':d.unlocked?'enter':'locked')+'" data-g61-art="'+(d.conquered?'revisit':'enter')+'" '+(!d.unlocked?'disabled':'')+'><span class="g61-picture"><span class="g61-label">'+(d.conquered?'Revisit Region':d.unlocked?'Enter Region':'Region Locked')+'</span></span></button>'+
  (!d.unlocked?'<p class="cm-lock-note">Conquer '+BIOME_DATA[d.previous].name+' to unlock.</p>':'')+
  '<button type="button" class="btn cm-score g61-button" data-front="campaign-scores" data-g61-art="scores"><span class="g61-picture"><span class="g61-label">View regional scores</span></span></button></div>';
+ globalThis.CampaignUX?.decorateRegional();
 }
 function campaignMapOpen(reset=false){regionalRelicSync(loadedSave?.state);const rows=campaignMapData();if(reset||!rows.some(r=>r.id===campaignMapSelected)){campaignMapSelected=campaignMapDefault(rows);campaignMapDifficulty='normal';campaignDetailTab='region';}campaignMapRender();front('campaignMapView');}
 function campaignMapSelect(id){if(!CAMPAIGN_MAP.some(r=>r.id===id))return;if(campaignMapSelected!==id){campaignMapDifficulty='normal';campaignDetailTab='region';}campaignMapSelected=id;campaignMapRender();$('#cmNodes').querySelector('[data-cm-region="'+id+'"]')?.focus({preventScroll:true});}

@@ -1,0 +1,20 @@
+/* Reuse approved map, frame and palette. Scoped additions only. */
+#front #campaignMapView[data-campaign-mode=full] #cmDetail{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0}
+#front #campaignMapView[data-campaign-mode=regional] #cmDetail{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#campaignMapView .cux-modes{margin:0;flex:none}
+#campaignMapView .cux-body{min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;align-content:start;gap:9px;padding:2px;scrollbar-width:thin}
+#campaignMapView .cux-route,#campaignMapView .cux-setup{display:grid;gap:6px;min-width:0}
+#campaignMapView .cux-route .cm-region-preview{height:clamp(58px,11dvh,150px);min-height:58px}
+#campaignMapView .cux-route .cm-boss{min-height:54px}
+#campaignMapView .cux-route .cm-boss .cm-portrait{height:clamp(45px,7dvh,84px)}
+#campaignMapView .cux-setup{padding:7px;border:1px solid #97734b;background:linear-gradient(135deg,#2b2030,#18121e)}
+#campaignMapView .cux-setup label{font-weight:bold;color:#ffdda3;font-size:clamp(13px,1.6dvh,21px)}
+#campaignMapView .cux-setup select{width:100%;min-width:0;min-height:34px;padding:5px 8px;border:1px solid #b58a51;border-radius:3px;background:#17121e;color:#ffe1b0;font:inherit}
+#campaignMapView .cux-note,#campaignMapView .cux-setup small,#campaignMapView .cux-status{font-size:clamp(12px,1.45dvh,19px);line-height:1.35;margin:0;color:#ddcbb0;overflow-wrap:anywhere}
+#campaignMapView .cux-status{border-top:1px solid #97734b;padding-top:7px;color:#f1d4a1}
+#front #campaignMapView .cux-actions{display:grid;grid-template-columns:1fr;gap:5px}
+#front #campaignMapView .cux-actions .btn{white-space:normal;width:100%;min-height:34px;padding:7px 10px;border:1px solid #b98d53;border-radius:4px;background:linear-gradient(#423044,#211925);color:#f5ddaf;font:700 clamp(13px,1.6dvh,22px)/1.2 Georgia,serif}
+#front #campaignMapView .cux-actions .cux-primary{background:linear-gradient(#95612b,#4b301c);border-color:#f1c477;color:#fff1ce}
+#front #campaignMapView .cux-actions .btn:disabled{opacity:.5}
+#campaignMapView .cux-actions .btn:focus-visible,#campaignMapView .cux-setup select:focus-visible{outline:2px solid #8fd6f4;outline-offset:2px}
+@media(max-width:1000px){#front #campaignMapView[data-cm-pane=map] #cmDetail,#front #campaignMapView[data-cm-pane=menu] #cmDetail{display:none!important}#front #campaignMapView[data-cm-pane=detail] #cmDetail{min-height:0}}
