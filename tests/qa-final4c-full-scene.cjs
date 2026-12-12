@@ -13,7 +13,7 @@ for(const variant of ['baseline','candidate']){
  page.on('pageerror',e=>report.errors.push({variant,error:String(e.stack||e)}));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(origin))report.missing.push({variant,url:r.url()});});
  if(variant==='baseline')await page.route('**/engine/summoner-r8.js*',r=>r.fulfill({contentType:'text/javascript',body:baseline}));
  await page.addInitScript(()=>{let seed=471;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
- await page.goto(origin+'/army1-lab.html?testMode=on',{waitUntil:'load'});await page.waitForFunction(()=>!document.getElementById('artLoading'),{},{timeout:90000});
+ await page.goto(origin+(process.env.QA_CAMPAIGN_ENTRY||'/army1-lab.html')+'?testMode=on',{waitUntil:'load'});await page.waitForFunction(()=>!document.getElementById('artLoading'),{},{timeout:90000});
  const bosses=await page.evaluate(()=>sandboxBossOptions().filter(x=>x.id!=='classic'));assert.equal(bosses.length,5);
  for(const hero of ['warlord','sorcerer'])for(const boss of bosses){
   const setup=await page.evaluate(({hero,boss})=>{if(S?.sandbox)sandboxExit();sandboxEnter(hero);startRun(0);S.units=[];S.bench=[null,null,null];S.maxUnits=12;for(const type of ['W','A','M'])sandboxAddUnit(type,1);const e=sandboxEncounter(boss.region,boss.wave,boss.id);if(!e||!sandboxLoadEncounter(e,false))throw Error('Encounter setup');S.sandboxGod=false;S.speed=1;prefs.reduced=false;return {region:S.biomeId,phase:S.phase,effects:prefs.effects,guardians:S.units.length};},{hero,boss});
