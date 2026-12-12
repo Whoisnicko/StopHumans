@@ -81,6 +81,7 @@ function spellExecute(id,target){
  if(id==='fire'){
   const dmg=masteryFireDamage(d,S.wave);
   const targets=spellArea(target,d.r);
+  if(typeof inquisitorFireCounter==='function')inquisitorFireCounter(target,d.r,S);
   for(const e of targets)bossLabTryInterrupt(e,'fire',S);
   const resonanceBefore=resonanceCapture(targets,true);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
