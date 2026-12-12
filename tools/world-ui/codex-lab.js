@@ -1,8 +1,16 @@
 /* WORLD.CODEX.0 — visual reference only; independent of game state. */
 (()=>{
 'use strict';
-const data=window.InfernalCodexLabData,view=document.getElementById('codexView');
-if(!view||!data)return;
+const baseline=window.InfernalCodexLabData,view=document.getElementById('codexView');
+if(!view||!baseline)return;
+const native=!document.getElementById('labToolbar');
+const regional= native ? Object.entries(window.ARMY1_DATA||{}).map(([id,d])=>({
+ group:'humans',id:'army-'+id,name:d.name,tag:'Regional special · '+d.region,region:d.region,art:d.kind,symbol:'⚔',
+ desc:window.ARMY5_RULES?.notes?.[id]||'Regional special unit.',
+ facts:()=>[['Region',d.region],['Base unit',d.kind],['Cast time',d.cast+' s'],['Cooldown',d.cooldown+' s'],['Range',d.range===9999?'Map-wide':String(d.range)+' px']],
+ note:'Ability definitions come directly from the current regional army roster; health and attack scaling depend on the campaign and difficulty.',artNote:true
+ })) : [];
+const data={...baseline,entries:[...baseline.entries,...regional]};
 function createCodexMotion(view){
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const profiles=Object.freeze({
@@ -61,7 +69,7 @@ view.classList.add('ic-lab');
 view.querySelector('h2').textContent='Infernal Codex';
 view.querySelector('.codex-header p').textContent='Field intelligence · Read-only reference · No discoveries or rewards are saved.';
 view.querySelector('.eyebrow').textContent='STOP HUMANS! · ARCHIVES OF THE UNDERWORLD';
-const source=make('small','ic-source','Reference snapshot · '+data.source.slice(0,8)+' · LAB ONLY');
+const source=make('small','ic-source',(native?'Verified reference · ':'Reference snapshot · ')+data.source.slice(0,8)+(native?' · Read-only':' · LAB ONLY'));
 view.querySelector('.codex-header > div').append(source);
 let group='bosses',selected=null,tier=1;
 const region=make('select','ic-region');region.id='icRegion';region.setAttribute('aria-label','Region');
@@ -158,5 +166,5 @@ function render(){
  renderDetail(filtered.find(e=>e.id===selected));
 }
 search.addEventListener('input',render);wave.addEventListener('change',render);region.addEventListener('change',render);
-tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();new MutationObserver(()=>{if(view.hidden){motion.stop();window.CodexOfficialArt?.stop();showCover()}else if(view.dataset.icMode==='cover'){motion.enter('cover')}}).observe(view,{attributes:true,attributeFilter:['hidden']});
+tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();if(native)view.dataset.liveCodex='ready';new MutationObserver(()=>{if(view.hidden){motion.stop();window.CodexOfficialArt?.stop();showCover()}else if(view.dataset.icMode==='cover'){motion.enter('cover')}}).observe(view,{attributes:true,attributeFilter:['hidden']});
 })();

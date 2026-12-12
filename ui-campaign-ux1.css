@@ -26,3 +26,6 @@
  body:has(#campaignMapView:not([hidden])[data-cm-pane=detail]) #testModeToggle{display:none!important}
  body:has(#campaignMapView:not([hidden])[data-cm-pane=menu]) #testModeToggle{top:auto!important;left:auto!important;right:8px!important;bottom:8px!important}
 }
+
+/* The approved map rule uses height:100% for its regional grid. Full setup has an auto-sized row. */
+#front #campaignMapView.v67[data-campaign-mode=full] .cux-route .cm-region-preview{height:clamp(58px,11dvh,150px);min-height:58px;max-height:150px}

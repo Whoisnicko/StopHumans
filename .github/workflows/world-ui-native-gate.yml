@@ -1,0 +1,60 @@
+name: WORLD UI LIVE native four-screen gate R2
+on:
+  push:
+    branches: [integration-live-world-ui-20261211]
+    paths: ['.github/workflows/world-ui-native-gate.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Source parity and build
+        run: |
+          for f in engine/{world-approved,world-live-warlord,world-live-summoner,codex}.js tools/world-ui/{codex-lab,codex-art,codex-lab-data}.js tools/world-ui/test-native-world-ui.cjs; do node --check "$f"; done
+          node tools/world-ui/check-codex-source.cjs --current
+          git diff --exit-code 184cee668813f1da45fbf6360ca1c6dbaf2bafa4 HEAD -- assets
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          for f in tests/{boss-encounter-lab,game4d4b-fusion,game4d5a-mechanics,game4d4a-contact,game4d4c1-nexus,warlord-e5e1,summoner-tier3}.test.cjs; do node "$f"; done
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/native-ui playwright
+          /tmp/native-ui/node_modules/.bin/playwright install chromium --with-deps
+      - name: Four actual screens and live profile
+        env:
+          NODE_PATH: /tmp/native-ui/node_modules
+        run: |
+          python -m http.server 8766 >/tmp/native-ui.log 2>&1 &
+          node tools/world-ui/test-native-world-ui.cjs
+      - name: Native combat, save and menu regression
+        env:
+          NODE_PATH: /tmp/native-ui/node_modules
+        run: |
+          node tools/balance/test-boss2a-release.cjs
+          node tools/balance/test-game4d5a.cjs
+          node tools/world-ui/test-approved.cjs
+          node tools/world-ui/test-chambers.cjs
+      - name: Existing lab motion regressions
+        env:
+          NODE_PATH: /tmp/native-ui/node_modules
+        run: |
+          python -m http.server 8767 >/tmp/native-lab-http.log 2>&1 &
+          CODEX_TEST_URL=http://127.0.0.1:8767/menu-lab.html node tools/world-ui/test-codex-motion.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: world-ui-native-evidence
+          path: |
+            world-ui-native-evidence/
+            world-ui-1r-evidence/
+            world-ui-2a-evidence/
+            game4d7a-regression-evidence/
+            codex-evidence/

@@ -51,11 +51,19 @@ jobs:
           set -euo pipefail
           git fetch origin main
           main="$(git rev-parse origin/main)"
-          for f in index.html engine/army7-launcher.js; do
-            git show "$main:$f" >/tmp/expected
-            curl -fsSL --max-time 20 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/live
-            cmp /tmp/expected /tmp/live
+          echo "MAIN_AT_CHECK=$main"
+          prod_deadline=$((SECONDS+360))
+          prod_ok=0
+          while (( SECONDS < prod_deadline )); do
+            prod_ok=1
+            for f in index.html engine/army7-launcher.js; do
+              git show "$main:$f" >/tmp/expected
+              if ! curl -fsSL --max-time 15 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/live || ! cmp -s /tmp/expected /tmp/live; then prod_ok=0; echo "Waiting for independent main deployment $f"; break; fi
+            done
+            if [[ "$prod_ok" == 1 ]]; then echo "VERIFIED_PRODUCTION_MAIN=$main"; break; fi
+            sleep 10
           done
+          test "$prod_ok" == 1
           deadline=$((SECONDS+360))
           while (( SECONDS < deadline )); do
             ok=1

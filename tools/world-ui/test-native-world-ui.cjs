@@ -1,0 +1,70 @@
+'use strict';
+const {chromium}=require('playwright'),a=require('node:assert/strict'),fs=require('node:fs');
+const url=process.env.WORLD_LIVE_URL||'http://127.0.0.1:8766/index.html';
+const out='world-ui-native-evidence';fs.mkdirSync(out,{recursive:true});
+(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[844,390]]){
+ const p=await browser.newPage({viewport:{width,height},reducedMotion:'no-preference'}),errors=[];p.on('pageerror',e=>errors.push(String(e.stack||e)));
+ const desktop=width>=851&&width/height>=1.25;
+ const home=p.locator('#homeView'),war=p.locator('#warlordChamberView'),summ=p.locator('#summonerChamberView'),codex=p.locator('#codexView'),back=p.locator('#worldSharedBack');
+ await p.goto(url,{waitUntil:'load'});await p.locator('#artLoading').waitFor({state:'detached',timeout:30000});await home.waitFor();
+ a.equal(await p.locator('#labToolbar,#labScreen,#labFullscreenOffer').count(),0);
+ a.ok(await p.locator('body').evaluate(e=>e.classList.contains('world-live-menu')));
+ const offer=p.locator('#worldLiveFullscreenOffer');if(await offer.isVisible())await p.locator('#worldLiveWindowed').click();
+ const saveSnapshot=()=>p.evaluate(()=>JSON.stringify({profile:campaignProfileInit(),loadout:loadoutRead(),mastery:loadoutAllowed().map(id=>[id,masteryRecord(id)])}));
+ const initial=await saveSnapshot();
+ const shot=async name=>p.screenshot({path:out+'/'+width+'x'+height+'-'+name+'.png',fullPage:true});
+ const overflow=async()=>a.ok(await p.locator('#front').evaluate(e=>e.scrollWidth<=e.clientWidth+3),'front horizontal overflow');
+ await overflow();await shot('home');
+ await home.locator('[data-chamber="warlord"]').click();await war.locator('#world2bStage').waitFor({state:'attached'});
+ await p.locator('#warlordChamberView.world2b-ready').waitFor();a.equal(await war.getAttribute('data-live-warlord'),'ready');
+ const actual=await p.evaluate(()=>{const t=progressionNormalize(campaignProfileInit().progression).training;return {level:skillLevel(skillXp(t.receipts)),xp:skillXp(t.receipts),points:treePoints(t),embers:emberBalance(),slots:combatForBuild(t.tree.combatSlots,talentBuild(null))}});
+ a.equal(await war.locator('[data-live-stat="0"]').first().textContent(),String(actual.level));
+ a.equal(await war.locator('[data-live-stat="1"]').first().textContent(),String(actual.xp));
+ a.equal(await war.locator('.w2b-points').textContent(),String(actual.points));
+ a.equal(await war.locator('[data-w2b-balance]').count(),2);a.ok((await war.locator('[data-w2b-balance]').allTextContents()).every(v=>v===String(actual.embers)));
+ a.equal(await war.locator('[data-live-skill]').count(),6);a.equal(await war.locator('[data-live-gear]').count(),14);
+ const warStage=desktop?war.locator('#world2bStage'):war.locator('#world2bMobile');await warStage.waitFor();
+ await overflow();await shot('warlord');
+ await warStage.getByRole('button',{name:'Skills',exact:true}).click();await p.locator('#skillMasteryView').waitFor();
+ await back.click();if(!(await home.isVisible()))await back.click();await home.waitFor();
+ await home.locator('[data-chamber="summoner"]').click();await summ.waitFor();a.equal(await summ.getAttribute('data-live-summoner'),'ready');
+ await summ.locator('#world2cStage.r4-art-ready').waitFor({timeout:30000});
+ if(desktop){await summ.locator('.r4-scene').waitFor();a.equal(await summ.locator('.r4-backdrop').evaluate(e=>e.naturalWidth),1821);}
+ const equip=await p.evaluate(()=>({slots:chamberDraft.slice(),known:loadoutAllowed(),tiers:chamberDraft.map(id=>masteryTier(id)),embers:emberBalance()}));
+ a.equal(await summ.locator('#hcLoadoutSlots .hc-slot').count(),4);
+ if(desktop){a.equal(await summ.locator('.r4-slot').count(),4);a.equal(await summ.locator('.r4-wallet [data-live-summoner-balance]').count(),1);a.equal(await summ.locator('.r4-wallet [data-live-summoner-balance]').textContent(),String(equip.embers));a.equal(await summ.locator('.r4-live-caption').first().textContent(),equip.known.length+'/6 learned · '+await p.evaluate(()=>loadoutAllowed().filter(id=>masteryTier(id)===3).length)+' mastered');}
+ await overflow();await shot('summoner');
+ const nav=desktop?summ.locator('[data-r4-nav="Loadout"]'):summ.locator('[data-tab="Loadout"]');await nav.click();await summ.locator('#hcLoadoutSlots').waitFor();
+ const ids=await summ.locator('#hcLoadoutSlots .hc-slot').evaluateAll(es=>es.map(e=>e.dataset.dragSpell||null));a.deepEqual(ids.slice(0,equip.slots.length),equip.slots);
+ a.equal(await summ.locator('#hcSaveLoadout').isDisabled(),true);
+ if(equip.slots.length){await summ.locator('#hcLoadoutSlots .hc-slot').first().click();await summ.locator('#hcResetLoadout').click();a.deepEqual(await p.evaluate(()=>chamberDraft),equip.slots)}
+ await shot('summoner-loadout');
+ if(desktop)await summ.locator('[data-r4-nav="Codex"]').click();else await summ.locator('[data-tab="Codex"]').click();
+ await codex.waitFor();a.equal(await codex.getAttribute('data-live-codex'),'ready');await codex.locator('#icCover[data-art-status="ready"]').waitFor();
+ a.equal(await codex.locator('[data-ic-cover-chapter]').count(),8);await shot('codex-cover');const army=await p.evaluate(()=>Object.keys(window.ARMY1_DATA||{}));a.ok(army.length>0,'Current army data required');await codex.locator('[data-ic-cover-chapter="humans"]').click();for(const id of army) a.equal(await codex.locator('.ic-entry[data-entry="army-'+id+'"]').count(),1);await shot('codex-humans');await codex.locator('.ic-return-cover').click();await codex.locator('#icCover').waitFor();
+ await codex.locator('[data-ic-cover-chapter="spells"]').click();await codex.locator('.ic-entry[data-entry="fire"]').click();await codex.locator('[data-tier="3"]').click();a.ok((await codex.locator('.ic-detail').textContent()).includes('85 px'));await shot('codex-spells');
+ await codex.locator('.ic-motion-layer').waitFor({state:'detached',timeout:6500});
+ await back.click();await codex.locator('#icCover').waitFor();await back.click();await summ.waitFor();if(desktop){await summ.locator('.r4-scene').getByRole('button',{name:'Back',exact:true}).click()}else await back.click();await home.waitFor();
+ a.equal(await saveSnapshot(),initial,'read-only browsing and reset must not mutate profile');a.deepEqual(errors,[]);
+ await p.close();console.log(width+'x'+height+' FOUR NATIVE SCREENS PASS');
+ }
+ // Isolated ordinary player profile, not the game's temporary TEST_MODE. Seed only knowledge and initial equipment.
+ const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e.stack||e)));
+ await p.addInitScript(()=>{if(!localStorage.getItem('qa-world-ui-fixture')){localStorage.setItem('gs21.spellKnowledge',JSON.stringify({version:1,learned:['fire','barrier','lightning','grasp','harvest'],mastery:{},practiceCaps:{}}));localStorage.setItem('gs22.arcaneLoadout',JSON.stringify(['fire','barrier','lightning','grasp']));localStorage.setItem('qa-world-ui-fixture','1')}});
+ const editor=async()=>{await p.locator('#artLoading').waitFor({state:'detached',timeout:30000});a.equal(await p.evaluate(()=>TEST_MODE),false);const offer=p.locator('#worldLiveFullscreenOffer');if(await offer.isVisible())await p.locator('#worldLiveWindowed').click();await p.locator('#homeView [data-chamber="summoner"]').click();await p.locator('#world2cStage.r4-art-ready').waitFor({timeout:30000});await p.locator('[data-r4-nav="Loadout"]').click();await p.locator('#hcLoadoutSlots').waitFor()};
+ await p.goto(url);await editor();
+ const slots=p.locator('#hcLoadoutSlots .hc-slot'),harvest=p.locator('[data-spell="harvest"] summary');
+ const before=await p.evaluate(()=>loadoutRead());a.equal(before.length,4);a.ok(!before.includes('harvest'));
+ const locked=p.locator('[data-spell="frost"]');a.equal(await locked.locator('summary').getAttribute('draggable'),null);
+ await harvest.dragTo(slots.nth(0));a.match(await slots.nth(0).textContent(),/Soul Harvest/);
+ await slots.nth(0).dragTo(slots.nth(1));a.match(await slots.nth(1).textContent(),/Soul Harvest/);
+ a.deepEqual(await p.evaluate(()=>loadoutRead()),before,'Draft must not alter persisted loadout');
+ const expected=await p.evaluate(()=>chamberDraft.slice());a.equal(expected.length,4);a.equal(new Set(expected).size,4);
+ await p.locator('#hcSaveLoadout').click();a.deepEqual(await p.evaluate(()=>loadoutRead()),expected);
+ a.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem(SPELL_LOADOUT_KEY))),expected);
+ await p.reload();await editor();a.deepEqual(await p.evaluate(()=>chamberDraft),expected);
+ a.deepEqual(await p.evaluate(()=>loadoutRead()),expected);a.equal(await p.locator('#hcSaveLoadout').isDisabled(),true);
+ await p.screenshot({path:out+'/ordinary-profile-save-reload.png'});a.deepEqual(errors,[]);
+ await p.close();console.log('ORDINARY PROFILE actual drag, swap, locked spell, save and reload PASS');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
