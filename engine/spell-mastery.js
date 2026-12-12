@@ -18,7 +18,7 @@ function masteryMergeProfiles(a,b){
  return knowledgeNormalize({version:KNOWLEDGE_VERSION,learned,mastery,practiceCaps});
 }
 function masteryRecord(id){knowledgeInit();return spellKnowledge.mastery?.[id]||{xp:0,tier:1};}
-function masteryTier(id,allowTest=true){return allowTest&&S?.sandbox&&!menuOpen?masteryInt(S.magic?.testTier,1,3):masteryRecord(id).tier;}
+function masteryTier(id,allowTest=true){return allowTest&&S?.sandbox&&!S.army5Run?.journeyVersion&&!menuOpen?masteryInt(S.magic?.testTier,1,3):masteryRecord(id).tier;}
 function masterySpell(id,tier=masteryTier(id)){
  const base=SPELL_DATA[id],d={...base,tier};
  if(tier>=2){
@@ -39,9 +39,18 @@ function masterySpell(id,tier=masteryTier(id)){
 function masteryFireDamage(d,wave){return classDamage(Math.round((d.damage+d.perTwoWaves*Math.floor(Math.max(0,classWave(wave)-1)/2))*(d.damageScale||1)),wave);}
 function masteryLightningDamage(d,wave){return d.damage.map(value=>classDamage(value,wave));}
 function masteryBurnDamage(d,wave){return Math.round(d.burnDps*classDamageFactor(wave)*10)/10;}
+/* Managed expeditions use their own stable regional receipt IDs, never the parked classic run. */
+function masteryPracticeRun(state){
+ if(!state)return null;
+ if(!state.sandbox)return sessionRunId||null;
+ const run=state.army5Run;
+ if(!globalThis.ArmyLab?.managed()||!run?.campaign||run.finished||run.failed||state.sandboxGod||state.magic?.infinite||state.magic?.noCooldown||!Number.isInteger(run.regionIndex)||run.regionIndex<0||run.regionIndex>4||run.expectedWave!==state.wave||state.wave<1||state.wave>5||typeof run.id!=='string'||!/^[-a-zA-Z0-9]{1,95}$/.test(run.id))return null;
+ return run.id+'-r'+run.regionIndex;
+}
 function masteryXp(id){
- if(!heroUsesMagic(S)||S.sandbox||S.phase!=='fight'||!knowledgeLearned(id)||!sessionRunId)return false;
- const key=sessionRunId+':'+S.wave+':'+id;if(!/^[a-zA-Z0-9_-]{1,100}:([1-9]|10):[a-z]+$/.test(key))return false;
+ if(!S||!heroUsesMagic(S)||S.phase!=='fight'||!knowledgeLearned(id))return false;
+ const runId=masteryPracticeRun(S);if(!runId)return false;
+ const key=runId+':'+S.wave+':'+id;if(!/^[a-zA-Z0-9_-]{1,100}:([1-9]|10):[a-z]+$/.test(key))return false;
  spellKnowledge=masteryMergeProfiles(knowledgeRead(),spellKnowledge);
  const rec=spellKnowledge.mastery[id],count=spellKnowledge.practiceCaps[key]||0;
  if(rec.xp>=20||count>=3)return false;
@@ -49,7 +58,7 @@ function masteryXp(id){
 }
 function masteryCastToken(){S.masteryCastSeq=(S.masteryCastSeq||0)+1;return String(S.masteryCastSeq);}
 function masteryCredit(id,token){
- if(!S||S.sandbox||S.phase!=='fight'||!token)return false;S.masteryCredited||={};if(S.masteryCredited[token])return false;S.masteryCredited[token]=true;return masteryXp(id);
+ if(!S||S.phase!=='fight'||!token||!masteryPracticeRun(S))return false;S.masteryCredited||={};if(S.masteryCredited[token])return false;S.masteryCredited[token]=true;return masteryXp(id);
 }
 function masteryClearWave(){S.masteryCastSeq=0;S.masteryCredited={};}
 function masteryRecover(state){
@@ -58,7 +67,7 @@ function masteryRecover(state){
  if(knowledgeDirty)knowledgeFlush();
 }
 function masteryCanRitual(id){
- if(!heroUsesMagic(S)||S.sandbox||menuOpen||S.phase!=='prep'||spinning||S.drag||S.pendingMerge||!$('#ov').hidden||!$('#ov2').hidden||!knowledgeLearned(id))return false;
+ if(!heroUsesMagic(S)||!knowledgePurchaseRun(S)||menuOpen||S.phase!=='prep'||spinning||S.drag||S.pendingMerge||!$('#ov').hidden||!$('#ov2').hidden||!knowledgeLearned(id))return false;
  const rec=masteryRecord(id),next=MASTERY_RULES[rec.tier+1];return !!(next&&rec.xp>=next.xp&&S.gold>=next.cost);
 }
 function masteryRitual(id){
@@ -67,6 +76,6 @@ function masteryRitual(id){
  if(!confirm('Perform '+magicDef(id).name+' Tier '+tier+' ritual for '+rule.cost+' souls? Permanent; cannot be undone.'))return false;
  const oldGold=S.gold,oldReceipts=S.paidMasteryRituals,oldSave=loadedSave;
  S.gold-=rule.cost;S.paidMasteryRituals=[...(Array.isArray(oldReceipts)?oldReceipts:[]),{id,tier}];
- if(!persist()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidMasteryRituals;else S.paidMasteryRituals=oldReceipts;loadedSave=oldSave;return false;}
- prepUndoClear();rec.tier=tier;knowledgeDirty=true;knowledgeFlush();S.confirmFight=false;setResult('Ritual completed',magicDef(id).name+' · Tier '+tier+' permanently learned.');sfx('fusion');renderUI();return true;
+ if(!knowledgePurchaseSave()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidMasteryRituals;else S.paidMasteryRituals=oldReceipts;loadedSave=oldSave;return false;}
+ prepUndoClear();const current=masteryRecord(id);current.tier=Math.max(current.tier,tier);knowledgeDirty=true;knowledgeFlush();S.confirmFight=false;setResult('Ritual completed',magicDef(id).name+' · Tier '+tier+' permanently learned.');sfx('fusion');renderUI();return true;
 }

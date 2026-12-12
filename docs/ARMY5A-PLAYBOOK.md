@@ -1,0 +1,5 @@
+# ARMY.5A — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Expected Cloudflare preview (unverified): https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html?testMode=on
+Production: https://stophumans.pages.dev/
+Open Free Sandbox, choose hero and guardians, open ARMY.5A panel, choose region and Easy/Normal/Hard, Load regional trial, Fight. After each wave prepare and Fight again; fifth boss spawns after all other enemies/auxiliaries clear and 2.5s delay. Nexus HP retained between waves; defeat ends trial. Solo specialist mode remains available. Debug interrupt is disabled during trial. Test-mode URL isolates local storage if served. Commands: node tests/army5a-director.cjs; node tests/army5a-progression.cjs; node tests/army4-regression.cjs. Browser and real balance unverified; don't interpret practice-mode results as campaign balance. Main diverged; mandatory Fetch Compare Merge Push and pre-production gate. Drive sync pending. Next ARMY.5B.

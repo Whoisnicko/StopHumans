@@ -39,7 +39,7 @@ function renderArtifactShelf(){
 function scrollShopHTML(){
  if(!heroUsesMagic(S))return '';
  const entries=Object.entries(SPELL_UNLOCKS).filter(([,u])=>u.kind==='scroll').map(([id,u])=>{
-  const d=magicDef(id),owned=knowledgeLearned(id),sandbox=!!S.sandbox,ok=!sandbox&&!owned&&S.gold>=u.price;
+  const d=magicDef(id),owned=knowledgeLearned(id),sandbox=!!S.sandbox&&!knowledgePurchaseRun(S),ok=!sandbox&&!owned&&S.gold>=u.price;
   const status=sandbox?'Sandbox · already available':owned?'Permanently learned':'Permanent spell knowledge';
   return '<article class="shop-item scroll-item" data-shop-state="'+(sandbox?'test':owned?'owned':ok?'available':'unaffordable')+'"><div class="scroll-art" style="--scroll-color:'+d.color+'"><div class="scroll-paper">'+runeGlyph(d)+'</div></div><div class="shop-item-info"><h3>'+u.title+'</h3><small>'+status+'</small><p>Learn '+d.name+' across all future runs.</p></div><button class="btn shop-buy" data-act="scrollbuy" data-id="'+id+'" '+(ok?'':'disabled')+'>'+(sandbox?'TEST ACCESS':owned?'✓ LEARNED':'STEAL · ◆ '+u.price+' souls')+'</button></article>';
  }).join('');
@@ -70,7 +70,7 @@ function buyArtifact(id){
 
 /* Keep permanent purchases inside the game. Bind the pending request to the current run. */
 let scrollPurchasePending=null;
-function scrollPurchaseAllowed(id){const u=Object.hasOwn(SPELL_UNLOCKS,id)?SPELL_UNLOCKS[id]:null;return !!(S&&u&&u.kind==='scroll'&&heroUsesMagic(S)&&!S.sandbox&&shopAvailable()&&!$('#ov2').hidden&&$('#ov2 .hades-shop')&&!knowledgeLearned(id)&&S.gold>=u.price);}
+function scrollPurchaseAllowed(id){const u=Object.hasOwn(SPELL_UNLOCKS,id)?SPELL_UNLOCKS[id]:null;return !!(S&&u&&u.kind==='scroll'&&heroUsesMagic(S)&&knowledgePurchaseRun(S)&&shopAvailable()&&!$('#ov2').hidden&&$('#ov2 .hades-shop')&&!knowledgeLearned(id)&&S.gold>=u.price);}
 function requestScrollPurchase(id){
  if(!scrollPurchaseAllowed(id))return false;
  const u=SPELL_UNLOCKS[id],panel=$('#scrollConfirm');if(!panel)return false;

@@ -1,0 +1,269 @@
+name: ARMY.7 integration gate
+on:
+  push:
+    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity, qa-final4c1-performance-validation, qa-final4d-production-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  QA_CAMPAIGN_ENTRY: /index.html
+jobs:
+  regression-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated regression suites
+        run: |
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs tests/qa-final4c-mastery.cjs; do
+            node "$f" || exit 1
+          done
+      - name: Existing combat and Summoner regression suites
+        run: |
+          for f in tests/boss-encounter-lab.test.cjs tests/summoner-tier3.test.cjs tests/game4d4b-fusion.test.cjs tests/game4d5a-mechanics.test.cjs tests/game4d4a-contact.test.cjs tests/game4d4c1-nexus.test.cjs tests/warlord-e5e1.test.cjs; do
+            node "$f" || exit 1
+          done
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Chromium integration smoke
+        run: node tests/army7-browser-smoke.cjs
+      - name: Existing combat browser regression
+        if: always()
+        run: node tools/balance/test-game4d5a.cjs
+      - name: Approved menu responsive regression
+        if: always()
+        run: node tools/world-ui/test-approved.cjs
+      - name: Boss 2A approved browser regression
+        if: always()
+        run: node tools/balance/test-boss2a-release.cjs
+      - name: Native boss combat and audio runtime checks
+        if: always()
+        run: node tests/qa-final2-boss-audio.cjs
+      - name: Matched Summoner renderer performance and pixel comparison
+        if: always()
+        run: node tests/qa-final3-renderer.cjs
+      - name: Direct visual and timing equivalence against QA.FINAL.4B
+        if: always()
+        env:
+          QA_RENDER_BASELINE: d00fd7b645fd0ea73bcc9114339bf49875bd6388
+          QA_RENDER_OUTPUT: qa-final4c-renderer-evidence
+          QA_RENDER_MAX_MEAN: '0.5'
+          QA_RENDER_MAX_VISIBLE: '0.002'
+        run: node tests/qa-final3-renderer.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final-browser-evidence
+          path: |
+            game4d7a-regression-evidence/
+            world-ui-1r-evidence/
+            qa-final2-evidence/
+            boss2a-regression-evidence/
+            qa-final3-evidence/
+            qa-final4c-renderer-evidence/
+          if-no-files-found: warn
+
+  native-campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed_offset: [0, 1000, 2000]
+    env:
+      QA_CAMPAIGN_SEED_OFFSET: ${{ matrix.seed_offset }}
+      QA_CAMPAIGN_MATRIX: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native campaigns without forced clears
+        run: node tests/qa-final3-native-campaign.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4b-native-campaign-${{ matrix.seed_offset }}
+          path: qa-final3-evidence/
+          if-no-files-found: warn
+
+  campaign-balance-gate:
+    needs: native-campaign
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-final4b-native-campaign-*
+          path: campaign-reports
+      - name: Validate all 18 attempts and distinguish defeats from runtime errors
+        env:
+          MATRIX_RESULT: ${{ needs.native-campaign.result }}
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const offsets=[0,1000,2000],rows=[];
+          for(const offset of offsets){
+            const p='campaign-reports/qa-final4b-native-campaign-'+offset+'/campaign-report.json';
+            const report=JSON.parse(fs.readFileSync(p,'utf8'));
+            assert.equal(report.seedOffset,offset);
+            assert.equal(report.attempts.length,6);
+            for(const difficulty of ['easy','normal','hard'])for(const hero of ['warlord','sorcerer']){
+              const found=report.attempts.filter(r=>r.difficulty===difficulty&&r.hero===hero);
+              assert.equal(found.length,1);
+              rows.push(found[0]);
+            }
+          }
+          const summary=[];
+          for(const difficulty of ['easy','normal','hard'])for(const hero of ['warlord','sorcerer']){
+            const group=rows.filter(r=>r.difficulty===difficulty&&r.hero===hero);
+            summary.push({difficulty,hero,wins:group.filter(r=>r.outcome==='victory').length,defeats:group.filter(r=>r.outcome==='defeat').length,runtimeFailures:group.filter(r=>r.errors.length||!['victory','defeat'].includes(r.outcome)).length});
+          }
+          console.log(JSON.stringify(summary,null,2));
+          assert.equal(process.env.MATRIX_RESULT,'success','Native test matrix failed');
+          assert.ok(summary.every(r=>r.runtimeFailures===0),'Runtime failures detected');
+          assert.ok(summary.every(r=>r.wins>=1),'At least one hero/difficulty combination has no native victory across three seeds');
+          NODE
+
+  full-scene-performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Full-scene performance and pacing gate
+        run: node tests/qa-final4c-full-scene.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4c-full-scene
+          path: qa-final4c-evidence/
+          if-no-files-found: warn
+
+  cloudflare-readonly:
+    if: github.ref_name == 'qa-final4c1-performance-validation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare deployed production and candidate renderer bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-cloudflare-evidence
+          status=0
+          for env in production candidate; do
+            if [[ "$env" == production ]]; then
+              base=https://stophumans.pages.dev
+              entry=index.html
+              ref=2655fae2198b7a2a7b0e919b95c65ab57ce31c58
+            else
+              base=https://qa-final4c1-performance-validation.stophumans.pages.dev
+              entry=army1-lab.html
+              ref=HEAD
+            fi
+            for file in "$entry" engine/summoner-r8.js; do
+              name="$env-${file//\//-}"
+              if curl --fail --silent --show-error --location --max-time 30 --retry 2 "$base/$file?qa=$GITHUB_SHA" -o "qa-cloudflare-evidence/$name"; then
+                expected=$(git show "$ref:$file" | sha256sum | cut -d' ' -f1)
+                actual=$(sha256sum "qa-cloudflare-evidence/$name" | cut -d' ' -f1)
+                echo "$env $file expected=$expected actual=$actual"
+                if [[ "$expected" != "$actual" ]]; then status=1; fi
+              else
+                echo "$env $file unavailable"
+                status=1
+              fi
+            done
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4c1-cloudflare
+          path: qa-cloudflare-evidence/
+          if-no-files-found: warn
+
+  cloudflare-production-candidate:
+    if: github.ref_name == 'qa-final4d-production-integration'
+    needs: regression-and-browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: qa-final4d-isolated-preview
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify unchanged production and publish isolated candidate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa-final4d-production-integration
+          git fetch origin main qa-final4d-production-integration
+          test "$(git rev-parse origin/qa-final4d-production-integration)" = "$GITHUB_SHA"
+          main="$(git rev-parse origin/main)"
+          git merge-base --is-ancestor "$main" HEAD
+          mkdir -p qa-final4d-cloudflare /tmp/qa-final4d-site
+          prod=https://stophumans.pages.dev
+          preview=https://qa-final4d.stophumans.pages.dev
+          verify_production() {
+            for f in index.html engine/summoner-r8.js; do
+              git show "$main:$f" > /tmp/qa-expected
+              curl -fsSL --max-time 20 "$prod/$f?v=$GITHUB_SHA" -o /tmp/qa-live
+              cmp /tmp/qa-expected /tmp/qa-live
+            done
+          }
+          verify_preview() {
+            for f in index.html engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js; do
+              curl -fsSL --max-time 20 "$preview/$f?v=$GITHUB_SHA" -o /tmp/qa-preview || return 1
+              cmp -s "$f" /tmp/qa-preview || return 1
+              sha256sum "$f"
+            done
+          }
+          verify_production
+          if ! verify_preview; then
+            test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+            git archive HEAD | tar -x -C /tmp/qa-final4d-site
+            rm -rf /tmp/qa-final4d-site/.github /tmp/qa-final4d-site/docs /tmp/qa-final4d-site/tools /tmp/qa-final4d-site/tests
+            npx --yes wrangler@4 pages deploy /tmp/qa-final4d-site --project-name stophumans --branch qa-final4d --commit-hash "$GITHUB_SHA"
+          fi
+          verified=0
+          for i in 1 2 3 4 5 6; do
+            if verify_preview > qa-final4d-cloudflare/checksums.txt; then verified=1; break; fi
+            sleep 5
+          done
+          test "$verified" = 1
+          verify_production
+          printf '%s\n' "$GITHUB_SHA" "$main" "$preview" > qa-final4d-cloudflare/deployment.txt
+          echo "VERIFIED_PREVIEW=$preview"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4d-cloudflare
+          path: qa-final4d-cloudflare/
+          if-no-files-found: warn

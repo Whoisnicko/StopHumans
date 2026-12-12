@@ -1,0 +1,7 @@
+# QA.FINAL.2 — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/integration-army7
+Production: https://stophumans.pages.dev/ — no write by this phase.
+Candidate expected preview (not verified): https://integration-army7.stophumans.pages.dev/army1-lab.html
+Completed CI: https://github.com/Whoisnicko/StopHumans/actions/runs/48733583130
+Post-merge expanded gate: https://github.com/Whoisnicko/StopHumans/actions/runs/48734315700
+Candidate New Game → Full Campaign Preview → start/resume. Use real profile known spells and upgrades; no permanent rewards from candidate. Existing classic campaign preserved. Tests: tests/army7-browser-smoke.cjs, tests/qa-final2-boss-audio.cjs, legacy combat and approved menu suites, Boss 2A suites. Review CI evidence JSON/screenshots. Verify post-merge exact head and latest main again. Diagnose frame pacing against current production with warmed equivalent encounters and separate update/render timing; don't degrade art blindly. Add idempotent reward migration with region/hero receipts and no duplicate grant; exercise full native campaign with both heroes and difficulties; verify deployment bytes and legacy saves before production. Fast track: no mandatory user tests.
