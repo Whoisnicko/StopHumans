@@ -48,4 +48,23 @@ try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[8
  await back.click();await codex.locator('#icCover').waitFor();await back.click();await summ.waitFor();if(desktop){await summ.locator('.r4-scene').getByRole('button',{name:'Back',exact:true}).click()}else await back.click();await home.waitFor();
  a.equal(await saveSnapshot(),initial,'read-only browsing and reset must not mutate profile');a.deepEqual(errors,[]);
  await p.close();console.log(width+'x'+height+' FOUR NATIVE SCREENS PASS');
- }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+ }
+ // Isolated ordinary player profile, not the game's temporary TEST_MODE. Seed only knowledge and initial equipment.
+ const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];p.on('pageerror',e=>errors.push(String(e.stack||e)));
+ await p.addInitScript(()=>{if(!localStorage.getItem('qa-world-ui-fixture')){localStorage.setItem('gs21.spellKnowledge',JSON.stringify({version:1,learned:['fire','barrier','lightning','grasp','harvest'],mastery:{},practiceCaps:{}}));localStorage.setItem('gs22.arcaneLoadout',JSON.stringify(['fire','barrier','lightning','grasp']));localStorage.setItem('qa-world-ui-fixture','1')}});
+ const editor=async()=>{await p.locator('#artLoading').waitFor({state:'detached',timeout:30000});a.equal(await p.evaluate(()=>TEST_MODE),false);const offer=p.locator('#worldLiveFullscreenOffer');if(await offer.isVisible())await p.locator('#worldLiveWindowed').click();await p.locator('#homeView [data-chamber="summoner"]').click();await p.locator('#world2cStage.r4-art-ready').waitFor({timeout:30000});await p.locator('[data-r4-nav="Loadout"]').click();await p.locator('#hcLoadoutSlots').waitFor()};
+ await p.goto(url);await editor();
+ const slots=p.locator('#hcLoadoutSlots .hc-slot'),harvest=p.locator('[data-spell="harvest"] summary');
+ const before=await p.evaluate(()=>loadoutRead());a.equal(before.length,4);a.ok(!before.includes('harvest'));
+ const locked=p.locator('[data-spell="frost"]');a.equal(await locked.locator('summary').getAttribute('draggable'),null);
+ await harvest.dragTo(slots.nth(0));a.match(await slots.nth(0).textContent(),/Soul Harvest/);
+ await slots.nth(0).dragTo(slots.nth(1));a.match(await slots.nth(1).textContent(),/Soul Harvest/);
+ a.deepEqual(await p.evaluate(()=>loadoutRead()),before,'Draft must not alter persisted loadout');
+ const expected=await p.evaluate(()=>chamberDraft.slice());a.equal(expected.length,4);a.equal(new Set(expected).size,4);
+ await p.locator('#hcSaveLoadout').click();a.deepEqual(await p.evaluate(()=>loadoutRead()),expected);
+ a.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem(SPELL_LOADOUT_KEY))),expected);
+ await p.reload();await editor();a.deepEqual(await p.evaluate(()=>chamberDraft),expected);
+ a.deepEqual(await p.evaluate(()=>loadoutRead()),expected);a.equal(await p.locator('#hcSaveLoadout').isDisabled(),true);
+ await p.screenshot({path:out+'/ordinary-profile-save-reload.png'});a.deepEqual(errors,[]);
+ await p.close();console.log('ORDINARY PROFILE actual drag, swap, locked spell, save and reload PASS');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
