@@ -1,0 +1,76 @@
+name: QA.FINAL.4D.3 browser and runner telemetry
+on:
+  push:
+    branches: [qa-final4d3-telemetry]
+    paths: ['.github/workflows/qa-final4d3-telemetry.yml']
+permissions:
+  contents: read
+jobs:
+  instrumented-full-scene:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner_sample: [1, 2]
+    env:
+      QA_CAMPAIGN_ENTRY: /index.html
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned candidate and prepare Chromium
+        run: |
+          test "$(git rev-parse HEAD)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          lscpu
+          cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/cpu.stat /proc/pressure/cpu || true
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Prepare diagnostic-only scripts
+        run: |
+          node <<'NODE'
+          
+          const fs=require('node:fs');
+          let s=fs.readFileSync('tests/qa-final4c-full-scene.cjs','utf8');
+          const edit=(a,b)=>{if(!s.includes(a))throw Error('Missing diagnostic anchor '+a);s=s.replace(a,b);};
+          edit("const report={targetFps:","\nconst os=require('node:os');\nconst read=p=>{try{return fs.readFileSync(p,'utf8').trim();}catch{return null;}};\nfunction host(){return {at:Date.now(),cpu:read('/proc/stat')?.split('\\n')[0],pressure:read('/proc/pressure/cpu'),cg:read('/sys/fs/cgroup/cpu.stat'),limit:read('/sys/fs/cgroup/cpu.max'),mem:read('/proc/pressure/memory'),load:os.loadavg()};}\nfunction delta(a,b){const p=s=>Object.fromEntries((s||'').split('\\n').filter(Boolean).map(l=>l.split(/\\s+/)).map(([k,v])=>[k,Number(v)]));const x=p(a.cg),y=p(b.cg);const cpu=s=>(s||'').split(/\\s+/).slice(1).map(Number);const q=cpu(a.cpu),r=cpu(b.cpu);const d=r.map((v,i)=>v-q[i]),sum=d.slice(0,8).reduce((m,v)=>m+v,0);return {wallMs:b.at-a.at,cpuTicks:d,busyPct:sum?100*(sum-d[3]-d[4])/sum:null,stealPct:sum?100*d[7]/sum:null,cgroupDelta:Object.fromEntries(Object.keys(y).filter(k=>Number.isFinite(x[k])).map(k=>[k,y[k]-x[k]])),cpuLimit:b.limit,pressureBefore:a.pressure,pressureAfter:b.pressure,load:b.load};}\nconst metricMap=r=>Object.fromEntries(r.metrics.map(x=>[x.name,x.value]));\nfunction metricsDelta(a,b){return Object.fromEntries(['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration','LayoutCount','RecalcStyleCount','JSHeapUsedSize','Nodes'].filter(k=>Number.isFinite(a[k])&&Number.isFinite(b[k])).map(k=>[k,b[k]-a[k]]));}\nasync function traceSample(cdp,measure,label){const file='qa-final4c-evidence/trace-'+label+'.json';let ended;const done=new Promise(resolve=>{ended=resolve;cdp.once('Tracing.tracingComplete',ended);});await cdp.send('Tracing.start',{categories:'toplevel,devtools.timeline,disabled-by-default-devtools.timeline.frame,cc,gpu,viz,benchmark',transferMode:'ReturnAsStream'});let sample;const before=host();try{sample=await measure();}finally{await cdp.send('Tracing.end');}const result=await done;const chunks=[];for(;;){const r=await cdp.send('IO.read',{handle:result.stream});chunks.push(Buffer.from(r.data,r.base64Encoded?'base64':'utf8'));if(r.eof)break;}await cdp.send('IO.close',{handle:result.stream});const data=Buffer.concat(chunks);fs.writeFileSync(file,data);const obj=JSON.parse(data.toString()),events=obj.traceEvents||[];const names=new Map(events.filter(e=>e.ph==='M'&&e.name==='thread_name').map(e=>[e.pid+':'+e.tid,e.args?.name]));const groups={};for(const e of events){if(e.ph!=='X'||!Number.isFinite(e.dur)||e.dur<=0)continue;if(!/Raster|Composite|DrawFrame|BeginFrame|Swap|Paint|Layout|UpdateLayer|Task|Submit|Activate|Commit|GPUTask/i.test(e.name))continue;const thread=names.get(e.pid+':'+e.tid)||e.pid+':'+e.tid;const key=thread+' / '+e.name;const g=groups[key]||={n:0,totalMs:0,maxMs:0};g.n++;g.totalMs+=e.dur/1000;g.maxMs=Math.max(g.maxMs,e.dur/1000);}const top=Object.entries(groups).sort((a,b)=>b[1].totalMs-a[1].totalMs).slice(0,30).map(([name,g])=>({name,...g}));return {sample,host:delta(before,host()),bytes:data.length,eventCount:events.length,top,traceFile:file};}\n"+"\nconst report={targetFps:");
+          edit("browser=await chromium.launch({headless:true});","browser=await chromium.launch({headless:true});\nconst browserCDP=await browser.newBrowserCDPSession();const gpu=await browserCDP.send('SystemInfo.getInfo');const hostInfo={models:os.cpus().map(x=>x.model),parallelism:os.availableParallelism(),platform:os.release(),memory:os.totalmem(),cpuLimit:read('/sys/fs/cgroup/cpu.max'),gpu:gpu.gpu,commandLine:gpu.commandLine};console.log('QA_HOST '+JSON.stringify(hostInfo));fs.writeFileSync('qa-final4c-evidence/host.json',JSON.stringify(hostInfo,null,2));");
+          edit(" const bosses=await page.evaluate"," const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');\n const bosses=await page.evaluate");
+          edit("  await page.waitForTimeout(500);const prep=await measure();", "  const measured=async(label)=>{const h=host(),m=metricMap(await cdp.send('Performance.getMetrics'));const result=await measure();const m2=metricMap(await cdp.send('Performance.getMetrics')),h2=host();const telemetry={variant,hero,region:boss.region,label,frames:result,runner:delta(h,h2),browser:metricsDelta(m,m2)};console.log('QA_WINDOW '+JSON.stringify(telemetry));fs.appendFileSync('qa-final4c-evidence/windows.jsonl',JSON.stringify(telemetry)+'\\n');return result;};\n  await page.waitForTimeout(500);const prep=await measured('prep');");
+          edit("const fight=await measure();report.scenes.push", "const fight=await measured('fight');report.scenes.push");
+          // Preserve original acceptance samples and scene ordering; tracing runs after the entire gate sample sequence in a separate diagnostic invocation.
+          edit("assert.equal(report.scenes.length,20);","assert.equal(report.scenes.length,20);");
+          fs.writeFileSync('tests/qa-final4d3-telemetry.tmp.cjs',s);
+          let t=s;
+          const replace=(a,b)=>{if(!t.includes(a))throw Error('Missing trace anchor '+a);t=t.replace(a,b);};
+          replace("for(const variant of ['baseline','candidate'])","for(const variant of ['candidate'])");
+          replace("for(const hero of ['warlord','sorcerer'])for(const boss of bosses)","for(const hero of ['warlord'])for(const boss of bosses.slice(0,2))");
+          replace("const prep=await measured('prep');","const prep=await measured('prep');const pt=await traceSample(browserCDP,measure,boss.region+'-prep');console.log('QA_TRACE '+JSON.stringify(pt));fs.appendFileSync('qa-final4c-evidence/traces.jsonl',JSON.stringify(pt)+'\\n');");
+          replace("const fight=await measured('fight');","const fight=await measured('fight');const ft=await traceSample(browserCDP,measure,boss.region+'-fight');console.log('QA_TRACE '+JSON.stringify(ft));fs.appendFileSync('qa-final4c-evidence/traces.jsonl',JSON.stringify(ft)+'\\n');");
+          replace("assert.equal(report.scenes.length,20);","assert.equal(report.scenes.length,2);");
+          fs.writeFileSync('tests/qa-final4d3-trace.tmp.cjs',t);
+          
+          NODE
+          node --check tests/qa-final4d3-telemetry.tmp.cjs
+          node --check tests/qa-final4d3-trace.tmp.cjs
+      - name: Full matrix with runner CPU and Chromium performance counters
+        run: node tests/qa-final4d3-telemetry.tmp.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-telemetry-${{ matrix.runner_sample }}
+          path: qa-final4c-evidence/
+      - name: Separate Warlord raster and compositor traces
+        if: always()
+        run: |
+          rm -rf qa-final4c-evidence
+          node tests/qa-final4d3-trace.tmp.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-trace-${{ matrix.runner_sample }}
+          path: qa-final4c-evidence/
