@@ -1,7 +1,7 @@
 name: ARMY.7 integration gate
 on:
   push:
-    branches: [integration-army7, qa-final4b-release-blockers]
+    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: Isolated regression suites
         run: |
-          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs; do
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs tests/qa-final4c-mastery.cjs; do
             node "$f" || exit 1
           done
       - name: Existing combat and Summoner regression suites
@@ -124,3 +124,26 @@ jobs:
           assert.ok(summary.every(r=>r.runtimeFailures===0),'Runtime failures detected');
           assert.ok(summary.every(r=>r.wins>=1),'At least one hero/difficulty combination has no native victory across three seeds');
           NODE
+
+  full-scene-performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Full-scene performance and pacing gate
+        run: node tests/qa-final4c-full-scene.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4c-full-scene
+          path: qa-final4c-evidence/
+          if-no-files-found: warn
