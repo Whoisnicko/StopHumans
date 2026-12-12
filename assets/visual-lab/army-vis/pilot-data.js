@@ -1,6 +1,6 @@
 window.ARMY_VIS_PILOT={
-  "stage": "ARMY.VIS.2A",
-  "status": "frozen-partial-approval",
+  "stage": "ARMY.VIS.2B",
+  "status": "frozen-art-approved",
   "sourceGeneration": "1a4bbbc9-a3af-43a6-81c9-734d35153724",
   "b61": "ec5738e5e2db183ee797de3dd7a89b8049d27de6",
   "characters": {
@@ -99,12 +99,26 @@ window.ARMY_VIS_PILOT={
         "note": "Capucha y manto carmesí, bastón de estrella glacial."
       },
       "revenant": {
-        "status": "revision",
-        "note": "Pendiente de mockup del usuario; no aprobado."
+        "status": "approved",
+        "crop": [
+          386,
+          0,
+          342,
+          385
+        ],
+        "note": "Versión anterior conservada sin redibujar."
       },
       "siege": {
-        "status": "revision",
-        "note": "Pendiente de mockup del usuario; no aprobado."
+        "status": "approved",
+        "source": "assets/visual-lab/army-vis/frozen/siege-approved.png",
+        "sha": "62f2d3b7069c67ab820ec0363c4bac80f2c007c9",
+        "crop": [
+          0,
+          0,
+          1254,
+          1254
+        ],
+        "note": "PNG exacto entregado por el usuario; referencia artística, no animación."
       },
       "icearcher": {
         "status": "approved",
