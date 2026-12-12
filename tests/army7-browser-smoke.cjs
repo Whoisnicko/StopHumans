@@ -27,6 +27,16 @@ const server=http.createServer((req,res)=>{try{const name=decodeURIComponent(new
  assert.equal(await page.evaluate(()=>S.biomeId),'forest');assert.equal(await page.evaluate(()=>S.wallHp),5);await page.locator('[data-army5hero="sorcerer"]').click();assert.equal(await page.evaluate(()=>heroClass(S).id),'sorcerer');
  const loadout=await page.evaluate(()=>({slots:S.spellLoadout,allowed:Object.keys(SPELL_DATA).filter(id=>magicAllowed(id)),known:loadoutAllowed(false),dual:dualEnabled(S),limited:loadoutLimited(S),tier:masteryTier('fire'),profileTier:masteryRecord('fire').tier,debug:!document.getElementById('magicSandbox').hidden,snapshot:window.ArmyJourney.read(localStorage).value.spellLoadout}));
  assert.ok(loadout.slots.length>=1&&loadout.slots.length<=4);assert.deepEqual(loadout.allowed.slice().sort(),loadout.slots.slice().sort());assert.ok(loadout.slots.every(id=>loadout.known.includes(id)));assert.equal(loadout.dual,true);assert.equal(loadout.limited,true);assert.equal(loadout.tier,loadout.profileTier);assert.equal(loadout.debug,false);assert.deepEqual(loadout.snapshot,loadout.slots);
+ // Controlled transactions, not a claim of naturally earned XP or gold.
+ const purchases=await page.evaluate(()=>{const gold=S.gold;S.gold=100;showShop();const start=S.gold,price=SPELL_UNLOCKS.frost.price,write=window.ArmyJourney.write;
+  window.ArmyJourney.write=()=>({ok:false,value:null});let denied;try{requestScrollPurchase('frost');denied=!confirmScrollPurchase()&&S.gold===start&&!knowledgeLearned('frost');}finally{window.ArmyJourney.write=write;}
+  requestScrollPurchase('frost');const bought=confirmScrollPurchase(),duplicate=requestScrollPurchase('frost'),v=window.ArmyJourney.read(localStorage).value,scrollOK=v.paidSpellScrolls.includes('frost')&&knowledgeLearned('frost')&&S.gold===start-price;
+  $('#ov2').hidden=true;knowledgeInit();spellKnowledge.mastery.fire.xp=8;knowledgeDirty=true;knowledgeFlush();const before=S.gold,confirmBefore=window.confirm;window.confirm=()=>true;
+  let ritual,second;try{ritual=masteryRitual('fire');second=masteryRitual('fire');}finally{window.confirm=confirmBefore;}
+  const after=window.ArmyJourney.read(localStorage).value,ritualOK=after.paidMasteryRituals.some(r=>r.id==='fire'&&r.tier===2)&&masteryTier('fire')===2&&S.gold===before-15;
+  const replay=window.ArmyRewards.sync(after)&&window.ArmyRewards.sync(after),noExtra=S.gold===before-15;
+  S.gold=gold;window.ArmyLab.saveCheckpoint();return {denied,bought,duplicate,scrollOK,ritual,second,ritualOK,replay,noExtra};});
+ assert.deepEqual(purchases,{denied:true,bought:true,duplicate:false,scrollOK:true,ritual:true,second:false,ritualOK:true,replay:true,noExtra:true});console.log('QA.FINAL.4C.1 paid scroll and ritual parity',JSON.stringify(purchases));
  await page.evaluate(()=>startFight());await page.waitForFunction(()=>S.phase==='fight'&&S.enemies.length>0,{},{timeout:15000});await page.waitForTimeout(1200);
  // Controlled parity fixtures: actual event hooks invalidate matching regional seals.
  await page.evaluate(()=>challengeEvent('hunterMark'));
