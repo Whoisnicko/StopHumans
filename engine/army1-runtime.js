@@ -45,7 +45,7 @@ function valid(t,e,d){return alive(t)&&S.units.includes(t)&&!infusionHidden(t)&&
 function hitGuardian(t,amount){if(!alive(t))return 0;const dealt=heroDamageTarget(t,guardianDamage(t,amount));if(dealt>0){feelNumber(t.x,t.y-radius(t)-10,dealt,'ally');t.flash=.15;}return dealt;}
 function finish(e,d,c){
  const id=e.army1Id,t=c.target;
- if(id==='saint'){if(t.heal){const u=t.heal;if(alive(u)&&near(u,e,d.range)){const before=u.hp;u.hp=Math.min(u.maxHp,u.hp+u.maxHp*d.heal);announce(e,'HOLY HEAL +'+Math.round(u.hp-before));}return;}let count=0;for(const corpse of t.corpses||[]){const i=(S.catCorpses||[]).indexOf(corpse);if(i<0||corpse.until<=now()||!near(corpse,e,d.range)||corpse.army1Id)continue;S.catCorpses.splice(i,1);const {until,...q}=corpse;S.enemies.push({...q,hp:q.maxHp*d.reviveFactor,cd:.3,flash:0,root:0,ph:0,catResurrected:true});S.fx.push({k:'ring',x:q.x,y:q.y,r:32,c:'gold',t:.7,T:.7});count++;}if(count)e.army4Revived=true;announce(e,'RESURRECTION ×'+count);return;}
+ if(id==='saint'){if(t.heal){const u=t.heal;if(alive(u)&&near(u,e,d.range)){const before=u.hp;u.hp=Math.min(u.maxHp,u.hp+u.maxHp*d.heal);announce(e,'HOLY HEAL +'+Math.round(u.hp-before));}return;}let count=0;for(const corpse of t.corpses||[]){const i=(S.catCorpses||[]).indexOf(corpse);if(i<0||corpse.until<=now()||!near(corpse,e,d.range)||corpse.army1Id)continue;S.catCorpses.splice(i,1);const {until,...q}=corpse;S.enemies.push({...q,hp:q.maxHp*d.reviveFactor,cd:.3,flash:0,root:0,ph:0,catResurrected:true});S.fx.push({k:'ring',x:q.x,y:q.y,r:32,c:'gold',t:.7,T:.7});count++;}if(count){e.army4Revived=true;if(typeof challengeEvent==='function')challengeEvent('resurrection');}announce(e,'RESURRECTION ×'+count);return;}
  if(id==='bell'){hitAltar(d.nexus);announce(e,'JUDGMENT −'+d.nexus+' HP');return;}
  if(id==='relic'){e.breached=true;e.hp=0;hitAltar(d.nexus);announce(e,'RELIC BREACH −'+d.nexus+' HP');return;}
  if(id==='inquisitor'&&valid(t,e,d)){hitGuardian(t,t.maxHp*(['A','B','N'].includes(t.type)?d.holyDamage:d.damage));S.fx.push({k:'zap',x1:e.x,y1:e.y,x2:t.x,y2:t.y,t:.28,T:.28});announce(e,'HOLY VERDICT');return;}
@@ -58,13 +58,13 @@ function finish(e,d,c){
  if(id==='conduit'){if(!valid(t,e,d))return;const hit=[t];while(hit.length<d.maxTargets){let from=null,n=null,best=Infinity;for(const last of hit){for(const u of S.units){if(!alive(u)||infusionHidden(u)||hit.includes(u))continue;const distance=dist(u,last);if(distance<=d.jump&&distance<best){best=distance;from=last;n=u;}}}if(!n)break;hit.push(n);S.fx.push({k:'line',x1:from.x,y1:from.y,x2:n.x,y2:n.y,c:'soul',t:.6,T:.6});}for(const u of hit){status(u,'walk',d.duration,d.walk);status(u,'rate',d.duration,d.rate);}announce(e,'GLACIAL CHAIN ×'+hit.length);return;}
  if(id==='alchemist'){const hit=S.units.filter(u=>alive(u)&&!infusionHidden(u)&&near(u,c,d.radius));for(const u of hit)status(u,'mark',d.duration,d.markDamage);S.fx.push({k:'ring',x:c.x,y:c.y,r:d.radius,c:'m',t:.8,T:.8});announce(e,'CORROSIVE ASH ×'+hit.length);return;}
  if(id==='icearcher'&&valid(t,e,d)){hitGuardian(t,t.maxHp*d.damage);if(alive(t)){status(t,'walk',d.duration,d.walk);status(t,'rate',d.duration,d.rate);}announce(e,'GLACIAL PIN');return;}
- if(id==='binder'&&valid(t,e,d)&&!locked(t)&&!(t.army3LockGrace>now())){const p=aux(e,'prison',Math.max(1,e.maxHp*d.prisonHp));p.x=t.x;p.y=t.y;p.army3Target=t;p.army3Due=now()+d.duration;t.army3Prison=p;t.army3LockGrace=p.army3Due+3;frostClearMotion(t);announce(e,'FROZEN PRISON');return;}
+ if(id==='binder'&&valid(t,e,d)&&!locked(t)&&!(t.army3LockGrace>now())){const p=aux(e,'prison',Math.max(1,e.maxHp*d.prisonHp));p.x=t.x;p.y=t.y;p.army3Target=t;p.army3Due=now()+d.duration;t.army3Prison=p;t.army3LockGrace=p.army3Due+3;if(typeof challengeEvent==='function')challengeEvent('glacialPrison');frostClearMotion(t);announce(e,'FROZEN PRISON');return;}
  if(id==='priest'&&valid(t,e,d)){status(t,'mark',d.duration,d.markDamage);announce(e,'SEARING BRAND');return;}
  if(id==='vanguard'&&valid(t,e,d)){if(t.arcaneShield>0)t.arcaneShield*=1-d.shieldBreak;hitGuardian(t,t.maxHp*d.damage);if(alive(t))status(t,'mark',d.duration,d.markDamage);announce(e,'ARMOR BREAK');return;}
  if(['icearcher','binder','priest','vanguard'].includes(id)){announce(e,'TARGET LOST');return;}
  if(id==='root'){if(!alive(e.army2Seed)){const p=aux(e,'seed',Math.max(1,e.maxHp*d.seedHp));p.army2Due=now()+d.growth;e.army2Seed=p;announce(e,'ROOT SEED PLANTED · '+d.growth+'s');}return;}
  if(id==='falcon'){if(!alive(e.army2Pet)){const p=aux(e,'falcon',Math.max(1,e.maxHp*d.petHp));p.army2Target=t;p.army2Nexus=!S.units.includes(t);p.army2Returning=false;e.army2Pet=p;announce(e,'FALCON RELEASED');}return;}
- if(id==='pathfinder'){if(alive(t)&&S.units.includes(t)&&near(e,t,d.range)){status(t,'mark',d.duration,d.markDamage);announce(e,'HUNTER’S MARK');}return;}
+ if(id==='pathfinder'){if(alive(t)&&S.units.includes(t)&&near(e,t,d.range)){status(t,'mark',d.duration,d.markDamage);if(typeof challengeEvent==='function')challengeEvent('hunterMark');announce(e,'HUNTER’S MARK');}return;}
  if(id==='purifier'){if(alive(t)&&S.units.includes(t)&&near(e,t,d.range)&&!infusionHidden(t)){hitGuardian(t,t.maxHp*d.damage);if(alive(t)){status(t,'walk',d.duration,0);announce(e,'ENTANGLED');}}return;}
  if(id==='phoenix'){e.army1Flight=true;e.army1FlightY=clamp(e.y,25,WORLD_H-25);announce(e,'PHOENIX RELEASED');return;}
  if(id==='frost'){const targets=allies(e,d.range).sort((a,b)=>Number(!!b.army1Cast)-Number(!!a.army1Cast)||a.hp/a.maxHp-b.hp/b.maxHp).slice(0,d.maxTargets);for(const u of targets){u.army1Shield=Math.max(u.army1ShieldUntil>now()?u.army1Shield||0:0,u.maxHp*d.shield);u.army1ShieldUntil=now()+d.duration;}announce(e,'FROST SHIELD ×'+targets.length);}
@@ -297,7 +297,15 @@ function completeWave(){
   if(!step||hp<=0||S.phase!=='fight'||S.queue?.length||S.enemies?.length||(w===5&&!Number.isFinite(S.army5BossStart))){failRun();return true;}
   const previousRegion=run.region,J=globalThis.ArmyJourney;const journey=managed();
   if(journey&&typeof perfectDefenseAward==='function')perfectDefenseAward(S);
+  const tracked=run.challengeTrack;
+  let nextChallenge=tracked;
+  if(journey&&w===5){
+   const eligible=tracked?.regionIndex===run.regionIndex&&!tracked.failed&&(previousRegion!=='valley'||hp>=S.wallMax*.7);
+   const earned=[...(tracked?.earned||[])];if(eligible&&!earned.includes(previousRegion))earned.push(previousRegion);
+   nextChallenge={regionIndex:step.run.regionIndex,failed:false,earned};
+  }
   sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
+  if(journey&&nextChallenge)run.challengeTrack=nextChallenge;
   if(step.kind==='campaign'){if(journey)globalThis.ArmyRewards?.prepareTerminal?.(run);S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
   else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;prepareOptional(run,w);saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
    setResult(step.kind==='region'?'Region conquered':'Wave '+w+' survived','Prepare '+BIOME_DATA[run.region].name+' · wave '+next+'/5');}
