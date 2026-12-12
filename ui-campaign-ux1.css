@@ -18,3 +18,11 @@
 #front #campaignMapView .cux-actions .btn:disabled{opacity:.5}
 #campaignMapView .cux-actions .btn:focus-visible,#campaignMapView .cux-setup select:focus-visible{outline:2px solid #8fd6f4;outline-offset:2px}
 @media(max-width:1000px){#front #campaignMapView[data-cm-pane=map] #cmDetail,#front #campaignMapView[data-cm-pane=menu] #cmDetail{display:none!important}#front #campaignMapView[data-cm-pane=detail] #cmDetail{min-height:0}}
+
+/* Compact map navigation must not compete with the global developer toggle.
+   Test Mode remains reachable in the Menu pane and main menu. */
+@media(max-width:1000px){
+ body:has(#campaignMapView:not([hidden])[data-cm-pane=map]) #testModeToggle,
+ body:has(#campaignMapView:not([hidden])[data-cm-pane=detail]) #testModeToggle{display:none!important}
+ body:has(#campaignMapView:not([hidden])[data-cm-pane=menu]) #testModeToggle{top:auto!important;left:auto!important;right:8px!important;bottom:8px!important}
+}
