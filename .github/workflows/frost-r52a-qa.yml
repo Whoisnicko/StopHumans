@@ -1,0 +1,108 @@
+name: Frost Nova R5.2A visual refinement QA
+on:
+  push:
+    branches: [lab-a92b-official-spell-art]
+    paths: ['summoner-fire-tiers-lab.html', '.github/workflows/frost-r52a-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/lab-a92b-official-spell-art'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.51.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Render baseline and refinement, compare Fire, record dense motion
+        shell: bash
+        run: |
+          mkdir -p qa-frost-r52a
+          git fetch --depth=1 origin c28f84abfcc6c06858dcf02afb1a83c2e42c4190
+          git show c28f84abfcc6c06858dcf02afb1a83c2e42c4190:summoner-fire-tiers-lab.html > baseline-r52.html
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/frost-http.log 2>&1 &
+          python - <<'PY'
+          import asyncio, base64, io, json, pathlib, statistics
+          from PIL import Image
+          from playwright.async_api import async_playwright
+          out=pathlib.Path("qa-frost-r52a")
+          maps=["valley","forest","frozen","ashen","cathedral","neutral"]
+          report={"fire":[],"frost":[],"motion":[],"contrast":[],"cadence":[],"errors":[]}
+          async def main():
+            async with async_playwright() as p:
+              browser=await p.chromium.launch()
+              pages=[await browser.new_page(viewport={"width":1280,"height":1000},device_scale_factor=1) for _ in range(2)]
+              old,new=pages
+              try:
+                for page,file in zip(pages,["baseline-r52.html","summoner-fire-tiers-lab.html"]):
+                  page.on("pageerror",lambda e: report["errors"].append(str(e)))
+                  page.on("response",lambda r: report["errors"].append(f"HTTP {r.status}: {r.url}") if r.status>=400 and "/assets/" in r.url else None)
+                  await page.goto("http://127.0.0.1:8765/"+file,wait_until="load")
+                  await page.wait_for_function("atlasReady")
+                  assert await page.evaluate("!!images.frost && !!images.frostA5 && !!images.hero && !!images.icons && ['serpent','residual','smoke','ember','impact-0','impact-1','impact-2','impact-3'].every(k=>!!images[k])")
+                  await page.evaluate("paused=true; document.querySelector('#aoe').checked=false")
+                async def setup(page,spell,m,tier):
+                  await page.select_option("#spell",spell)
+                  await page.select_option("#map",m)
+                  await page.wait_for_function("!!images.map" if m!="neutral" else "!images.map")
+                  await page.select_option("#tier",str(tier))
+                  await page.evaluate("paused=true; t=0; render()")
+                async def digest(page,ts):
+                  return await page.evaluate("""ts=>{paused=true;t=ts;render();const b=c.getImageData(0,0,W,H).data;let h=2166136261;for(let i=0;i<b.length;i++)h=Math.imul(h^b[i],16777619);return h>>>0}""",ts)
+                async def frame(page,ts):
+                  data=await page.evaluate("""ts=>{paused=true;t=ts;render();const o=document.createElement('canvas');o.width=660;o.height=300;o.getContext('2d').drawImage(document.querySelector('#stage'),0,0,660,300);return o.toDataURL('image/png').split(',')[1]}""",ts)
+                  return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
+                for spell in ["fire","frost"]:
+                  for m in maps:
+                    for tier in [1,2,3]:
+                      for page in pages: await setup(page,spell,m,tier)
+                      duration=await new.evaluate("currentTier().duration")
+                      times=[duration*i/12 for i in range(12)]
+                      a=[await digest(old,ts) for ts in times]
+                      b=[await digest(new,ts) for ts in times]
+                      if spell=="fire":
+                        report["fire"].append({"map":m,"tier":tier,"identical":sum(x==y for x,y in zip(a,b)),"samples":len(times)})
+                        assert a==b,("Fire regression",m,tier)
+                      else:
+                        report["frost"].append({"map":m,"tier":tier,"unique_frames":len(set(b))})
+                        assert len(set(b))>=5
+                        motion=await new.evaluate("""()=>{const n=selectedTier(),d=currentTier();let origin=0,end=0,near=0,launch=0,angles=0;const eps=1e-6;for(let i=0;i<d.count;i++){const p=frostShot(n,i),a=frostOrbit(n,i,frostChargeClock(p.release,p.release)),before=frostOrbit(n,i,frostChargeClock(p.release-eps,p.release)),b=frostPosition(p,0),after=frostPosition(p,eps/d.flight),e=frostPosition(p,1);origin=Math.max(origin,Math.hypot(a.x-b.x,a.y-b.y));end=Math.max(end,Math.hypot(e.x-p.tx,e.y-p.ty));near=Math.max(near,Math.hypot(a.x-before.x,a.y-before.y)/eps);launch=Math.max(launch,Math.hypot(after.x-b.x,after.y-b.y)/eps);for(let j=0;j<=120;j++){if(!Number.isFinite(frostAngle(p,j/120)))throw Error('Nonfinite heading');angles++;}}return {origin,end,charge_near_release_px_s:near,flight_near_release_px_s:launch,angles}}""")
+                        report["motion"].append({"map":m,"tier":tier,**motion})
+                        assert motion["origin"]<1e-7 and motion["end"]<1e-7 and motion["charge_near_release_px_s"]<1 and motion["flight_near_release_px_s"]<80, motion
+                        if m in ["frozen","ashen"]:
+                          ts=await new.evaluate("currentTier().lastHit+.35")
+                          compare=await new.evaluate("""ts=>{paused=true;t=ts;render();const a=c.getImageData(0,0,W,H).data,fn=frostSnowContrast;try{frostSnowContrast=()=>false;render();const b=c.getImageData(0,0,W,H).data;let changed=0,delta=0;for(let i=0;i<a.length;i+=4){let d=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);if(d>12)changed++;delta+=d;}return {changed_pixels:changed,mean_rgb_delta:delta/(a.length/4*3)};}finally{frostSnowContrast=fn;render();}}""",ts)
+                          report["contrast"].append({"map":m,"tier":tier,**compare})
+                          assert (compare["changed_pixels"]>100 if m=="frozen" else compare["changed_pixels"]==0),compare
+                          # Dense time-sampled, real canvas evidence; not a realtime capture.
+                          last=await new.evaluate("currentTier().lastHit+.60")
+                          count=int(last*30)+1
+                          for page,label in zip(pages,["before","after"]):
+                            frames=[await frame(page,i/30) for i in range(count)]
+                            frames[0].save(out/f"{m}-T{tier}-{label}.gif",save_all=True,append_images=frames[1:],duration=33,loop=0,disposal=2)
+                          await new.locator("#stage").screenshot(path=str(out/f"{m}-T{tier}-after.png"))
+                for m in ["frozen","ashen"]:
+                  await setup(new,"frost",m,3)
+                  await new.click("#cast")
+                  deltas=await new.evaluate("""async ()=>{let prev=performance.now(),samples=[];for(let i=0;i<240;i++){const now=await new Promise(requestAnimationFrame);if(i>0)samples.push(now-prev);prev=now;}return samples}""")
+                  report["cadence"].append({"map":m,"fps_mean":round(1000/statistics.mean(deltas),2),"frame_ms_p95":round(sorted(deltas)[int(.95*(len(deltas)-1))],3)})
+                await setup(new,"frost","frozen",3)
+                await new.evaluate("""()=>{const old=images.frost;try{delete images.frost;for(let i=0;i<120;i++){t=currentTier().duration*i/120;render();}}finally{images.frost=old;}}""")
+                report["fallback"]="120 frames without original frost image"
+                assert not report["errors"],report["errors"]
+              finally:
+                (out/"report.json").write_text(json.dumps(report,indent=2))
+                print(json.dumps(report,indent=2))
+                await browser.close()
+          asyncio.run(main())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frost-r52a-visual-evidence
+          path: qa-frost-r52a/

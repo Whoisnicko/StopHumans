@@ -217,6 +217,12 @@ function serpentFlameWake(origin,dx,dy,u,clock,alpha){
 // A9.3: original Frost Nova atlas crops match production engine/summoner-a9-fx.js.
 const FROST_ART=Object.freeze({ground:[[0,781,125,208],[126,785,124,208],[251,775,189,218],[441,741,221,249],[663,739,340,257],[1005,784,279,212],[1285,803,251,193]],storm:[929,0,607,716]});
 const FROST_STYLE=Object.freeze({1:{crystals:9,flakes:22,scale:.24,waves:1},2:{crystals:16,flakes:42,scale:.35,waves:2},3:{crystals:23,flakes:60,scale:.46,waves:3}});
+// R5.2A: a cool contrast key on snowy terrain only.
+function frostSnowContrast(){return $('map').value==='frozen'&&!!images.map;}
+function frostEdge(size){
+ if(!frostSnowContrast())return;
+ c.shadowColor='rgba(8,31,63,.76)';c.shadowBlur=clamp(size*.11,2,7);c.shadowOffsetX=0;c.shadowOffsetY=1;
+}
 function frostGlow(x,y,r,a){
  if(a<=0)return;c.save();c.globalAlpha=clamp(a,0,1);const g=c.createRadialGradient(x,y,0,x,y,Math.max(.01,r));g.addColorStop(0,'#ddfbff');g.addColorStop(.3,'#6bd8ff');g.addColorStop(.72,'#286fbb');g.addColorStop(1,'#286fbb00');c.fillStyle=g;oval(x,y,r,r);c.fill();c.restore();
 }
@@ -225,7 +231,7 @@ function frostCrop(rect,x,y,w,alpha,storm=false){
  const [sx,sy,sw,sh]=rect,hh=w*sh/sw;
  c.save();c.translate(x,y);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(storm){c.beginPath();const m=(u,v)=>c.lineTo(-w*.5+w*u,-hh*.91+hh*v);m(.32,0);m(1,0);m(1,1);m(0,1);m(0,.66);m(.19,.43);m(.32,.23);c.closePath();c.clip();}
- c.drawImage(images.frost,sx,sy,sw,sh,-w*.5,-hh*(storm?.91:.86),w,hh);c.restore();return true;
+ frostEdge(w);c.drawImage(images.frost,sx,sy,sw,sh,-w*.5,-hh*(storm?.91:.86),w,hh);c.restore();return true;
 }
 function iceShard(x,y,w,height,angle,alpha,seed){
  if(alpha<=0||height<=0)return;
@@ -260,8 +266,15 @@ function frostShot(n,i){
  const ang=i*2.399963,dist=i===0?0:d.radius*(.16+.64*Math.sqrt(hash(i+37)));
  return {...origin,tx:target.x+Math.cos(ang)*dist,ty:target.y+Math.sin(ang)*dist*frostRatio(),release,arrival:release+d.flight,arc:FROST_R5_MOTION[n].arc*(.85+.3*hash(i+21))};
 }
+// Settle the orbit at its original release point, then accelerate from rest.
+function frostChargeClock(clock,release){
+ const span=.12,start=release-span;
+ if(clock<=start)return clock;
+ const s=clamp((clock-start)/span,0,1);
+ return start+span*(s+s*s-s*s*s);
+}
 function frostPosition(p,u){
- u=clamp(u,0,1);const v=u*(.72+.28*u);
+ u=clamp(u,0,1);const v=Math.pow(u,1.35);
  return {x:p.x+(p.tx-p.x)*v,y:p.y+(p.ty-p.y)*v-p.arc*Math.sin(Math.PI*v)};
 }
 function frostAngle(p,u){
@@ -274,19 +287,19 @@ const FROST_R3_ART=Object.freeze({
  ground:[1287,843,240,123],
  mist:[722,568,159,121]
 });
-function frostSprite(rect,x,y,w,h,angle,alpha){
+function frostSprite(rect,x,y,w,h,angle,alpha,edge=0){
  if(!images.frost||alpha<=.001||w<=0||h<=0)return false;
  const [sx,sy,sw,sh]=rect;
  c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- c.drawImage(images.frost,sx,sy,sw,sh,-w/2,-h/2,w,h);c.restore();return true;
+ if(edge>0)frostEdge(edge);c.drawImage(images.frost,sx,sy,sw,sh,-w/2,-h/2,w,h);c.restore();return true;
 }
 function frostProjectile(n,x,y,size,angle,alpha,seed){
  if(alpha<=0||size<=0)return;
  const rect=FROST_R4_ART.shards[n],h=size,w=h*rect[2]/rect[3];
  frostGlow(x,y,size*.62,alpha*.11);
  // The original shard points down-left. Rotate its intact texture to the travel tangent.
- if(!frostSprite(rect,x,y,w,h,angle-2.31,alpha)){
-  iceShard(x-Math.cos(angle)*h*.36,y-Math.sin(angle)*h*.36,size*.25,h,angle+Math.PI/2,alpha,seed);
+ if(!frostSprite(rect,x,y,w,h,angle-2.31,alpha,size)){
+  c.save();frostEdge(size);iceShard(x-Math.cos(angle)*h*.36,y-Math.sin(angle)*h*.36,size*.25,h,angle+Math.PI/2,alpha,seed);c.restore();
  }
 }
 // R4: crops measured against the original 1536 x 1024 artwork.
@@ -307,16 +320,16 @@ function frostFocus(n,d){
  const grow=ease(t/d.charge),fade=1-ease((t-d.charge)/(last.release-d.charge+.13)),a=grow*fade;
  if(a<=0)return;
  const w=FROST_R4_STYLE[n].focus*(.72+.28*grow);
- frostSprite(FROST_R4_ART.focus,x,y,w,w*.48,0,a*.65);
+ frostSprite(FROST_R4_ART.focus,x,y,w,w*.48,0,a*.65,w*.40);
  c.save();c.translate(x,y);c.scale(1,.36);c.globalAlpha=a*.45;
  for(let j=0;j<n+1;j++){
   c.strokeStyle=j%2?'#8de8ff':'#dbfaff';c.lineWidth=1+j*.35;c.beginPath();
   const angle=t*(j%2?-1:1)*(2+j*.25)+j*2.2;
-  c.arc(0,0,w*(.38+j*.045),angle,angle+Math.PI*(.72+j*.08));c.stroke();
+  c.arc(0,0,w*(.38+j*.045),angle,angle+Math.PI*(.72+j*.08));if(frostSnowContrast()){c.save();c.strokeStyle='#102e56';c.lineWidth+=2.2;c.globalAlpha*=.9;c.stroke();c.restore();}c.stroke();
  }c.restore();
 }
-function frostWake(n,d,p,u,angle){
- const q=ease(u/.12),count=FROST_R5_MOTION[n].trail;if(q<=0)return;
+function frostWake(n,d,p,u,angle,opacity=1){
+ const q=ease(u/.12)*opacity,count=FROST_R5_MOTION[n].trail;if(q<=0)return;
  // Sample the actual curve: the cold wake bends with the projectile, never detaches.
  c.save();c.lineCap='round';c.lineJoin='round';
  for(let j=0;j<count;j++){
@@ -324,7 +337,7 @@ function frostWake(n,d,p,u,angle){
   if(v0===v1)continue;
   const a=frostPosition(p,v0),b=frostPosition(p,v1),fade=(1-j/count)**1.5*q;
   c.globalAlpha=fade*.28;c.strokeStyle='#52bde9';c.lineWidth=d.size*.16*(1-j/count)+1;
-  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+  c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);if(frostSnowContrast()){c.save();c.globalAlpha=fade*.58;c.strokeStyle='#102c52';c.lineWidth+=2.4;c.stroke();c.restore();}c.stroke();
   c.globalAlpha=fade*.72;c.strokeStyle='#e0faff';c.lineWidth=Math.max(.6,d.size*.042*(1-j/count));c.stroke();
  }c.restore();
  const pos=frostPosition(p,u),rect=FROST_R4_ART.trail[n],size=d.size*.75;
@@ -346,7 +359,8 @@ function frostGround(n,d,age){
  // Ground contact is painted in projected space; no circular billboard and no vertical distortion of the crystals.
  c.save();c.translate(x,y);c.scale(1,ratio);
  const g=c.createRadialGradient(0,0,0,0,0,Math.max(.01,rx));
- g.addColorStop(0,'#a8e2f377');g.addColorStop(.55,'#76c5e259');g.addColorStop(.83,'#9ed9ef38');g.addColorStop(1,'#72c8eb00');
+ if(frostSnowContrast()){g.addColorStop(0,'#17385c99');g.addColorStop(.45,'#214b7190');g.addColorStop(.78,'#30628a70');g.addColorStop(1,'#30628a00');}
+ else{g.addColorStop(0,'#a8e2f377');g.addColorStop(.55,'#76c5e259');g.addColorStop(.83,'#9ed9ef38');g.addColorStop(1,'#72c8eb00');}
  c.globalAlpha=fade;c.fillStyle=g;oval(0,0,rx,rx);c.fill();
  // Irregular cracks, rather than a solid circular border.
  c.strokeStyle='#d9faff';c.lineWidth=1.05;c.globalAlpha=fade*.36;
@@ -364,6 +378,16 @@ function frostGround(n,d,age){
  for(let i=0;i<3+n;i++){
   const a=i*2.399963,rr=r*(.28+.38*hash(i+79)),w=r*(.40+.13*hash(i+37));
   frostSprite(FROST_R3_ART.ground,x+Math.cos(a)*rr,y+Math.sin(a)*rr*ratio,w,w*ratio*.70,0,fade*.20);
+ }
+ // Thin fracture keys above the original ground crop; no hard circular rim.
+ if(frostSnowContrast()){
+  c.save();c.translate(x,y);c.scale(1,ratio);c.lineCap='round';c.lineJoin='round';
+  for(let i=0;i<7+n*3;i++){
+   const a=i*2.399963,rr=r*(.40+.48*hash(i+5)),px=Math.cos(a)*rr*.39,py=Math.sin(a)*rr*.39;
+   c.beginPath();c.moveTo(Math.cos(a-.25)*rr*.12,Math.sin(a-.25)*rr*.12);c.lineTo(px,py);c.lineTo(Math.cos(a+.13)*rr,Math.sin(a+.13)*rr);
+   c.globalAlpha=fade*.55;c.strokeStyle='#102c52';c.lineWidth=2.5;c.stroke();
+   c.globalAlpha=fade*.76;c.strokeStyle='#d0f6ff';c.lineWidth=.85;c.stroke();
+  }c.restore();
  }
  // Ground-level drifting vapor remains clipped to the same projected footprint.
  const style=FROST_R4_STYLE[n];
@@ -393,7 +417,7 @@ function frostSequence(){
  for(let i=0;i<d.count;i++){
   const p=frostShot(n,i),birth=i*Math.min(.027,d.charge/(d.count+2)),grow=ease((t-birth)/Math.max(.10,d.charge-birth));
   if(t<p.release){
-   const pos=frostOrbit(n,i,t),releaseAngle=frostAngle(p,0);
+   const pos=frostOrbit(n,i,frostChargeClock(t,p.release)),releaseAngle=frostAngle(p,0);
    const resting=-Math.PI/2+(i-(d.count-1)/2)*.10;
    const turn=Math.atan2(Math.sin(releaseAngle-resting),Math.cos(releaseAngle-resting));
    const formationAngle=resting+turn*ease((t-(p.release-.15))/.15);
@@ -417,7 +441,8 @@ function frostSequence(){
    c.globalAlpha=alpha*.7;c.strokeStyle='#d3f6ff';c.lineWidth=1.4;oval(0,0,Math.max(.1,r*.7),Math.max(.1,r*.7));c.stroke();
    c.restore();c.restore();
    frostImpactAtlas(n,p.tx,p.ty,d.size,hit,alpha*.93);
-   if(hit<.18)frostProjectile(n,p.tx,p.ty,d.size*(1+.08*ease(hit/.18)),frostAngle(p,1),flash*.8,i);
+   if(hit<.14)frostWake(n,d,p,1,frostAngle(p,1),1-ease(hit/.14));
+    if(hit<.18)frostProjectile(n,p.tx,p.ty,d.size*(1+.08*ease(hit/.18)),frostAngle(p,1),flash,i);
    for(let j=0;j<5+n*2;j++){
     const a=j*2.399963+i*.83,dist=r*(.25+.62*hash(j+i*23))*ease(hit/.28);
     const gx=p.tx+Math.cos(a)*dist,gy=p.ty+Math.sin(a)*dist*ratio;
