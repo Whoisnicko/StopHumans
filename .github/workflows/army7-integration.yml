@@ -1,7 +1,7 @@
 name: ARMY.7 integration gate
 on:
   push:
-    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity]
+    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity, qa-final4c1-performance-validation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -155,4 +155,49 @@ jobs:
         with:
           name: qa-final4c-full-scene
           path: qa-final4c-evidence/
+          if-no-files-found: warn
+
+  cloudflare-readonly:
+    if: github.ref_name == 'qa-final4c1-performance-validation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare deployed production and candidate renderer bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-cloudflare-evidence
+          status=0
+          for env in production candidate; do
+            if [[ "$env" == production ]]; then
+              base=https://stophumans.pages.dev
+              entry=index.html
+              ref=2655fae2198b7a2a7b0e919b95c65ab57ce31c58
+            else
+              base=https://qa-final4c1-performance-validation.stophumans.pages.dev
+              entry=army1-lab.html
+              ref=HEAD
+            fi
+            for file in "$entry" engine/summoner-r8.js; do
+              name="$env-${file//\//-}"
+              if curl --fail --silent --show-error --location --max-time 30 --retry 2 "$base/$file?qa=$GITHUB_SHA" -o "qa-cloudflare-evidence/$name"; then
+                expected=$(git show "$ref:$file" | sha256sum | cut -d' ' -f1)
+                actual=$(sha256sum "qa-cloudflare-evidence/$name" | cut -d' ' -f1)
+                echo "$env $file expected=$expected actual=$actual"
+                if [[ "$expected" != "$actual" ]]; then status=1; fi
+              else
+                echo "$env $file unavailable"
+                status=1
+              fi
+            done
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4c1-cloudflare
+          path: qa-cloudflare-evidence/
           if-no-files-found: warn
