@@ -20,3 +20,8 @@
 .j-map:has(>.j-crystal-regional){width:min(100%,calc(47dvh * 1000 / 520));margin-inline:auto;box-sizing:border-box}
 .j-map>.j-crystal-regional{display:block;width:100%;height:auto;aspect-ratio:1000/520;max-height:none;overflow:hidden}
 .j-crystal-regional .j-label{font-size:11px}.j-crystal-regional [data-regional-leg].j-future{opacity:.5}.j-crystal-regional [data-regional-leg].j-past-path{opacity:.35}
+
+/* Regional readability: retain distinct future and completed branches. */
+.j-map .j-crystal-regional path[data-regional-leg].j-future{stroke:#d5ddd9;stroke-width:3;stroke-dasharray:5 6;opacity:.88}
+.j-map .j-crystal-regional path[data-regional-leg].j-past-path{stroke-width:2;opacity:.55}
+.j-map .j-crystal-regional .j3h-weather circle{animation:none;opacity:.28}
