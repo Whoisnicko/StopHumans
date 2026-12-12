@@ -13,3 +13,6 @@ Run locally with Playwright and Chromium installed: node tests/journey3h-browser
 
 ## Final publication status
 Production https://stophumans.pages.dev/ — selected live bytes verified on CI 48929470469 (job 150487900692). Experimental alias returned HTTP 500 (job 150487900405); not playable/verified. CI https://github.com/Whoisnicko/StopHumans/actions/runs/48929470469. Use actual 3H video artifact until preview resolved. Drive mirror folder https://drive.google.com/drive/folders/1TxAeu0S7SySTQlCC9HuMsQhhYv6gJW0f. GitHub authoritative.
+
+## 3H.2A recovery attempt
+Preview recovery workflow: https://github.com/Whoisnicko/StopHumans/blob/dev/journey-3h-living-expedition/.github/workflows/journey3h-preview-recovery.yml . Candidate remains https://dev-journey-3h-living-expedition.stophumans.pages.dev/ (NOT verified). Inspect push checks for f284ed5a9b3c7e7b2fec93d9a95dd69dd08e9046; require VERIFIED_PREVIEW and successful byte checks before playtest. Production untouched. If secrets are absent or API check fails, correct Cloudflare access/configuration without bypassing production guard.
