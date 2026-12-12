@@ -1,5 +1,5 @@
 /* Reuse approved map, frame and palette. Scoped additions only. */
-#front #campaignMapView[data-campaign-mode=full] #cmDetail{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0}
+#front #campaignMapView[data-campaign-mode=full] #cmDetail{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
 #front #campaignMapView[data-campaign-mode=regional] #cmDetail{grid-template-rows:auto auto auto minmax(0,1fr) auto}
 #campaignMapView .cux-modes{margin:0;flex:none}
 #campaignMapView .cux-body{min-height:0;overflow-y:auto;overflow-x:hidden;display:grid;align-content:start;gap:9px;padding:2px;scrollbar-width:thin}

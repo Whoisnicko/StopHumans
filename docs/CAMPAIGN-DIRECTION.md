@@ -1,0 +1,2 @@
+# Campaign direction — approved
+One Campaign (five regions / 25 waves / five bosses), Normal/Veteran/Nightmare. Academy stays. Regional Conquest retired from normal navigation; preserve old save, rankings, rewards, code. Endless Tower: future backlog only; no UI, unlock logic, assets or gameplay implemented. UX.2 next: dynamic roster from actual director.
