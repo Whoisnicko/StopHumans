@@ -1,0 +1,32 @@
+name: JOURNEY.3F Original Cartography Validation
+on:
+  push:
+    branches: [dev/journey-3f-art]
+    paths:
+      - 'dev/journey/journey3f.html'
+      - 'dev/journey/journey3f-assets.test.cjs'
+      - '.github/workflows/journey3f-original-assets.yml'
+permissions:
+  contents: read
+jobs:
+  original-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test
+        run: |
+          npm install --prefix /tmp/journey3f playwright
+          /tmp/journey3f/node_modules/.bin/playwright install chromium --with-deps
+      - name: Validate actual repository assets and Canvas travels
+        env:
+          NODE_PATH: /tmp/journey3f/node_modules
+        run: node dev/journey/journey3f-assets.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey3f-original-asset-evidence
+          path: journey3f-evidence/
