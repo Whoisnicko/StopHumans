@@ -1,0 +1,225 @@
+name: QA.FINAL.4D.4 reconciled release gate
+on:
+  push:
+    branches: [qa-final4d4-reconciled]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  QA_CAMPAIGN_ENTRY: /index.html
+jobs:
+  regression-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated regression suites
+        run: |
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs tests/qa-final4c-mastery.cjs; do
+            node "$f" || exit 1
+          done
+      - name: Existing combat and Summoner regression suites
+        run: |
+          for f in tests/boss-encounter-lab.test.cjs tests/summoner-tier3.test.cjs tests/game4d4b-fusion.test.cjs tests/game4d5a-mechanics.test.cjs tests/game4d4a-contact.test.cjs tests/game4d4c1-nexus.test.cjs tests/warlord-e5e1.test.cjs; do
+            node "$f" || exit 1
+          done
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Chromium integration smoke
+        run: node tests/army7-browser-smoke.cjs
+      - name: Existing combat browser regression
+        if: always()
+        run: node tools/balance/test-game4d5a.cjs
+      - name: Approved menu responsive regression
+        if: always()
+        run: node tools/world-ui/test-approved.cjs
+      - name: Boss 2A approved browser regression
+        if: always()
+        run: node tools/balance/test-boss2a-release.cjs
+      - name: Native boss combat and audio runtime checks
+        if: always()
+        run: node tests/qa-final2-boss-audio.cjs
+      - name: Matched Summoner renderer performance and pixel comparison
+        if: always()
+        run: node tests/qa-final3-renderer.cjs
+      - name: Direct visual and timing equivalence against QA.FINAL.4B
+        if: always()
+        env:
+          QA_RENDER_BASELINE: d00fd7b645fd0ea73bcc9114339bf49875bd6388
+          QA_RENDER_OUTPUT: qa-final4c-renderer-evidence
+          QA_RENDER_MAX_MEAN: '0.5'
+          QA_RENDER_MAX_VISIBLE: '0.002'
+        run: node tests/qa-final3-renderer.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final-browser-evidence
+          path: |
+            game4d7a-regression-evidence/
+            world-ui-1r-evidence/
+            qa-final2-evidence/
+            boss2a-regression-evidence/
+            qa-final3-evidence/
+            qa-final4c-renderer-evidence/
+          if-no-files-found: warn
+
+  native-campaign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed_offset: [0, 1000, 2000]
+    env:
+      QA_CAMPAIGN_SEED_OFFSET: ${{ matrix.seed_offset }}
+      QA_CAMPAIGN_MATRIX: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native campaigns without forced clears
+        run: node tests/qa-final3-native-campaign.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4b-native-campaign-${{ matrix.seed_offset }}
+          path: qa-final3-evidence/
+          if-no-files-found: warn
+
+  campaign-balance-gate:
+    needs: native-campaign
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-final4b-native-campaign-*
+          path: campaign-reports
+      - name: Validate all 18 attempts and distinguish defeats from runtime errors
+        env:
+          MATRIX_RESULT: ${{ needs.native-campaign.result }}
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const offsets=[0,1000,2000],rows=[];
+          for(const offset of offsets){
+            const p='campaign-reports/qa-final4b-native-campaign-'+offset+'/campaign-report.json';
+            const report=JSON.parse(fs.readFileSync(p,'utf8'));
+            assert.equal(report.seedOffset,offset);
+            assert.equal(report.attempts.length,6);
+            for(const difficulty of ['easy','normal','hard'])for(const hero of ['warlord','sorcerer']){
+              const found=report.attempts.filter(r=>r.difficulty===difficulty&&r.hero===hero);
+              assert.equal(found.length,1);
+              rows.push(found[0]);
+            }
+          }
+          const summary=[];
+          for(const difficulty of ['easy','normal','hard'])for(const hero of ['warlord','sorcerer']){
+            const group=rows.filter(r=>r.difficulty===difficulty&&r.hero===hero);
+            summary.push({difficulty,hero,wins:group.filter(r=>r.outcome==='victory').length,defeats:group.filter(r=>r.outcome==='defeat').length,runtimeFailures:group.filter(r=>r.errors.length||!['victory','defeat'].includes(r.outcome)).length});
+          }
+          console.log(JSON.stringify(summary,null,2));
+          assert.equal(process.env.MATRIX_RESULT,'success','Native test matrix failed');
+          assert.ok(summary.every(r=>r.runtimeFailures===0),'Runtime failures detected');
+          assert.ok(summary.every(r=>r.wins>=1),'At least one hero/difficulty combination has no native victory across three seeds');
+          NODE
+
+  full-scene-performance:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner_sample: [1, 2]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Full-scene performance and pacing gate
+        run: node tests/qa-final4c-full-scene.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4c-full-scene-${{ matrix.runner_sample }}
+          path: qa-final4c-evidence/
+          if-no-files-found: warn
+
+  cloudflare-git-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      QA_PREVIEW_ORIGIN: https://qa-final4d4-reconciled.stophumans.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify automatic preview and current production files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa-final4d4-reconciled
+          git fetch origin main
+          main="$(git rev-parse origin/main)"
+          git merge-base --is-ancestor "$main" HEAD
+          for f in index.html engine/summoner-r8.js; do
+            git show "$main:$f" > /tmp/expected
+            curl -fsSL --max-time 20 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/live
+            cmp /tmp/expected /tmp/live
+          done
+          files=(index.html engine/world-ui-2a.js engine/world-approved.js engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js)
+          deadline=$((SECONDS+360))
+          while (( SECONDS < deadline )); do
+            ok=1
+            for f in "${files[@]}"; do
+              if ! curl -fsSL --max-time 15 "$QA_PREVIEW_ORIGIN/$f?v=$GITHUB_SHA" -o /tmp/remote || ! cmp -s "$f" /tmp/remote; then
+                echo "Pending exact preview $f"; ok=0; break
+              fi
+            done
+            if [[ "$ok" == 1 ]]; then
+              echo "VERIFIED_PREVIEW=$QA_PREVIEW_ORIGIN SHA=$GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Existing smoke on published preview, isolated profile
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          let s=fs.readFileSync('tests/army7-browser-smoke.cjs','utf8');
+          const origin="const origin='http://127.0.0.1:'+server.address().port;";
+          const page='const page=await context.newPage();const errors=[];';
+          const finish="assert.deepEqual(errors,[],'uncaught page errors');";
+          for(const anchor of [origin,page,finish])if(!s.includes(anchor))throw Error('Smoke anchor absent');
+          s=s.replace(origin,"const origin=process.env.QA_PREVIEW_ORIGIN;if(origin!=='https://qa-final4d4-reconciled.stophumans.pages.dev')throw Error('Wrong origin');");
+          s=s.replace(page,page+"const missing=[];await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());page.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400&&['script','stylesheet','image','font','media'].includes(r.request().resourceType()))missing.push({url:r.url(),status:r.status()});});");
+          s=s.replace(finish,"console.log('Deployed resource failures',JSON.stringify(missing));assert.deepEqual(missing,[],'missing runtime resources');"+finish+"console.log('VERIFIED_DEPLOYED_BROWSER='+origin);");
+          fs.writeFileSync('tests/qa-final4d4-deployed.tmp.cjs',s);
+          NODE
+          node tests/qa-final4d4-deployed.tmp.cjs
