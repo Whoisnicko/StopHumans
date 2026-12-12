@@ -20,5 +20,5 @@ function battleCardState(extra){
 }
 function battleArtHTML(src,symbol){
  const fallback='<span class="battle-art-fallback" aria-hidden="true">'+escapeHTML(symbol||'◆')+'</span>';
- return fallback+(src?'<img src="'+escapeHTML(src)+'" alt="" decoding="async" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true">':'');
+ return fallback+(src?'<img src="'+escapeHTML(src)+'" alt="" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.hidden=true" onerror="this.hidden=true">':'');
 }

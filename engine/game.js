@@ -296,7 +296,7 @@ const BANSHEE_RANGE = [120, 165, 220];
 function bansheeOn(u){
   if (!u || u.down || u.hp<=0 || u.y >= WORLD_H || !S.units.includes(u)) return 0;
   let b = 0;
-  for (const s of S.units) if (s.type === 'B' && s !== u && !s.down && s.hp>0 && !frostFrozen(s) && dist(s, u) <= stats('B',s.lvl,s).range) b = Math.max(b, bansheeBuff(s.lvl));
+  for (const s of S.units) if (s.type === 'B' && s !== u && !s.down && s.hp>0 && !frostFrozen(s) && !globalThis.ArmyLab?.locked(s) && !globalThis.ArmyLab?.silenced(s) && dist(s, u) <= stats('B',s.lvl,s).range) b = Math.max(b, bansheeBuff(s.lvl));
   return b;
 }
 const MAX_UNITS = 8, MAX_WAVE = 10, WORLD_H = 260, LOGIC_H = 322, WALL_X = 40, TILE = 52, ROWS = 5; // debajo del campo (260-322) va la reserva
@@ -323,7 +323,8 @@ function waveInfo(w){
   return { boss, n, table, hp:HUM.hp * Math.pow(HUM.grow, Math.min(4,w-1)) * Math.pow(HUM.lateGrow,Math.max(0,w-5)), dmg:HUM.dmg + w * HUM.dmgW, sp:30 + w * 2, armor:2 + Math.floor(w / 3) };
 }
 /* La oleada se sortea al empezar la preparación, así el panel muestra exactamente lo que viene. */
-function rollWave(w,region='valley',difficulty='normal',director=0){
+function rollWave(w,region='valley',difficulty='normal',director=0,variant=0,fullCampaign=false){
+  if(director===2&&globalThis.ArmyDirector&&w>=1&&w<=5)return globalThis.ArmyDirector.build(w,region,difficulty,variant,fullCampaign);
   if(director===1&&typeof invasionBuild==='function'&&w>=1&&w<=5)return invasionBuild(w,region,difficulty);
   const W = waveInfo(w);
   const regional=regionalSlots(w,region);
@@ -506,8 +507,8 @@ function werewolfPartner(u,state=S){
 }
 function werewolfLegacy(){return typeof academyActive==='function'&&academyActive();}
 function werewolfCanSummon(state=S){const temp=werewolfLegacy();const merge=state.units.some(o=>o.type==='L'&&!!o.temp===temp&&!o.down&&!o.gone&&o.hp>0&&o.lvl===1);if(merge)return true;return !state.sandbox||state.units.length<SANDBOX_MAX_ENTITIES;}
-function howlExhausted(state,di){return !state.sandbox&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
-function howlExhaust(state,c){if(state.sandbox||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
+function howlExhausted(state,di){return (!state.sandbox||state.army5Run?.journeyVersion===1)&&state.deck[di]==='aullido'&&(state.exhaustedHowl||[]).includes(di);}
+function howlExhaust(state,c){if((state.sandbox&&state.army5Run?.journeyVersion!==1)||c.id!=='aullido'||state.deck[c.di]!=='aullido')return;const used=state.exhaustedHowl||(state.exhaustedHowl=[]);if(!used.includes(c.di))used.push(c.di);}
 function howlNormalize(state,indexMap,oldDeck){const old=Array.isArray(state.exhaustedHowl)?state.exhaustedHowl:[];state.exhaustedHowl=[...new Set(old.filter(di=>Number.isInteger(di)&&oldDeck[di]==='aullido'&&indexMap.has(di)).map(di=>indexMap.get(di)))];for(const c of state.hand){if(c.id==='aullido'&&c.used)howlExhaust(state,c);if(howlExhausted(state,c.di))c.used=true;}}
 function werewolfSpawnPosition(u,p,state){const r=radius(u),min=WALL_X+r+4,max=worldW()-r-4,ymin=r+8,ymax=WORLD_H-r-12;const x0=clamp(p.x,min,max),y0=fieldY(p.y,ymin,ymax);for(let ring=0;ring<=10;ring++){const n=ring?ring*8:1;for(let j=0;j<n;j++){const angle=j*2*Math.PI/n,x=clamp(x0+Math.cos(angle)*ring*12,min,max),y=fieldY(y0+Math.sin(angle)*ring*12,ymin,ymax);if(state.units.every(o=>o.gone||o.temp&&o.hp<=0||Math.hypot(o.x-x,o.y-y)>=radius(o)+r+2))return{x,y};}}return null;}
 function summonWerewolf(p,state=S){
@@ -661,7 +662,7 @@ function drawHand(){
   S.aim = null; S.cardBuys = 0;
   if (keep.length && drawn.length) setTimeout(() => tip('keep'), 900);
 }
-const cardCost = () => sandboxActive()?0:5 + S.cardBuys * 3;
+const cardCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:5 + S.cardBuys * 3;
 function buyable(){ return S.deck.map((_, i) => i).filter(i => !howlExhausted(S,i)&&!S.hand.some(h => h.di === i) && (S.phase === 'prep' || !isPrepCard(S.deck[i]))); }
 function buyCard(){
   if (!(S.phase === 'prep' || S.phase === 'fight')) return;
@@ -684,14 +685,14 @@ function useCard(i){
   if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   if (C.aim) { S.aim = S.aim === i ? null : i; if(S.aim!==null)sfx('cardAim');renderHand(); return; }
   if(S.phase==='prep'){if(spinning||S.drag||S.pendingMerge)return;prepUndoRecord('Play '+C.n);}
-  C.play(); c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
+  C.play(); c.used = !sandboxActive()||!!globalThis.ArmyLab?.managed(); if(c.used&&S.phase==='fight')tutorialSignal('card'); sfx('card'); renderHand();renderPrepUndo();
 }
 function castAim(p){
   const c = S.hand[S.aim];
   if (!c||c.used||!usableNow(c.id)) { S.aim = null; return; }
   if(c.id==='aullido'&&(howlExhausted(S,c.di)||!werewolfCanSummon())){S.aim=null;setResult('Howl unavailable','Sandbox entity limit reached; fuse a living Wolf to make room.');renderUI();return;}
   const result=CARDS[c.id].play(p);if(c.id==='aullido'&&!result){S.aim=null;setResult('Howl unavailable','No clear position for a Wolf. Card retained.');renderUI();return;}
-  howlExhaust(S,c);c.used = !sandboxActive(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
+  howlExhaust(S,c);c.used = !sandboxActive()||!!globalThis.ArmyLab?.managed(); if(c.used&&S.phase==='fight')tutorialSignal('card'); S.aim = null; sfx('card'); renderHand();if(c.id==='aullido')renderUI();
 }
 
 /* ================= Máquina ================= */
@@ -754,9 +755,9 @@ function evaluate(){
   if(hits.length&&window.infernalTower?.enabled()){try{window.infernalTower.celebrate(matchedLines,hits);}catch(e){sfx('line');}}
 }
 function nearMerge(){ return MERGEABLE.some(t => [1,2].some(l => countOf(t, l) >= 2)); }
-const spinCost = () => sandboxActive()?0:4 + S.bought * 2;
+const spinCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:4 + S.bought * 2;
 /* Ampliar el valle: +1 al límite de monsters en el campo, cada vez más caro (10, 16, 22...). */
-const slotCost = () => sandboxActive()?0:10 + S.slotBuys * 6;
+const slotCost = () => sandboxActive()&&!globalThis.ArmyLab?.managed()?0:10 + S.slotBuys * 6;
 function buySlot(){
   if(sandboxActive()&&S.maxUnits>=SANDBOX_MAX_UNITS)return;
   const cost = slotCost();
@@ -784,13 +785,14 @@ function toggleHold(i){
 
 /* ================= Combate ================= */
 function startFight(){
-  if (S.phase !== 'prep' || spinning) return;
+  if (S.phase !== 'prep' || spinning || S.army5Run?.finished) return;
   if (!sandboxActive() && S.spinsLeft > 0 && !S.confirmFight) {
     S.confirmFight = true;
     setResult('Are you sure?', `You still have ${S.spinsLeft} unused spin${S.spinsLeft > 1 ? 's' : ''}.`);
     renderUI(); return;
   }
   if (S.drag) { cancelDrag(); }
+  if(globalThis.ArmyLab?.beforeFight&&!globalThis.ArmyLab.beforeFight())return;
   prepUndoClear();
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
@@ -802,6 +804,7 @@ function startFight(){
   S.queue = S.nextQueue.map(q => (S.momentumLab||S.resonanceLab)&&labPlan?BAL6.model.enemy(labPlan,q):({ ...q })); S.curQueue = (S.momentumLab||S.resonanceLab)?S.queue.map(q=>({...q})):S.nextQueue;
   S.queue.forEach(q => S.seenKinds.add(q.kind));
   S.spawnT = 0;
+  if(globalThis.ArmyDirector?.running(S))globalThis.ArmyDirector.resetBattle(S);
   const incomingBoss=S.queue.find(q=>q.boss);
   setResult(`Wave ${S.wave}${incomingBoss ? ' · '+enemyDisplayName(incomingBoss).toUpperCase() : ''}`, heroUsesMagic(S)?'Your monsters fight automatically. Time your cards carefully.':'Press Q to deploy the Warlord. WASD / arrows to move; basic attacks are automatic.');
   $('#coach').hidden = true;
@@ -819,16 +822,16 @@ function update(dt){
   const Wd = worldW();
   S.buff.haste = Math.max(0, S.buff.haste - dt); S.buff.slow = Math.max(0, S.buff.slow - dt);
   const wasBlizzard=frostBlizzard(),wasAsh=ashCloud();S.fightT += dt;if(!wasAsh&&ashCloud()){bigMsg('ASH CLOUD · PROJECTILE DAMAGE −25%');sfx('ashCloud');}if(!wasBlizzard&&frostBlizzard()){bigMsg('BLIZZARD · RANGED REACH −30%');sfx('blizzard');}
-  if (!bossLabSoloSession(S) && !(S.queue.length===0&&S.enemies.some(e=>e.hp>0&&(bossLabOwns(e,S)||huntsmanOwns(e,S)))&&S.enemies.every(e=>e.hp<=0||bossLabOwns(e,S)||huntsmanOwns(e,S))) && !S.charge && S.fightT > 40 && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
+  if (!bossLabSoloSession(S) && !(S.queue.length===0&&S.enemies.some(e=>e.hp>0&&(bossLabOwns(e,S)||huntsmanOwns(e,S)))&&S.enemies.every(e=>e.hp<=0||bossLabOwns(e,S)||huntsmanOwns(e,S))) && !S.charge && (globalThis.ArmyDirector?.running(S)?globalThis.ArmyDirector.chargeReady(S):S.fightT>40) && !S.queue.length) { S.charge = true; bigMsg('FINAL CHARGE!'); sfx('finalCharge'); }
   S.spawnT -= dt;
-  if (S.queue.length && S.spawnT <= 0 && (typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
+  if (S.queue.length && S.spawnT <= 0 && (globalThis.ArmyDirector?.canSpawn(S,S.queue[0])??true) && (globalThis.ArmyDirector?.running(S)||typeof sbStressCanSpawn!=='function'||sbStressCanSpawn(S))) {
     const q = S.queue.shift();
     const [entryTop,entryBottom]=walkableBand(biomeId(S),30,WORLD_H-28);let y = rnd(entryTop,entryBottom);
     S.enemies.push({ ...q, ...(q.kind==='com'&&!q.bossId?{bossId:'crusader'}:{}), maxHp:q.hp, x:invasionX(Wd), y, cd:0, flash:0, root:0, ph:Math.random() * 6 });
-    if(q.boss)sfx('bossArrival');
+    if(q.boss){sfx('bossArrival');if(globalThis.ArmyDirector?.running(S)){globalThis.ArmyDirector.bossSpawn(S);bigMsg('REGIONAL BOSS · '+enemyDisplayName(q).toUpperCase());}}
     if(q.invasionGroupStart)bigMsg('ASSAULT '+q.invasionGroup+' · '+q.invasionLabel.toUpperCase());
     tip('k_' + q.kind);
-    S.spawnT = typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
+    S.spawnT = globalThis.ArmyDirector?.running(S)&&Number.isFinite(q.invasionDelay)&&q.invasionDelay>0?q.invasionDelay:typeof invasionSpawnDelay==='function'?invasionSpawnDelay(S,q):(typeof sbStressSpawnDelay==='function'?sbStressSpawnDelay(S,q.kind):(q.kind === 'jin' ? 0.45 : 0.7));
   }
   for (const z of S.zones) { z.t -= dt; if(labPlan)labZoneBatch(z,dt);else S.enemies.forEach(e => { if (dist(e, z) <= z.r + e.r) damage(e, z.dps * dt, { quiet:true, pierce:true }); }); }
   S.zones = S.zones.filter(z => z.t > 0);
@@ -841,14 +844,14 @@ function update(dt){
   for (const u of S.units) {
     u.flash = Math.max(0, u.flash - dt); u.lunge = Math.max(0, u.lunge - dt); u.moving = false;
     const visual=VISUAL.get(u);if(visual)visual.target=null;
-    if (u.down||u.hp<=0||frostFrozen(u)||huntsmanStunned(u,S)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
+    if (u.down||u.hp<=0||frostFrozen(u)||huntsmanStunned(u,S)||globalThis.ArmyLab?.locked(u)) {frostClearMotion(u);continue;}                                   // caído: queda en el piso hasta la próxima oleada
     if(bossLabPushStep(u,dt))continue;
     const st = stats(u.type, u.lvl, u);
     // Aura de la Banshee: +30/50/80% de daño y velocidad de ataque a los monsters cercanos
     const buff = bansheeOn(u),warCry=martialGuardBuff(u),cryStats=warCry?talentSkill('cry',S.hero):null;
     u.buffed = buff;
-    if (u.type === 'B') { ascensionLament(u,st.range);u.cd -= dt; if (u.cd <= 0) { u.cd = st.cd; S.fx.push({ k:'ring', x:u.x, y:u.y, r:st.range, c:'soul', t:.7, T:.7 }); if (Math.random() < .35) sfx('wail'); } continue; }
-    if (u.type === 'N') { u.cd = Math.max(0, u.cd - dt); continue; }
+    if (u.type === 'B') { if(globalThis.ArmyLab?.silenced(u))continue;ascensionLament(u,st.range);u.cd -= dt; if (u.cd <= 0) { u.cd = st.cd; S.fx.push({ k:'ring', x:u.x, y:u.y, r:st.range, c:'soul', t:.7, T:.7 }); if (Math.random() < .35) sfx('wail'); } continue; }
+    if (u.type === 'N') { u.cd = Math.max(0, u.cd - dt*(globalThis.ArmyLab?.value(u,'rate')??1)); continue; }
     // Zombies, licántropos y esqueletos salen de su puesto a interceptar humans dentro de su zona de patrulla
     if (BASE[u.type].guard) {
       const g = guardOf(u), home = { x:u.hx ?? u.x, y:u.hy ?? u.y };
@@ -862,10 +865,10 @@ function update(dt){
     if (!tgt || best > frostRange(u,st.range)) continue;
     tgt=guardianDefenseTarget(u,tgt,frostRange(u,st.range));
     if(visual)visual.target=tgt;
-    u.cd -= dt * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
+    u.cd -= dt * (globalThis.ArmyLab?.value(u,'rate')??1) * (S.buff.haste > 0 ? 2 : 1) * (1 + buff) * (warCry?1+cryStats.speedBonus:1) * synergyFactor(u,'attackRate') * catAttackRate(u) * relicGuardianFactor(u);
     if (u.cd > 0) continue;
     u.cd = st.cd;
-    const dmg = st.dmg * (1 + buff) * (warCry?1+cryStats.damageBonus:1)*catGroundFactor(u)*relicGuardianFactor(u);
+    const dmg = st.dmg * (globalThis.ArmyLab?.magicFactor(u)??1) * (1 + buff) * (warCry?1+cryStats.damageBonus:1)*catGroundFactor(u)*relicGuardianFactor(u);
     const dd = dist(tgt, u) || 1; u.lx = (tgt.x - u.x) / dd; u.ly = (tgt.y - u.y) / dd; u.lunge = .14;
     if (u.type === 'M') { const ascDragon=ascensionEligible(u),frostfire=ascensionFrostfire(u,tgt);S.shots.push({ k:'fire', x:u.x + 14, y:u.y - 12, tgt, tx:tgt.x, ty:tgt.y, sp:300, dmg, source:u, splash:st.splash,frostfire,ascDragon }); sfx('fireLaunch'); }
     else if (u.type === 'A') { const blades=ascensionSoulShots(u,tgt,dmg,frostRange(u,st.range));if(blades)S.shots.push(...blades);else S.shots.push({ k:'orb', x:u.x + 8, y:u.y - 4, tgt, tx:tgt.x, ty:tgt.y, sp:380, dmg, source:u }); sfx('orb'); }
@@ -902,11 +905,13 @@ function update(dt){
   S.shots = S.shots.filter(s => !s.done);
   for (const e of alive) {
     if(e.hp<=0)continue;
+    if((e.army1Flight||e.army2Aux)&&globalThis.ArmyLab?.advance(e,dt))continue;
     e.flash = Math.max(0, e.flash - dt);
     e.root = Math.max(0, e.root - dt);
     e.moving = false;
     e.lunge = Math.max(0, (e.lunge || 0) - dt);
     if(bossLabAdvance(e,dt)){if(S.phase!=='fight')return;if(S.wallHp<=0)break;continue;}
+    if(globalThis.ArmyLab?.advance(e,dt))continue;
     if(ascensionControlled(e)){frostClearMotion(e);e.kbv=0;delete e.heroKbx;delete e.heroKby;continue;}
     heroAdvanceKnockback(e,dt,Wd);
     if (e.kbv > 1) { const nx = e.x + e.kbv * dt; e.x = nx; e.kbv *= Math.pow(.002, dt); }
@@ -914,11 +919,11 @@ function update(dt){
     if(cataclysmEnabled()&&cataclysmZones().some(z=>z.id==='frozen')&&spellTimeLeft(e.arcaneFreezeUntil)>0){frostClearMotion(e);e.kbv=0;continue;}
     if(cataclysmWallContact(e))continue;
     if (bossAdvance(e,dt)){if(WALKABLE_BANDS[biomeId(S)])e.y=fieldY(e.y,e.r,WORLD_H-e.r);frostClearMotion(e);continue;}
-    if(spellEnemyRooted(e))frostClearMotion(e);frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);
-    let sp = spellEnemyRooted(e) ? 0 : e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
+    if(spellEnemyRooted(e))frostClearMotion(e);if(!(globalThis.ArmyLab?.active()&&e.army1Id)){frostHeraldPulse(e);ashPriestPulse(e);catRevive(e);}
+    let sp = spellEnemyRooted(e) ? 0 : (globalThis.ArmyLab?.value(e,'speed')??1) * e.sp * Math.min(spellEnemySpeedFactor(e),combatDazeFactor(e))*catSpeed(e)*ascensionSlow(e);
 
     const forcedHero=typeof warlordForcedTarget==='function'?warlordForcedTarget(e):(martialTaunted(e)?S.hero:null);
-    const lonelyCleric = e.kind === 'cle' && !S.queue.some(q => q.kind !== 'cle') && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
+    const lonelyCleric = e.kind === 'cle' && !(globalThis.ArmyDirector?.waitingForEscort(S)??S.queue.some(q => q.kind !== 'cle')) && !alive.some(o => o.kind !== 'cle' && o.hp > 0);
     if (S.charge) sp *= 1.5;
     if (e.kind === 'cle' && !forcedHero && !lonelyCleric && !S.charge) {
       // Cleric: se queda atrás y cura a los humans cercanos.
@@ -939,7 +944,7 @@ function update(dt){
       const targets=forcedHero?[forcedHero]:(typeof warlordEnemyTargets==='function'?warlordEnemyTargets(e,'ranged'):heroTargets());
       const cover=regionalRangerCover(e,forcedHero?targets:targets.filter(u=>!heroIsTarget(u)),forcedHero,Wd);
       if(cover&&sp>0){const d=dist(e,cover),step=Math.min(d,sp*dt);moveHuman(e,(cover.x-e.x)/d*step,(cover.y-e.y)/d*step,dt);continue;}
-      for (const u of targets) { if (u.down||u.hp<=0||infusionHidden(u)) continue; const d = dist(e, u); if (d <= rng && d < best) { best = d; tgt = u; } }
+      for (const u of targets) { if (u.down||u.hp<=0||infusionHidden(u)) continue; const d = dist(e, u),score=d/(globalThis.ArmyLab?.value(u,'mark')>1?1.8:1); if (d <= rng && score < best) { best = score; tgt = u; } }
       const altarInRange = false; // Altar segments: humans must reach it to breach.
       if (tgt || altarInRange) {
         e.cd -= dt;
@@ -959,12 +964,12 @@ function update(dt){
         if (u.down||u.hp<=0||infusionHidden(u)) continue;
         const dx = e.x - u.x, dy = Math.abs(u.y - e.y),hero=heroIsTarget(u);
         if ((hero?Math.abs(dx)>150:dx < -10 || dx > 150) || dy > 60) continue;
-        const d = (hero?Math.abs(dx):dx) + dy * 1.5; if (d < best) { best = d; tgt = u; }
+        const d = ((hero?Math.abs(dx):dx) + dy * 1.5)/(globalThis.ArmyLab?.value(u,'mark')>1?1.8:1); if (d < best) { best = d; tgt = u; }
       }
     }
     if (tgt) {
       const d = dist(e, tgt);
-      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const dealt=heroDamageTarget(tgt,ashEnemyAttack(e)); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
+      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const raw=ashEnemyAttack(e);const dealt=heroDamageTarget(tgt,globalThis.ArmyLab?.guardianDamage(tgt,raw)??raw); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
       else moveHuman(e, (tgt.x - e.x) / d * sp * dt, (tgt.y - e.y) / d * sp * dt,dt);
     } else if (e.x <= WALL_X + e.r + 2) altarBreach(e);
     else moveHuman(e, -sp * dt, 0,dt);
@@ -972,7 +977,9 @@ function update(dt){
   if(biomeId(S)==='frozen'){for(const u of S.units){frostCoast(u,dt,Wd);u.y=fieldY(u.y,radius(u),WORLD_H-radius(u));}for(const e of alive){frostCoast(e,dt,Wd);e.y=fieldY(e.y,e.r,WORLD_H-e.r);}}
   const deadE = S.enemies.filter(e => e.hp <= 0);
   if (deadE.length) {
+    if(globalThis.ArmyLab?.active()){for(const e of deadE)globalThis.ArmyLab.onDeath(e);for(const e of S.enemies)if(e.hp<=0&&!deadE.includes(e))deadE.push(e);}
     deadE.forEach(e => {
+      if(e.army2Aux&&globalThis.ArmyLab?.active()){burst(e.x,e.y,'leaf',5,60);return;}
       if(e.breached){burst(WALL_X-6,e.y,'red',8,90);return;}
       if(typeof animCorpse==='function')animCorpse(e);
       if(e.catResurrected){burst(e.x,e.y,'red',10,110);feelImpact(e.x,e.y,'death');return;}
@@ -980,7 +987,7 @@ function update(dt){
       const bonus=spellHarvestDeath(e);
       burst(e.x, e.y, 'red', 10, 110); burst(e.x, e.y, 'soul', 4, 50); floatText(e.x, e.y - 16, typeof invasionSoulLabel==='function'?invasionSoulLabel(bonus):bonus?'+2 souls':' +1 soul', 'soul', 11);feelImpact(e.x,e.y,'death');feelSoul(e.x,e.y);
       // Necromancer: levanta un esqueleto aliado de cada humano que cae en su área
-      const n = S.units.find(u => u.type === 'N' && !u.down && u.hp > 0 && !frostFrozen(u) && u.cd <= 0 && (u.skels || 0) < skelCap(u.lvl) && dist(u, e) <= stats('N', u.lvl, u).range);
+      const n = S.units.find(u => u.type === 'N' && !u.down && u.hp > 0 && !frostFrozen(u) && !globalThis.ArmyLab?.locked(u) && !globalThis.ArmyLab?.silenced(u) && u.cd <= 0 && (u.skels || 0) < skelCap(u.lvl) && dist(u, e) <= stats('N', u.lvl, u).range);
       if (n) {
         const count=ascensionRaiseCount(n);
         for(let j=0;j<count;j++){
@@ -996,7 +1003,7 @@ function update(dt){
       }
     });
     S.enemies = S.enemies.filter(e => e.hp > 0);
-    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += typeof invasionKillReward==='function'?invasionKillReward(rewarded):rewarded; sfx('grunt');
+    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached&&!(e.army2Aux&&globalThis.ArmyLab?.active())).length;S.kills += rewarded; S.gold += typeof invasionKillReward==='function'?invasionKillReward(rewarded):rewarded; sfx('grunt');
   }
   const dead = S.units.filter(u => u.hp <= 0 && !u.down);
   if (dead.length) {
@@ -1013,14 +1020,15 @@ function update(dt){
     if (dead.some(u => !u.temp)) tip('death');
     if (!S.units.some(u => !u.down) && (S.enemies.length || S.queue.length)) tip('empty');
   }
-  if (S.wallHp <= 0 && sandboxActive()){sandboxResetBattle('Altar defeated. Ready to retry.');return;}
+  if (S.wallHp <= 0 && sandboxActive()){if(globalThis.ArmyLab?.failRun?.())return;sandboxResetBattle('Altar defeated. Ready to retry.');return;}
   if (S.wallHp <= 0) { S.wallHp = 0; S.phase = 'over'; renderUI(); return endRun(false); }
   if (!S.queue.length && !S.enemies.length) endWave();
 }
 function damage(e, d, o = {}){
+  if(globalThis.ArmyLab?.active()&&e.army1Flight)return 0;
   d *= bossLabDamageFactor(e,o,S);
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
+  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
@@ -1029,7 +1037,7 @@ function damage(e, d, o = {}){
 /* Altar segments: each human that reaches the Altar is destroyed and breaks segments. */
 const ALTAR_SEGMENTS=10;
 function altarBreachHits(e){return e.boss?3:e.kind==='ant'?2:1;}
-function altarBreach(e){if(e.hp<=0||e.breached)return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
+function altarBreach(e){if(e.hp<=0||e.breached)return;if(globalThis.ArmyLab?.active()&&['ashbreaker','relic'].includes(e.army1Id))return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
 function hitAltar(d){ if(sandboxGod())return;S.wallHp -= Math.round(d);relicCheckHalo();feelNumber(WALL_X+14,30,d,'altar');feelImpact(WALL_X-8,WORLD_H*.42,'altar'); S.fx.push({ k:'altar', t:0.2, T:0.2 }); S.shake = Math.max(S.shake, 4); burst(WALL_X - 8, rnd(30, WORLD_H - 30), 'soul', 8, 90); sfx('altar'); tip('wall'); }
 function zap(e, d, from){
   hitEnemy(e, labPlan?d*labPlan.altar*(e.boss?.65:1):d, 'soul', { pierce:true, kb:40 });
@@ -1040,18 +1048,18 @@ function zap(e, d, from){
 }
 function stepUnit(u, tx, ty, step,dt){
   const d = Math.hypot(tx - u.x, ty - u.y); if (d < 1) return;
-  const s = Math.min(step*biomeWalkFactor(u), d),v=frostWalkVector(u,(tx-u.x)/d*s,(ty-u.y)/d*s,dt),nx=u.x+v.dx,ny=fieldY(u.y+v.dy,14,WORLD_H-14);
+  const s = Math.min(step*biomeWalkFactor(u)*(globalThis.ArmyLab?.value(u,'walk')??1), d),v=frostWalkVector(u,(tx-u.x)/d*s,(ty-u.y)/d*s,dt),nx=u.x+v.dx,ny=fieldY(u.y+v.dy,14,WORLD_H-14);
   u.x=biomeId(S)==='frozen'?clamp(nx,WALL_X+14,worldW()-14):nx;u.y=ny;u.moving=!!(v.dx||v.dy);
 }
 function burst(x, y, c, n, sp = 90){ for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(sp * .4, sp); S.parts.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 30, t:rnd(.25, .5), T:.5, c, s:rnd(2, 3.5) }); } }
 function hitEnemy(e, d, c, o = {}){
   const armored = e.armor && !o.pierce;
   const hpBefore=Math.max(0,e.hp);
-  const real=damage(e, d*relicFangFactor(e,o), {...o,hitFeedback:true});
+  const real=damage(e, d*relicFangFactor(e,o), {...o,army1Fire:c==='m',army2Projectile:!!o.army2Projectile,hitFeedback:true});
   infusionHeal(o.source,Math.min(hpBefore,Math.max(0,hpBefore-e.hp)));
   burst(e.x, e.y, armored ? 'steel' : c, armored ? 5 : 7);
   const kb = o.kb ?? 60;
-  if (kb) e.kbv = Math.max(e.kbv || 0, e.boss ? kb * .2 : e.armor ? kb * .5 : kb);
+  if (kb && (!globalThis.ArmyLab?.active()||real>0)) e.kbv = Math.max(e.kbv || 0, e.boss ? kb * .2 : e.armor ? kb * .5 : kb);
   const hitX=e.x+rnd(-8,8);
   feelNumber(hitX,e.y-e.r-10,real,armored?'armor':'damage');
   const kind=armored?'steel':c==='m'?'fire':c==='a'?'orb':c==='soul'?'lightning':'claw';
@@ -1060,22 +1068,22 @@ function hitEnemy(e, d, c, o = {}){
   if(real>=25&&!armored&&c!=='m'&&c!=='a')sfx('heavyImpact');
 }
 function landShot(s){
-  if (s.k === 'orb') { if (s.tgt && s.tgt.hp > 0) { hitEnemy(s.tgt, s.dmg*ashShotFactor(s)*biomeProjectileFactor(s.tgt), 'a', { kb:0,source:s.source }); sfx('orbHit'); } else burst(s.x, s.y, 'a', 4, 40); }
+  if (s.k === 'orb') { if (s.tgt && s.tgt.hp > 0) { hitEnemy(s.tgt, s.dmg*ashShotFactor(s)*biomeProjectileFactor(s.tgt), 'a', { kb:0,source:s.source,army2Projectile:true }); sfx('orbHit'); } else burst(s.x, s.y, 'a', 4, 40); }
   else if (s.k === 'fire') {
-    S.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) {hitEnemy(e, s.dmg*ashShotFactor(s)*biomeProjectileFactor(e), 'm',{source:s.source});ascensionDragonStatus(s,e);} });
+    S.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) {hitEnemy(e, s.dmg*ashShotFactor(s)*biomeProjectileFactor(e), 'm',{source:s.source,army2Projectile:true});ascensionDragonStatus(s,e);} });
     ascensionFrostfireImpact(s);
     S.fx.push({ k:'ring', x:s.tx, y:s.ty, r:s.splash, c:'m', t:.35, T:.35 });
     burst(s.tx, s.ty, 'm', 14, 140); burst(s.tx, s.ty, 'gold', 8, 100);
     S.shake = Math.max(S.shake, 3); feelImpact(s.tx,s.ty,'fire',null,Math.max(24,s.splash));sfx('boom');
   } else if (s.k === 'bolt') {
     if (s.altar) hitAltar(1); // legacy in-flight bolts from older saves
-    else if (s.tgt && s.tgt.hp > 0 && (!s.snipe||snipeTargetOK(s.tgt))) { const dealt=heroDamageTarget(s.tgt,s.dmg*ashShotFactor(s)*regionalShotFactor(s,s.tgt));ashApplyBurn(s.tgt,s,dealt);catApplySlow(s.tgt,s,dealt); s.tgt.flash = .15; if(dealt)feelNumber(s.tgt.x,s.tgt.y-radius(s.tgt)-10,dealt,'ally');feelImpact(s.tgt.x,s.tgt.y,'steel',s.tgt); burst(s.tgt.x, s.tgt.y, 'steel', 5, 60); sfx('clash'); }
+    else if (s.tgt && s.tgt.hp > 0 && (!s.snipe||snipeTargetOK(s.tgt))) { const raw=s.dmg*ashShotFactor(s)*regionalShotFactor(s,s.tgt);const dealt=heroDamageTarget(s.tgt,globalThis.ArmyLab?.guardianDamage(s.tgt,raw)??raw);ashApplyBurn(s.tgt,s,dealt);catApplySlow(s.tgt,s,dealt); s.tgt.flash = .15; if(dealt)feelNumber(s.tgt.x,s.tgt.y-radius(s.tgt)-10,dealt,'ally');feelImpact(s.tgt.x,s.tgt.y,'steel',s.tgt); burst(s.tgt.x, s.tgt.y, 'steel', 5, 60); sfx('clash'); }
   }
 }
 
 function endWave(){
   labPlan=null;delete S.balLedger;heroResetWave();magicResetWave();
-  if(sandboxActive()){sandboxResetBattle('Wave completed. Ready to repeat.');return;}
+  if(sandboxActive()){if(globalThis.ArmyLab?.completeWave?.())return;sandboxResetBattle('Wave completed. Ready to repeat.');return;}
   perfectDefenseAward(S);
   S.units = S.units.filter(u => !u.temp);
   // Los caídos se levantan y todos vuelven a su puesto con la vida completa.
@@ -1251,7 +1259,7 @@ let last = performance.now();
 function loop(now){
   const frameDelta=Math.max(0,now-last);let dt = Math.min(0.05, frameDelta / 1000); last = now;
   if(window.infernalCardInspector?.isOpen()){requestAnimationFrame(loop);return;}
-  sandboxPerf(now,frameDelta);
+  sandboxPerf(now,frameDelta);globalThis.ArmyLab?.sync();
   heroAimTick();magicFrame(now);WarlordAttackFeel.tick();
   if (S && !menuOpen && !document.hidden) {
     feelStep(dt);
@@ -1335,7 +1343,7 @@ function renderUI(){
   $('#reels').dataset.phase=spinning?'rolling':prep?'prep':'locked';
   if($('#pay').dataset.mergeN!==String(S.mods.mergeN))renderPay();
   $('#btns').innerHTML = `
-    <div class="spin-counter" aria-live="polite">⟳ <b>${sandboxActive()?"∞":S.spinsLeft}</b> ${S.spinsLeft === 1 ? "spin" : "spins"} remaining</div>
+    <div class="spin-counter" aria-live="polite">⟳ <b>${sandboxActive()&&!globalThis.ArmyLab?.managed()?"∞":S.spinsLeft}</b> ${S.spinsLeft === 1 ? "spin" : "spins"} remaining</div>
     <button class="btn ${prep && S.spinsLeft === 0 && canBuy ? 'nudge' : ''}" data-act="buy" ${canBuy ? '' : 'disabled'}><span class="tower-icon tower-soul" aria-hidden="true"></span><span>Get Extra Spin · <span class="s">${cost} souls</span></span></button>
     <button class="btn" data-act="slot" ${prep && S.gold >= slotCost() && !spinning && (!sandboxActive()||S.maxUnits<SANDBOX_MAX_UNITS) ? '' : 'disabled'} title="Increase field capacity"><span class="tower-icon tower-slot" aria-hidden="true"></span><span>Add +1 slot (${S.maxUnits}→${S.maxUnits + 1}) · <span class="s">${slotCost()} souls</span></span></button>
     <button class="btn fight ${S.confirmFight ? 'warn' : ''} ${prep && S.spinsLeft === 0 && !canBuy ? 'nudge' : ''}" data-act="fight" ${prep && !spinning ? '' : 'disabled'}><span class="tower-icon tower-shield" aria-hidden="true"></span><span>${S.confirmFight ? 'DEFEND ANYWAY' : 'DEFEND!'}</span></button>`;

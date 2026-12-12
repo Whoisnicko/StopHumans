@@ -207,7 +207,7 @@ function skillSlots(h){return h?.skillSlots||SKILL_DEFAULT;}
 function skillForSlot(h,id){if(h?.mouseCombat){const i=['cleave','storm','charge','cry','skin'].indexOf(id);return i<0?null:h.skillSlots[i];}if(h?.skillTreeMode){const i=['cleave','storm','cry','charge'].indexOf(id);return i<0?id:h.skillSlots[i];}const i=SKILL_DEFAULT.indexOf(id);return i<0?id:skillSlots(h)[i];}
 function skillForCode(h,code){return WarlordControls.skill(h,code);}
 function skillEquipped(h,id){if(h?.mouseCombat)return typeof id==='string'&&h.skillSlots.includes(id);return typeof id==='string'&&(id==='skin'||(!h?.skillTreeMode&&id==='charge')||skillSlots(h).includes(id));}
-function skillEnhanced(state){return !!state&&!state.sandbox&&state.hero?.classId==='warlord'&&([5,6].includes(state.progression?.version)||state.progression?.version===4&&Array.isArray(state.progression.skills)&&state.progression.skills.some(id=>Object.hasOwn(SKILL_LEARN,id)));}
+function skillEnhanced(state){return !!state&&(!state.sandbox||state.army5Run?.journeyVersion===1)&&state.hero?.classId==='warlord'&&([5,6].includes(state.progression?.version)||state.progression?.version===4&&Array.isArray(state.progression.skills)&&state.progression.skills.some(id=>Object.hasOwn(SKILL_LEARN,id)));}
 function skillSync(state,cleared=state?.wave-1){
  if(!state||state.sandbox||state.hero?.classId!=='warlord'||![4,5,6].includes(state.progression?.version)||!emberEligible(state))return {ok:true,delta:0};
  const limit=state.campaign.maxWaves,diff=campaignDifficulty(state),n=Math.max(0,Math.min(limit,Number.isInteger(cleared)?cleared:0));
@@ -393,6 +393,11 @@ const REGIONAL_CHALLENGES=Object.freeze({
 function normalizeRegionalSeals(p){return Object.keys(REGIONAL_CHALLENGES).filter(id=>Array.isArray(p?.regionalSeals)&&p.regionalSeals.includes(id));}
 function challengeRunNormalize(value){return value&&value.version===1&&typeof value.failed==='boolean'?{version:1,failed:value.failed}:null;}
 function challengeEvent(event,state=S){
+ if(state?.sandbox){
+  const r=state.army5Run,t=r?.challengeTrack;
+  if(state===S&&globalThis.ArmyLab?.managed()&&state.phase==='fight'&&t?.regionIndex===r.regionIndex&&!r.finished&&!state.sandboxGod&&REGIONAL_CHALLENGES[biomeId(state)]?.event===event)t.failed=true;
+  return;
+ }
  if(!state||state.sandbox||state.phase!=='fight'||state.campaign?.maxWaves!==5||!state.campaign.challenge)return;
  if(REGIONAL_CHALLENGES[biomeId(state)]?.event===event)state.campaign.challenge.failed=true;
 }

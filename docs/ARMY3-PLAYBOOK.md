@@ -1,0 +1,5 @@
+# ARMY.3 — Playbook
+GitHub: https://github.com/Whoisnicko/StopHumans/tree/lab-army1-special-enemies
+Expected (unverified) preview: https://lab-army1-special-enemies.stophumans.pages.dev/army1-lab.html
+Production: https://stophumans.pages.dev/
+Use Free Sandbox, select hero, add guardians, select specialist from ARMY.3 panel, load then Fight. Escort allies for Frostweaver/Banneret/Drummer; cluster guardians for Conduit/Alchemist; use dragon for Hunter/Priest; target crystal and prison with physical or fire as appropriate. Test nexus impact once and interrupts. Node regression: node tests/army3-regression.cjs from repository root. This is a mocked dependency suite, not end-to-end. Fast Track: no mandatory manual user QA per step; keep branch isolated. Next ARMY.4 remaining Cathedral six concepts, then ARMY.5A/B/C, ARMY.6, ARMY.7 fetch/compare/merge/push after pre-release gate, QA.FINAL. Drive sync pending.
