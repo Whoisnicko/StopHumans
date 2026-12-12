@@ -67,7 +67,7 @@ function masteryRecover(state){
  if(knowledgeDirty)knowledgeFlush();
 }
 function masteryCanRitual(id){
- if(!heroUsesMagic(S)||S.sandbox||menuOpen||S.phase!=='prep'||spinning||S.drag||S.pendingMerge||!$('#ov').hidden||!$('#ov2').hidden||!knowledgeLearned(id))return false;
+ if(!heroUsesMagic(S)||!knowledgePurchaseRun(S)||menuOpen||S.phase!=='prep'||spinning||S.drag||S.pendingMerge||!$('#ov').hidden||!$('#ov2').hidden||!knowledgeLearned(id))return false;
  const rec=masteryRecord(id),next=MASTERY_RULES[rec.tier+1];return !!(next&&rec.xp>=next.xp&&S.gold>=next.cost);
 }
 function masteryRitual(id){
@@ -76,6 +76,6 @@ function masteryRitual(id){
  if(!confirm('Perform '+magicDef(id).name+' Tier '+tier+' ritual for '+rule.cost+' souls? Permanent; cannot be undone.'))return false;
  const oldGold=S.gold,oldReceipts=S.paidMasteryRituals,oldSave=loadedSave;
  S.gold-=rule.cost;S.paidMasteryRituals=[...(Array.isArray(oldReceipts)?oldReceipts:[]),{id,tier}];
- if(!persist()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidMasteryRituals;else S.paidMasteryRituals=oldReceipts;loadedSave=oldSave;return false;}
- prepUndoClear();rec.tier=tier;knowledgeDirty=true;knowledgeFlush();S.confirmFight=false;setResult('Ritual completed',magicDef(id).name+' · Tier '+tier+' permanently learned.');sfx('fusion');renderUI();return true;
+ if(!knowledgePurchaseSave()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidMasteryRituals;else S.paidMasteryRituals=oldReceipts;loadedSave=oldSave;return false;}
+ prepUndoClear();const current=masteryRecord(id);current.tier=Math.max(current.tier,tier);knowledgeDirty=true;knowledgeFlush();S.confirmFight=false;setResult('Ritual completed',magicDef(id).name+' · Tier '+tier+' permanently learned.');sfx('fusion');renderUI();return true;
 }
