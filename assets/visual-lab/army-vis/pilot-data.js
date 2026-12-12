@@ -118,7 +118,8 @@ window.ARMY_VIS_PILOT={
           1254,
           1254
         ],
-        "note": "PNG exacto entregado por el usuario; referencia artística, no animación."
+        "note": "PNG exacto entregado por el usuario; referencia artística, no animación.",
+        "nativeCandidate": {"path":"assets/visual-lab/army-vis/frozen/siege-native-v2.png","sha":"2c6b6431051ad1ee1777cf4d48d0fda38a7ba6b1","stage":"VIS.3A.1","status":"pending-visual-approval","note":"PNG derivado de la referencia exacta: cristal dorsal compactado, cuerpo priorizado, contraste y contorno adaptados. Sin animación."}
       },
       "icearcher": {
         "status": "approved",
