@@ -1,2 +1,4 @@
 # ARMY.VIS.3A.2 — Clean Lab
 Base e1290913248f8338b75cb0d80dce51f1d9aaf916; main 4270bb761a6ee411ca364af230c894ecbe385dfd; 12 ahead / 73 behind before cleanup. Isolated lab only; no merge to main. Forest approved sprites only; Frozen current candidates only, approved concept in collapsed details; Siege legacy comparison removed. Technical details collapsed. No assets removed or approvals changed. Browser tests adjusted to check absence of obsolete comparisons and preserve native PNG/reference/motion checks. CI and live verification pending until workflow completes. Next: ARMY.VIS.3A.3 native Siege redraw using actual game sprites.
+
+CI 48938341735: unit PASS; browser failed because last h4 now belongs to collapsed mechanics instead of approved sprite. Corrected selector to first h4 for root/falcon/pathfinder; no production or visual changes. New CI pending.
