@@ -57,11 +57,11 @@ function createCodexMotion(view){
 const motion=createCodexMotion(view);
 const $=id=>document.getElementById(id),make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
 const tabs=$('codexTabs'),search=$('codexSearch'),wave=$('codexWave'),content=$('codexContent'),count=$('codexCount');
-view.classList.add('ic-lab');
+const native=!document.getElementById('labToolbar');view.classList.add('ic-lab');
 view.querySelector('h2').textContent='Infernal Codex';
 view.querySelector('.codex-header p').textContent='Field intelligence · Read-only reference · No discoveries or rewards are saved.';
 view.querySelector('.eyebrow').textContent='STOP HUMANS! · ARCHIVES OF THE UNDERWORLD';
-const source=make('small','ic-source','Reference snapshot · '+data.source.slice(0,8)+' · LAB ONLY');
+const source=make('small','ic-source',(native?'Verified reference · ':'Reference snapshot · ')+data.source.slice(0,8)+(native?' · Read-only':' · LAB ONLY'));
 view.querySelector('.codex-header > div').append(source);
 let group='bosses',selected=null,tier=1;
 const region=make('select','ic-region');region.id='icRegion';region.setAttribute('aria-label','Region');
@@ -158,5 +158,5 @@ function render(){
  renderDetail(filtered.find(e=>e.id===selected));
 }
 search.addEventListener('input',render);wave.addEventListener('change',render);region.addEventListener('change',render);
-tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();new MutationObserver(()=>{if(view.hidden){motion.stop();window.CodexOfficialArt?.stop();showCover()}else if(view.dataset.icMode==='cover'){motion.enter('cover')}}).observe(view,{attributes:true,attributeFilter:['hidden']});
+tabs.replaceChildren(...Array.from(tabs.querySelectorAll('[data-ic-group]')));render();if(native)view.dataset.liveCodex='ready';new MutationObserver(()=>{if(view.hidden){motion.stop();window.CodexOfficialArt?.stop();showCover()}else if(view.dataset.icMode==='cover'){motion.enter('cover')}}).observe(view,{attributes:true,attributeFilter:['hidden']});
 })();
