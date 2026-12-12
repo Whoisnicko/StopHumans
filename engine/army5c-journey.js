@@ -32,7 +32,8 @@ function cleanRun(r){
  if(stages.length!==expected||!stages.every((x,i)=>x===i+1))throw Error('Invalid route history');
  if(r.heroPending&&r.completed!==0)throw Error('Invalid hero selection');
  const rewardStart=r.rewardStart??cleared,rewardHeroes=r.rewardHeroes??[];if(!int(rewardStart,0,cleared)||!Array.isArray(rewardHeroes)||rewardHeroes.length!==cleared-rewardStart||rewardHeroes.some(x=>!heroes.includes(x))||rewardHeroes.length&&r.id.length>95)throw Error('Invalid reward history');
- return {campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
+ const offers=r.terminalCardOffers;if(offers!==undefined&&(!r.finished||!Array.isArray(offers)||offers.length<1||offers.length>3||new Set(offers).size!==offers.length||offers.some(x=>typeof x!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(x))))throw Error('Invalid terminal card offers');
+ return {...(offers===undefined?{}:{terminalCardOffers:[...offers]}),campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
 }
 function validate(v){
  if(!v||v.version!==1||!int(v.revision,1,1000000))throw Error('Invalid checkpoint version');
