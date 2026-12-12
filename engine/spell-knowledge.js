@@ -58,14 +58,22 @@ function knowledgeSummaryRender(){
  knowledgeInit();const el=document.getElementById('knowledgeSummary');if(el)el.textContent='Arcane knowledge · '+spellKnowledge.learned.length+'/6 learned'+(knowledgeDirty?' · Browser save pending':' · Saved in this browser');
 }
 function knowledgeAnnounce(ids){if(!ids.length)return '';const names=ids.map(id=>magicDef(id).name).join(', ');bigMsg('SPELL LEARNED · '+names);sfx('fusion');return ' Permanent spell learned: '+names+'.';}
+// Only real classic runs or managed expeditions can make permanent purchases.
+function knowledgePurchaseRun(state=S){
+ if(!state)return false;
+ if(!state.sandbox)return true;
+ const r=state.army5Run;
+ return state===S&&!!globalThis.ArmyLab?.managed()&&r?.campaign&&!r.finished&&!r.failed&&!r.heroPending&&!r.routePending&&!state.sandboxGod&&!state.magic?.infinite&&!state.magic?.noCooldown&&progressionCanWrite();
+}
+function knowledgePurchaseSave(){return S.sandbox?globalThis.ArmyLab?.saveCheckpoint()===true:persist();}
 function knowledgeBuyScroll(id){
  const u=SPELL_UNLOCKS[id],overlay=$('#ov2');
- if(!heroUsesMagic(S)||S.sandbox||!shopAvailable()||overlay.hidden||!overlay.querySelector('.hades-shop')||!u||u.kind!=='scroll'||knowledgeLearned(id)||S.gold<u.price)return false;
+ if(!heroUsesMagic(S)||!knowledgePurchaseRun(S)||!shopAvailable()||overlay.hidden||!overlay.querySelector('.hades-shop')||!u||u.kind!=='scroll'||knowledgeLearned(id)||S.gold<u.price)return false;
  // Explicit in-game confirmation is validated before this transaction by confirmScrollPurchase.
  const oldGold=S.gold,oldReceipts=S.paidSpellScrolls,oldSave=loadedSave;
  S.gold-=u.price;S.paidSpellScrolls=[...new Set([...(Array.isArray(oldReceipts)?oldReceipts:[]),id])];
  // Save the paid run state first. Never grant knowledge for an unpersisted debit.
- if(!persist()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidSpellScrolls;else S.paidSpellScrolls=oldReceipts;loadedSave=oldSave;const notice=document.getElementById('scrollNotice');if(notice)notice.textContent='Purchase canceled: browser storage is unavailable. No souls spent.';return false;}
+ if(!knowledgePurchaseSave()){S.gold=oldGold;if(oldReceipts===undefined)delete S.paidSpellScrolls;else S.paidSpellScrolls=oldReceipts;loadedSave=oldSave;const notice=document.getElementById('scrollNotice');if(notice)notice.textContent='Purchase canceled: browser storage is unavailable. No souls spent.';return false;}
  prepUndoClear();S.confirmFight=false;knowledgeGrant([id]);
  setResult('Forbidden knowledge acquired',magicDef(id).name+' · permanently learned.'+(knowledgeDirty?' Profile save pending; paid receipt saved.':''));
  sfx('fusion');renderUI();showShop(true);knowledgeSummaryRender();return true;
