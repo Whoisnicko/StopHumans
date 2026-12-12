@@ -20,5 +20,8 @@ cinderPriest:regional('cinderPriestArt','healer',32,[110,100,100,100,80,65,70,10
 sanctifiedTemplar:regional('catTemplar','heavy',32,[90,100,120,130,80,60,50,60,80,100,130,120],cathedral,0),
 holyInquisitor:regional('catInquisitor','ranged',35,[100,120,130,130,100,80,45,100,130,130,150,135],cathedral,1),
 divineHierophant:regional('catHierophant','healer',31,[120,120,110,100,80,70,80,110,120,130,140,120],cathedral,2)});
-const api={dirs,manifest};if(typeof module!=='undefined')module.exports=api;else root.HumanAnimData=api;
+// B6: presentation budgets only; keep original attack/contact and death clips.
+const armyTiers=Object.freeze({common:Object.freeze({walkFrames:6,strideVariation:.045,recoil:1.2}),elite:Object.freeze({walkFrames:12,strideVariation:.025,recoil:1.6})});
+const eliteKinds=Object.freeze(['cab','jin','frostSentinel','ashenVanguard','sanctifiedTemplar','holyInquisitor','divineHierophant']);
+const api={dirs,manifest,armyTiers,eliteKinds};if(typeof module!=='undefined')module.exports=api;else root.HumanAnimData=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

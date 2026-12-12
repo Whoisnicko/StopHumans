@@ -17,7 +17,7 @@ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
   const ctx=await browser.newContext({viewport:{width:1440,height:900}});const page=await ctx.newPage();
   page.on('pageerror',e=>errors.push(String(e.stack||e)));
   await page.addInitScript(()=>{localStorage.setItem('gs14.settings',JSON.stringify({warlordControls:'mouse',warlordAttack:'auto'}));});
-  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
+  await page.goto('http://127.0.0.1:'+server.address().port+'/' + (process.env.HUMAN_ARMY_B6==='1'?'?humanArmy=B6':''),{waitUntil:'load'});await page.locator('#artLoading').waitFor({state:'detached',timeout:30000});
   await page.waitForFunction(()=>HumanAnimation.status().ready.length===18,null,{timeout:30000});
   const result=await page.evaluate(({seed,hero,policy,bonus,region,difficulty,step,timeout})=>{
    HumanAnimation.setEnabled(!policy.endsWith('-OFF'));

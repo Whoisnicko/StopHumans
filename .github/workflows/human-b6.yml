@@ -1,0 +1,67 @@
+name: HUMAN.BATCH B6 pragmatic army QA
+on:
+  push:
+    branches: [human-army-animation]
+    paths: ['engine/human-animation*.js','tests/human-b6-*.cjs','tools/balance/campaign-human-b5.cjs','index.html','.github/workflows/human-b6.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tests/human-b6-unit.cjs
+          node tests/human-b0-unit.cjs
+      - name: Native game and stress
+        run: |
+          npm install --prefix /tmp/b6 playwright
+          /tmp/b6/node_modules/.bin/playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/b6-server.log 2>&1 &
+          NODE_PATH=/tmp/b6/node_modules node tests/human-b6-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-b6-native
+          path: human-b6-native.png
+      - name: Verify exact preview
+        run: |
+          url=https://human-army-animation.stophumans.pages.dev
+          verify() {
+            for f in index.html engine/human-animation.js engine/human-animation-data.js; do
+              curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/b6-live || return 1
+              cmp -s "$f" /tmp/b6-live || return 1
+            done
+          }
+          for i in 1 2 3; do
+            if verify; then echo "VERIFIED_B6=$url/?humanArmy=B6"; exit 0; fi
+            sleep 8
+          done
+          echo "::warning::B6 exact preview not verified"
+  campaigns:
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [valley, forest, frozen, ashen, cathedral]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Actual B6 campaign parity
+        run: |
+          npm install --prefix /tmp/b6 playwright
+          /tmp/b6/node_modules/.bin/playwright install chromium --with-deps
+          HUMAN_ARMY_B6=1 NODE_PATH=/tmp/b6/node_modules node tools/balance/campaign-human-b5.cjs ${{ matrix.region }} normal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-b6-campaign-${{ matrix.region }}
+          path: human-b5-campaign-evidence/
