@@ -35,3 +35,7 @@
 - [Browser QA run 48917867125](https://github.com/Whoisnicko/StopHumans/actions/runs/48917867125) rendering in progress at last observation. Retrieve report and frost-r52a-visual-evidence artifact before claiming browser/pixel/visual acceptance. 
 - [Branch preview](https://lab-a92b-official-spell-art.stophumans.pages.dev/summoner-fire-tiers-lab) deployment of this implementation not yet confirmed; [check runs](https://github.com/Whoisnicko/StopHumans/commit/f72cb9fb651cc763f555069c30baeb62d6eea14a/checks). Verify immutable stophumans preview for tested code, not other projects.
 - [PROJECT report](VIS.UI.2D-A9.3-R5-PROJECT.md) contains exact scope, tests and blockers. Next: inspect before/after real GIFs, verify Fire pixel regression, native FPS, Cloudflare; then decide artistic gate. No main changes or R5.3 until approval. Resume only this handoff.
+
+
+### R5.2A deployment evidence refresh
+Cloudflare Pages: stophumans completed SUCCESS for f72cb9fb651cc763f555069c30baeb62d6eea14a. Immutable preview: https://61fae96f.stophumans.pages.dev/summoner-fire-tiers-lab ; evidence https://github.com/Whoisnicko/StopHumans/commit/f72cb9fb651cc763f555069c30baeb62d6eea14a/checks . This supersedes the pending provider-deployment status above, not the browser/visual gate. CI browser was still running at observation; direct preview rendering not independently verified. No production changes.
