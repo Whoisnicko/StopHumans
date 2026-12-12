@@ -1,10 +1,12 @@
 name: ARMY.7 integration gate
 on:
   push:
-    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity, qa-final4c1-performance-validation]
+    branches: [integration-army7, qa-final4b-release-blockers, qa-final4c-production-parity, qa-final4c1-performance-validation, qa-final4d-production-integration]
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  QA_CAMPAIGN_ENTRY: /index.html
 jobs:
   regression-and-browser:
     runs-on: ubuntu-24.04
@@ -200,4 +202,68 @@ jobs:
         with:
           name: qa-final4c1-cloudflare
           path: qa-cloudflare-evidence/
+          if-no-files-found: warn
+
+  cloudflare-production-candidate:
+    if: github.ref_name == 'qa-final4d-production-integration'
+    needs: regression-and-browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: qa-final4d-isolated-preview
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify unchanged production and publish isolated candidate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa-final4d-production-integration
+          git fetch origin main qa-final4d-production-integration
+          test "$(git rev-parse origin/qa-final4d-production-integration)" = "$GITHUB_SHA"
+          main="$(git rev-parse origin/main)"
+          git merge-base --is-ancestor "$main" HEAD
+          mkdir -p qa-final4d-cloudflare /tmp/qa-final4d-site
+          prod=https://stophumans.pages.dev
+          preview=https://qa-final4d.stophumans.pages.dev
+          verify_production() {
+            for f in index.html engine/summoner-r8.js; do
+              git show "$main:$f" > /tmp/qa-expected
+              curl -fsSL --max-time 20 "$prod/$f?v=$GITHUB_SHA" -o /tmp/qa-live
+              cmp /tmp/qa-expected /tmp/qa-live
+            done
+          }
+          verify_preview() {
+            for f in index.html engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js; do
+              curl -fsSL --max-time 20 "$preview/$f?v=$GITHUB_SHA" -o /tmp/qa-preview || return 1
+              cmp -s "$f" /tmp/qa-preview || return 1
+              sha256sum "$f"
+            done
+          }
+          verify_production
+          if ! verify_preview; then
+            test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+            git archive HEAD | tar -x -C /tmp/qa-final4d-site
+            rm -rf /tmp/qa-final4d-site/.github /tmp/qa-final4d-site/docs /tmp/qa-final4d-site/tools /tmp/qa-final4d-site/tests
+            npx --yes wrangler@4 pages deploy /tmp/qa-final4d-site --project-name stophumans --branch qa-final4d --commit-hash "$GITHUB_SHA"
+          fi
+          verified=0
+          for i in 1 2 3 4 5 6; do
+            if verify_preview > qa-final4d-cloudflare/checksums.txt; then verified=1; break; fi
+            sleep 5
+          done
+          test "$verified" = 1
+          verify_production
+          printf '%s\n' "$GITHUB_SHA" "$main" "$preview" > qa-final4d-cloudflare/deployment.txt
+          echo "VERIFIED_PREVIEW=$preview"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-final4d-cloudflare
+          path: qa-final4d-cloudflare/
           if-no-files-found: warn
