@@ -1,15 +1,13 @@
-# JOURNEY.3G playbook
+# JOURNEY.3G / 3G.1 playbook — experimental
 
 Repository: https://github.com/Whoisnicko/StopHumans/tree/dev/journey-3g-integration
 
-Preview candidate (not verified): https://dev-journey-3g-integration.stophumans.pages.dev/
+Verified preview: https://dev-journey-3g-integration.stophumans.pages.dev/
 
-Production: https://stophumans.pages.dev/
+Production (DO NOT DEPLOY): https://stophumans.pages.dev/
 
-Run: node tests/journey3g-browser.cjs with Playwright installed. CI: JOURNEY.3G Real Campaign Presentation Gate. Do not merge or deploy main. Review handoff and CI evidence before playtest.
+## Current verified status (2026-12-11 ART)
+Candidate code 99efa7e6eff880520e4ae4bec204d6c7a65a7bdf. Run https://github.com/Whoisnicko/StopHumans/actions/runs/48917024269: validation and preview passed. Artifact https://github.com/Whoisnicko/StopHumans/actions/runs/48917024269/artifacts/16591432506: downloaded and SHA256 verified; 34 campaigns / 190 simulated victories / 156 route transactions, 76 intermediate rewards, 2 injected rollback cases, six reviewed static captures. Docs-only successor run https://github.com/Whoisnicko/StopHumans/actions/runs/48917134947 also passed both jobs. The live preview matched the candidate byte checks; no independent browser playtest or new deploy claimed. Prior credential failure no longer blocks this candidate; do not assume credentials are configured for future deploys.
 
-## Current validation
-Code commit ae676d2158511eb6bdcdb88a5fe2020c997a94a4. Browser and model gate passed. Preview failed because Cloudflare credentials were unavailable to CI; candidate URL is not playable/verified. CI: https://github.com/Whoisnicko/StopHumans/actions/runs/48916277984. Evidence: https://github.com/Whoisnicko/StopHumans/actions/runs/48916277984/artifacts/16590734735. Do not deploy production; configure secret access or Git-connected preview, then rerun branch gate.
-
-## JOURNEY.3G.1 checkpoint
-Candidate QA/CI commit: 99efa7e6eff880520e4ae4bec204d6c7a65a7bdf. Run: https://github.com/Whoisnicko/StopHumans/actions/runs/48917024269 (in progress when observed). 34 lifecycle cases / 190 simulated waves targeted; not accepted. Run the same browser script as above; inspect campaign-validation.json and screenshots in CI evidence. Original art remains unchanged. The preview alias remains unverified; CI now exits explicitly if credentials are absent and verifies both hero files before accepting deployment. Configure secrets in https://github.com/Whoisnicko/StopHumans/settings/secrets/actions or enable branch-only Git-connected Pages preview. No production deployment. See JOURNEY-3G-HANDOFF.md for the exact checkpoint.
+## Run and review
+Open preview, select a hero and region, check route choice, arrival, preparation, save and continue. For isolated tests run node tests/journey3g-browser.cjs with Playwright installed. CI: JOURNEY.3G Real Campaign Presentation Gate. Review campaign-validation.json, report.json, and actual captures in the CI artifact. See JOURNEY-3G-HANDOFF.md for remaining visual and functional gates. No production merge/deploy. Next proposed stage JOURNEY.3H after approval.
