@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('.j-choice').first().focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>!document.getElementById('journeyContinue').disabled);
  assert.equal(await page.locator('.j-map-focus .j-travel-3g').evaluate(el=>getComputedStyle(el).animationName),'none');
- await page.screenshot({path:dir+'/mobile-reduced-motion.png'});await page.locator('#journeyContinue').click();assert.equal(await page.evaluate(()=>S.phase),'prep');
+ const mobileFit=await page.locator('.j-map-focus').evaluate((svg)=>{const b=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),p=new DOMPoint(v.x,v.y).matrixTransform(m),q=new DOMPoint(v.x+v.width,v.y+v.height).matrixTransform(m);return {width:b.width,height:b.height,errors:[Math.abs(p.x-b.left),Math.abs(p.y-b.top),Math.abs(q.x-b.right),Math.abs(q.y-b.bottom)],uniform:Math.abs(m.a-m.d)<.001}});assert.ok(mobileFit.uniform&&Math.max(...mobileFit.errors)<2,'mobile fit '+JSON.stringify(mobileFit));console.log('3H.2C mobile fit '+JSON.stringify(mobileFit));await page.screenshot({path:dir+'/mobile-reduced-motion.png'});await page.locator('#journeyContinue').click();assert.equal(await page.evaluate(()=>S.phase),'prep');
 
  // JOURNEY.3G.1: full campaign lifecycle, not a combat bot. Isolated test storage.
 
@@ -64,7 +64,7 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await vp.goto('http://127.0.0.1:'+server.address().port+'/?testMode=on',{waitUntil:'load'});await vp.locator('#artLoading').waitFor({state:'detached',timeout:40000});
  for(const hero of ['warlord','sorcerer']){
  await vp.evaluate(hero=>{closeFront();sessionRunId=uid();runName='3H recording';newGame(false,hero,null,5,'frozen','normal');startRun(0);tutorialStop('skipped');S.spinsLeft=0;startFight();endWave();},hero);
- await vp.locator('.j-choice').first().click();await vp.waitForFunction(()=>{const e=document.querySelector('.j-map-wide [data-j3h-convoy]');return e&&+e.dataset.progress>.1&&+e.dataset.progress<.95;});await vp.screenshot({path:dir+'/3h-'+hero+'-frozen-travel.png'});await vp.waitForFunction(()=>document.querySelector('.j-map-wide [data-j3h-convoy]')?.dataset.motion==='done');await vp.locator('#journeyContinue').click();
+ await vp.locator('.j-choice').first().click();await vp.waitForFunction(()=>{const e=document.querySelector('.j-map-wide [data-j3h-convoy]');return e&&+e.dataset.progress>.1&&+e.dataset.progress<.95;});const desktopFit=await vp.locator('.j-map-wide').evaluate((svg)=>{const b=svg.getBoundingClientRect(),v=svg.viewBox.baseVal,m=svg.getScreenCTM(),p=new DOMPoint(v.x,v.y).matrixTransform(m),q=new DOMPoint(v.x+v.width,v.y+v.height).matrixTransform(m);return {width:b.width,height:b.height,errors:[Math.abs(p.x-b.left),Math.abs(p.y-b.top),Math.abs(q.x-b.right),Math.abs(q.y-b.bottom)],uniform:Math.abs(m.a-m.d)<.001}});assert.ok(desktopFit.uniform&&Math.max(...desktopFit.errors)<2,'classic fit '+JSON.stringify(desktopFit));console.log('3H.2C classic fit '+JSON.stringify(desktopFit));await vp.screenshot({path:dir+'/3h-'+hero+'-frozen-travel.png'});await vp.waitForFunction(()=>document.querySelector('.j-map-wide [data-j3h-convoy]')?.dataset.motion==='done');await vp.locator('#journeyContinue').click();
  }
  }finally{await vctx.close();}
  await page.emulateMedia({reducedMotion:'reduce'});
