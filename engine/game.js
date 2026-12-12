@@ -1577,7 +1577,11 @@ initHeroControls();WarlordAttackFeel.init();talentInitUI();momentumInit();HeavyB
 testModeSeed();testModeInstall();
 progressionStartSession().then(ok=>{
  if(!ok){document.querySelector('#artLoading').innerHTML='<b>Profile session unavailable.</b><span>Close other Stop Humans tabs and reload. A browser with Web Locks support is required for this preview.</span>';return false;}
- knowledgeInit();talentInit();campaignProfileInit();
+ knowledgeInit();talentInit();
+ // UI scripts may have read a fallback while the exclusive profile lock was pending.
+ // Re-read once with the lock held; corrupt or unwritable storage remains blocked.
+ if(campaignProfileIssue)campaignProfile=null;
+ campaignProfileInit();
  return artReady.then(buildHybridArt).then(()=>true);
 }).then(ok=>{if(!ok)return;
  readColors(); resize(); renderPay(); renderSnd();

@@ -9,6 +9,15 @@ browser=await chromium.launch({headless:true});
 const errors=[],missing=[];
 async function pageFor(viewport){const ctx=await browser.newContext({viewport});await ctx.route('**/*',r=>['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400&&['script','stylesheet','image','font','media'].includes(r.request().resourceType()))missing.push(r.url());});return p;}
 async function ready(p){await p.goto(origin+'/index.html',{waitUntil:'load'});await p.waitForFunction(()=>!document.getElementById('artLoading')&&!!window.CampaignUX,{},{timeout:90000});}
+// Reproduce a first-boot profile read before the asynchronous exclusive lock resolves.
+const race=await pageFor({width:1440,height:900});
+await race.route('**/engine/game.js*',async route=>{
+ const response=await route.fetch();const body=await response.text();
+ await route.fulfill({response,body:body+"\n; if(progressionSessionMode==='pending'){campaignProfileInit();window.__cuxEarlyProfileRead=campaignProfileIssue;}\n"});
+});
+await ready(race);
+assert.deepEqual(await race.evaluate(()=>({early:window.__cuxEarlyProfileRead,held:progressionCanWrite(),issue:campaignProfileIssue,disk:!!campaignProfileDisk()})),{early:true,held:true,issue:false,disk:true},'recover early fallback only after writer lock');
+await race.context().close();
 const p=await pageFor({width:1440,height:900});await ready(p);
 assert.equal(await p.locator('#continueBtn').isDisabled(),true);
 const initial=await p.evaluate(()=>({cp:ArmyJourney.read(localStorage).value,save:localStorage.getItem(SAVE_KEY),score:JSON.stringify(scores())}));
