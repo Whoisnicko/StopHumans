@@ -796,7 +796,7 @@ function startFight(){
   prepUndoClear();
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
-  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
+  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;globalThis.HumanAnimation?.resetWave(S);ashResetBattle();catResetBattle();relicResetBattle();
   ascensionReset();snipeReset();perfectDefenseBegin(S);
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
@@ -930,9 +930,9 @@ function update(dt){
       e.cd -= dt;
       if (e.cd <= 0) {
         e.cd = 2.5;
-        const heal = 5 + S.wave * 1.5; let any = false;
-        S.enemies.forEach(o => { if (o.kind !== 'cle' && o.hp > 0 && o.hp < o.maxHp && dist(o, e) <= 100) { const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);feelNumber(o.x,o.y-o.r-10,o.hp-before,'heal');feelImpact(o.x,o.y,'heal'); any = true; } });
-        if (any) S.fx.push({ k:'ring', x:e.x, y:e.y, r:100, c:'gold', t:.5, T:.5 });
+        const heal = 5 + S.wave * 1.5; let any = false, visualHealTarget=null;
+        S.enemies.forEach(o => { if (o.kind !== 'cle' && o.hp > 0 && o.hp < o.maxHp && dist(o, e) <= 100) { const before=o.hp;o.hp = Math.min(o.maxHp, o.hp + heal);feelNumber(o.x,o.y-o.r-10,o.hp-before,'heal');feelImpact(o.x,o.y,'heal');if(!visualHealTarget)visualHealTarget=o; any = true; } });
+        if (any) {globalThis.HumanAnimation?.heal(S,e,visualHealTarget,S.fightT);S.fx.push({ k:'ring', x:e.x, y:e.y, r:100, c:'gold', t:.5, T:.5 });}
       }
       const near = (typeof warlordEnemyTargets==='function'?warlordEnemyTargets(e,'support'):heroTargets()).some(u => !u.down&&u.hp>0&&dist(u, e) < 170);
       if (!near && e.x > zoneMax() + 50) moveHuman(e, -sp * dt, 0,dt);
@@ -947,12 +947,12 @@ function update(dt){
       for (const u of targets) { if (u.down||u.hp<=0||infusionHidden(u)) continue; const d = dist(e, u),score=d/(globalThis.ArmyLab?.value(u,'mark')>1?1.8:1); if (d <= rng && score < best) { best = score; tgt = u; } }
       const altarInRange = false; // Altar segments: humans must reach it to breach.
       if (tgt || altarInRange) {
-        e.cd -= dt;
+        e.cd -= dt;if(tgt)globalThis.HumanAnimation?.windup(S,e,tgt,Math.max(0,e.cd),S.fightT);
         if (e.cd <= 0) {
           e.cd = 1.6; const dmg = ashEnemyAttack(e),d=regionalDef(e),ignoreCover=!!d?.ignoreCover,burnDuration=d?.burnDuration||0,burnRate=d?.burnRate||0,attackSlow=d?.attackSlow||0,slowDuration=d?.slowDuration||0;
           if (tgt) S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, tgt, tx:tgt.x, ty:tgt.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
           else S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, altar:true, tx:WALL_X - 6, ty:e.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
-          e.lunge = .12; sfx('bolt');
+          if(tgt)globalThis.HumanAnimation?.contact(S,e,tgt,S.fightT);e.lunge = .12; sfx('bolt');
         }
       } else if(forcedHero){const d=dist(e,forcedHero);if(d>0)moveHuman(e,(forcedHero.x-e.x)/d*sp*dt,(forcedHero.y-e.y)/d*sp*dt,dt);}else if(e.x<=WALL_X+e.r+2)altarBreach(e);else moveHuman(e, -sp * dt, 0,dt);
       continue;
@@ -969,7 +969,7 @@ function update(dt){
     }
     if (tgt) {
       const d = dist(e, tgt);
-      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const raw=ashEnemyAttack(e);const dealt=heroDamageTarget(tgt,globalThis.ArmyLab?.guardianDamage(tgt,raw)??raw); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
+      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt;globalThis.HumanAnimation?.windup(S,e,tgt,Math.max(0,e.cd),S.fightT); if (e.cd <= 0) { e.cd = 1; const raw=ashEnemyAttack(e);const dealt=heroDamageTarget(tgt,globalThis.ArmyLab?.guardianDamage(tgt,raw)??raw);globalThis.HumanAnimation?.contact(S,e,tgt,S.fightT); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
       else moveHuman(e, (tgt.x - e.x) / d * sp * dt, (tgt.y - e.y) / d * sp * dt,dt);
     } else if (e.x <= WALL_X + e.r + 2) altarBreach(e);
     else moveHuman(e, -sp * dt, 0,dt);
@@ -1028,7 +1028,7 @@ function damage(e, d, o = {}){
   if(globalThis.ArmyLab?.active()&&e.army1Flight)return 0;
   d *= bossLabDamageFactor(e,o,S);
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
+  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d;bossLabDamageApplied(e,d,S);globalThis.HumanAnimation?.hit(S,e,d,!!o.quiet,S.fightT); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
@@ -1037,7 +1037,7 @@ function damage(e, d, o = {}){
 /* Altar segments: each human that reaches the Altar is destroyed and breaks segments. */
 const ALTAR_SEGMENTS=10;
 function altarBreachHits(e){return e.boss?3:e.kind==='ant'?2:1;}
-function altarBreach(e){if(e.hp<=0||e.breached)return;if(globalThis.ArmyLab?.active()&&['ashbreaker','relic'].includes(e.army1Id))return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
+function altarBreach(e){if(e.hp<=0||e.breached)return;if(globalThis.ArmyLab?.active()&&['ashbreaker','relic'].includes(e.army1Id))return;if(labPlan&&e.boss){e.x=WALL_X+e.r+2;if((e.labSiegeNext||0)<=S.fightT){e.labSiegeNext=S.fightT+labPlan.siegeSeconds;hitAltar(1);}return;}globalThis.HumanAnimation?.breach(S,e,feelClock,feelReduced()||!feelEnabled());e.breached=true;e.hp=0;hitAltar(altarBreachHits(e));}
 function hitAltar(d){ if(sandboxGod())return;S.wallHp -= Math.round(d);relicCheckHalo();feelNumber(WALL_X+14,30,d,'altar');feelImpact(WALL_X-8,WORLD_H*.42,'altar'); S.fx.push({ k:'altar', t:0.2, T:0.2 }); S.shake = Math.max(S.shake, 4); burst(WALL_X - 8, rnd(30, WORLD_H - 30), 'soul', 8, 90); sfx('altar'); tip('wall'); }
 function zap(e, d, from){
   hitEnemy(e, labPlan?d*labPlan.altar*(e.boss?.65:1):d, 'soul', { pierce:true, kb:40 });

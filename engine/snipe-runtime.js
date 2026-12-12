@@ -21,9 +21,9 @@ function snipeAdvance(e,state=S){
  if(snipeInterrupted(e)){if(e.snipeTargetId)snipeCancel(e,state);return false;}
  if(e.snipeTargetId){
   const u=snipeTarget(e,state);if(!u){snipeCancel(e,state);return false;}
-  if(state.fightT+1e-7<e.snipeUntil)return true;
+  if(state.fightT+1e-7<e.snipeUntil){globalThis.HumanAnimation?.windup(state,e,u,Math.max(0,e.snipeUntil-state.fightT),state.fightT);return true;}
   state.shots.push({k:'bolt',snipe:true,source:e,x:e.x-8,y:e.y,tgt:u,tx:u.x,ty:u.y,sp:SNIPE_RULES.projectileSpeed,dmg:SNIPE_RULES.damage});
-  e.snipeThreatId=u.snipeId;e.snipeThreatUntil=state.fightT+SNIPE_RULES.retaliationWindow;e.lunge=.12;sfx('bolt');snipeCancel(e,state);return true;
+  e.snipeThreatId=u.snipeId;e.snipeThreatUntil=state.fightT+SNIPE_RULES.retaliationWindow;e.lunge=.12;globalThis.HumanAnimation?.contact(state,e,u,state.fightT);sfx('bolt');snipeCancel(e,state);return true;
  }
  if(state.fightT+1e-7<(e.snipeNext||0))return false;
  const u=snipePick(state);if(!u)return false;
