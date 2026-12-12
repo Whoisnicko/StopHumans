@@ -27,7 +27,7 @@
  const native=(selector)=>()=>view.querySelector(selector)?.click();
  function open(name,render){title.textContent=name;detail.replaceChildren();render(detail);if(!dialog.open)dialog.showModal()}
  function wallet(){const box=make('div','w2b-wallet');const b=home.querySelector('.ember-wallet').cloneNode(true);b.removeAttribute('aria-describedby');b.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));const icon=b.firstElementChild;icon.innerHTML='<span class="currency-icon currency-ember" aria-hidden="true"><img src="assets/ui/currency-ember-v75e1b.svg" alt="" width="32" height="32"><span class="currency-fallback" hidden>◆</span></span>';const img=icon.querySelector('img');img.onerror=()=>{img.hidden=true;img.nextElementSibling.hidden=false};const value=b.querySelector('span:nth-child(2)');if(value)value.dataset.w2bBalance='';b.removeAttribute('aria-label');box.append(b);return box}
- // Reuse actual currency component and one demo balance from the home menu.
+ // Reuse the actual currency component and synchronize the current balance.
  const orig=null;if(orig){orig.innerHTML='<span class="currency-icon currency-ember" aria-hidden="true"><img src="assets/ui/currency-ember-v75e1b.svg" alt="" width="32" height="32"><span class="currency-fallback" hidden>◆</span></span>';const img=orig.querySelector('img');img.onerror=()=>{img.hidden=true;img.nextElementSibling.hidden=false}}
  const pointLabel=make('span','w2b-points');pointLabel.setAttribute('aria-live','polite');
  const rankLabels=skills.map((_,i)=>{const l=make('span','w2b-rank');l.style.setProperty('--x',(63.6+i*5.35)+'%');return l});
@@ -67,5 +67,5 @@
  if(image.complete){if(image.naturalWidth)ready();else fallback()}
  new MutationObserver(sync).observe(view,{attributes:true,attributeFilter:['hidden']});
  new MutationObserver(sync).observe(front,{attributes:true,attributeFilter:['hidden']});
- refresh();
+ if(!view.hidden)refresh();
 })();
