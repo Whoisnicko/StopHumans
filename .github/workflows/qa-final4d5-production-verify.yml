@@ -1,0 +1,69 @@
+name: QA.FINAL.4D.5 production deployment verification
+on:
+  push:
+    branches: [qa-final4d5-production-verify]
+    paths: ['.github/workflows/qa-final4d5-production-verify.yml']
+permissions:
+  contents: read
+jobs:
+  production-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      QA_PREVIEW_ORIGIN: https://stophumans.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8b6892ff884e23f9d73470aa949a5189f98bed3f
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production exact candidate runtime files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/qa-final4d5-production-verify
+          git fetch origin main
+          main="$(git rev-parse origin/main)"
+          test "$main" = "8b6892ff884e23f9d73470aa949a5189f98bed3f"
+          test "$(git rev-parse HEAD)" = "8b6892ff884e23f9d73470aa949a5189f98bed3f"
+          files=(index.html engine/world-ui-2a.js engine/world-approved.js engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js)
+          deadline=$((SECONDS+360))
+          while (( SECONDS < deadline )); do
+            ok=1
+            for f in "${files[@]}"; do
+              if ! curl -fsSL --max-time 15 "$QA_PREVIEW_ORIGIN/$f?v=$GITHUB_SHA" -o /tmp/remote || ! cmp -s "$f" /tmp/remote; then
+                echo "Pending exact preview $f"; ok=0; break
+              fi
+            done
+            if [[ "$ok" == 1 ]]; then
+              echo "VERIFIED_PRODUCTION=$QA_PREVIEW_ORIGIN SHA=$GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Existing smoke on production, isolated profile and no writes
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          let s=fs.readFileSync('tests/army7-browser-smoke.cjs','utf8');
+          const origin="const origin='http://127.0.0.1:'+server.address().port;";
+          const page='const page=await context.newPage();const errors=[];';
+          const finish="assert.deepEqual(errors,[],'uncaught page errors');";
+          for(const anchor of [origin,page,finish])if(!s.includes(anchor))throw Error('Smoke anchor absent');
+          s=s.replace(origin,"const origin=process.env.QA_PREVIEW_ORIGIN;if(origin!=='https://stophumans.pages.dev')throw Error('Wrong origin');");
+          s=s.replace(page,page+"const missing=[];await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());page.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400&&['script','stylesheet','image','font','media'].includes(r.request().resourceType()))missing.push({url:r.url(),status:r.status()});});");
+          s=s.replace(finish,"console.log('Deployed resource failures',JSON.stringify(missing));assert.deepEqual(missing,[],'missing runtime resources');"+finish+"console.log('VERIFIED_PRODUCTION_BROWSER='+origin);");
+          fs.writeFileSync('tests/qa-final4d5-production.tmp.cjs',s);
+          NODE
+          node tests/qa-final4d4-deployed.tmp.cjs
+      - name: Recheck main after live smoke
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "8b6892ff884e23f9d73470aa949a5189f98bed3f"
