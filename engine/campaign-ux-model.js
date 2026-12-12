@@ -3,8 +3,8 @@
 'use strict';
 const levels=Object.freeze([
  Object.freeze({id:'easy',legacy:'normal',label:'Normal'}),
- Object.freeze({id:'normal',legacy:'veteran',label:'Veteran'}),
- Object.freeze({id:'hard',legacy:'nightmare',label:'Nightmare'})
+ Object.freeze({id:'normal',legacy:'veteran',label:'Hard'}),
+ Object.freeze({id:'hard',legacy:'nightmare',label:'Expert'})
 ]);
 const formations=Object.freeze([{id:'balanced',label:'Balanced'},{id:'ranged',label:'Ranged & dragons'},{id:'melee',label:'Melee & wolves'}].map(Object.freeze));
 function level(id,mode='full'){return levels.find(d=>d[mode==='regional'?'legacy':'id']===id)||null;}
@@ -26,6 +26,8 @@ function catalog(region,id,baseEnemies,director,definitions,kinds,recipes){
  });
  return {base,specialists};
 }
+function nextDifficulty(profile){return levels[Math.min(levels.length-1,profile?.completed?.length||0)].id;}
+function regionMedal(region,mastery,won,run,completed=[]){const rank=Number(mastery?.[region])||0;const current=run?.completedRegions?.includes(region)?levels.findIndex(l=>l.id===run.difficulty)+1:0;return Math.max(0,Math.min(3,Math.max(rank,won?.includes(region)?1:0,current,completed.length)));}
 function active(checkpoint){return checkpoint?.ok&&checkpoint.value&&!checkpoint.value.run.finished?checkpoint.value:null;}
-return Object.freeze({levels,formations,level,roster,catalog,active});
+return Object.freeze({levels,formations,level,roster,catalog,nextDifficulty,regionMedal,active});
 });
