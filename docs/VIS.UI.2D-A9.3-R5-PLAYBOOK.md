@@ -16,3 +16,9 @@
 - Cloudflare check SUCCESS for 2828bcfea21d1dc6d891e133613620e6b16aa964, 2026-12-11 22:51:46 ART. [Pinned R5 preview](https://f7f4b393.stophumans.pages.dev/summoner-fire-tiers-lab). [Check evidence](https://github.com/Whoisnicko/StopHumans/commit/2828bcfea21d1dc6d891e133613620e6b16aa964/checks).
 - [Updated project report](VIS.UI.2D-A9.3-R5-PROJECT.md), report commit 219c86479712d01b8242a9b8c243db15c3ee5db8. HTML and atlas hashes unchanged. Actual rendering remains unverified; do not claim browser QA or approval.
 - Next: actual browser validation, with Frozen and Ashen prioritized; test tiers, release motion, ground projection, FPS, console and Fire regression. No main integration until artist approval and release gates pass. Documentation only; production untouched.
+
+## R5.2 handoff — browser QA (2026-12-11 ART)
+- [Pinned Cloudflare laboratory](https://f7f4b393.stophumans.pages.dev/summoner-fire-tiers-lab) provider deployment reported successful earlier; direct access still unverified in chat.
+- [R5.2 CI 48916863329](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329), tested checkout cda2d6789e61cd061b43886987c92ab728f40880, was in progress at observation. First run 48916818518 failed before rendering due to unsupported Ubuntu 26.04; runner pinned to 24.04.
+- [Project report](VIS.UI.2D-A9.3-R5-PROJECT.md) updated at 435ef52fd9c4b9380cb21213fd4d1a8df2f0ce57. Only experimental workflow and docs changed; original assets/gameplay/main untouched.
+- Next: fetch current CI status, logs and screenshot/report artifact frost-r52-real-browser-evidence. Confirm actual browser quality and Cloudflare; fix only measured defects and record results. No R5.3 or production integration until R5.2 accepted. Recover only this handoff, PROJECT and relevant versioned assets; no full chat history.
