@@ -1,0 +1,51 @@
+name: QA.FINAL.4D.1 Warlord paired entry profiling
+on:
+  push:
+    branches: [qa-final4d1-diagnostics]
+    paths: ['.github/workflows/qa-final4d1-warlord-profile.yml']
+permissions:
+  contents: read
+jobs:
+  paired-warlord:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Compare lab and actual entry on one runner; preserve acceptance test
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          let s=fs.readFileSync('tests/qa-final4c-full-scene.cjs','utf8');
+          const edit=(a,b)=>{if(!s.includes(a))throw Error('Missing diagnostic anchor '+a);s=s.replace(a,b);};
+          edit("for(const variant of ['baseline','candidate'])","for(const variant of ['lab','index'])");
+          edit("origin+(process.env.QA_CAMPAIGN_ENTRY||'/army1-lab.html')+'?testMode=on'","origin+(variant==='lab'?'/army1-lab.html':'/index.html')+'?testMode=on'");
+          edit("for(const hero of ['warlord','sorcerer'])","for(const hero of ['warlord'])");
+          edit("  await page.waitForTimeout(500);const prep=await measure();",`  const profile=()=>page.evaluate(async()=>{const rows={},restore=[];
+           const wrap=(o,k)=>{const orig=o[k];if(typeof orig!=='function')return;const m=rows[k]={calls:0,total:0,max:0};try{o[k]=function(...a){const t=performance.now();try{return orig.apply(this,a);}finally{const d=performance.now()-t;m.calls++;m.total+=d;m.max=Math.max(m.max,d);}};if(o[k]!==orig)restore.push(()=>{o[k]=orig;});}catch(e){}};
+           for(const k of ['renderFrame','draw','update','tacticalTick','heroRender','bossLabPaint','formationSync','academyTick','magicFrame','magicDraw','renderChips','renderBuyCard','sandboxPerf','regionalAmbient','drawInkBackdrop','drawInkAltar','hybridFX','spellDraw'])wrap(window,k);
+           if(window.ArmyLab)wrap(window.ArmyLab,'sync');
+           const start=performance.now();try{await new Promise(resolve=>{function frame(){if(performance.now()-start>=2000)resolve();else requestAnimationFrame(frame);}requestAnimationFrame(frame);});}finally{restore.reverse().forEach(f=>f());}
+           return {phase:S.phase,world:[worldW(),WORLD_H],canvas:[cv.width,cv.height],dpr:devicePixelRatio,timings:Object.entries(rows).map(([name,v])=>({name,...v,mean:v.calls?v.total/v.calls:null})).sort((a,b)=>b.total-a.total)};
+          });
+          await page.waitForTimeout(500);const prep=await measure(),prepProfile=await profile();`);
+          edit("const fight=await measure();report.scenes.push({variant,hero,region:boss.region,setup,prep,fight});","const fight=await measure(),fightProfile=await profile();report.scenes.push({variant,hero,region:boss.region,setup,prep,fight,prepProfile,fightProfile});");
+          edit("assert.equal(report.scenes.length,20);","assert.equal(report.scenes.length,10);");
+          edit("const candidate=report.scenes.filter(r=>r.variant==='candidate');","const candidate=report.scenes; // diagnostic comparison; original thresholds retained for both entries");
+          fs.writeFileSync('tests/qa-final4d1-paired.tmp.cjs',s);
+          NODE
+          node tests/qa-final4d1-paired.tmp.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warlord-paired-entry-evidence
+          path: qa-final4c-evidence/
