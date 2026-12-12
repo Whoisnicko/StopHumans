@@ -256,6 +256,7 @@ function completeWave(){
   const P=globalThis.ArmyProgress,step=P?.recordWave(run,w,S.biomeId);
   if(!step||hp<=0||S.phase!=='fight'||S.queue?.length||S.enemies?.length||(w===5&&!Number.isFinite(S.army5BossStart))){failRun();return true;}
   const previousRegion=run.region,J=globalThis.ArmyJourney;const journey=managed();
+  if(journey&&typeof perfectDefenseAward==='function')perfectDefenseAward(S);
   sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
   if(step.kind==='campaign'){if(journey)globalThis.ArmyRewards?.prepareTerminal?.(run);S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
   else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
