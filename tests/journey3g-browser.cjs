@@ -35,5 +35,69 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
  await page.locator('.j-choice').first().focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>!document.getElementById('journeyContinue').disabled);
  assert.equal(await page.locator('.j-map-focus .j-travel-3g').evaluate(el=>getComputedStyle(el).animationName),'none');
  await page.screenshot({path:dir+'/mobile-reduced-motion.png'});await page.locator('#journeyContinue').click();assert.equal(await page.evaluate(()=>S.phase),'prep');
+
+ // JOURNEY.3G.1: full campaign lifecycle, not a combat bot. Isolated test storage.
+ const campaigns=[],coverage={},rollback=[];
+ await page.setViewportSize({width:1440,height:900});
+ const state=()=>page.evaluate(()=>({phase:S.phase,wave:S.wave,route:S.campaign.route.slice(),gold:S.gold,wall:S.wallHp,wallMax:S.wallMax,army:S.units.length+S.bench.filter(Boolean).length,claimed:S.campaign.claimedWaveRewards.slice(),valid:validSave(loadedSave)}));
+ const matrix=[];
+ for(const hero of ['warlord','sorcerer']){
+  for(const region of JOURNEY_REGIONS())for(const difficulty of ['normal','veteran','nightmare'])matrix.push({hero,region,difficulty,limit:5,side:matrix.length%2});
+  for(const side of [0,1])matrix.push({hero,region:'valley',difficulty:'normal',limit:10,side});
+ }
+ function JOURNEY_REGIONS(){return ['valley','forest','frozen','ashen','cathedral'];}
+ for(const cfg of matrix){
+  await page.evaluate(({hero,region,difficulty,limit})=>{closeFront();sessionRunId=uid();runName='Journey full QA';newGame(false,hero,null,limit,region,difficulty);startRun(0);tutorialStop('skipped');},cfg);
+  const expected=[],claims=[],records=[];
+  for(let w=1;w<=cfg.limit;w++){
+   assert.equal(await page.evaluate(()=>S.wave),w);
+   const queue=await page.evaluate(()=>({length:S.nextQueue.length,boss:S.nextQueue.filter(e=>e.boss||e.bossId).map(e=>e.bossId||e.kind)}));
+   assert.ok(queue.length>0);
+   await page.evaluate(()=>{S.spinsLeft=0;startFight();if(S.phase!=='fight')throw Error('fight did not start');endWave();});
+   if(w===cfg.limit){
+    assert.equal(await page.evaluate(()=>S.phase),'win');
+    assert.deepEqual((await state()).route,expected);
+    await page.locator('[data-act="endcard"]').first().click();
+    assert.equal(await page.evaluate(()=>campaignEndClaimed()),true);
+    assert.equal(await page.evaluate(()=>{const saved=JSON.parse(JSON.stringify(loadedSave));if(!validSave(saved))return false;restore(saved);return S.phase==='win'&&campaignEndClaimed();}),true);
+    records.push({wave:w,queue,terminal:true});break;
+   }
+   if(w%2===0){
+    assert.equal(await page.evaluate(()=>S.phase),'reward');
+    await page.locator('[data-act="reward"]').first().click();
+    claims.push(w);
+   }
+   const before=await state();assert.equal(before.phase,'journey');assert.deepEqual(before.claimed,claims);assert.deepEqual(before.route,expected);
+   const choice=await page.evaluate(side=>{const n=journeyOptions()[side];return {id:n.id,icon:n.icon,reward:ROUTE_REWARDS[n.icon],merchant:!!n.merchant,overflow:BAL6.overflow(S)};},(cfg.side+w)%2);
+   assert.equal(await page.locator('.j-map-wide .j3g-art').getAttribute('href'),'assets/journey/3g-'+cfg.region+'.webp');
+   if(!rollback.length){
+    const failed=await page.evaluate(id=>{const write=campaignWrite,route=JSON.stringify(S.campaign),saved=loadedSave;try{campaignWrite=()=>false;return journeyChoose(id)===false&&JSON.stringify(S.campaign)===route&&loadedSave===saved;}finally{campaignWrite=write;}},choice.id);
+    assert.equal(failed,true);rollback.push('selection');
+   }
+   await page.locator('[data-journey-choose="'+choice.id+'"]').click();await page.waitForFunction(()=>!document.getElementById('journeyContinue')?.disabled);
+   expected.push(choice.id);
+   assert.equal(await page.evaluate(()=>{const saved=JSON.parse(JSON.stringify(loadedSave));if(!validSave(saved))return false;restore(saved);return S.phase==='journey'&&!!journeySelected();}),true);
+   assert.deepEqual((await state()).route,expected);
+   if(rollback.length===1){
+    const failed=await page.evaluate(()=>{const write=campaignWrite,saved=loadedSave,signature=()=>JSON.stringify([S.phase,S.gold,S.wallHp,S.units,S.bench,S.campaign]);const before=signature();try{campaignWrite=()=>false;return journeyContinue()===false&&signature()===before&&loadedSave===saved;}finally{campaignWrite=write;}});
+    assert.equal(failed,true);rollback.push('reward');
+   }
+   await page.locator('#journeyContinue').click();
+   const after=await state();assert.equal(after.phase,'prep');assert.equal(after.wave,w+1);assert.equal(after.valid,true);assert.deepEqual(after.route,expected);
+   const delta=choice.reward.souls+(choice.reward.recruit&&after.army===before.army?choice.overflow:0);
+   assert.equal(after.gold-before.gold,delta);
+   assert.equal(after.wall,Math.min(before.wallMax,before.wall+(choice.reward.heal||0)));
+   if(choice.reward.recruit)assert.ok([0,1].includes(after.army-before.army));
+   assert.equal(await page.evaluate(()=>journeyContinue()),false);
+   assert.equal(await page.evaluate(()=>{const saved=JSON.parse(JSON.stringify(loadedSave));const gold=S.gold;restore(saved);return S.phase==='prep'&&S.gold===gold;}),true);
+   coverage[choice.icon]=(coverage[choice.icon]||0)+1;
+   records.push({wave:w,queue,choice:choice.id,icon:choice.icon,merchant:choice.merchant,goldDelta:delta});
+  }
+  campaigns.push({...cfg,records,route:expected,claims});
+ }
+ assert.equal(campaigns.length,34);assert.deepEqual(rollback,['selection','reward']);
+ const fullReport={campaigns,coverage,rollback,scope:'Native campaign lifecycle with simulated victories; serialized save restoration in testMode, not browser reload or combat balance.'};
+ fs.writeFileSync(dir+'/campaign-validation.json',JSON.stringify(fullReport,null,2));console.log('JOURNEY.3G.1 '+JSON.stringify({campaigns:campaigns.length,coverage,rollback}));
+
  assert.deepEqual(errors,[]);const report={assets,modelCases:model,runs,mobile:true,reducedMotion:true,errors,scope:'Simulated wave victories through real endWave; not full combat.'};fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
  }finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
