@@ -29,3 +29,16 @@
 
 /* The approved map rule uses height:100% for its regional grid. Full setup has an auto-sized row. */
 #front #campaignMapView.v67[data-campaign-mode=full] .cux-route .cm-region-preview{height:clamp(58px,11dvh,150px);min-height:58px;max-height:150px}
+
+/* UX.2 intelligence panel: compact, keyboard native, scoped to campaign. */
+#campaignMapView .cux-roster{min-width:0;border:1px solid #97734b;background:#201825;padding:8px;color:#f5ddaf}
+#campaignMapView .cux-roster summary{cursor:pointer;font-weight:bold;line-height:1.4}
+#campaignMapView .cux-roster label,#campaignMapView .cux-roster select{display:block;margin:8px 0;width:100%;color:#ffe1b0}
+#campaignMapView .cux-roster select{background:#17121e;border:1px solid #b58a51;padding:6px;font:inherit}
+#campaignMapView .cux-enemy{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid #66533d}
+#campaignMapView .cux-enemy .cm-portrait{height:56px;width:56px;display:grid;place-items:center}
+#campaignMapView .cux-enemy img{max-width:100%;max-height:100%;object-fit:contain}
+#campaignMapView .cux-enemy strong,#campaignMapView .cux-enemy small{display:block;overflow-wrap:anywhere}
+#campaignMapView .cux-enemy p,#campaignMapView .cux-enemy small{font-size:clamp(12px,1.45dvh,18px);line-height:1.4;margin:3px 0;color:#ddcbb0}
+#campaignMapView .cux-enemy[data-eligible=false] strong{color:#c2b5a0}
+#campaignMapView .cux-roster :focus-visible{outline:2px solid #8fd6f4;outline-offset:2px}
