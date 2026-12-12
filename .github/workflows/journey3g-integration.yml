@@ -57,13 +57,16 @@ jobs:
           test "$GITHUB_REF" = refs/heads/dev/journey-3g-integration
           url=https://dev-journey-3g-integration.stophumans.pages.dev
           verify() {
-            for file in index.html engine/journey.js ui-journey-v22.css assets/journey/3g-valley.webp assets/journey/3g-forest.webp assets/journey/3g-frozen.webp assets/journey/3g-ashen.webp assets/journey/3g-cathedral.webp; do
+            for file in index.html engine/journey.js ui-journey-v22.css assets/journey/3g-valley.webp assets/journey/3g-forest.webp assets/journey/3g-frozen.webp assets/journey/3g-ashen.webp assets/journey/3g-cathedral.webp assets/journey/3g-summoner.webp assets/visual-lab/winter-regent-r31-guard.png; do
               curl -fsSL --max-time 15 "$url/$file?journey3g=$GITHUB_SHA" -o /tmp/j3g-live || return 1
               cmp -s "$file" /tmp/j3g-live || return 1
             done
           }
           if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
-          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Preview not verified and Cloudflare credentials unavailable. Configure repository secrets or enable Git-connected preview for this branch only."
+            exit 1
+          fi
           mkdir -p /tmp/journey3g-site
           git archive HEAD | tar -x -C /tmp/journey3g-site
           rm -rf /tmp/journey3g-site/.github /tmp/journey3g-site/docs /tmp/journey3g-site/tools /tmp/journey3g-site/tests
