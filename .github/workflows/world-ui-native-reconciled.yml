@@ -1,4 +1,4 @@
-name: WORLD UI LIVE reconciled candidate gate R2
+name: WORLD UI LIVE reconciled candidate gate R3
 on:
   push:
     branches: [integration-live-world-ui-reconciled-20261211]
@@ -80,7 +80,7 @@ jobs:
           git merge-base --is-ancestor "$MAIN" HEAD
           git diff --quiet "$MAIN" HEAD -- assets
           git diff --name-status "$MAIN" HEAD
-          test -z "$(git diff --name-only --diff-filter=DMRT "$MAIN" HEAD | grep -vE '^(index\.html|engine/(codex|world-approved)\.js|menu-lab\.html|tools/balance/test-game4d5a\.cjs|tools/world-ui/(build-menu-lab\.cjs|check-codex-source\.cjs|codex-lab\.js)|ui-world-approved\.css)$' || true)"
+          test -z "$(git diff --name-only --diff-filter=DMRT "$MAIN" HEAD | grep -vE '^(index\.html|engine/(codex|world-approved)\.js|menu-lab\.html|tools/balance/test-game4d5a\.cjs|tools/world-ui/(build-menu-lab\.cjs|check-codex-source\.cjs|codex-lab\.js|test-chambers\.cjs)|ui-world-approved\.css)$' || true)"
           echo "MERGED_NATIVE_CANDIDATE=$(git rev-parse HEAD)"
       - name: Source parity and existing unit regressions
         run: |
@@ -93,7 +93,7 @@ jobs:
           for f in tests/{army3-regression,army4-regression,army5a-director,army5a-progression,army5b-progress,army5b-runtime,army5c-journey,army5c-resume,army6-balance-regression,army6-campaign-model}.cjs; do node "$f"; done
       - name: Install browser
         run: |
-          npm install --prefix /tmp/native-ui playwright
+          npm install --prefix /tmp/native-ui playwright@1.51.1
           /tmp/native-ui/node_modules/.bin/playwright install chromium --with-deps
       - name: Actual index screens and live data on five resolutions
         run: |
