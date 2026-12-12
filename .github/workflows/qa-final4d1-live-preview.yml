@@ -1,0 +1,60 @@
+name: QA.FINAL.4D.1 deployed preview smoke
+on:
+  push:
+    branches: [qa-final4d1-diagnostics]
+    paths: ['.github/workflows/qa-final4d1-live-preview.yml']
+permissions:
+  contents: read
+jobs:
+  deployed-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      QA_PREVIEW_ORIGIN: https://qa-final4d1-diagnostics.stophumans.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact critical runtime bytes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          for f in index.html engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js; do
+            curl -fsSL --max-time 20 "$QA_PREVIEW_ORIGIN/$f?v=c32db6ac4a21f0aa21af877c0fb459c12c357ac0" -o /tmp/qa-remote
+            cmp "$f" /tmp/qa-remote
+          done
+      - name: Install Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run existing smoke directly against deployed preview in fresh browser context
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const input='tests/army7-browser-smoke.cjs';
+          let s=fs.readFileSync(input,'utf8');
+          const origin="const origin='http://127.0.0.1:'+server.address().port;";
+          const page='const page=await context.newPage();const errors=[];';
+          const finish="assert.deepEqual(errors,[],'uncaught page errors');";
+          for(const anchor of [origin,page,finish])if(!s.includes(anchor))throw Error('Smoke anchor absent');
+          s=s.replace(origin,"const origin=process.env.QA_PREVIEW_ORIGIN; if(origin!=='https://qa-final4d1-diagnostics.stophumans.pages.dev')throw Error('Wrong origin');");
+          s=s.replace(page,page+"const missing=[];await context.route('**/*',route=>['GET','HEAD'].includes(route.request().method())?route.continue():route.abort());page.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400&&['script','stylesheet','image','font','media'].includes(r.request().resourceType()))missing.push({url:r.url(),status:r.status()});});");
+          s=s.replace(finish,"console.log('Deployed resource failures',JSON.stringify(missing));assert.deepEqual(missing,[],'missing runtime resources');"+finish+"console.log('VERIFIED_DEPLOYED_BROWSER='+origin);");
+          fs.writeFileSync('tests/qa-final4d1-deployed.tmp.cjs',s);
+          NODE
+          node tests/qa-final4d1-deployed.tmp.cjs
+      - name: Verify production remains untouched
+        if: always()
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          main="$(git rev-parse origin/main)"
+          for f in index.html engine/summoner-r8.js; do
+            git show "$main:$f" > /tmp/qa-expected
+            curl -fsSL --max-time 20 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/qa-live
+            cmp /tmp/qa-expected /tmp/qa-live
+          done
