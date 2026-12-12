@@ -9,3 +9,15 @@ Open actual index.html (not menu-lab.html). Home: check frame, mask, wallet, ful
 Branch https://github.com/Whoisnicko/StopHumans/tree/integration-live-world-ui-reconciled-20261211
 R2 evidence https://github.com/Whoisnicko/StopHumans/actions/runs/48923069519/artifacts/16593788020
 Main advanced to 8b6892f; merge and test exact current main first. Verify native Codex regional records, real Summoner drag/save and Warlord armory/mastery routes, five viewports, no mock labels, profile persistence, campaign smoke and gameplay regression. Use actual index, not lab. No production promotion until successful combined acceptance and live verification.
+
+## Final Production Gate — 2026-12-12
+- R3 CI: failure (48924319361)
+- Fetch/Compare/Merge: skipped
+- Fresh native smoke: skipped
+- Backup and push: skipped
+- Exact Cloudflare files and actual index browser: skipped
+- Candidate: 
+- Observed main: 8b6892ff884e23f9d73470aa949a5189f98bed3f
+- Release run: https://github.com/Whoisnicko/StopHumans/actions/runs/48924430373
+- Live site: https://stophumans.pages.dev/index.html
+- Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.

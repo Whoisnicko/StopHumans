@@ -18,3 +18,15 @@ CI 48922621348: source/asset/build and units PASS; first desktop all four screen
 Concurrent main advanced to 8b6892ff884e23f9d73470aa949a5189f98bed3f (223 commits QA.FINAL.4D.4). New branch integration-live-world-ui-reconciled-20261211; merge exact current main, reconstruct overlapping index/codex/test changes preserving main, regenerate lab, include regional army records directly from ARMY1_DATA and ARMY5_RULES only in native Codex. Recheck source fragments and original assets. Preserve 18 campaign/native smoke and existing combat tests. No production push until combined candidate and visual acceptance pass, then backup and fast-forward with fresh main check and deployed actual index test. 
 Reference CI: https://github.com/Whoisnicko/StopHumans/actions/runs/48923069519
 Reconciled candidate: https://github.com/Whoisnicko/StopHumans/tree/integration-live-world-ui-reconciled-20261211
+
+## Final Production Gate — 2026-12-12
+- R3 CI: failure (48924319361)
+- Fetch/Compare/Merge: skipped
+- Fresh native smoke: skipped
+- Backup and push: skipped
+- Exact Cloudflare files and actual index browser: skipped
+- Candidate: 
+- Observed main: 8b6892ff884e23f9d73470aa949a5189f98bed3f
+- Release run: https://github.com/Whoisnicko/StopHumans/actions/runs/48924430373
+- Live site: https://stophumans.pages.dev/index.html
+- Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.
