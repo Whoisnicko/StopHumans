@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),R=require('../engine/human-pathfinder-rig.js'),M=require('../engine/human-pathfinder-fidelity.js'),N=require('../engine/human-pathfinder-anatomy.js');
+let cross=0,minSep=Infinity,minSepM=Infinity,maxDy=0;
+for(let i=0;i<240;i++){const q=N.gait(i/240),m=M.gait(i/240),sep=q.solved[1].target.x-q.solved[0].target.x;minSep=Math.min(minSep,sep);minSepM=Math.min(minSepM,m.solved[1].target.x-m.solved[0].target.x);if(sep<0)cross++;maxDy=Math.max(maxDy,q.dy);assert(q.solved.some(s=>s.target.stance));for(const s of q.solved){assert(s.error<.05);if(s.target.stance)assert.equal(s.target.tilt,0);}}
+assert(cross>0&&minSepM>0);assert(maxDy<4);
+for(const l of R.legs)for(const p of [0,N.contact]){const t=p-l.phase,eps=1e-6,a=N.target(l,t-eps),b=N.target(l,t),c=N.target(l,t+eps);assert(Math.hypot(a.x-c.x,a.y-c.y)<.001);assert(Math.abs((b.x-a.x)/eps-(c.x-b.x)/eps)<.01);assert(Math.abs((b.y-a.y)/eps-(c.y-b.y)/eps)<.01);}
+for(let f=0;f<12;f++){const q=N.pose('walk',f),k=N.gait(f/12);for(const s of k.solved){const l=R.legs.find(x=>x.foot===s.foot),m=R.matrix(s.foot,q),[x,y]=l.ankle;assert(Math.hypot(m[0]*x+m[2]*y+m[4]-s.target.x,m[1]*x+m[3]*y+m[5]-s.target.y)<.05);if(s.target.stance)assert(Math.abs(m[1])<1e-6);}const a=N.pose('attack',f);for(const l of R.legs){const m=R.matrix(l.foot,a),[x,y]=l.ankle;assert(Math.hypot(m[0]*x+m[2]*y+m[4]-x,m[1]*x+m[3]*y+m[5]-y)<.05);}}
+for(const [k,s] of Object.entries(R.specs))for(let f=0;f<s.count;f++)for(const l of ['head','dagger','footL','footR'])assert(R.matrix(l,N.pose(k,f)).every(Number.isFinite));
+assert.deepEqual(R.matrix('dagger',N.pose('attack',0)),[1,0,0,1,0,0]);assert.deepEqual(R.matrix('dagger',N.pose('attack',11)),[1,0,0,1,0,0]);assert(N.fall.rotation.every((a,i)=>i===0||a<=N.fall.rotation[i-1]));
+console.log('B52N geometry '+JSON.stringify({cross,minSep,minSepM,maxDy,contact:N.contact}));
