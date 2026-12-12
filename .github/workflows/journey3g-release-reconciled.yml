@@ -1,0 +1,70 @@
+name: JOURNEY.3G.1 reconciled production gate
+on:
+  push:
+    branches: [dev/journey-3g-release-reconciled]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source art and unchanged journey transactions
+        run: |
+          node --check engine/journey.js
+          node --check tests/journey3g-browser.cjs
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const base=cp.execFileSync('git',['show','2655fae2198b7a2a7b0e919b95c65ab57ce31c58:engine/journey.js'],{encoding:'utf8'}),now=fs.readFileSync('engine/journey.js','utf8');
+          const prefix=s=>s.slice(0,s.indexOf('function journeyMap(')).split('/* JOURNEY.3G:')[0];
+          assert.equal(prefix(base),prefix(now));assert.equal(base.slice(base.indexOf('function journeyShow(')),now.slice(now.indexOf('function journeyShow(')));
+          const expected={valley:'07a75a22d82c9ffbf5b7f55bee905b1cbd08d7ef',forest:'0f2ed388abfd991e2f0c51dc2655ac5f0f6de0f3',frozen:'c9d855af3e353d83b9bf5f9120f7cc45684099b2',ashen:'e9a802421dd3f8f004ad85c4d926fff898aa7a16',cathedral:'6480fe6c1f3c308cf99ded1baa2155a196c4172b',summoner:'e103ddc85f8781eb0f34f3fa130533872281a766'};
+          for(const [id,sha] of Object.entries(expected))assert.equal(cp.execFileSync('git',['hash-object','assets/journey/3g-'+id+'.webp'],{encoding:'utf8'}).trim(),sha);
+          NODE
+          node tools/balance/test-journey-bal5a.cjs
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/journey3g playwright
+          /tmp/journey3g/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real campaign route transactions
+        env:
+          NODE_PATH: /tmp/journey3g/node_modules
+        run: node tests/journey3g-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey3g-evidence
+          path: journey3g-evidence/
+  native-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      QA_CAMPAIGN_ENTRY: /index.html
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Army journey and reward regressions
+        run: |
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5a-progression.cjs tests/army5b-progress.cjs tests/army5b-runtime.cjs tests/army5c-journey.cjs tests/army5c-resume.cjs tests/army6-balance-regression.cjs tests/qa-final3-rewards.cjs tests/qa-final4c-mastery.cjs; do node "$f" || exit 1; done
+      - name: Install browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Native entry smoke
+        run: node tests/army7-browser-smoke.cjs
+      - name: Real native campaign attempts
+        run: node tests/qa-final3-native-campaign.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey-reconciled-native
+          path: qa-final3-evidence/
