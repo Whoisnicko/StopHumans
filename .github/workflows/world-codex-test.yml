@@ -1,8 +1,8 @@
-name: WORLD.CODEX.2B Secrets of the Forbidden Archives
+name: WORLD.CODEX.2C The Living Codex
 on:
   push:
-    branches: ['menu-lab']
-    paths: ['menu-lab.html','tools/world-ui/codex-lab*','assets/ui/codex/**','.github/workflows/world-codex-test.yml']
+    branches: ['menu-lab','stage-world-codex2c-20261211']
+    paths: ['menu-lab.html','tools/world-ui/codex-lab*','tools/world-ui/test-codex-motion.cjs','assets/ui/codex/**','.github/workflows/world-codex-test.yml']
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,7 @@ jobs:
           node --check tools/world-ui/codex-art.js
           node --check tools/world-ui/codex-production-fx.js
           git show 2655fae2198b7a2a7b0e919b95c65ab57ce31c58:engine/summoner-a9-fx.js | cmp - tools/world-ui/codex-production-fx.js
+          node --check tools/world-ui/test-codex-motion.cjs
           node --check tools/world-ui/codex-lab.js
           node --check tools/world-ui/codex-lab-data.js
           test "$(git hash-object tools/world-ui/codex-lab-data.js)" = 24997fa3c03df96a65c42aa02c591c6c8aa02249
@@ -100,10 +101,17 @@ jobs:
            }
           }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Validate bounded Codex motion
+        env:
+          NODE_PATH: /tmp/codex-test/node_modules
+        run: |
+          python -m http.server 8766 >/tmp/codex-motion-http.log 2>&1 &
+          node tools/world-ui/test-codex-motion.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: codex-reference-evidence
           path: codex-evidence/
       - name: Check published files
+        if: github.ref == 'refs/heads/menu-lab'
         run: bash tools/world-ui/verify-preview.sh tools/world-ui/codex-lab.js tools/world-ui/codex-lab-data.js tools/world-ui/codex-lab.css tools/world-ui/codex-art.js tools/world-ui/codex-production-fx.js assets/ui/codex/forbidden-archives-approved.png
