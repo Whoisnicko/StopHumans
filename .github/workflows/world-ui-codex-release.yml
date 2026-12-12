@@ -1,0 +1,143 @@
+name: World UI Codex guarded production release
+on:
+  push:
+    branches: [release-world-ui-codex-20261211]
+    paths: ['.github/workflows/world-ui-codex-release.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: stophumans-production-world-ui
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/release-world-ui-codex-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OLD_MAIN: 2655fae2198b7a2a7b0e919b95c65ab57ce31c58
+      TEST_SOURCE: a724720ba72f494f2a57fef7e65c9ee26d10d9c3
+      LAB_SOURCE: 206c85c81c682bb404a3c4dec9f182985b4c176e
+      INTEGRATION: integration-world-ui-codex-20261211
+      RELEASE: release-world-ui-codex-20261211
+      TEST_RUN: '48918304046'
+      BACKUP: backup-production-before-world-ui-2655fae
+      SITE: https://stophumans.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require exact successful integration CI
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 90); do
+            data=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TEST_RUN")
+            test "$(jq -r .head_sha <<< "$data")" = "$TEST_SOURCE"
+            test "$(jq -r .head_branch <<< "$data")" = "$INTEGRATION"
+            if [ "$(jq -r .status <<< "$data")" = completed ]; then
+              test "$(jq -r .conclusion <<< "$data")" = success
+              break
+            fi
+            sleep 8
+          done
+          test "$(jq -r .status <<< "$data")" = completed
+          test "$(jq -r .conclusion <<< "$data")" = success
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TEST_RUN/jobs" | jq -e '.jobs | any(.id == 150450796479 and .conclusion == "success" and (.steps | any(.name == "Publish only tested candidate to isolated branch" and .conclusion == "success")))'
+      - name: Fetch compare verify merge candidate and backup
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main "$INTEGRATION" menu-lab "$RELEASE"
+          test "$(git rev-parse origin/main)" = "$OLD_MAIN"
+          candidate=$(git rev-parse "origin/$INTEGRATION")
+          test "$(git show -s --format=%P "$candidate")" = "$TEST_SOURCE $OLD_MAIN"
+          git merge-base --is-ancestor "$OLD_MAIN" "$candidate"
+          git merge-base --is-ancestor "$LAB_SOURCE" "$candidate"
+          test -z "$(git diff --name-only --diff-filter=DMRT "$OLD_MAIN" "$candidate" | grep -vE '^(index\.html|tools/balance/test-game4d5a\.cjs)$' || true)"
+          git diff --quiet "$LAB_SOURCE" "$candidate" -- assets/ui/codex assets/ui/summoner-reference assets/visual-lab/summoner-tier3 assets/ui/world2a-arcane-chamber.svg assets/ui/world2a-frost-chamber.svg assets/ui/world2b-ice-regent.webp assets/ui/world2b-throne.webp
+          git diff --name-status "$OLD_MAIN" "$candidate"
+          git switch --detach "$OLD_MAIN"
+          git merge --ff-only "$candidate"
+          test "$(git rev-parse HEAD)" = "$candidate"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+          git push origin "$OLD_MAIN:refs/heads/$BACKUP"
+          test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$OLD_MAIN"
+      - name: Push exact tested candidate without force
+        id: push
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          git fetch origin main "$INTEGRATION"
+          test "$(git rev-parse origin/main)" = "$OLD_MAIN"
+          test "$(git rev-parse "origin/$INTEGRATION")" = "$candidate"
+          git push origin "$candidate:refs/heads/main"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$candidate"
+          echo "PRODUCTION_COMMIT=$candidate"
+      - name: Verify Cloudflare exact deployed files
+        id: live
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          candidate=$(git rev-parse HEAD)
+          git diff --name-only "$OLD_MAIN" HEAD | grep -E '^(index\.html|menu-lab\.html|summoner-reference\.html|assets/|engine/.*\.js$|ui-.*\.css$|tools/world-ui/.*\.(js|css)$)' > /tmp/world-ui-live-files
+          test -s /tmp/world-ui-live-files
+          verify() {
+            while IFS= read -r file; do
+              if ! curl -fsSL --max-time 25 "$SITE/$file?worldui=$candidate" -o /tmp/world-ui-live || ! cmp -s "$file" /tmp/world-ui-live; then
+                echo "Pending exact file: $file"
+                return 1
+              fi
+            done < /tmp/world-ui-live-files
+            echo "VERIFIED_PRODUCTION=$SITE"
+          }
+          for i in $(seq 1 24); do
+            if verify; then exit 0; fi
+            sleep 8
+          done
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Main pushed, Cloudflare bytes not verified; direct deployment credentials unavailable."
+            exit 1
+          fi
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$candidate"
+          mkdir -p /tmp/world-ui-site
+          git archive HEAD | tar -x -C /tmp/world-ui-site
+          rm -rf /tmp/world-ui-site/.github /tmp/world-ui-site/docs /tmp/world-ui-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/world-ui-site --project-name stophumans --branch main --commit-hash "$candidate"
+          for i in $(seq 1 15); do
+            if verify; then exit 0; fi
+            sleep 8
+          done
+          echo "::error::Main pushed but Cloudflare byte verification failed."
+          exit 1
+      - name: Persist factual release outcome
+        if: always()
+        shell: bash
+        env:
+          GATE_RESULT: ${{ steps.gate.outcome }}
+          COMPARE_RESULT: ${{ steps.compare.outcome }}
+          PUSH_RESULT: ${{ steps.push.outcome }}
+          LIVE_RESULT: ${{ steps.live.outcome }}
+          CANDIDATE_SHA: ${{ steps.compare.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin "$RELEASE" main
+          main=$(git rev-parse origin/main)
+          test "$(git rev-parse "origin/$RELEASE")" = "$GITHUB_SHA"
+          git switch --detach "origin/$RELEASE"
+          for file in docs/visual-world/WORLD.UI-INTEGRATION.md docs/visual-world/WORLD.UI-INTEGRATION-PLAYBOOK.md; do
+            printf '\n## Recorded release outcome\n- Gate: %s\n- Compare and backup: %s\n- Main push: %s\n- Cloudflare exact bytes: %s\n- Tested candidate: %s\n- Observed main: %s\n- Workflow: https://github.com/%s/actions/runs/%s\n- If all release controls passed: next WORLD.CODEX.2C.2, continuous motion/performance acceptance. Otherwise resolve only remaining gate failure. Do not claim full live UI redesign activation.\n' "$GATE_RESULT" "$COMPARE_RESULT" "$PUSH_RESULT" "$LIVE_RESULT" "$CANDIDATE_SHA" "$main" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$file"
+          done
+          git add docs/visual-world/WORLD.UI-INTEGRATION.md docs/visual-world/WORLD.UI-INTEGRATION-PLAYBOOK.md
+          git commit -m 'docs(ui): record guarded release outcome'
+          git push origin HEAD:"refs/heads/$RELEASE"
