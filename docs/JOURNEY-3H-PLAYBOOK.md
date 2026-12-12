@@ -7,3 +7,6 @@ Release CI: https://github.com/Whoisnicko/StopHumans/actions/runs/48928399950
 3H latest code test: https://github.com/Whoisnicko/StopHumans/actions/runs/48929015047
 Original lab: https://github.com/Whoisnicko/StopHumans/blob/dev/journey-3f-art/dev/journey/journey3f.html
 Run locally with Playwright and Chromium installed: node tests/journey3h-browser.cjs; node tests/army7-browser-smoke.cjs. Review journey3g-evidence/3h-motion.json, captures and separately recorded video. Classic select region/hero, finish wave, choose route, observe movement, prepare next wave. Native 25-wave choose route: shared map displayed, arrival animation pending. Check reduced motion and mobile. Do not promote 3H. See JOURNEY-3H-HANDOFF.md for decisions and gates.
+
+## Verified update
+3G.1 now on main commit 2bdd172c57ba15b6febeba656dbfa2acc64a5fe7; 34 simulated classic runs, six native victories/150 real waves. Production live-byte confirmation pending. 3H timing correction passed run 48929015047, evidence https://github.com/Whoisnicko/StopHumans/actions/runs/48929015047/artifacts/16597635587. 3H preview remains unverified; use the CI video rather than claiming a live playable build. Next 3H.2, not a production release.

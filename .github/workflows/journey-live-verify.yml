@@ -1,0 +1,47 @@
+name: JOURNEY live read-only byte verification
+on:
+  push:
+    branches: [dev/journey-3h-living-expedition]
+    paths: ['.github/workflows/journey-live-verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2bdd172c57ba15b6febeba656dbfa2acc64a5fe7
+      - name: Compare live production bytes (read only)
+        run: |
+          set -euo pipefail
+          url=https://stophumans.pages.dev
+          verify() {
+            for file in index.html engine/journey.js ui-journey-v22.css assets/journey/3g-valley.webp assets/journey/3g-forest.webp assets/journey/3g-frozen.webp assets/journey/3g-ashen.webp assets/journey/3g-cathedral.webp assets/journey/3g-summoner.webp; do
+              curl -fsSL --max-time 12 "$url/$file?journey_verify=2bdd172c" -o /tmp/journey-live || return 1
+              cmp -s "$file" /tmp/journey-live || return 1
+            done
+          }
+          for i in 1 2 3 4 5 6; do if verify; then echo "VERIFIED_PRODUCTION=$url"; exit 0; fi; sleep 5; done
+          echo "::error::Live production bytes not verified"; exit 1
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d62676a5e370ceaf58bf9546d92a07db0f43033d
+      - name: Compare isolated 3H preview bytes (read only)
+        run: |
+          set -euo pipefail
+          url=https://dev-journey-3h-living-expedition.stophumans.pages.dev
+          verify() {
+            for file in index.html engine/journey.js engine/journey-expedition-3h.js engine/army1-runtime.js ui-journey-v22.css assets/journey/3g-frozen.webp assets/winter-regent-r31-walk-atlas.png; do
+              curl -fsSL --max-time 12 "$url/$file?journey_verify=d62676a" -o /tmp/journey-live || return 1
+              cmp -s "$file" /tmp/journey-live || return 1
+            done
+          }
+          for i in 1 2 3 4 5 6; do if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi; sleep 5; done
+          echo "::error::Live experimental bytes not verified"; exit 1
