@@ -1,4 +1,4 @@
-name: ARMY.VIS.2B roster and mechanics
+name: ARMY.VIS.3A frozen static candidates
 on:
   push:
     branches: [army-vis-audit]
@@ -31,7 +31,7 @@ jobs:
           url=https://army-vis-audit.stophumans.pages.dev
           for attempt in $(seq 1 12); do
             ok=1
-            for f in army-specialist-audit.html assets/visual-lab/army-vis/audit-data.js assets/visual-lab/army-vis/pilot-data.js assets/visual-lab/army-vis/b61-original-art.js assets/visual-lab/army-vis/pilot/root.png assets/visual-lab/army-vis/pilot/falcon.png assets/visual-lab/army-vis/pilot/blight.png assets/visual-lab/army-vis/pilot/squad.png assets/visual-lab/army-vis/pilot/captain.png assets/visual-lab/army-vis/pilot/bramble.png assets/visual-lab/army-vis/pilot/purifier.png assets/visual-lab/army-vis/frozen/approved-reference-v1.png assets/visual-lab/army-vis/frozen/siege-approved.png engine/army1-data.js engine/army5-data.js assets/forest-enemies-v40.png assets/frozen-enemies-v41.png assets/ashen-enemies-v43.png assets/cathedral-enemies-v44.png assets/baked-v22/frames-3.webp assets/baked-v22/frames-4.webp; do
+            for f in army-specialist-audit.html assets/visual-lab/army-vis/audit-data.js assets/visual-lab/army-vis/pilot-data.js assets/visual-lab/army-vis/b61-original-art.js assets/visual-lab/army-vis/frozen-adapter.js assets/visual-lab/army-vis/pilot/root.png assets/visual-lab/army-vis/pilot/falcon.png assets/visual-lab/army-vis/pilot/blight.png assets/visual-lab/army-vis/pilot/squad.png assets/visual-lab/army-vis/pilot/captain.png assets/visual-lab/army-vis/pilot/bramble.png assets/visual-lab/army-vis/pilot/purifier.png assets/visual-lab/army-vis/frozen/approved-reference-v1.png assets/visual-lab/army-vis/frozen/siege-approved.png engine/army1-data.js engine/army5-data.js assets/forest-enemies-v40.png assets/frozen-enemies-v41.png assets/ashen-enemies-v43.png assets/cathedral-enemies-v44.png assets/baked-v22/frames-3.webp assets/baked-v22/frames-4.webp; do
               if ! curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/army-vis-live || ! cmp -s "$f" /tmp/army-vis-live; then ok=0; break; fi
             done
             if [ "$ok" = 1 ]; then echo "VERIFIED_ARMY_VIS=$url/army-specialist-audit.html"; exit 0; fi
