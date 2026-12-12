@@ -1,0 +1,85 @@
+name: QA.FINAL.4D.1 exact candidate diagnostics
+on:
+  push:
+    branches: [qa-final4d1-diagnostics]
+    paths: ['.github/workflows/qa-final4d1-diagnostics.yml']
+permissions:
+  contents: read
+jobs:
+  exact-candidate-performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Repeat unchanged full-scene acceptance thresholds
+        env:
+          QA_CAMPAIGN_ENTRY: /index.html
+        run: node tests/qa-final4c-full-scene.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-candidate-performance
+          path: qa-final4c-evidence/
+  automatic-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          fetch-depth: 0
+      - name: Read-only verification of automatic Git previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p qa-preview-evidence
+          git fetch origin main qa-final4d-production-integration
+          test "$(git rev-parse HEAD)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          test "$(git rev-parse origin/qa-final4d-production-integration)" = c32db6ac4a21f0aa21af877c0fb459c12c357ac0
+          main="$(git rev-parse origin/main)"
+          for f in index.html engine/summoner-r8.js; do
+            git show "$main:$f" > /tmp/qa-expected
+            curl -fsSL --max-time 15 "https://stophumans.pages.dev/$f?v=$main" -o /tmp/qa-live
+            cmp /tmp/qa-expected /tmp/qa-live
+            echo "PRODUCTION_MATCH $f" | tee -a qa-preview-evidence/status.txt
+          done
+          files=(index.html engine/summoner-r8.js engine/army7-launcher.js engine/army1-runtime.js engine/army5c-journey.js engine/army7-rewards.js engine/spell-knowledge.js engine/spell-mastery.js)
+          deadline=$((SECONDS+300))
+          while (( SECONDS < deadline )); do
+            for alias in qa-final4d-production-integration qa-final4d qa-final4d1-diagnostics; do
+              url="https://$alias.stophumans.pages.dev"
+              ok=1
+              for f in "${files[@]}"; do
+                code="$(curl -sSL --max-time 12 -w '%{http_code}' "$url/$f?v=c32db6ac4a21f0aa21af877c0fb459c12c357ac0" -o /tmp/qa-remote)" || code=000
+                if [[ "$code" != 200 ]] || ! cmp -s "$f" /tmp/qa-remote; then
+                  echo "$alias $f HTTP=$code not exact" | tee -a qa-preview-evidence/status.txt
+                  ok=0
+                  break
+                fi
+                echo "$alias $f HTTP=$code EXACT" | tee -a qa-preview-evidence/status.txt
+              done
+              if [[ "$ok" == 1 ]]; then
+                echo "VERIFIED_RUNTIME_BYTES=$url" | tee -a qa-preview-evidence/status.txt
+                printf '%s\n' "$url" "c32db6ac4a21f0aa21af877c0fb459c12c357ac0" > qa-preview-evidence/verified.txt
+                exit 0
+              fi
+            done
+            sleep 10
+          done
+          echo "::error::No exact candidate runtime preview verified. Cloudflare Git branch configuration or authorized deployment required."
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: automatic-preview-evidence
+          path: qa-preview-evidence/
