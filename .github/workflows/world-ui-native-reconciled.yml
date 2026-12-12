@@ -1,4 +1,4 @@
-name: WORLD UI LIVE reconciled candidate gate R3
+name: WORLD UI LIVE reconciled candidate gate R4
 on:
   push:
     branches: [integration-live-world-ui-reconciled-20261211]
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   candidate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       OLD: 184cee668813f1da45fbf6360ca1c6dbaf2bafa4
