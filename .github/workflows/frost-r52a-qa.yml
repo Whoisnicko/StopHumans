@@ -1,4 +1,4 @@
-name: Frost Nova R5.2A visual refinement QA
+name: Frost Nova R5.2B targeted visibility QA
 on:
   push:
     branches: [lab-a92b-official-spell-art]
@@ -22,15 +22,15 @@ jobs:
       - name: Render baseline and refinement, compare Fire, record dense motion
         shell: bash
         run: |
-          mkdir -p qa-frost-r52a
-          git fetch --depth=1 origin c28f84abfcc6c06858dcf02afb1a83c2e42c4190
-          git show c28f84abfcc6c06858dcf02afb1a83c2e42c4190:summoner-fire-tiers-lab.html > baseline-r52.html
+          mkdir -p qa-frost-r52b
+          git fetch --depth=1 origin f72cb9fb651cc763f555069c30baeb62d6eea14a
+          git show f72cb9fb651cc763f555069c30baeb62d6eea14a:summoner-fire-tiers-lab.html > baseline-r52.html
           python -m http.server 8765 --bind 127.0.0.1 >/tmp/frost-http.log 2>&1 &
           python - <<'PY'
           import asyncio, base64, io, json, pathlib, statistics
           from PIL import Image
           from playwright.async_api import async_playwright
-          out=pathlib.Path("qa-frost-r52a")
+          out=pathlib.Path("qa-frost-r52b")
           maps=["valley","forest","frozen","ashen","cathedral","neutral"]
           report={"fire":[],"frost":[],"motion":[],"contrast":[],"cadence":[],"errors":[]}
           async def main():
@@ -71,6 +71,8 @@ jobs:
                       else:
                         report["frost"].append({"map":m,"tier":tier,"unique_frames":len(set(b))})
                         assert len(set(b))>=5
+                        if m!="frozen" or tier==3: assert a==b,("Unexpected Frost regression",m,tier)
+                        else: assert a!=b,("No visible low-tier change",m,tier)
                         motion=await new.evaluate("""()=>{const n=selectedTier(),d=currentTier();let origin=0,end=0,near=0,launch=0,angles=0;const eps=1e-6;for(let i=0;i<d.count;i++){const p=frostShot(n,i),a=frostOrbit(n,i,frostChargeClock(p.release,p.release)),before=frostOrbit(n,i,frostChargeClock(p.release-eps,p.release)),b=frostPosition(p,0),after=frostPosition(p,eps/d.flight),e=frostPosition(p,1);origin=Math.max(origin,Math.hypot(a.x-b.x,a.y-b.y));end=Math.max(end,Math.hypot(e.x-p.tx,e.y-p.ty));near=Math.max(near,Math.hypot(a.x-before.x,a.y-before.y)/eps);launch=Math.max(launch,Math.hypot(after.x-b.x,after.y-b.y)/eps);for(let j=0;j<=120;j++){if(!Number.isFinite(frostAngle(p,j/120)))throw Error('Nonfinite heading');angles++;}}return {origin,end,charge_near_release_px_s:near,flight_near_release_px_s:launch,angles}}""")
                         report["motion"].append({"map":m,"tier":tier,**motion})
                         assert motion["origin"]<1e-7 and motion["end"]<1e-7 and motion["charge_near_release_px_s"]<1 and motion["flight_near_release_px_s"]<80, motion
@@ -86,6 +88,9 @@ jobs:
                             frames=[await frame(page,i/30) for i in range(count)]
                             frames[0].save(out/f"{m}-T{tier}-{label}.gif",save_all=True,append_images=frames[1:],duration=33,loop=0,disposal=2)
                           await new.locator("#stage").screenshot(path=str(out/f"{m}-T{tier}-after.png"))
+                await setup(new,"frost","frozen",1)
+                report["dense_crop"]=await new.evaluate("""()=>{const rect=FROST_R4_ART.shards[1],a=frostDenseCrop(images.frost,rect,3),b=frostDenseCrop(images.frost,rect,3),original=document.createElement('canvas');original.width=rect[2];original.height=rect[3];const x=original.getContext('2d');x.drawImage(images.frost,...rect,0,0,rect[2],rect[3]);const s=x.getImageData(0,0,rect[2],rect[3]).data,d=a.getContext('2d').getImageData(0,0,rect[2],rect[3]).data;let gain=0,leak=0,loss=0;for(let i=3;i<s.length;i+=4){if(d[i]>s[i])gain++;if(s[i]===0&&d[i]!==0)leak++;if(d[i]<s[i])loss++;}return {cache_reused:a===b,alpha_gain_pixels:gain,transparent_leaks:leak,alpha_loss_pixels:loss}}""")
+                assert report["dense_crop"]["cache_reused"] and report["dense_crop"]["alpha_gain_pixels"]>0 and report["dense_crop"]["transparent_leaks"]==0 and report["dense_crop"]["alpha_loss_pixels"]==0,report["dense_crop"]
                 for m in ["frozen","ashen"]:
                   await setup(new,"frost",m,3)
                   await new.click("#cast")
@@ -104,5 +109,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: frost-r52a-visual-evidence
-          path: qa-frost-r52a/
+          name: frost-r52b-visual-evidence
+          path: qa-frost-r52b/

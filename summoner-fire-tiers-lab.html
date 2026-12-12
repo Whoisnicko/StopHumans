@@ -287,18 +287,30 @@ const FROST_R3_ART=Object.freeze({
  ground:[1287,843,240,123],
  mist:[722,568,159,121]
 });
-function frostSprite(rect,x,y,w,h,angle,alpha,edge=0){
+// R5.2B: strengthen low-alpha original shard pixels; preserve RGB art and fade envelope.
+const frostDenseCache=new WeakMap();
+function frostDenseCrop(image,rect,layers){
+ let cache=frostDenseCache.get(image);if(!cache){cache=new Map();frostDenseCache.set(image,cache);}
+ const key=rect.join(',')+':'+layers;if(cache.has(key))return cache.get(key);
+ const [sx,sy,sw,sh]=rect,canvas=document.createElement('canvas');
+ canvas.width=sw;canvas.height=sh;const ctx=canvas.getContext('2d');
+ if(!ctx)return null;
+ for(let i=0;i<layers;i++)ctx.drawImage(image,sx,sy,sw,sh,0,0,sw,sh);
+ cache.set(key,canvas);return canvas;
+}
+function frostSprite(rect,x,y,w,h,angle,alpha,edge=0,layers=1){
  if(!images.frost||alpha<=.001||w<=0||h<=0)return false;
  const [sx,sy,sw,sh]=rect;
  c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=clamp(alpha,0,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- if(edge>0)frostEdge(edge);c.drawImage(images.frost,sx,sy,sw,sh,-w/2,-h/2,w,h);c.restore();return true;
+ if(edge>0)frostEdge(edge);const dense=layers>1?frostDenseCrop(images.frost,rect,layers):null;if(dense)c.drawImage(dense,-w/2,-h/2,w,h);else c.drawImage(images.frost,sx,sy,sw,sh,-w/2,-h/2,w,h);c.restore();return true;
 }
-function frostProjectile(n,x,y,size,angle,alpha,seed){
+function frostProjectile(n,x,y,size,angle,alpha,seed,primary=true){
  if(alpha<=0||size<=0)return;
  const rect=FROST_R4_ART.shards[n],h=size,w=h*rect[2]/rect[3];
  frostGlow(x,y,size*.62,alpha*.11);
  // The original shard points down-left. Rotate its intact texture to the travel tangent.
- if(!frostSprite(rect,x,y,w,h,angle-2.31,alpha,size)){
+ const denseLayers=frostSnowContrast()&&n<3&&primary?(n===1?3:2):1;
+  if(!frostSprite(rect,x,y,w,h,angle-2.31,alpha,size,denseLayers)){
   c.save();frostEdge(size);iceShard(x-Math.cos(angle)*h*.36,y-Math.sin(angle)*h*.36,size*.25,h,angle+Math.PI/2,alpha,seed);c.restore();
  }
 }
@@ -448,7 +460,7 @@ function frostSequence(){
     const gx=p.tx+Math.cos(a)*dist,gy=p.ty+Math.sin(a)*dist*ratio;
     if(Math.hypot(gx-target.x,(gy-target.y)/ratio)>d.radius)continue;
     const xx=gx,yy=gy-d.size*.42*Math.sin(Math.PI*clamp(hit/.65,0,1));
-    frostProjectile(1,xx,yy,d.size*.24,a+hit*.7,alpha*.70,j+i*19);
+    frostProjectile(1,xx,yy,d.size*.24,a+hit*.7,alpha*.70,j+i*19,false);
    }
   }
  }
