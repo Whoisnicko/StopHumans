@@ -98,7 +98,7 @@
  // WORLD.UI.2C R4 — original complete composition with live DOM controls.
  // All positions are normalized to the verified 1821x864 reference. No destructive cropping.
  stage.classList.add('world2c-r4');
- reference.textContent='Original R3';foot.append(reference);
+ reference.remove();
  const scene=make('section','r4-scene');scene.setAttribute('aria-label','Interactive Forbidden Grimoire');scene.hidden=true;stage.append(scene);
  const backdrop=make('img','r4-backdrop');backdrop.alt='';backdrop.width=1821;backdrop.height=864;backdrop.draggable=false;scene.append(backdrop);
  const desktop=matchMedia('(min-width: 851px) and (min-aspect-ratio: 5/4)');
@@ -137,7 +137,7 @@
   overlay('r4-value',1250,234,80,24),overlay('r4-value r4-mana',1248,269,80,24),
   overlay('r4-value',1560,234,71,24),overlay('r4-value',1560,270,71,24)
  ];
- const tracks=[],plus=[],masteryLabels=[];const liveLearned=overlay('r4-live-caption',1064,160,570,60);const liveMasteryHeading=overlay('r4-live-caption',1064,322,570,40);liveMasteryHeading.textContent='Spell mastery · equipped slots';
+ const liveTag=overlay('r4-live-tag',270,8,165,25);liveTag.textContent='LIVE PROFILE';const liveCount=overlay('r4-live-count',205,481,275,30);const liveCooldown=overlay('r4-live-cooldown',1390,268,162,25);liveCooldown.textContent='Cooldown';const tracks=[],plus=[],masteryLabels=[];const liveLearned=overlay('r4-live-caption',1064,160,570,60);const liveMasteryHeading=overlay('r4-live-caption',1064,322,570,40);liveMasteryHeading.textContent='Spell mastery · equipped slots';
  for(let i=0;i<4;i++){
   masteryLabels.push(overlay('r4-live-mastery-label',1080,373+i*59,320,50));const t=overlay('r4-track',1402,373+i*59,177,50);
   for(const n of ['I','II','III']){const d=make('span','r4-diamond');d.append(make('b','',n));t.append(d)}
@@ -149,9 +149,9 @@
  for(let i=0;i<4;i++){
   const el=hit('Active spell '+(i+1),slotX[i],521,184,158,()=>{tab('Loadout');refreshR4();loadout.querySelector('[data-hc-slot="'+i+'"]')?.click()});el.classList.add('r4-slot');slots.push(el);
  }
- const upgrade=hit('UPGRADE',1131,663,448,94,()=>{tab('Mastery');refreshR4();plus.find(b=>!b.disabled)?.focus()});
+ const upgrade=hit('Open spell mastery',1131,663,448,94,()=>{tab('Mastery');refreshR4();plus.find(b=>!b.disabled)?.focus()});const liveUpgrade=overlay('r4-live-upgrade',1278,686,235,48);liveUpgrade.textContent='MASTERY';
  const resetR4=hit('Open Grimoire',1340,628,285,30,()=>reset.click());resetR4.classList.add('r4-reset');resetR4.textContent='Open Grimoire';
- const originalLink=make('a','r4-original','Original R3');originalLink.href='summoner-reference.html';scene.append(pos(originalLink,1500,777,154,27));
+ const originalMask=overlay('r4-live-original-mask',1500,777,154,27);
  const css=make('style');css.textContent=String.raw`
  #world2cStage.world2c-r4 .hc-mana-guide[hidden]{display:none!important}
  #world2cStage.world2c-r4 .r4-scene[hidden]{display:none!important}
@@ -214,7 +214,7 @@
  #world2cStage .r4-drawer #hcSpellList{overflow:visible}
  #world2cStage .r4-drawer .r4-codex-note{font:1.1cqw/1.5 Georgia;padding:1cqw}
  @media(prefers-reduced-motion:reduce){#world2cStage .r4-hit{transition:none}}
- `;document.head.append(css);const liveStyle=make('style');liveStyle.textContent='#world2cStage .r4-live-caption,#world2cStage .r4-live-mastery-label{display:flex;align-items:center;justify-content:center;background:linear-gradient(#151329,#0b101a);color:#f3eaff;font:700 1.08cqw Georgia;border:1px solid #5d4b78;z-index:1;text-align:center} #world2cStage .r4-live-mastery-label{justify-content:flex-start;padding:.3cqw .5cqw} #world2cStage .r4-points{background:#0b101a}';document.head.append(liveStyle);
+ `;document.head.append(css);const liveStyle=make('style');liveStyle.textContent='#world2cStage .r4-live-caption,#world2cStage .r4-live-mastery-label{display:flex;align-items:center;justify-content:center;background:linear-gradient(#151329,#0b101a);color:#f3eaff;font:700 1.08cqw Georgia;border:1px solid #5d4b78;z-index:1;text-align:center} #world2cStage .r4-live-mastery-label{justify-content:flex-start;padding:.3cqw .5cqw} #world2cStage .r4-points{background:#0b101a} #world2cStage .r4-live-tag,#world2cStage .r4-live-count,#world2cStage .r4-live-cooldown,#world2cStage .r4-live-upgrade,#world2cStage .r4-live-original-mask{display:flex;align-items:center;justify-content:center;background:#100e1b;color:#f3eaff;font:700 1cqw Georgia;pointer-events:none;z-index:2} #world2cStage .r4-live-tag{font:.65cqw system-ui;border:1px solid #735a8c} #world2cStage .r4-live-count{justify-content:flex-start;padding-left:.3cqw;font-size:1.3cqw} #world2cStage .r4-live-cooldown{justify-content:flex-start} #world2cStage .r4-live-upgrade{background:linear-gradient(#6920a1,#380568);font-size:1.8cqw} #world2cStage .r4-live-original-mask{background:linear-gradient(90deg,#16112e,#110d1e)}';document.head.append(liveStyle);
  const originals=[];
  function refreshR4(){
   const on=stage.classList.contains('r4-art-ready')&&desktop.matches&&!view.hidden&&!front.hidden;
@@ -222,7 +222,7 @@
   for(const child of [head,layout,foot])child.inert=on;
   updateDrawer(on);
   if(!on)return;
-  nativeState();liveLearned.textContent=learned.textContent+' · '+mastered.textContent+' mastered';const stats=statRows();
+  nativeState();liveCount.textContent='Active Spells ('+chamberDraft.length+'/4)';liveLearned.textContent=learned.textContent+' · '+mastered.textContent+' mastered';const stats=statRows();
   data.forEach((d,i)=>{fields[i].textContent=stats[i][1];masteryLabels[i].textContent=d[1];tracks[i].querySelectorAll('span').forEach((e,j)=>{e.classList.toggle('is-unlocked',j+1<=rank[i]);e.classList.toggle('is-current',j+1===rank[i])});plus[i].disabled=rank[i]===0;plus[i].setAttribute('aria-label','Practice '+d[1])});
   pointNote.textContent='Mastery through real spell use';
   resetR4.hidden=stage.dataset.r2Tab!=='Mastery';
