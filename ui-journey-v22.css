@@ -15,3 +15,8 @@
 @keyframes j3hSnow{from{transform:translate(-8px,-26px);opacity:.2}to{transform:translate(20px,28px);opacity:.7}}
 @keyframes j3hEmber{from{transform:translate(-4px,18px);opacity:.15}to{transform:translate(12px,-28px);opacity:.7}}
 @media(prefers-reduced-motion:reduce){.j-map .j3h-weather circle{animation:none!important;opacity:.2}}
+
+/* Living Crystal: whole regional map, exact ratio and bounded desktop raster. */
+.j-map:has(>.j-crystal-regional){width:min(100%,calc(47dvh * 1000 / 520));margin-inline:auto;box-sizing:border-box}
+.j-map>.j-crystal-regional{display:block;width:100%;height:auto;aspect-ratio:1000/520;max-height:none;overflow:hidden}
+.j-crystal-regional .j-label{font-size:11px}.j-crystal-regional [data-regional-leg].j-future{opacity:.5}.j-crystal-regional [data-regional-leg].j-past-path{opacity:.35}
