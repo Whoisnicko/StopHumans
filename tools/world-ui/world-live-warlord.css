@@ -1,0 +1,18 @@
+/* Native dynamic overlays: preserve the approved original Ice Regent artwork byte-for-byte. */
+#world2bStage .w2b-live-stats{position:absolute;left:63.1%;top:18.6%;width:32.2%;height:20.2%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:.1cqw .6cqw;background:linear-gradient(135deg,#0c1b2b,#09121e);padding:.35cqw .65cqw;box-sizing:border-box;color:#e8f6ff;font:700 .98cqw/1.12 Georgia;border:1px solid #48617b}
+#world2bStage .w2b-live-stats .w2b-detail-row{display:flex;align-items:center;justify-content:space-between;gap:.35cqw;border-bottom:1px solid #2e4157;min-width:0}
+#world2bStage .w2b-live-stats strong{color:#9ee9ff;text-align:right;white-space:nowrap}
+#world2bStage .w2b-live-progress{position:absolute;left:63.7%;top:45.4%;width:31%;height:10%;box-sizing:border-box;display:grid;align-content:center;gap:.6cqw;padding:.55cqw;background:linear-gradient(#0c1c2c,#0a1523);color:#cce8fa;font:700 1.1cqw Georgia;border:1px solid #45627d}
+#world2bStage .w2b-live-track{height:1.15cqw;border:1px solid #67879e;background:#09121e;overflow:hidden}
+#world2bStage .w2b-live-track span{display:block;height:100%;background:linear-gradient(90deg,#29669b,#83e7ff)}
+#world2bStage .w2b-target.w2b-live-gear{background:linear-gradient(#122337,#0b1421)!important;color:#e5f2ff!important;border:1px solid #6685a0!important;font:700 .84cqw/1.15 Georgia;overflow-wrap:anywhere;padding:.2cqw!important}
+#world2bStage .w2b-target.w2b-live-skill{background:linear-gradient(#17364b,#0b1421)!important;color:#e5f2ff!important;border:1px solid #6685a0!important;font:700 .8cqw/1.12 Georgia;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15cqw;overflow-wrap:anywhere;padding:.18cqw!important;overflow:hidden}
+#world2bStage .w2b-live-skill .tree-ux-icon{width:2.2cqw;height:2.2cqw;min-width:0;min-height:0;display:grid;place-items:center;background-size:contain;background-repeat:no-repeat;background-position:center}
+#world2bStage .w2b-target.w2b-live-gear:hover,#world2bStage .w2b-target.w2b-live-skill:hover{border-color:#b1eeff!important}
+#world2bStage .w2b-rank{font-size:.8cqw}
+body.world-live-menu #front.world2b-active > #warlordChamberView.world2b-ready:not([hidden]):not(.world2b-fallback){isolation:isolate}
+@media(min-width:851px) and (min-aspect-ratio:5/4){
+ body.world-live-menu #front.world2b-active > #warlordChamberView.world2b-ready:not([hidden]):not(.world2b-fallback){width:var(--world-frame-width)!important;height:var(--world-frame-height)!important}
+ body.world-live-menu.world-live-immersive #front.world2b-active{isolation:isolate}
+ body.world-live-menu.world-live-immersive #front.world2b-active::after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#07111d,transparent 45%,#07111d),url('../assets/ui/world2b-ice-regent.webp') center/cover no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9);pointer-events:none}
+}
