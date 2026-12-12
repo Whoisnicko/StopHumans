@@ -15,3 +15,8 @@ CI 48922202015: isolate 150463885144 completed/failure
 Read actual CI results, isolate concrete paint cost if gate fails, optimize only measured operation preserving pixels, timings, mechanics. Revalidate any new SHA with entire gate. Fetch current main and approved parallel branches before promotion, preserve everything, re-test if new integration. Never force push. No manual test required. No automatic follow-up promised.
 Drive Project: https://docs.google.com/document/d/1TBMRZgH9J-tuLGTrOkEcURnbgwTwgF3c/edit
 Playbook: https://docs.google.com/document/d/14zak1-IbzuFH6Swm_xo1mU_cyN8-l1wp/edit
+
+## Diagnostic correction and final status
+Initial isolation CI 48922202015 failed before A/B sampling: Playwright addStyleTag rejects empty content. Diagnostic-only fix 5c288b3d691867613dbdf2a601f6824fb8873ab6 replaces empty content with comment, no runtime or release SHA changes. Replacement CI https://github.com/Whoisnicko/StopHumans/actions/runs/48922454139 . No A/B result from first run; initial QA_SURFACES lists gacha halo and filtered cards, not evidence of causal cost. Regression-and-browser job 150463598587 passed on reconciled exact SHA. Latest status:
+CI 48922116137: cloudflare-git-preview 150463598229 completed/success; native-campaign (2000) 150463598525 in_progress/pending; native-campaign (0) 150463598562 in_progress/pending; regression-and-browser 150463598587 completed/success; full-scene-performance (2) 150463598611 in_progress/pending; full-scene-performance (1) 150463598620 in_progress/pending; native-campaign (1000) 150463598628 in_progress/pending
+CI 48922454139: isolate 150464731368 in_progress/pending
