@@ -7,6 +7,9 @@ function sync(checkpoint){
  try{
  if(!checkpoint?.run||!progressionCanWrite())return false;
  const v=J.validate(checkpoint),plan=J.rewardPlan(v.run);
+ // Purchases are replayed only after their debit is in the validated checkpoint.
+ if(v.paidSpellScrolls?.length){knowledgeGrant(v.paidSpellScrolls);if(knowledgeDirty&&!knowledgeFlush())return false;}
+ if(v.paidMasteryRituals?.length){masteryRecover(v);if(knowledgeDirty&&!knowledgeFlush())return false;}
  if(!plan.embers.length)return true;
  const disk=campaignProfileDisk(),p=disk?campaignProfileMerge(disk,campaignProfileInit()):campaignProfileInit();
  const pr=progressionNormalize(p.progression),receipts=skillReceipts(pr.training.receipts,plan.xp),emberReceipts=emberMergeReceipts(p.emberReceipts,plan.embers.filter(raw=>!raw.startsWith('first:')||!normalizeRegionalRewards(p).includes(raw.split(':')[1]))),won=new Set([...normalizeRegionalRewards(p),...plan.regionsWon]),mastery=mergeMastery(p,{mastery:plan.mastery});
