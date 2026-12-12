@@ -1,0 +1,39 @@
+name: Pathfinder independent master poses
+on:
+  push:
+    branches: [human-army-animation, human-b52p-staging]
+    paths: ['assets/visual-lab/pathfinder-independent/**','pathfinder-master-poses.html','tests/pathfinder-master-poses-*','.github/workflows/pathfinder-master-poses.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow
+      - run: python tests/pathfinder-master-poses-qa.py | tee master-poses-qa.json
+      - name: Browser
+        run: |
+          npm install --prefix /tmp/pathfinder-qa playwright
+          /tmp/pathfinder-qa/node_modules/.bin/playwright install chromium --with-deps
+          python -m http.server 8765 > /tmp/pathfinder-http.log 2>&1 &
+          NODE_PATH=/tmp/pathfinder-qa/node_modules node tests/pathfinder-master-poses-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: master-poses-qa
+          path: |
+            master-poses-qa.json
+            pathfinder-master-poses.png
+      - name: Verify experimental Cloudflare bytes
+        if: github.ref_name == 'human-army-animation'
+        run: |
+          url=https://human-army-animation.stophumans.pages.dev
+          for attempt in 1 2 3; do
+            if curl -fsSL --max-time 15 "$url/pathfinder-master-poses.html?rev=$GITHUB_SHA" -o /tmp/live-html && cmp -s pathfinder-master-poses.html /tmp/live-html && curl -fsSL --max-time 15 "$url/assets/visual-lab/pathfinder-independent/master-poses.png?rev=$GITHUB_SHA" -o /tmp/live-png && cmp -s assets/visual-lab/pathfinder-independent/master-poses.png /tmp/live-png; then echo "VERIFIED_MASTER_POSES=$url/pathfinder-master-poses.html"; exit 0; fi
+            sleep 8
+          done
+          echo "::warning::Master poses preview not verified"
