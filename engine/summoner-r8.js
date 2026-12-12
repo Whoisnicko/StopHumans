@@ -116,7 +116,30 @@ function ring(p,t,s,mode){
 function body(p,t,wind,s,mode){const k=D.height/D.box[3],width=D.box[2]*k,hover=D.hover+D.amplitude*Math.sin(t*TAU/D.cycle),left=p.x-width/2,top=p.y-hover-D.height; c.save();c.translate(left,top);c.imageSmoothingEnabled=true;
 if(assets.sprite){for(let y=0;y<122;y+=2){const h=Math.min(2,122-y),q=Math.max(0,(y-52)/70),shift=q===0?0:wind*k/(84/122)*q*q*(4.8*Math.sin(t*3.1-y*.095)+1.6*Math.sin(t*5.7-y*.18));c.drawImage(assets.sprite,4,12+y,128,h,shift,y*k,width,h*k+.04);}}else{c.fillStyle='#713b68';c.beginPath();c.moveTo(width*.52,0);c.lineTo(width,D.height);c.lineTo(0,D.height);c.closePath();c.fill();c.fillStyle='#e6d6b8';c.fillRect(width*.53,10,12,15);}
 const eye=[(D.eye[0]-4)*k,(D.eye[1]-12)*k],book=[(D.book[0]-4)*k,(D.book[1]-12)*k];halo(eye[0],eye[1],5.5,color(0,mode),s*.65);halo(book[0],book[1],13,color(1,mode),s*.48);halo(book[0],book[1],8,color(0,mode),s*.45);c.globalAlpha=.85*s;c.fillStyle='#eaffff';c.fillRect(eye[0]-.65,eye[1],1.5,.85);c.fillRect(eye[0]+2,eye[1]+.2,1,.8);c.restore();return {x:left+book[0],y:top+book[1],top};}
-function particles(p,t,s,mode,front){for(let i=0;i<18;i++){const a=i*2.399+t*(.32+i%4*.065),q=(t*.12+i*.61803398875)%1;if((Math.sin(a)>0)!==front)continue;const r=26+15*Math.sin(q*Math.PI),x=p.x+Math.cos(a)*r+noise(i*19,t*.12)*.65,y=p.y-7-q*82+Math.sin(a)*6,alpha=Math.sin(q*Math.PI)*s*(.20+.32*hash(i+4)),col=color(i,mode);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=alpha;c.shadowColor=col;c.shadowBlur=3*(2);c.fillStyle=col;c.beginPath();c.arc(x,y,.45+hash(i+2)*.45,0,TAU);c.fill();c.shadowBlur=0;c.fillStyle='#f6eaff';c.fillRect(x-.25,y-.25,.5,.5);c.restore();}}
+// Immutable, native-raster particle glow textures. Motion, count, radius, alpha and
+// white core are still evaluated each frame. Use the original path if caching fails.
+const particleCache=new Map(),particleRaster=SURFACE.dpr*D.height/84;
+function particleTexture(i,col){
+ const key=i+':'+col;if(particleCache.has(key))return particleCache.get(key);
+ try{
+  const im=document.createElement('canvas');im.width=im.height=48;
+  const p=im.getContext('2d');if(!p)return null;
+  p.setTransform(particleRaster,0,0,particleRaster,24,24);
+  p.globalCompositeOperation='lighter';p.globalAlpha=.20+.32*hash(i+4);
+  p.shadowColor=col;p.shadowBlur=6;p.fillStyle=col;p.beginPath();p.arc(0,0,.45+hash(i+2)*.45,0,TAU);p.fill();
+  const v={im,size:48/particleRaster};particleCache.set(key,v);return v;
+ }catch(e){return null;}
+}
+function particles(p,t,s,mode,front){for(let i=0;i<18;i++){
+ const a=i*2.399+t*(.32+i%4*.065),q=(t*.12+i*.61803398875)%1,sa=Math.sin(a);
+ if((sa>0)!==front)continue;
+ const pulse=Math.sin(q*Math.PI),r=26+15*pulse,x=p.x+Math.cos(a)*r+noise(i*19,t*.12)*.65,y=p.y-7-q*82+sa*6,alpha=pulse*s*(.20+.32*hash(i+4)),col=color(i,mode);
+ c.save();c.globalCompositeOperation='lighter';
+ const cached=particleTexture(i,col);
+ if(cached){c.globalAlpha=pulse*s;c.drawImage(cached.im,x-cached.size/2,y-cached.size/2,cached.size,cached.size);}
+ else{c.globalAlpha=alpha;c.shadowColor=col;c.shadowBlur=6;c.fillStyle=col;c.beginPath();c.arc(x,y,.45+hash(i+2)*.45,0,TAU);c.fill();}
+ c.shadowBlur=0;c.globalAlpha=alpha;c.fillStyle='#f6eaff';c.fillRect(x-.25,y-.25,.5,.5);c.restore();
+}}
 function stormHash(n){const v=Math.sin(n*127.1+311.7)*43758.5453123;return v-Math.floor(v);}
 function stormEase(x){const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);}
 function makeStorm(density){
