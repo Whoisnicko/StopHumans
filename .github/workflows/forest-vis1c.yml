@@ -1,0 +1,51 @@
+name: ARMY.VIS.1C forest live integration
+on:
+  push:
+    branches: [army-vis1c-integration]
+    paths: ['engine/forest-specialist-*.js','engine/game.js','engine/renderer.js','engine/advanced-motion.js','engine/army1-runtime.js','index.html','assets/visual-lab/army-vis/pilot/**','tests/forest-vis1c-*.cjs','.github/workflows/forest-vis1c.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  forest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ID and existing Army regressions
+        run: |
+          node tests/forest-vis1c-unit.cjs
+          for f in tests/army4-regression.cjs tests/army5a-director.cjs tests/army5b-runtime.cjs tests/army6-balance-regression.cjs; do node "$f" || exit 1; done
+      - name: Chromium native combat
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/vis1c-http.log 2>&1 &
+          node tests/forest-vis1c-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-vis1c-evidence
+          path: forest-vis1c-*.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-vis1c-report
+          path: forest-vis1c-report.json
+      - name: Exact preview bytes
+        run: |
+          url=https://army-vis1c-integration.stophumans.pages.dev
+          for i in $(seq 1 12); do
+            ok=1
+            for f in index.html engine/forest-specialist-data.js engine/forest-specialist-art.js engine/forest-specialist-animation.js engine/forest-specialist-preview.js engine/game.js engine/renderer.js engine/advanced-motion.js engine/army1-runtime.js assets/forest-enemies-v40.png assets/visual-lab/army-vis/pilot/root.png assets/visual-lab/army-vis/pilot/falcon.png assets/visual-lab/army-vis/pilot/blight.png assets/visual-lab/army-vis/pilot/squad.png assets/visual-lab/army-vis/pilot/captain.png assets/visual-lab/army-vis/pilot/bramble.png assets/visual-lab/army-vis/pilot/purifier.png; do
+              if ! curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/vis1c-live || ! cmp -s "$f" /tmp/vis1c-live; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then echo "VERIFIED_VIS1C=$url/?forestPreview=1"; exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Published native combat
+        run: VIS_ORIGIN=https://army-vis1c-integration.stophumans.pages.dev node tests/forest-vis1c-browser.cjs

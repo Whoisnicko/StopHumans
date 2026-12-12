@@ -128,7 +128,7 @@ function draw(){
   const hovE = hovered&&S.enemies.includes(hovered)?hovered:null;
 
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  animDrawCorpses();
+  animDrawCorpses();globalThis.ForestSpecialistAnimation?.drawDeaths(ctx,S,feelClock,feelReduced()||!feelEnabled());
   if(typeof WR31_LAYERS!=='undefined'){WR31_LAYERS.begin();WR31_LAYERS.throne(ctx,t,worldW(),WORLD_H);WR31_LAYERS.area(ctx,false);}
   if(typeof SUMMONER_R8!=='undefined')SUMMONER_R8.draw(ctx,t,W,WORLD_H,S,{effects:prefs.effects,reduced:t===0});
   if(typeof WINTER_REGENT!=='undefined'&&S?.phase==='fight')WINTER_REGENT.fallen(S.hero,t,ctx);
@@ -171,7 +171,7 @@ function draw(){
       const e = it.e, K = KIND[e.kind], s = (e.r * 2 + 14) * 1.28, basePose = feelPose(e,visualPose(e, now)), baseMotion=animMotion(e,basePose,feelClock), {pose,motion}=championBossPose(e,basePose,baseMotion);
       const walk=motion.oy,rot=motion.rot;
       if (hovE === e || tacticalEnemySelected(e)) { ctx.strokeStyle = colors.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, s / 2 + 6, 0, Math.PI * 2); ctx.stroke(); }
-      if(!(globalThis.ArmyLab?.active()&&(e.army2Aux||e.army1Flight))) sprite(enemySprite(e), e.x+motion.ox, e.y + walk, e.kind === 'jin' ? s * 1.15 : s, { flash:e.flash > 0, rot, sx:motion.sx, sy:motion.sy, frame:pose.frame });
+      if(!(globalThis.ArmyLab?.active()&&(e.army2Aux||e.army1Flight))) {if(!globalThis.ForestSpecialistAnimation?.draw(ctx,S,e,s,S.fightT,feelReduced()||!feelEnabled()||pose.still))sprite(enemySprite(e), e.x+motion.ox, e.y + walk, e.kind === 'jin' ? s * 1.15 : s, { flash:e.flash > 0, rot, sx:motion.sx, sy:motion.sy, frame:pose.frame });}
       ashDrawStatus(e,s);catDrawStatus(e,s);const regional=regionalDef(e);if(regional){ctx.save();ctx.fillStyle='#162019';ctx.strokeStyle=regional.marker;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(e.x+s*.36,e.y-s*.3+walk,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=regional.marker;ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(regional.badge,e.x+s*.36,e.y-s*.3+walk);ctx.restore();}
       if(e.boss&&!(bossLabSession(S)||bossLabOwns(e,S)||huntsmanOwns(e,S))){ctx.save();ctx.font='700 10px Rubik, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const label=enemyDisplayName(e),tw=ctx.measureText(label).width+10;ctx.fillStyle='#111821e8';ctx.fillRect(e.x-tw/2,e.y-s/2-22,tw,13);ctx.fillStyle=e.bossId==='huntsman'?'#a7d7aa':e.bossId==='crusader'?'#ffd18a':'#c9d3e8';ctx.fillText(label,e.x,e.y-s/2-15);ctx.restore();}
       if (e.kind === 'ant') { ctx.fillStyle = colors.m; ctx.globalAlpha = .5 + .5 * Math.sin(t * 20 + e.ph); ctx.beginPath(); ctx.arc(e.x - s * .34, e.y - s * .45 + walk, 3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }

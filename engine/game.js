@@ -796,7 +796,7 @@ function startFight(){
   prepUndoClear();
   fieldNormalizeArmy();
   balBegin(S);S.phase = 'fight'; heroResetWave(); magicResetWave(); S.held.clear(); S.wins.clear(); S.confirmFight = false; S.drag = null; S.aim = null; S.sel = null;
-  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;ashResetBattle();catResetBattle();relicResetBattle();
+  S.buff = { haste:0, slow:0 }; S.zones = []; S.fightT = 0; S.charge = false;globalThis.ForestSpecialistAnimation?.reset(S);ashResetBattle();catResetBattle();relicResetBattle();
   ascensionReset();snipeReset();perfectDefenseBegin(S);
   const W = waveInfo(S.wave);
   S.units.forEach(u => { frostResetUnit(u);u.hx = u.x; u.hy = u.y; u.skels = 0; infusionReset(u); u.cd = Math.min(u.cd, .3); });
@@ -952,7 +952,7 @@ function update(dt){
           e.cd = 1.6; const dmg = ashEnemyAttack(e),d=regionalDef(e),ignoreCover=!!d?.ignoreCover,burnDuration=d?.burnDuration||0,burnRate=d?.burnRate||0,attackSlow=d?.attackSlow||0,slowDuration=d?.slowDuration||0;
           if (tgt) S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, tgt, tx:tgt.x, ty:tgt.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
           else S.shots.push({ k:'bolt', x:e.x - 8, y:e.y, altar:true, tx:WALL_X - 6, ty:e.y, sp:420, dmg,ignoreCover,burnDuration,burnRate,attackSlow,slowDuration });
-          e.lunge = .12; sfx('bolt');
+          globalThis.ForestSpecialistAnimation?.contact(S,e,tgt||{x:WALL_X,y:e.y},S.fightT);e.lunge = .12; sfx('bolt');
         }
       } else if(forcedHero){const d=dist(e,forcedHero);if(d>0)moveHuman(e,(forcedHero.x-e.x)/d*sp*dt,(forcedHero.y-e.y)/d*sp*dt,dt);}else if(e.x<=WALL_X+e.r+2)altarBreach(e);else moveHuman(e, -sp * dt, 0,dt);
       continue;
@@ -969,7 +969,7 @@ function update(dt){
     }
     if (tgt) {
       const d = dist(e, tgt);
-      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const raw=ashEnemyAttack(e);const dealt=heroDamageTarget(tgt,globalThis.ArmyLab?.guardianDamage(tgt,raw)??raw); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
+      if (d <= e.r + radius(tgt) + 3) { e.cd -= dt; if (e.cd <= 0) { e.cd = 1; const raw=ashEnemyAttack(e);const dealt=heroDamageTarget(tgt,globalThis.ArmyLab?.guardianDamage(tgt,raw)??raw);globalThis.ForestSpecialistAnimation?.contact(S,e,tgt,S.fightT); tgt.flash = 0.15; if(dealt)feelNumber(tgt.x,tgt.y-radius(tgt)-10,dealt,'ally');feelImpact(tgt.x,tgt.y,'steel',tgt,0,e.dmg>=25); e.lunge = .12; S.fx.push({k:'sword',x:(e.x+tgt.x)/2,y:(e.y+tgt.y)/2,angle:Math.atan2(tgt.y-e.y,tgt.x-e.x)+Math.PI,t:.24,T:.24}); burst((e.x + tgt.x) / 2, (e.y + tgt.y) / 2, 'steel', 6, 70); sfx('clash'); } }
       else moveHuman(e, (tgt.x - e.x) / d * sp * dt, (tgt.y - e.y) / d * sp * dt,dt);
     } else if (e.x <= WALL_X + e.r + 2) altarBreach(e);
     else moveHuman(e, -sp * dt, 0,dt);
@@ -1028,7 +1028,7 @@ function damage(e, d, o = {}){
   if(globalThis.ArmyLab?.active()&&e.army1Flight)return 0;
   d *= bossLabDamageFactor(e,o,S);
   if (e.armor && !o.pierce) d = Math.max(1, d - e.armor);
-  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d;bossLabDamageApplied(e,d,S); if (!o.quiet) {
+  d=catMitigate(e,d,o);d=globalThis.ArmyLab?.mitigate(e,d,o)??d;e.hp -= d;bossLabDamageApplied(e,d,S);globalThis.ForestSpecialistAnimation?.hit(S,e,d,!!o.quiet,S.fightT); if (!o.quiet) {
     e.flash = 0.1;
     if(!o.hitFeedback){feelNumber(e.x,e.y-e.r-10,d,e.armor&&!o.pierce?'armor':'damage');feelImpact(e.x,e.y,'spell');}
   }
