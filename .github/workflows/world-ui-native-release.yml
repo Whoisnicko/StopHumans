@@ -11,22 +11,22 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       MAIN: 8b6892ff884e23f9d73470aa949a5189f98bed3f
-      SOURCE: 5b3115c46f14f522dfbc944b5d5f4810250761a8
+      SOURCE: 710533279aa37af5c233e0f45d3885d5107b151c
       INTEGRATION: integration-live-world-ui-reconciled-20261211
       RELEASE: release-native-world-ui-20261212
-      TEST_RUN: '48924319361'
+      TEST_RUN: '48924493028'
       BACKUP: backup-main-before-world-ui-live-8b6892f
       SITE: https://stophumans.pages.dev
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Require exact successful R3 gate with every control
+      - name: Require exact successful R4 gate with every control
         id: gate
         shell: bash
         run: |
@@ -44,7 +44,7 @@ jobs:
           test "$(jq -r .status <<< "$data")" = completed
           test "$(jq -r .conclusion <<< "$data")" = success
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TEST_RUN/jobs" | jq -e '
-            .jobs | any(.id==150470962869 and .conclusion=="success" and
+            .jobs | any(.id==150471530408 and .conclusion=="success" and
             ([.steps[] | select(.conclusion=="success") | .name] as $passed |
              ["Reconcile exact new main and preserve its runtime","Source parity and existing unit regressions","Actual index screens and live data on five resolutions","Native gameplay, drag and save regression","Existing campaign smoke and mastery","Existing laboratory motion acceptance","Publish tested candidate to isolated branch only"] | all(. as $n | $passed | index($n)!=null)))'
       - name: Fetch compare and select exact tested merge
@@ -146,7 +146,7 @@ jobs:
           test "$(git rev-parse "origin/$RELEASE")" = "$GITHUB_SHA"
           git switch --detach "origin/$RELEASE"
           for f in docs/visual-world/WORLD.UI.LIVE.1.md docs/visual-world/WORLD.UI.LIVE.1-PLAYBOOK.md; do
-            printf '\n## Final Production Gate — 2026-12-12\n- R3 CI: %s (48924319361)\n- Fetch/Compare/Merge: %s\n- Fresh native smoke: %s\n- Backup and push: %s\n- Exact Cloudflare files and actual index browser: %s\n- Candidate: %s\n- Observed main: %s\n- Release run: https://github.com/%s/actions/runs/%s\n- Live site: %s/index.html\n- Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.\n' "$GATE" "$COMPARE" "$RETEST" "$PUSH" "$LIVE" "$CANDIDATE" "$observed" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SITE" >> "$f"
+            printf '\n## Final Production Gate — 2026-12-12\n- R4 CI: %s (48924493028)\n- Fetch/Compare/Merge: %s\n- Fresh native smoke: %s\n- Backup and push: %s\n- Exact Cloudflare files and actual index browser: %s\n- Candidate: %s\n- Observed main: %s\n- Release run: https://github.com/%s/actions/runs/%s\n- Live site: %s/index.html\n- Next: only if all controls passed, visual playtest optional; otherwise resolve only failing gate. QA.FINAL.4D.4 must remain intact.\n' "$GATE" "$COMPARE" "$RETEST" "$PUSH" "$LIVE" "$CANDIDATE" "$observed" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$SITE" >> "$f"
           done
           git add docs/visual-world/WORLD.UI.LIVE.1.md docs/visual-world/WORLD.UI.LIVE.1-PLAYBOOK.md
           git commit -m 'docs(ui): record factual native production gate outcome'
