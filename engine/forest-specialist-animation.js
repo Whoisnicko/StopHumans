@@ -31,11 +31,11 @@ function armyPose(style,pose,size,reduced){if(reduced)return {pose,dx:0};let fra
 const key=e=>e&&!e.boss&&!e.bossId&&!e.army2Aux&&!e.army1Flight&&!e.army2Role&&Object.hasOwn(manifest,e.army1Id)&&manifest[e.army1Id].kind===e.kind?e.army1Id:null;
 const profile=e=>manifest[key(e)]||null;
 let owner=null,ordinal=0,states=new WeakMap(),assets=new Map(),corpses=[],pending=null,enabled=true,counts={draw:0,cast:0,release:0,hit:0,death:0,contact:0,fallback:0};
-const active=()=>enabled&&(typeof location==='undefined'||new URLSearchParams(location.search).get('forestArt')!=='off');
+let visualSearch=null,queryOff=false;function active(){if(typeof location!=='undefined'&&location.search!==visualSearch){visualSearch=location.search;queryOff=new URLSearchParams(visualSearch).get('forestArt')==='off';}return enabled&&!queryOff;}
 function reset(state){owner=state;ordinal=0;states=new WeakMap();corpses=[];}
 function sync(state){if(owner!==state)reset(state);}
 function stateFor(e,t){let s=states.get(e);if(!s||t<s.last){s=create(e,t);s.ordinal=ordinal++;s.style=armyStyle(e,s.ordinal);s.style.walkFrames=profile(e).walkFrames;s.lastRelease=-Infinity;states.set(e,s);}return s;}
-function prepare(){if(pending)return pending;if(typeof Image==='undefined')return Promise.resolve(false);pending=Promise.all(Object.entries(manifest).map(async([id,p])=>{try{const a=await root.ForestSpecialistArt.prepare(p);if(a)assets.set(id,a);}catch(e){console.warn('Forest specialist fallback',id,String(e));}})).then(()=>assets.size===8);return pending;}
+function prepare(){if(pending)return pending;if(typeof Image==='undefined')return Promise.resolve(false);pending=Promise.all(Object.entries(manifest).map(async([id,p])=>{try{const a=await root.ForestSpecialistArt.prepare(p);if(a){if(id==='falcon')a.away=await root.ForestSpecialistArt.prepare({...p,birdAway:true});assets.set(id,a);}}catch(e){console.warn('Forest specialist fallback',id,String(e));}})).then(()=>assets.size===8);return pending;}
 function ready(id){return assets.has(id);}
 function contact(state,e,target,t){if(!active()||!profile(e)||!target)return;sync(state);const s=stateFor(e,t);s.attackDir=direction(target.x-e.x,target.y-e.y,s.dir);if(Math.abs(target.x-e.x)>.001)s.sideFlip=target.x>e.x;s.attackFlip=s.sideFlip;s.attackAt=t;s.attackContact=true;counts.contact++;}
 function hit(state,e,amount,quiet,t){if(!active()||!profile(e)||!(amount>0))return;sync(state);const s=stateFor(e,t);if(t-s.hitAt<(quiet?.5:.08))return;s.hitAt=t;s.hitStrength=clamp(amount/25,.35,1);counts.hit++;}
@@ -50,10 +50,10 @@ function draw(g,state,e,size,t,reduced=false){
  else if(t-s.lastRelease>=0&&t-s.lastRelease<.28){pose={clip:'attack',frame:reduced?6:Math.min(11,6+Math.floor((t-s.lastRelease)/.28*6)),dir:s.dir,sideFlip:s.releaseDir};}
  const v=armyPose(s.style,pose,size,reduced);pose=v.pose;s.renderFrame=pose.frame;s.renderClip=pose.clip;s.renderId=id;
  // Keep existing flash, hit/recovery, and silhouette. No new ability effects or timers.
- const ok=blit(g,a,p,pose,e.x+v.dx,e.y,size,1,!reduced&&e.flash>0);if(ok)counts.draw++;return ok;
+ s.birdAway=id==='falcon'&&!!a.away&&!!(e.army2Pet&&e.army2Pet.hp>0);const ok=blit(g,s.birdAway?a.away:a,p,pose,e.x+v.dx,e.y,size,1,!reduced&&e.flash>0);if(ok)counts.draw++;return ok;
 }
-function death(state,e,t,visualTime,reduced=false){const id=key(e);if(!active()||!id||!ready(id)||reduced)return false;sync(state);const s=stateFor(e,t);if(corpses.length>=32)corpses.shift();corpses.push({id,x:e.x,y:e.y,size:(e.r*2+14)*1.28,dir:s.dir,sideFlip:s.sideFlip,at:visualTime});counts.death++;return true;}
-function drawDeaths(g,state,t,reduced=false){sync(state);if(!active()||reduced){corpses=[];return;}corpses=corpses.filter(c=>t-c.at<manifest[c.id].death.duration);for(const c of corpses){const p=manifest[c.id],q=clamp((t-c.at)/p.death.duration,0,1);blit(g,assets.get(c.id),p,{clip:'death',dir:c.dir,sideFlip:c.sideFlip,frame:Math.min(9,Math.floor(q*10))},c.x,c.y,c.size,1-Math.max(0,(q-.7)/.3));}}
+function death(state,e,t,visualTime,reduced=false){const id=key(e);if(!active()||!id||!ready(id)||reduced)return false;sync(state);const s=stateFor(e,t);if(corpses.length>=32)corpses.shift();corpses.push({id,x:e.x,y:e.y,size:(e.r*2+14)*1.28,dir:s.dir,sideFlip:s.sideFlip,birdAway:id==='falcon'&&!!(e.army2Pet&&e.army2Pet.hp>0),at:visualTime});counts.death++;return true;}
+function drawDeaths(g,state,t,reduced=false){sync(state);if(!active()||reduced){corpses=[];return;}corpses=corpses.filter(c=>t-c.at<manifest[c.id].death.duration);for(const c of corpses){const p=manifest[c.id],q=clamp((t-c.at)/p.death.duration,0,1);blit(g,c.birdAway&&assets.get(c.id).away?assets.get(c.id).away:assets.get(c.id),p,{clip:'death',dir:c.dir,sideFlip:c.sideFlip,frame:Math.min(9,Math.floor(q*10))},c.x,c.y,c.size,1-Math.max(0,(q-.7)/.3));}}
 const api={key,profile,prepare,ready,reset,contact,hit,release,draw,death,drawDeaths,inspect:e=>states.get(e),status:()=>({enabled:active(),ready:[...assets.keys()].sort(),counts:{...counts},corpses:corpses.length}),setEnabled:v=>{enabled=!!v;},armyStyle,armyPose};
 if(typeof module!=='undefined')module.exports=api;else{root.ForestSpecialistAnimation=api;prepare();}
 })(globalThis);
