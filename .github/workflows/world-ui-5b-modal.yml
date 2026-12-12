@@ -1,0 +1,70 @@
+name: WORLD.UI.5B modal visual review
+on:
+  push:
+    branches: ['dev/world-ui-5b-modal-mockups']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/modalqa playwright@1.51.1
+          /tmp/modalqa/node_modules/.bin/playwright install chromium --with-deps
+      - name: Capture actual modal and test controls
+        env:
+          NODE_PATH: /tmp/modalqa/node_modules
+        run: |
+          mkdir -p settings-evidence
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch();
+          try{for(const [width,height] of [[1920,1080],[1366,768]]){
+          const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+          const errors=[];page.on('pageerror',e=>errors.push(e.message));
+          await page.goto('file://'+process.cwd()+'/settings-modal-review.html');
+          await page.locator('#art').evaluate(img=>img.decode());
+          assert.equal(await page.locator('#art').evaluate(img=>img.naturalWidth),1672);
+          for(const [variant,button] of [['a','variantA'],['b','variantB']]){
+          await page.locator('#'+button).click();
+          for(let i=0;i<4;i++){
+          await page.locator('#tab'+i).click();
+          assert(await page.locator('#panel'+i).isVisible());
+          assert(await page.locator('.content').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+          await page.screenshot({path:'settings-evidence/'+width+'x'+height+'-'+variant+'-'+i+'.png'});
+          }}
+          await page.locator('#tab1').click();
+          const music=page.locator('#musicOpt'),before=await music.isChecked();await music.click();assert.notEqual(await music.isChecked(),before);
+          await page.locator('#tab0').click();await page.locator('[data-warlord-control="mouse"]').click();assert.equal(await page.locator('[data-warlord-control="mouse"]').getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('Escape');assert(await page.locator('#modal').isHidden());await page.locator('#reopen').click();assert(await page.locator('#modal').isVisible());
+          await page.locator('#worldSharedBack').click();assert(await page.locator('#modal').isHidden());
+          assert.deepEqual(errors,[]);await page.close();console.log('PASS',width,height);
+          }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WORLD-UI-5B-real-captures
+          path: settings-evidence/
+      - name: Publish isolated visual review only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/dev/world-ui-5b-modal-mockups
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "::warning::Preview credentials unavailable"; exit 0; fi
+          mkdir -p modal-dist/assets/ui
+          cp settings-modal-review.html modal-dist/index.html
+          cp assets/ui/world-approved-menu.png modal-dist/assets/ui/
+          npx --yes wrangler@4 pages deploy modal-dist --project-name stophumans --branch world-ui-5b-modal-mockups --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 15 "https://world-ui-5b-modal-mockups.stophumans.pages.dev/?v=$GITHUB_SHA" -o /tmp/modal-live && cmp -s modal-dist/index.html /tmp/modal-live; then exit 0; fi
+            sleep 5
+          done
+          exit 1
