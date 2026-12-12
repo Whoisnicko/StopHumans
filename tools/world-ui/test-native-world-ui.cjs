@@ -45,7 +45,7 @@ try{for(const [width,height] of [[1366,768],[1920,1080],[3440,1440],[390,844],[8
  a.equal(await codex.locator('[data-ic-cover-chapter]').count(),8);await shot('codex-cover');
  await codex.locator('[data-ic-cover-chapter="spells"]').click();await codex.locator('.ic-entry[data-entry="fire"]').click();await codex.locator('[data-tier="3"]').click();a.ok((await codex.locator('.ic-detail').textContent()).includes('85 px'));await shot('codex-spells');
  await codex.locator('.ic-motion-layer').waitFor({state:'detached',timeout:6500});
- await back.click();await codex.locator('#icCover').waitFor();await back.click();if(!(await home.isVisible()))await back.click();await home.waitFor();
+ await back.click();await codex.locator('#icCover').waitFor();await back.click();await summ.waitFor();if(desktop){await summ.locator('.r4-scene').getByRole('button',{name:'Back',exact:true}).click()}else await back.click();await home.waitFor();
  a.equal(await saveSnapshot(),initial,'read-only browsing and reset must not mutate profile');a.deepEqual(errors,[]);
  await p.close();console.log(width+'x'+height+' FOUR NATIVE SCREENS PASS');
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
