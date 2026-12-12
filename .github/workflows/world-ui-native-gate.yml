@@ -1,4 +1,4 @@
-name: WORLD UI LIVE native four-screen gate
+name: WORLD UI LIVE native four-screen gate R2
 on:
   push:
     branches: [integration-live-world-ui-20261211]
@@ -46,8 +46,8 @@ jobs:
         env:
           NODE_PATH: /tmp/native-ui/node_modules
         run: |
-          python -m http.server 8766 >/tmp/native-lab-http.log 2>&1 &
-          node tools/world-ui/test-codex-motion.cjs
+          python -m http.server 8767 >/tmp/native-lab-http.log 2>&1 &
+          CODEX_TEST_URL=http://127.0.0.1:8767/menu-lab.html node tools/world-ui/test-codex-motion.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
