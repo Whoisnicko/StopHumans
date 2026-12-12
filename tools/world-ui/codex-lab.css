@@ -175,3 +175,22 @@ html body #front>#codexView.ic-lab[data-ic-mode=chapter]:not([hidden]){backgroun
 #codexView.ic-lab[data-ic-chapter=regions] .ic-detail-head>.ic-picture{width:100%;height:auto;aspect-ratio:11/5;max-height:210px;border:3px double var(--ic-accent)}
 @media(min-width:1200px) and (min-aspect-ratio:5/4){#codexView.ic-lab[data-ic-chapter=cards] .ic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}#codexView.ic-lab[data-ic-chapter=cards] .ic-entry{min-height:92px;flex-direction:column;align-items:flex-start}}
 @media(max-width:850px),(max-aspect-ratio:5/4){#codexView.ic-lab[data-ic-mode=chapter] .ic-shell{grid-template-columns:minmax(0,1fr)}#codexView.ic-lab .ic-chapter-art{display:none}#codexView.ic-lab .ic-chapter-eyebrow{letter-spacing:.04em}#codexView.ic-lab[data-ic-mode=chapter] .ic-detail-head{padding:8px}#codexView.ic-lab[data-ic-mode=chapter] .ic-chapter-title{font-size:clamp(22px,6vw,34px)}}
+
+/* WORLD.CODEX.2C — bounded, decorative motion; approved art and layout unchanged. */
+#codexView.ic-lab .ic-motion-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict;z-index:0;border-radius:inherit}
+#codexView.ic-lab .ic-motion-mote{position:absolute;display:block;width:4px;height:4px;border-radius:50%;opacity:0;background:var(--mote-color);box-shadow:0 0 6px var(--mote-color);pointer-events:none}
+#codexView.ic-lab .ic-motion-mote[data-shape=line]{width:8px;height:2px;border-radius:1px}
+#codexView.ic-lab .ic-motion-mote[data-shape=diamond]{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#codexView.ic-lab .ic-motion-mote[data-shape=ring]{width:7px;height:7px;background:transparent;border:1px solid var(--mote-color)}
+#codexView.ic-lab :is(.ic-entry,.ic-button){transition:border-color 150ms ease,background-color 150ms ease,box-shadow 150ms ease}
+@media(hover:hover) and (pointer:fine){
+ #codexView.ic-lab[data-ic-mode=chapter] :is(.ic-entry,.ic-button):hover{border-color:var(--ic-accent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ic-accent) 28%,transparent)!important}
+ #codexView.ic-lab .ic-chapter-arrow{transition:transform 150ms ease}
+ #codexView.ic-lab .ic-chapter-card:hover .ic-chapter-arrow{transform:translateX(3px)}
+}
+#codexView.ic-lab :is(.ic-entry,.ic-button):active{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ic-accent) 55%,transparent)!important}
+@media(prefers-reduced-motion:reduce){
+ #codexView.ic-lab .ic-motion-layer{display:none!important}
+ #codexView.ic-lab :is(.ic-entry,.ic-button,.ic-chapter-card,.ic-chapter-arrow){transition:none!important;animation:none!important}
+ #codexView.ic-lab .ic-chapter-card:hover .ic-chapter-arrow{transform:none}
+}
