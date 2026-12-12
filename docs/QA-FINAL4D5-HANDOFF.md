@@ -12,3 +12,12 @@ Production https://stophumans.pages.dev/ . Preview https://qa-final4d4-reconcile
 Read corrected post-deploy CI and record outcome. If live check passes, close release; if actual game fails, inspect evidence and use guarded corrective action with fresh main compare. No additional optimization or manual user playtest needed for current passing candidate. 
 Project MD https://docs.google.com/document/d/185dYkuy_RifT_powQ2PY0N59hCcBj4CN/edit
 Playbook https://docs.google.com/document/d/13nk_2HGIAi5uNGG6eNHpbNaP_Lq5TE1z/edit
+
+## Final production closeout
+Corrected CI 48923135230 job 150466954448 completed SUCCESS. Pinned runtime ten-file production byte check and isolated browser smoke passed, final main SHA recheck passed. Main readback 8b6892ff884e23f9d73470aa949a5189f98bed3f. Evidence:
+2026-12-12T03:06:37.9601897Z VERIFIED_PRODUCTION=https://stophumans.pages.dev SHA=8b6892ff884e23f9d73470aa949a5189f98bed3f
+2026-12-12T03:07:34.5822689Z QA.FINAL.4C.1 paid scroll and ritual parity {"denied":true,"bought":true,"duplicate":false,"scrollOK":true,"ritual":true,"second":false,"ritualOK":true,"replay":true,"noExtra":true}
+2026-12-12T03:07:39.6808014Z Deployed resource failures []
+2026-12-12T03:07:39.6809189Z VERIFIED_PRODUCTION_BROWSER=https://stophumans.pages.dev
+2026-12-12T03:07:39.6836710Z ARMY.7 browser smoke passed: legacy entry, latest candidate, both heroes, live spawn, 25 controlled wave transitions, economy, infusion persistence, debug isolation, Normal unlock, save/reload.
+Release complete; no remaining mandatory gate or user manual test. Prior runner variance is documented, not claimed eliminated on every environment.
