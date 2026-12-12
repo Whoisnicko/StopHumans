@@ -15,9 +15,14 @@ const report=await page.evaluate(()=>{
  ok(crystals.length===3&&bossLabHudEnemy(S)===e,'three real targetable crystals and central HUD');
  const before=e.hp;damage(e,100,{pierce:true,quiet:true});ok(Math.abs(before-e.hp-40)<1e-6,'real damage mitigation');
  hitEnemy(crystals[0],100000,'m',{pierce:true,kb:30});ok(inquisitorCrystals(e,S).length===2,'real crystal damage reduces shielding');
- for(const id of ['fire','lightning']){inquisitorCast(e,INQUISITOR_CONFIG.prison,u);spellExecute(id,id==='lightning'?{entity:e,x:e.x,y:e.y}:{x:e.x,y:e.y});ok(!e.bossLab.cast,'real spell interrupt '+id);}
+ inquisitorCast(e,INQUISITOR_CONFIG.prison,u);spellExecute('lightning',{entity:e,x:e.x,y:e.y});ok(!!e.bossLab.cast,'wrong spell cannot cancel prison');spellExecute('fire',{x:u.x,y:u.y});ok(!e.bossLab.cast,'real positional fire melts prison');
+ inquisitorCast(e,INQUISITOR_CONFIG.zero,u);spellExecute('lightning',{entity:e,x:e.x,y:e.y});ok(!e.bossLab.cast,'real lightning cancels Absolute Zero');
+ inquisitorCast(e,INQUISITOR_CONFIG.lance,u);spellExecute('grasp',{x:e.x,y:e.y});ok(!e.bossLab.cast,'real Grasp cancels lance');
+ e.root=0;delete e.arcaneGraspUntil;delete e.arcaneFreezeUntil;
  inquisitorCast(e,INQUISITOR_CONFIG.prison,u);spellExecute('fire',{x:-9999,y:-9999});ok(!!e.bossLab.cast,'missed spell leaves cast intact');
  e.root=0;delete e.arcaneGraspUntil;delete e.arcaneFreezeUntil;S.fightT=3;bossLabAdvance(e,2.5);ok(frostFrozen(u),'actual freeze status');
+ spellExecute('fire',{x:u.x,y:u.y});ok(!frostFrozen(u),'real fire thaws frozen guardian');
+ inquisitorCast(e,INQUISITOR_CONFIG.prison,u);spellExecute('barrier',{entity:u,x:u.x,y:u.y});const hp=u.hp,shield=u.arcaneShield;ok(shield>10,'real Barrier active');bossLabAdvance(e,2.5);ok(u.hp===hp&&!frostFrozen(u)&&u.arcaneShield<shield,'Barrier absorbs and prevents freeze');
  e.hp=29000;bossLabAdvance(e,.1);ok(e.bossLab.phase===2,'Ice Revenant');
  // Leave a real shielded encounter visible for frame rendering.
  e.hp=70000;e.bossLab.mode='hunt';e.bossLab.abilityAt=e.bossLab.elapsed+999;u.frostUntil=0;return {crystals:inquisitorCrystals(e,S).length,phase:e.bossLab.phase};
