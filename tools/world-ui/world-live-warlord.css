@@ -16,3 +16,7 @@ body.world-live-menu #front.world2b-active > #warlordChamberView.world2b-ready:n
  body.world-live-menu.world-live-immersive #front.world2b-active{isolation:isolate}
  body.world-live-menu.world-live-immersive #front.world2b-active::after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#07111d,transparent 45%,#07111d),url('../../assets/ui/world2b-ice-regent.webp') center/cover no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9);pointer-events:none}
 }
+
+#world2bStage .w2b-live-abilities-label{position:absolute;left:65.9%;top:58.1%;width:15%;height:3.6%;display:flex;align-items:center;background:#0c1927;color:#d9e9f7;font:700 1.02cqw Georgia;pointer-events:none}
+#world2bStage .w2b-live-gear{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5cqw}#world2bStage .w2b-live-gear-label{color:#9ed9f3;font-size:.9cqw}#world2bStage .w2b-live-gear-state{font-size:.75cqw;color:#e4effa}#world2bMobile .w2b-live-gear-label,#world2bMobile .w2b-live-gear-state{display:block}
+body:has(#codexView[data-live-codex=ready]:not([hidden])) #testModeToggle{display:none!important}
