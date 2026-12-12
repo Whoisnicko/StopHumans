@@ -9,11 +9,11 @@
  let stats=statNames.map(k=>[k,'—']),points=0,slots=[],equipmentMap={};
  function profile(){
   const p=campaignProfileInit(),t=progressionNormalize(p.progression).training,build=talentBuild(null);
-  const snapshot=progressionSnapshot(p,'warlord',false,2,build),h=heroNew('warlord',build,1,snapshot),d=talentHeroStats(h);
+  const snapshot=progressionSnapshot(p,'warlord',false,2,build),h={classId:'warlord',wave:1,build,armoryBonuses:armoryBonuses(armoryEquipment(snapshot))},d=talentHeroStats(h);
   const fmt=n=>Number.isFinite(n)?String(Math.round(n*100)/100):'—';
   const xp=skillXp(t.receipts);points=treePoints(t);slots=combatForBuild(t.tree.combatSlots,build);
   equipmentMap=armoryEquipment(snapshot);
-  stats=[['Level',fmt(skillLevel(xp))],['Lifetime XP',fmt(xp)],['Health',fmt(d.maxHp)],['Attack',fmt(d.damage)],['Damage reduction',fmt(100*armoryBonus(h,'reduction'))+'%'],['Speed',fmt(d.moveSpeed)],['Attack interval',fmt(d.attackInterval)+' s'],['Max Rage',fmt(d.maxResource+(armoryBonus(h,'maxRage')||0))]];
+  stats=[['Level',fmt(skillLevel(xp))],['Lifetime XP',fmt(xp)],['Health',fmt(d.maxHp)],['Attack',fmt(d.damage)],['Damage reduction',fmt(100*armoryBonus(h,'reduction'))+'%'],['Speed',fmt(d.moveSpeed)],['Attack interval',fmt(d.attackInterval)+' s'],['Max Rage',fmt(armoryMaxRage(h))]];
  }
  const skillName=i=>i===5?'Skill Mastery':combatDef(slots[i])?.name||'Empty slot';
  const gearName=i=>!gearKeys[i]?'Not a game slot':PROGRESSION_CATALOG[equipmentMap[gearKeys[i]]]?.name|| (equipmentMap[gearKeys[i]]||'Empty').replace('warlord.','');
@@ -36,7 +36,7 @@
  for(const b of view.querySelectorAll('[data-w2b-skill]')){const i=Number(b.dataset.w2bSkill);b.textContent=skillName(i);b.setAttribute('aria-label',skillName(i))}
  for(const b of view.querySelectorAll('[data-w2b-balance]'))b.textContent=String(emberBalance());
  for(const b of view.querySelectorAll('[data-live-stat]'))b.textContent=stats[Number(b.dataset.liveStat)][1];
- for(const b of view.querySelectorAll('[data-live-gear]')){const i=Number(b.dataset.liveGear);b.textContent=gearName(i);b.setAttribute('aria-label',gear[i]+': '+gearName(i))}
+ for(const b of view.querySelectorAll('[data-live-gear]')){const i=Number(b.dataset.liveGear);b.replaceChildren(make('span','w2b-live-gear-label',gear[i]),make('span','w2b-live-gear-state',gearName(i)));b.setAttribute('aria-label',gear[i]+': '+gearName(i))}
  for(const b of view.querySelectorAll('[data-live-skill]')){const i=Number(b.dataset.liveSkill);b.replaceChildren();if(i<5&&slots[i]){const art=make('span','tree-ux-icon');art.innerHTML=treeIcon(slots[i]);b.append(art)}b.append(make('span','',skillName(i)));b.setAttribute('aria-label',skillName(i))}
  const progress=skillLevelProgress(skillXp(progressionNormalize(campaignProfileInit().progression).training.receipts));progressText.textContent='Level '+progress.level+' / '+SKILL_XP_RULES.maxLevel+' · '+(progress.max?'Max level':progress.current+' / '+progress.required+' XP');progressFill.style.width=progress.percent+'%';
  }
@@ -53,7 +53,7 @@
  target('Warlord progression',65,48.7,29,7.7,progression);target('Allocate skill points',92.3,58,2.7,3.8,progression);
  target('Upgrade Warlord',66.5,82.3,26.4,9,progression);target('Ice Regent doctrine',9.4,82.1,52.6,11.5,native('#talentMenu'));stage.append(pointLabel,...rankLabels);
  const liveStats=make('div','w2b-live-stats');statNames.forEach((k,i)=>{const r=row(k,'—');r.lastChild.dataset.liveStat=i;liveStats.append(r)});stage.append(liveStats);
- const progressWrap=make('div','w2b-live-progress'),progressText=make('span'),progressTrack=make('div','w2b-live-track'),progressFill=make('span');progressTrack.append(progressFill);progressWrap.append(progressText,progressTrack);stage.append(progressWrap);
+ const abilitiesLabel=make('span','w2b-live-abilities-label','Combat slots (5)');stage.append(abilitiesLabel);const progressWrap=make('div','w2b-live-progress'),progressText=make('span'),progressTrack=make('div','w2b-live-track'),progressFill=make('span');progressTrack.append(progressFill);progressWrap.append(progressText,progressTrack);stage.append(progressWrap);
  view.dataset.liveWarlord='ready';
  const mh=make('header');mh.append(make('h2','','Warlord Chamber · Ice Regent'),wallet());const art=make('img','w2b-portrait');art.src='assets/ui/world2b-throne.webp';art.alt='Ice Regent on the frozen throne';art.onerror=()=>{art.hidden=true};mobile.append(mh,make('p','w2b-muted','Base Warlord · wave 1 · permanent equipment'),art);
  const grid=(heading,items)=>{mobile.append(make('h3','',heading));const g=make('div','w2b-grid');items.forEach(i=>g.append(i));mobile.append(g)};
