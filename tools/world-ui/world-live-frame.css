@@ -1,0 +1,31 @@
+@media(min-width:851px) and (min-aspect-ratio:5/4){
+ html body #front:is(.world2b-active,.r4-mode-parent):not([hidden]),html body #front:has(> #homeView.world-art-ready:not([hidden])):not([hidden]){
+  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:none!important;max-width:none!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;place-items:center!important;padding:0!important;margin:0!important;gap:0!important;box-sizing:border-box!important;overflow:hidden!important;
+ }
+ html body #front > #homeView.world-approved.world-art-ready:not([hidden]),html body #front.world2b-active > #warlordChamberView.world2b-ready:not([hidden]):not(.world2b-fallback),html body #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){
+  position:relative!important;inset:auto!important;display:block!important;flex:none!important;align-self:center!important;justify-self:center!important;
+  width:var(--world-frame-width)!important;height:var(--world-frame-height)!important;aspect-ratio:1672/941!important;
+  min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+  margin:0!important;padding:0!important;border:0!important;box-sizing:border-box!important;transform:none!important;zoom:1!important;overflow:hidden!important;
+ }
+ html body #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden]){isolation:isolate;background:#080710!important}
+ html body.world-live-immersive #front.world2c-active.r4-mode-parent > #summonerChamberView.world2c-ready:not([hidden])::before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+  background:linear-gradient(0deg,#0b0718aa,transparent 35%,transparent 65%,#0b0718aa),var(--world-summoner-art,linear-gradient(135deg,#23103d,#10091d)) center/cover no-repeat!important;
+  filter:blur(16px) brightness(.58)!important;transform:scale(1.06)!important;
+ }
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode{
+  position:absolute!important;left:0!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translateY(-50%)!important;
+  width:100%!important;height:calc(var(--world-frame-width) * 864 / 1821)!important;aspect-ratio:1821/864!important;
+  min-height:0!important;max-width:100%!important;max-height:100%!important;zoom:1!important;box-sizing:border-box!important;
+ }
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode .r4-scene{inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;transform:none!important;zoom:1!important}
+ html body #front.world2c-active.r4-mode-parent #world2cStage.r4-mode img.r4-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;zoom:1!important;padding:0!important;margin:0!important;border:0!important;clip-path:none!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet{font:700 var(--world-ember-font)/1.15 Georgia,serif!important;gap:.3em!important;white-space:nowrap!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet > span:not(.ember-wallet-label){font-size:1em!important;font-variant-numeric:tabular-nums!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .ember-wallet-label{font-size:.85em!important;letter-spacing:0!important;text-transform:none!important}
+ html body #front :is(#homeWallet,#world2bStage .w2b-wallet,#world2cStage .r4-wallet) .currency-icon{width:1.45em!important;height:1.45em!important}
+}
+
+@media(min-width:851px) and (min-aspect-ratio:5/4){body.world-live-menu.world-live-immersive #front.r4-mode-parent{isolation:isolate}body.world-live-menu.world-live-immersive #front.r4-mode-parent::after{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(0deg,#11071d,transparent 45%,#11071d),var(--world-summoner-art,linear-gradient(120deg,#160825,#391253,#0b1227)) center/cover no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9);pointer-events:none}}
