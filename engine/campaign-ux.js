@@ -76,7 +76,7 @@ function launch(resume){
  if(resume)globalThis.ArmyLab.resumeCampaign();else{get('army5campaignLevel').value=level;get('army6formation').value=army;get('army5campaignLoad').click();}
  if(!globalThis.ArmyLab.managed())sandboxExit();
 }
-view.addEventListener('keydown',e=>{const b=e.target.closest('[data-cux-tab]');if(!b)return;const i=tabs.indexOf(b.dataset.cuxTab);const next=e.key==='ArrowRight'?tabs[(i+1)%3]:e.key==='ArrowLeft'?tabs[(i+2)%3]:e.key==='Home'?tabs[0]:e.key==='End'?tabs[2]:null;if(next){e.preventDefault();selectTab(next,true);}});
+window.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-cux-tab]');if(!b||view.hidden||!view.contains(b))return;const i=tabs.indexOf(b.dataset.cuxTab);const next=e.key==='ArrowRight'?tabs[(i+1)%3]:e.key==='ArrowLeft'?tabs[(i+2)%3]:e.key==='Home'?tabs[0]:e.key==='End'?tabs[2]:null;if(next){e.preventDefault();e.stopPropagation();selectTab(next,true);}},true);
 view.addEventListener('change',e=>{const id=e.target.id;if(id==='cuxRosterDifficulty'){previewDifficulty=e.target.value;renderFull();get(id)?.focus({preventScroll:true});}if(id==='armyLaunchDifficulty'){difficulty=e.target.value;previewDifficulty=null;renderFull();get(id)?.focus({preventScroll:true});}if(id==='armyLaunchFormation')formation=e.target.value;if(id==='armyLaunchRelic')relicIndex=Number(e.target.value);});
 view.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
