@@ -22,3 +22,9 @@
 - [R5.2 CI 48916863329](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329), tested checkout cda2d6789e61cd061b43886987c92ab728f40880, was in progress at observation. First run 48916818518 failed before rendering due to unsupported Ubuntu 26.04; runner pinned to 24.04.
 - [Project report](VIS.UI.2D-A9.3-R5-PROJECT.md) updated at 435ef52fd9c4b9380cb21213fd4d1a8df2f0ce57. Only experimental workflow and docs changed; original assets/gameplay/main untouched.
 - Next: fetch current CI status, logs and screenshot/report artifact frost-r52-real-browser-evidence. Confirm actual browser quality and Cloudflare; fix only measured defects and record results. No R5.3 or production integration until R5.2 accepted. Recover only this handoff, PROJECT and relevant versioned assets; no full chat history.
+
+
+## R5.2 results — 2026-12-11 ART
+- Browser CI [48916863329](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329) SUCCESS; Cloudflare probe loaded; 36/36 cases, zero recorded JS errors, 60 FPS mean Frozen/Ashen on runner. [Actual screenshot/report archive](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329/artifacts/16591132840).
+- [PROJECT report](VIS.UI.2D-A9.3-R5-PROJECT.md) updated at 1050a95ada878eb1ce2cc8eb41d7f339e6d7c16a. Real screenshots reviewed; Frozen visibility issue remains. Technical pass, artistic gate open; dense animation and Fire baseline regression pending.
+- Next R5.2A: refine Frozen contrast only, preserve original atlas, Ashen and Fire; repeat real browser QA and compare dense motion. No production changes. Resume from this handoff only.
