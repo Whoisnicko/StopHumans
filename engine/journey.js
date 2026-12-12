@@ -70,8 +70,8 @@ function journeyMap(animate=false){
  const start=bx(done),x=selected?start+step/2:start,y=selected?ny(selected.side):by;
  const warlord=heroClass(S).id==='warlord',heroSrc=warlord?'assets/visual-lab/winter-regent-r31-guard.png':'assets/journey/3g-summoner.webp';
  const heroVB=warlord?'0 0 384 256':'4 12 128 122';
- const marker=JourneyExpedition.marker({hero:warlord?'warlord':'sorcerer',x,y,start,fromY:by,controlX:selected?start+step/4:start,controlY:by,animate});
- const contents=`<rect width="${width}" height="${height}" fill="#101923"/><image class="j3g-art" href="${art}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice"/><rect width="${width}" height="${height}" fill="#09141a" opacity=".27"/>${JourneyExpedition.weather(region)}${paths}${nodes}${battle}${marker}`;
+ const marker=window.JourneyExpedition?JourneyExpedition.marker({hero:warlord?'warlord':'sorcerer',x,y,start,fromY:by,controlX:selected?start+step/4:start,controlY:by,animate}):'<g transform="translate('+x+' '+y+')"><circle r="14" fill="#70dbf5" stroke="#e5fbff"/></g>';
+ const contents=`<rect width="${width}" height="${height}" fill="#101923"/><image class="j3g-art" href="${art}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice"/><rect width="${width}" height="${height}" fill="#09141a" opacity=".27"/>${window.JourneyExpedition?JourneyExpedition.weather(region):""}${paths}${nodes}${battle}${marker}`;
  const focusedX=Math.max(0,Math.min(width-380,start+step/2-190));
  const label=`Campaign route, ${done} of ${limit} waves completed, ${region}`;
  return `<svg class="j-map-wide" viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${contents}</svg><svg class="j-map-focus" viewBox="${focusedX} 62 380 405" role="img" aria-label="Current route and next battle, ${region}">${contents}</svg>`;
