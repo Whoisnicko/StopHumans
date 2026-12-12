@@ -393,6 +393,11 @@ const REGIONAL_CHALLENGES=Object.freeze({
 function normalizeRegionalSeals(p){return Object.keys(REGIONAL_CHALLENGES).filter(id=>Array.isArray(p?.regionalSeals)&&p.regionalSeals.includes(id));}
 function challengeRunNormalize(value){return value&&value.version===1&&typeof value.failed==='boolean'?{version:1,failed:value.failed}:null;}
 function challengeEvent(event,state=S){
+ if(state?.sandbox){
+  const r=state.army5Run,t=r?.challengeTrack;
+  if(state===S&&globalThis.ArmyLab?.managed()&&state.phase==='fight'&&t?.regionIndex===r.regionIndex&&!r.finished&&!state.sandboxGod&&REGIONAL_CHALLENGES[biomeId(state)]?.event===event)t.failed=true;
+  return;
+ }
  if(!state||state.sandbox||state.phase!=='fight'||state.campaign?.maxWaves!==5||!state.campaign.challenge)return;
  if(REGIONAL_CHALLENGES[biomeId(state)]?.event===event)state.campaign.challenge.failed=true;
 }
