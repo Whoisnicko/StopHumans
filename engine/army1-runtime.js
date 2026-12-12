@@ -216,12 +216,28 @@ function campaignPrompt(){
  }
  if(run.heroPending){const doctrine=typeof talentInit==='function'&&typeof TALENT_BRANCHES!=='undefined'?'<label>Warlord doctrine <select id="armyDoctrine"><option value="none">None</option>'+Object.entries(TALENT_BRANCHES).filter(([id])=>talentInit().ranks[id]>0).map(([id,d])=>'<option value="'+id+'">'+d.name+' · Rank '+talentInit().ranks[id]+'</option>').join('')+'</select></label>':'';showOv('<section class="journey-screen"><small>REGIONAL HERO SELECTION</small><h2>'+BIOME_DATA[run.region].name+'</h2><p>Choose your hero for the next five waves. Nexus '+S.wallHp+'/'+S.wallMax+' · Guardians and souls retained.</p>'+doctrine+'<div class="j-choices"><button type="button" class="j-choice" data-army5hero="warlord"><strong>Warlord</strong><span>Melee combat</span></button><button type="button" class="j-choice" data-army5hero="sorcerer"><strong>Summoner</strong><span>Spell casting</span></button></div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button></section>');}
 }
+let nativeTravel=null;
+function nativeTravelActive(){return !!nativeTravel&&nativeTravel.owner===S&&nativeTravel.run===S.army5Run&&nativeTravel.section.isConnected&&!el('ov')?.hidden;}
+function playNativeTravel(old,r){
+ const map=document.querySelector('#ov .j3h-native-map'),section=map?.closest('.journey-screen'),adapter=window.JourneyExpedition;
+ if(!section||!adapter||!map.parentElement)return false;
+ const nodes=globalThis.ArmyJourney.choices(old.run,routeNodes(old.run)),index=nodes.findIndex(n=>n.id===r.choice.id);
+ if(index<0)return false;
+ const owner=S,run=S.army5Run,token={owner,run,section};nativeTravel=token;
+ section.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+ section.querySelector('h2').textContent='Travelling to the next battle';
+ const notice=el('army5notice');if(notice)notice.textContent=r.choice.name+' · Route saved';
+ map.parentElement.innerHTML=adapter.nativeMap(old.run.routePending.region,old.run.hero,nodes,index);
+ const convoy=section.querySelector('[data-j3h-convoy]'),deadline=performance.now()+2200;
+ const settle=()=>{if(nativeTravel!==token)return;if(!nativeTravelActive()){nativeTravel=null;return;}if(convoy?.dataset.motion!=='done'&&performance.now()<deadline){setTimeout(settle,40);return;}nativeTravel=null;section.querySelector('h2').textContent='Arrival at '+r.choice.name;hideOv();renderUI();campaignPrompt();};
+ setTimeout(settle,0);return true;
+}
 function chooseRoute(id){
  if(!managed()||S.phase!=='prep')return false;
  const J=globalThis.ArmyJourney,r=J.choose(S.army5Run,id,S.wallHp,S.wallMax,S.gold,routeNodes(S.army5Run));if(!r)return false;
  const old={run:S.army5Run,hp:S.wallHp,gold:S.gold};S.army5Run=r.run;S.wallHp=r.hp;S.gold=r.gold;
  if(!saveCheckpoint()){S.army5Run=old.run;S.wallHp=old.hp;S.gold=old.gold;return false;}
- log(r.choice.name+' · Nexus '+S.wallHp+'/'+S.wallMax);hideOv();renderUI();campaignPrompt();return true;
+ log(r.choice.name+' · Nexus '+S.wallHp+'/'+S.wallMax);if(typeof document.querySelector==='function'&&playNativeTravel(old,r))return true;hideOv();renderUI();campaignPrompt();return true;
 }
 function finiteMagic(){return typeof magicNewData==='function'?magicNewData({infinite:false,noCooldown:false,testTier:1},true):{infinite:false,noCooldown:false,testTier:1};}
 function setCampaignHero(id,restored=null){
@@ -245,6 +261,7 @@ function chooseHero(id){
 }
 function beforeFight(){
  if(!managed())return true;
+ if(nativeTravelActive())return false;
  if(S.army5Run.routePending||S.army5Run.heroPending){campaignPrompt();return false;}
  if(S.army5Run.finished)return false;
  S.sandboxGod=false;if(S.magic){S.magic.infinite=false;S.magic.noCooldown=false;S.magic.testTier=1;}
