@@ -1,4 +1,4 @@
-/* BOSS.2B R1 — Frost Inquisitor. Free Sandbox only; all tuning in data. */
+/* BOSS.2B R2 — Frost Inquisitor. Free Sandbox only; all tuning in data. */
 const INQUISITOR_CONFIG=Object.freeze({
  title:'Heart of Eternal Winter',limit:65,limits:Object.freeze({easy:65,normal:65,veteran:55,hard:45,nightmare:45}),
  arrival:1.8,transform:.30,transformation:1.1,crystalThreshold:.72,
@@ -9,6 +9,7 @@ const INQUISITOR_CONFIG=Object.freeze({
  lance:Object.freeze({name:'Frost Lance',windup:1.8,radius:11,damage:1.85}),
  zero:Object.freeze({name:'Absolute Zero',windup:3,radius:36,damage:1.6,freeze:1.1}),
  blow:Object.freeze({name:'Frozen Verdict',windup:2,radius:28,damage:2.35}),
+ counters:Object.freeze({'Glacial Prison':Object.freeze({spell:'fire',aim:'zone',hint:'FIRE ON MARKED ICE · OR BARRIER'}),'Frost Lance':Object.freeze({spell:'grasp',aim:'boss',hint:'GRASP ON BOSS · OR BARRIER'}),'Absolute Zero':Object.freeze({spell:'lightning',aim:'boss',hint:'LIGHTNING ON BOSS · OR BARRIER'}),'Frozen Verdict':Object.freeze({spell:'fire',aim:'boss',hint:'FIRE ON BOSS · OR BARRIER'})}),
  siegeWindup:1.8,rageWindup:2.5,rageSpeed:260,parryWindow:.40,parryRecovery:1.8,perfectRecovery:1
 });
 function inquisitorOwns(e,s){return bossLabSession(s)&&!s.momentumLab&&!s.resonanceLab&&e?.bossId==='inquisitor';}
@@ -35,9 +36,29 @@ function inquisitorCleanup(s){for(const q of s.enemies||[])if(q.inquisitorCrysta
 function inquisitorDamageFactor(e,s){return 1-INQUISITOR_CONFIG.crystals.reduction*inquisitorCrystals(e,s).length;}
 function inquisitorTarget(e,targets){return bossLabChooseTarget(e,S,targets);}
 function inquisitorCluster(targets,r){let best=null,score=-1;for(const u of targets){if(infusionHidden(u))continue;const n=targets.filter(v=>!infusionHidden(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=r+radius(v)).length;if(n>score){score=n;best=u;}}return best;}
+function inquisitorMagicDuel(s){return s?.hero?.classId==='sorcerer';}
+function inquisitorCounterHint(e){return e?.bossLab?.cast?.counter?.hint||'DODGE / STATIONARY PARRY';}
+function inquisitorClash(e,source,x,y,label){
+ const b=e.bossLab;b.clash={x,y,source,left:.8,total:.8,fromX:e.x,fromY:e.y,label};
+ S.fx.push({k:'ring',x,y,r:30,c:source==='fire'?'m':'soul',t:.65,T:.65});
+ floatText(x,y-25,label,'gold',12);sfx(source==='barrier'?'arcaneBlock':'clank');
+}
+function inquisitorCancel(e,source,x=e.x,y=e.y){
+ const b=e.bossLab;b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+INQUISITOR_CONFIG.interruptRecovery;
+ inquisitorClash(e,source,x,y,source==='fire'?'ICE SHATTERED':'SPELL CLASH');
+ bossLabAnnounce(e,'INTERRUPTED · '+source.toUpperCase());return true;
+}
+function inquisitorFireCounter(target,r,s){
+ if(!inquisitorMagicDuel(s))return 0;let count=0;
+ for(const e of s.enemies||[]){if(!inquisitorOwns(e,s)||e.hp<=0)continue;const a=e.bossLab?.cast;if(a?.counter?.aim==='zone'&&a.counter.spell==='fire'&&Math.hypot(a.x-target.x,a.y-target.y)<=r){inquisitorCancel(e,'fire',a.x,a.y);count++;}}
+ for(const u of s.units||[]){const own=u.inquisitorFreeze;if(!own||u.down||u.hp<=0)continue;if((s.fightT||0)>=own.until){delete u.inquisitorFreeze;continue;}if(Math.hypot(u.x-target.x,u.y-target.y)>r+radius(u))continue;
+ if((u.frostUntil||0)<=own.until+1e-6){u.frostUntil=Math.max(own.prior||0,s.fightT||0);floatText(u.x,u.y-28,'THAWED','gold',11);count++;}delete u.inquisitorFreeze;}
+ return count;
+}
 function inquisitorCast(e,d,u){
  const b=e.bossLab,c=INQUISITOR_CONFIG;b.mode='cast';
  const a=b.cast={name:d.name,x:u.x,y:u.y,left:d.windup,total:d.windup,radius:d.radius,factor:d.damage,freeze:d.freeze||0,target:u,single:d===c.blow,damage:0};
+ if(inquisitorMagicDuel(S))a.counter=c.counters[d.name]||null;
  if(d===c.lance)a.line=huntsmanRay(e.x,e.y,u.x-e.x,u.y-e.y);
  if(d===c.zero){
   // Three nonoverlapping fixed zones. At least one lateral safe route remains.
@@ -51,23 +72,28 @@ function inquisitorTryInterrupt(e,source,s){
  const b=e.bossLab;if(!b?.cast||b.mode!=='cast')return false;
  // Provoke redirects only; spell hits or actual control cancel the channel.
  if(source==='provoke')return false;
- b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+INQUISITOR_CONFIG.interruptRecovery;
- bossLabAnnounce(e,'INTERRUPTED · '+source.toUpperCase());return true;
+ if(b.cast.counter&&(b.cast.counter.aim!=='boss'||b.cast.counter.spell!==source))return false;
+ return inquisitorCancel(e,source);
 }
 function inquisitorImpact(e,a,u){
  if(heroIsTarget(u)&&bossLabParryHit(e,a,u,S))return;
  if(heroIsTarget(u)&&martialInvulnerable())return;
+ const shieldBefore=u.arcaneShieldTime>0?u.arcaneShield||0:0;
  const d=heroDamageTarget(u,ashEnemyAttack(e)*a.factor);
+ const blocked=!!a.counter&&shieldBefore>0&&d<=0&&(u.arcaneShield||0)<shieldBefore;
+ if(blocked){inquisitorClash(e,'barrier',u.x,u.y,'ICE BLOCKED');return;}
  if(d>0){u.flash=.15;feelNumber(u.x,u.y-radius(u)-10,d,'ally');feelImpact(u.x,u.y,'steel',u,0,true);}
  if(a.freeze&&u.hp>0&&!u.down&&!sandboxGod()){
-  u.frostUntil=Math.max(u.frostUntil||0,(S.fightT||0)+a.freeze);frostClearMotion(u);
+  const prior=u.frostUntil||0,until=(S.fightT||0)+a.freeze;
+  if(a.counter&&until>=prior){const prev=u.inquisitorFreeze;u.inquisitorFreeze={until,prior:prev&&prior<=prev.until+1e-6?prev.prior:prior};}
+  u.frostUntil=Math.max(prior,until);frostClearMotion(u);
   if(heroIsTarget(u)){heroStopMove(u);WarlordPrecision.clear(u);if(u.martial){u.martial.charge=null;u.martial.storm=null;}}
   floatText(u.x,u.y-30,'FROZEN','soul',11);
  }
 }
 function inquisitorAdvance(e,dt){
  if(!inquisitorOwns(e,S)||e.hp<=0)return false;
- const c=INQUISITOR_CONFIG,b=e.bossLab||(e.bossLab=inquisitorNew(S));b.elapsed+=dt;e.moving=false;
+ const c=INQUISITOR_CONFIG,b=e.bossLab||(e.bossLab=inquisitorNew(S));b.elapsed+=dt;e.moving=false;if(b.clash){b.clash.left-=dt;if(b.clash.left<=0)b.clash=null;}
  const targets=bossLabTargets(S),target=inquisitorTarget(e,targets);
  if(!b.mode.startsWith('rage')){
   const remain=b.limit-b.elapsed;for(const mark of [15,5])if(remain<=mark&&(!b.warning||mark<b.warning)){b.warning=mark;bossLabAnnounce(e,'ENRAGE IN '+mark+'s');break;}
@@ -80,7 +106,7 @@ function inquisitorAdvance(e,dt){
  if(b.mode==='arrival'||b.mode==='transform'){b.left-=dt;if(b.left<=0)b.mode='hunt';return true;}
  const controlled=spellEnemyRooted(e)||ascensionControlled(e);
  if(b.cast){
-  const a=b.cast;if(controlled){inquisitorTryInterrupt(e,'grasp',S);return true;}
+  const a=b.cast;if(controlled&&!a.counter){inquisitorTryInterrupt(e,'grasp',S);return true;}
   a.left-=dt;if(a.left>0)return true;
   b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+(b.phase===2?c.phase2Recovery:c.recovery);
   for(const u of targets)if((!a.single||a.target===u)&&bossLabCastContains(a,u))inquisitorImpact(e,a,u);
@@ -119,6 +145,7 @@ function inquisitorDraw(e,s){
  if(a.line){const l=a.line;ctx.globalAlpha=.24;ctx.lineWidth=a.radius*2;ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);}
  else for(const z of a.zones||[a]){ctx.beginPath();ctx.arc(z.x,z.y,z.radius,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.lineWidth=3;ctx.beginPath();ctx.arc(z.x,z.y,z.radius-3,-Math.PI/2,-Math.PI/2+Math.PI*2*q);ctx.stroke();ctx.lineWidth=2;}
  }
+ if(b.clash){const f=b.clash,q=Math.max(0,Math.min(1,f.left/f.total)),color=f.source==='fire'?'#ffc16a':f.source==='grasp'?'#cfb4ff':'#e4faff';ctx.save();ctx.globalAlpha=q;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,12+(1-q)*28,0,Math.PI*2);ctx.stroke();if(f.source!=='barrier'){ctx.beginPath();ctx.moveTo(f.fromX,f.fromY);ctx.lineTo(f.x,f.y);ctx.stroke();}for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=8+(1-q)*26;ctx.beginPath();ctx.moveTo(f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr);ctx.lineTo(f.x+Math.cos(a)*(rr+8),f.y+Math.sin(a)*(rr+8));ctx.stroke();}ctx.restore();}
  if(b.phase===2){ctx.strokeStyle='#a4e5ff';ctx.lineWidth=3;ctx.globalAlpha=.72;ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.55,e.r+13,e.r*.6,0,0,Math.PI*2);ctx.stroke();}
  ctx.restore();
 }
