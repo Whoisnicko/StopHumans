@@ -34,11 +34,11 @@ jobs:
             ok=1
             for f in "${files[@]}"; do
               if ! curl -fsSL --max-time 15 "$QA_PREVIEW_ORIGIN/$f?v=$GITHUB_SHA" -o /tmp/remote || ! cmp -s "$f" /tmp/remote; then
-                echo "Pending exact preview $f"; ok=0; break
+                echo "Pending exact production $f"; ok=0; break
               fi
             done
             if [[ "$ok" == 1 ]]; then
-              echo "VERIFIED_PRODUCTION=$QA_PREVIEW_ORIGIN SHA=$GITHUB_SHA"
+              echo "VERIFIED_PRODUCTION=$QA_PREVIEW_ORIGIN SHA=$(git rev-parse HEAD)"
               exit 0
             fi
             sleep 10
@@ -62,7 +62,7 @@ jobs:
           s=s.replace(finish,"console.log('Deployed resource failures',JSON.stringify(missing));assert.deepEqual(missing,[],'missing runtime resources');"+finish+"console.log('VERIFIED_PRODUCTION_BROWSER='+origin);");
           fs.writeFileSync('tests/qa-final4d5-production.tmp.cjs',s);
           NODE
-          node tests/qa-final4d4-deployed.tmp.cjs
+          node tests/qa-final4d5-production.tmp.cjs
       - name: Recheck main after live smoke
         run: |
           git fetch origin main
