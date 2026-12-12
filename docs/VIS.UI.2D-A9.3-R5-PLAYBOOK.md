@@ -28,3 +28,10 @@
 - Browser CI [48916863329](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329) SUCCESS; Cloudflare probe loaded; 36/36 cases, zero recorded JS errors, 60 FPS mean Frozen/Ashen on runner. [Actual screenshot/report archive](https://github.com/Whoisnicko/StopHumans/actions/runs/48916863329/artifacts/16591132840).
 - [PROJECT report](VIS.UI.2D-A9.3-R5-PROJECT.md) updated at 1050a95ada878eb1ce2cc8eb41d7f339e6d7c16a. Real screenshots reviewed; Frozen visibility issue remains. Technical pass, artistic gate open; dense animation and Fire baseline regression pending.
 - Next R5.2A: refine Frozen contrast only, preserve original atlas, Ashen and Fire; repeat real browser QA and compare dense motion. No production changes. Resume from this handoff only.
+
+
+## R5.2A handoff — 2026-12-11 ART
+- Implementation: https://github.com/Whoisnicko/StopHumans/commit/f72cb9fb651cc763f555069c30baeb62d6eea14a; experimental only; original frost atlas unchanged. Frozen contrast and all-tier motion refinement, no Fire or mechanics changes. Mock QA 11,484 frames, 72 cases, exact Fire draw trace; pass.
+- [Browser QA run 48917867125](https://github.com/Whoisnicko/StopHumans/actions/runs/48917867125) rendering in progress at last observation. Retrieve report and frost-r52a-visual-evidence artifact before claiming browser/pixel/visual acceptance. 
+- [Branch preview](https://lab-a92b-official-spell-art.stophumans.pages.dev/summoner-fire-tiers-lab) deployment of this implementation not yet confirmed; [check runs](https://github.com/Whoisnicko/StopHumans/commit/f72cb9fb651cc763f555069c30baeb62d6eea14a/checks). Verify immutable stophumans preview for tested code, not other projects.
+- [PROJECT report](VIS.UI.2D-A9.3-R5-PROJECT.md) contains exact scope, tests and blockers. Next: inspect before/after real GIFs, verify Fire pixel regression, native FPS, Cloudflare; then decide artistic gate. No main changes or R5.3 until approval. Resume only this handoff.
