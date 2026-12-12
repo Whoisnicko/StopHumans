@@ -5,6 +5,10 @@
  const routes={home:'homeView',continue:'continueControlsView',new:'campaignMapView',campaign:'campaignMapView',sanctum:'sanctumView',codex:'codexView',treasury:'treasuryView',scores:'scoresView',settings:'settingsView',credits:'creditsView','campaign-sandbox':'sandboxLaunchView','deck-builder':'deckBuilderView','new-confirm':'heroSelectView','warlord-armory':'warlordArmoryView','skill-mastery':'skillMasteryView','guardian-forge':'guardianForgeView','sanctum-talents':'talentView'};
  let current='homeView',history=[],selected=-1,filter='all',status='';
  const picker=$('labScreen');
+ // Include newly added production front views automatically; never invoke their game handlers.
+ for(const view of views)if(!labels[view.id])labels[view.id]=view.querySelector('h2')?.textContent.trim()||view.id;
+ const seed=$('settingsView');if(seed){for(const id of ['volume','musicLevel','sfxLevel']){const el=$(id);if(el)el.value='70'}for(const id of ['musicOpt','soundOpt','mergeConfirmOpt']){const el=$(id);if(el)el.checked=true}}
+
  for(const [id,label] of Object.entries(labels)){if($(id)){const o=document.createElement('option');o.value=id;o.textContent=label;picker.append(o)}}
  function go(id,push=true){if(!$(id)||!labels[id])return;if(push&&current!==id)history.push(current);if(id==='homeView')history=[];current=id;views.forEach(v=>v.hidden=v.id!==id);front.scrollTop=0;picker.value=id;$('labStatus').textContent=labels[id];}
  function back(){go(history.pop()||'homeView',false)}
