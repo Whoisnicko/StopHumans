@@ -29,16 +29,21 @@ jobs:
           npx playwright install chromium --with-deps
       - name: Campaign UX regression
         run: |
-          node tests/campaign-ux1.cjs
+          # UX1 is superseded by UX1B (single campaign; legacy launch removed).
           node tests/campaign-ux1b.cjs
       - name: Native route and reload smoke
+        if: success() || failure()
         run: node tests/army7-browser-smoke.cjs
       - name: Regional crystal continuity and dual hero
+        if: success() || failure()
         run: node tests/living-crystal-browser.cjs
       - name: Classic motion regression
+        if: success() || failure()
         run: node tests/journey3h-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: living-crystal-evidence
-          path: journey3g-evidence/
+          path: |
+            journey3g-evidence/
+            campaign-ux1b-evidence/
