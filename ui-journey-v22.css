@@ -4,3 +4,14 @@
 
 /* JOURNEY.3G — original cartography, contrast and responsive decision focus. */
 .j-map .j-map-wide{max-height:47vh}.j-map .j-map-focus{max-height:37vh}.j-map .j-route-under{fill:none;stroke:#09151b;stroke-width:8;stroke-linecap:round;opacity:.88}.j-map path.j-available{stroke:#ffe1a1;stroke-width:4;stroke-dasharray:9 5}.j-map path.j-chosen{stroke:#ffdc85;stroke-width:5}.j-map path.j-future,.j-map path.j-past-path{stroke:#9da8ad;stroke-width:2;stroke-dasharray:2 7;opacity:.78}.j-map .j-label,.j-map .j-num,.j-map .j-check{paint-order:stroke;stroke:#101820;stroke-width:3px;stroke-linejoin:round}.j-map .j-label{font-size:12px}.j-map .j-num{font-size:15px}.j-map .j-check{font-size:10px;letter-spacing:.04em}.j-map g.j-available>circle{stroke-width:3.5;fill:#14242c}.j-map g.j-chosen>circle{stroke-width:4;fill:#24332f}.j-map g.j-future>circle,.j-map g.j-past-path>circle{fill:#142028}.j-map .j-travel-3g{animation:jTravel3g .65s ease-in-out both}@keyframes jTravel3g{0%{transform:translate(var(--dx),var(--dy))}50%{transform:translate(var(--mx),var(--my))}100%{transform:translate(0,0)}}@media(max-width:700px){.j-map .j-map-focus{max-height:37vh}.j-map .j-label{font-size:14px}.j-choice{min-height:64px}}@media(prefers-reduced-motion:reduce){.j-map .j-travel-3g{animation:none!important}}
+
+/* JOURNEY.3H.1 — enhanced route readability; only Journey overlay. */
+.j-map .j3h-convoy.j-travel-3g{animation:none!important}
+.j-map g.j-future{opacity:.78}.j-map g.j-past-path{opacity:.65}.j-map path.j-future,.j-map path.j-past-path{stroke:#c0c7c9;opacity:.9}
+.j-map .j-label{fill:#fff0d5;stroke:#101820;stroke-width:4px}.j-map .j3h-native-map{max-height:36vh}
+.j-map .j3h-weather circle{opacity:.45;animation:j3hDrift var(--j3h-speed) ease-in-out var(--j3h-delay) infinite alternate;transform-box:fill-box;transform-origin:center}
+.j-map .j3h-snow circle{animation-name:j3hSnow}.j-map .j3h-embers circle{animation-name:j3hEmber}
+@keyframes j3hDrift{from{transform:translate(-4px,-5px);opacity:.16}to{transform:translate(12px,8px);opacity:.62}}
+@keyframes j3hSnow{from{transform:translate(-8px,-26px);opacity:.2}to{transform:translate(20px,28px);opacity:.7}}
+@keyframes j3hEmber{from{transform:translate(-4px,18px);opacity:.15}to{transform:translate(12px,-28px);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.j-map .j3h-weather circle{animation:none!important;opacity:.2}}
