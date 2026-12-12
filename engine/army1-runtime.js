@@ -164,13 +164,53 @@ function saveCheckpoint(){
  return checkpointOK;
 }
 function routeNodes(run){const p=run.routePending;if(!p)return [];try{return Journey.options((run.variant+1)*7919+(globalThis.ArmyProgress.rules.regions.indexOf(p.region)+1)*104729,Math.min(p.wave,4),5,1);}catch(e){return [];}}
+/* Classic rewards after the second and fourth local waves. The route can skip them.
+ * Choices are checkpointed before the next battle; a completed route cannot reopen them. */
+function optionalBlessingEligible(i){
+ if(typeof BLESS==='undefined'||!BLESS[i]||(BLESS[i].ok&&!BLESS[i].ok()))return false;
+ const caps={0:['archSpd',1.4],1:['warHp',1.6],2:['mageDmg',1.5],3:['coin',2]};
+ if(caps[i]){const [key,factor]=caps[i];return S.mods[key]*factor<=100;}
+ if(i===4)return S.spinsPer<999;
+ if(i===5)return S.holdsMax<9;
+ if(i===6)return S.wallMax<=98;
+ return true;
+}
+function prepareOptional(run,w){
+ if(![2,4].includes(w)||!run.routePending||typeof BLESS==='undefined'||typeof CARDS==='undefined')return;
+ const blessings=shuffle(BLESS.map((_,i)=>i).filter(optionalBlessingEligible)).slice(0,2).map(i=>'b:'+i);
+ const cards=S.deck.length<256?shuffle(Object.keys(CARDS)).slice(0,1).map(id=>'c:'+id):[];
+ const offers=[...blessings,...cards];if(offers.length)run.optionalReward={offers,chosen:null};
+}
+function optionalHTML(run){
+ const reward=run.optionalReward;if(!reward)return '';
+ if(reward.chosen)return '<p class="menu-small">Optional reward claimed for this wave.</p>';
+ const buttons=reward.offers.map(id=>{
+  const [type,key]=id.split(':');if(type==='c'&&Object.hasOwn(CARDS,key))return cardHTML(key,'data-army5optional="'+escapeHTML(id)+'"');
+  const b=type==='b'?BLESS[Number(key)]:null;return b?'<button class="offer" type="button" data-army5optional="'+id+'"><span class="ic">'+rewardArt(b)+'</span><span class="nm">'+escapeHTML(b.n)+'</span><span class="ds">'+escapeHTML(b.d)+'</span></button>':'';
+ }).join('');
+ return '<section><h3>Optional classic reward</h3><p class="menu-small">Choose one blessing or card before choosing your route, or continue without it.</p><div class="offers">'+buttons+'</div></section>';
+}
+function chooseOptional(id){
+ if(!managed()||S.phase!=='prep'||!S.army5Run.routePending)return false;
+ const run=S.army5Run,r=run.optionalReward;if(!r||r.chosen!==null||!r.offers.includes(id))return false;
+ const [type,key]=id.split(':'),index=Number(key);
+ if(type==='b'&&!optionalBlessingEligible(index)||type==='c'&&(!Object.hasOwn(CARDS,key)||S.deck.length>=256)||!['b','c'].includes(type))return false;
+ const fields=['gold','wallHp','wallMax','spinsPer','spinsLeft','holdsMax','result','resultSub'],old=Object.fromEntries(fields.map(k=>[k,S[k]])),mods={...S.mods},deck=[...S.deck],units=[...S.units,...S.bench.filter(Boolean)].map(u=>[u,{...u}]);
+ const rollback=()=>{S.army5Run=run;Object.assign(S,old);S.mods=mods;S.deck=deck;for(const [u,v] of units){for(const k of Object.keys(u))if(!Object.hasOwn(v,k))delete u[k];Object.assign(u,v);}};
+ try{
+  S.army5Run={...run,optionalReward:{offers:[...r.offers],chosen:id}};
+  if(type==='b'){BLESS[index].a();allMine().forEach(refreshHp);}else S.deck.push(key);
+  if(!saveCheckpoint()){rollback();return false;}
+ }catch(e){rollback();return false;}
+ prepUndoClear();renderUI();campaignPrompt();sfx('rewardClaim');return true;
+}
 function campaignPrompt(){
  if(!managed()||S.phase!=='prep')return;
  const run=S.army5Run,J=globalThis.ArmyJourney;
  if(run.finished){const html=globalThis.ArmyRewards?.terminalHTML?.();if(html)showOv('<h2>'+ (run.failed?'The Nexus has fallen':'Campaign conquered')+'</h2>'+html+'<button type="button" class="btn" data-front="home">Main menu</button>');return;}
  if(run.routePending){
  const nodes=J.choices(run,routeNodes(run));const cards=nodes.map((n,i)=>'<button type="button" class="j-choice" data-army5route="'+n.id+'" style="--node-color:'+n.color+'"><span class="j-choice-icon"><svg viewBox="-18 -18 36 36">'+(typeof journeyIcon==='function'?journeyIcon(n,0,0):'')+'</svg></span><span><small>ROUTE '+(i?'II':'I')+'</small><strong>'+n.name+'</strong><span>'+(n.heal?'Restore '+Math.min(n.heal,S.wallMax-S.wallHp)+' Nexus HP (up to 2)':'Gain '+n.souls+' souls')+'</span></span><span>›</span></button>').join('');
- showOv('<section class="journey-screen"><div class="j-heading"><div><small>CAMPAIGN · THE UNDERWORLD JOURNEY</small><h2>Choose your path</h2><p>Nexus '+S.wallHp+'/'+S.wallMax+' · Next: '+BIOME_DATA[run.region].name+' · Wave '+run.expectedWave+'</p></div></div><div class="j-map"><svg viewBox="0 0 340 120" role="img" aria-label="Two possible routes to the next battle"><path d="M30 60 Q85 60 170 25 Q255 60 310 60 M30 60 Q85 60 170 95 Q255 60 310 60" fill="none" stroke="#b8a273" stroke-width="2"/><circle cx="30" cy="60" r="16" fill="#15303a" stroke="#8bd5e6"/><circle cx="310" cy="60" r="16" fill="#252133" stroke="#b8a273"/>'+nodes.map((n,i)=>'<circle cx="170" cy="'+(i?95:25)+'" r="19" fill="#17252a" stroke="'+n.color+'"/>'+(typeof journeyIcon==='function'?journeyIcon(n,170,i?95:25):'')).join('')+'</svg></div><div class="j-choices">'+cards+'</div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button> <button type="button" class="j-menu" data-front="home">Save &amp; menu</button></section>');
+ showOv('<section class="journey-screen"><div class="j-heading"><div><small>CAMPAIGN · THE UNDERWORLD JOURNEY</small><h2>Choose your path</h2><p>Nexus '+S.wallHp+'/'+S.wallMax+' · Next: '+BIOME_DATA[run.region].name+' · Wave '+run.expectedWave+'</p></div></div><div class="j-map"><svg viewBox="0 0 340 120" role="img" aria-label="Two possible routes to the next battle"><path d="M30 60 Q85 60 170 25 Q255 60 310 60 M30 60 Q85 60 170 95 Q255 60 310 60" fill="none" stroke="#b8a273" stroke-width="2"/><circle cx="30" cy="60" r="16" fill="#15303a" stroke="#8bd5e6"/><circle cx="310" cy="60" r="16" fill="#252133" stroke="#b8a273"/>'+nodes.map((n,i)=>'<circle cx="170" cy="'+(i?95:25)+'" r="19" fill="#17252a" stroke="'+n.color+'"/>'+(typeof journeyIcon==='function'?journeyIcon(n,170,i?95:25):'')).join('')+'</svg></div>'+optionalHTML(run)+'<div class="j-choices">'+cards+'</div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button> <button type="button" class="j-menu" data-front="home">Save &amp; menu</button></section>');
  return;
  }
  if(run.heroPending){const doctrine=typeof talentInit==='function'&&typeof TALENT_BRANCHES!=='undefined'?'<label>Warlord doctrine <select id="armyDoctrine"><option value="none">None</option>'+Object.entries(TALENT_BRANCHES).filter(([id])=>talentInit().ranks[id]>0).map(([id,d])=>'<option value="'+id+'">'+d.name+' · Rank '+talentInit().ranks[id]+'</option>').join('')+'</select></label>':'';showOv('<section class="journey-screen"><small>REGIONAL HERO SELECTION</small><h2>'+BIOME_DATA[run.region].name+'</h2><p>Choose your hero for the next five waves. Nexus '+S.wallHp+'/'+S.wallMax+' · Guardians and souls retained.</p>'+doctrine+'<div class="j-choices"><button type="button" class="j-choice" data-army5hero="warlord"><strong>Warlord</strong><span>Melee combat</span></button><button type="button" class="j-choice" data-army5hero="sorcerer"><strong>Summoner</strong><span>Spell casting</span></button></div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button></section>');}
@@ -259,7 +299,7 @@ function completeWave(){
   if(journey&&typeof perfectDefenseAward==='function')perfectDefenseAward(S);
   sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
   if(step.kind==='campaign'){if(journey)globalThis.ArmyRewards?.prepareTerminal?.(run);S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
-  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
+  else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;prepareOptional(run,w);saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
    setResult(step.kind==='region'?'Region conquered':'Wave '+w+' survived','Prepare '+BIOME_DATA[run.region].name+' · wave '+next+'/5');}
   S.sandboxGod=false;renderUI();if(journey)campaignPrompt();return true;
  }
@@ -311,7 +351,7 @@ function mount(){
 const oldRender=renderUI;renderUI=function(...a){const result=oldRender(...a);mount();sync();return result;};
 const oldReset=sandboxResetBattle;sandboxResetBattle=function(message){if(active()&&S.phase==='fight'){snapshot=S.wallHp+'/'+S.wallMax;log('Battle ended · Nexus '+snapshot);}const r=oldReset(message);if(active())resetEffects();sync();return r;};
 const oldLoad=sandboxLoadEncounter;sandboxLoadEncounter=function(enc,...a){if(managed()&&!S.army5Run.finished&&!enc?.army5Run)return false;if(S?.army1&&!enc?.army5Run){delete S.army5Run;if(!enc?.queue?.some(q=>q.army1Id)){resetEffects();delete S.army1;}}return oldLoad(enc,...a);};
-window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,saveCheckpoint,resumeCampaign};
-if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest('[data-army5route],[data-army5hero],[data-army5save]');if(!b||!managed())return;let ok;if(b.dataset.army5route)ok=chooseRoute(b.dataset.army5route);else if(b.dataset.army5hero)ok=chooseHero(b.dataset.army5hero);else ok=saveCheckpoint();if(!ok&&el('army5notice'))el('army5notice').textContent='Could not save this decision. Retry; no reward was applied.';});
+window.ArmyLab={active,advance,mitigate,draw,sync,value,guardianDamage,locked,linked,silenced,magicFactor,onDeath,definitions:D,resetEffects,completeWave,failRun,managed,beforeFight,chooseRoute,chooseHero,chooseOptional,saveCheckpoint,resumeCampaign};
+if(typeof document.addEventListener==='function')document.addEventListener('click',e=>{const b=e.target.closest('[data-army5route],[data-army5hero],[data-army5optional],[data-army5save]');if(!b||!managed())return;let ok;if(b.dataset.army5route)ok=chooseRoute(b.dataset.army5route);else if(b.dataset.army5hero)ok=chooseHero(b.dataset.army5hero);else if(b.dataset.army5optional)ok=chooseOptional(b.dataset.army5optional);else ok=saveCheckpoint();if(!ok&&el('army5notice'))el('army5notice').textContent='Could not save this decision. Retry; no reward was applied.';});
 mount();
 })();
