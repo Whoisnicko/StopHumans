@@ -4,7 +4,7 @@ const root=process.cwd(),mime={'.html':'text/html','.js':'text/javascript','.css
 const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
 (async()=>{let browser;try{
 fs.mkdirSync('campaign-ux1b-evidence',{recursive:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=process.env.CUX_ORIGIN||'http://127.0.0.1:'+server.address().port;
-assert.ok(origin.startsWith('http://127.0.0.1:')||['https://campaign-ux1b.stophumans.pages.dev','https://campaign-ux2.stophumans.pages.dev'].includes(origin));
+assert.ok(origin.startsWith('http://127.0.0.1:')||['https://campaign-ux1b.stophumans.pages.dev','https://campaign-ux2.stophumans.pages.dev','https://campaign-ux3.stophumans.pages.dev'].includes(origin));
 browser=await chromium.launch({headless:true});
 const errors=[],missing=[];
 async function pageFor(viewport){const ctx=await browser.newContext({viewport});await ctx.route('**/*',r=>['GET','HEAD'].includes(r.request().method())?r.continue():r.abort());const p=await ctx.newPage();p.on('pageerror',e=>errors.push(String(e)));p.on('response',r=>{if(r.url().startsWith(origin+'/')&&r.status()>=400&&['script','stylesheet','image','font','media'].includes(r.request().resourceType()))missing.push(r.url());});return p;}
@@ -28,7 +28,11 @@ assert.deepEqual(await p.evaluate(()=>['easy','normal','hard'].map(d=>CampaignUX
 await p.locator('[data-cm-region=forest]').click();assert.match(await p.locator('.cux-note').first().textContent(),/3 specialist types/);
 // Check all 15 region/difficulty pairs against authoritative pools, without unlocking launch.
 const beforeIntel=await p.evaluate(()=>JSON.stringify({...localStorage}));
-await p.locator('#cuxRoster summary').click();
+assert.equal(await p.locator('#cux-panel-overview').isVisible(),true);
+await p.locator('#cux-tab-overview').focus();await p.keyboard.press('ArrowRight');
+assert.equal(await p.locator('#cux-tab-enemies').getAttribute('aria-selected'),'true');
+assert.equal(await p.locator('#cux-panel-overview').isVisible(),false);
+assert.equal(await p.locator('#cux-panel-enemies').isVisible(),true);
 for(const region of ['valley','forest','frozen','ashen','cathedral']){
  await p.locator('[data-cm-region='+region+']').click();
  for(const level of ['easy','normal','hard']){
@@ -39,7 +43,7 @@ for(const region of ['valley','forest','frozen','ashen','cathedral']){
 }
 assert.equal(await p.evaluate(()=>JSON.stringify({...localStorage})),beforeIntel);
 await p.locator('[data-cm-region=forest]').click();await p.screenshot({path:'campaign-ux1b-evidence/roster-desktop.png'});
-await p.locator('#cuxRoster summary').click();
+await p.locator('#cux-tab-expedition').click();assert.equal(await p.locator('#cux-panel-enemies').isVisible(),false);
 await p.locator('#armyLaunchFormation').selectOption('melee');await p.locator('[data-cm-region=frozen]').click();assert.equal(await p.locator('#armyLaunchFormation').inputValue(),'melee');
 assert.equal(await p.locator('[data-cux-mode],#armyLaunchClassic,#armyLaunchLegacyResume,[data-front=campaign-start]').count(),0);
 assert.deepEqual(await p.evaluate(()=>({cp:ArmyJourney.read(localStorage).value,save:localStorage.getItem(SAVE_KEY),score:JSON.stringify(scores())})),initial);
@@ -51,7 +55,7 @@ await p.evaluate(()=>{const ok=launchNew('sorcerer');if(ok!==true)throw Error(St
 // The engine declares `let S` without an initializer; a fresh document may use undefined.
 await ready(p);assert.equal(await p.evaluate(()=>S==null),true,'archived save not live in memory');
 const old=await p.evaluate(()=>({save:localStorage.getItem(SAVE_KEY),score:JSON.stringify(scores())}));assert.ok(old.save);assert.equal(await p.locator('#continueBtn').isDisabled(),true,'archive alone must not enable campaign Continue');
-await p.locator('#newGameBtn').click();await p.locator('#armyLaunchFormation').selectOption('balanced');await p.screenshot({path:'campaign-ux1b-evidence/full-desktop.png'});
+await p.locator('#newGameBtn').click();await p.locator('#cux-tab-expedition').click();await p.locator('#armyLaunchFormation').selectOption('balanced');await p.screenshot({path:'campaign-ux1b-evidence/full-desktop.png'});
 await p.locator('#armyLaunchNew').click();await p.locator('[data-army5hero=warlord]').click();await p.locator('#armyProductionControls').waitFor({state:'visible'});
 assert.equal(await p.evaluate(()=>ArmyLab.managed()),true);assert.equal(await p.locator('#sandboxPanel').isVisible(),false);await p.locator('#armyProductionSave').click();await p.locator('#armyProductionExit').click();await p.locator('#homeView').waitFor({state:'visible'});
 await ready(p);assert.equal(await p.locator('#continueBtn').isEnabled(),true);await p.locator('#continueBtn').click();await p.locator('#armyLaunchResume').waitFor({state:'visible'});assert.equal(await p.locator('#armyLaunchLegacyResume').count(),0);
@@ -63,6 +67,6 @@ await p.locator('#armyLaunchResume').click();assert.equal(await p.evaluate(()=>A
 await p.locator('#armyProductionExit').click();await p.locator('#homeView').waitFor({state:'visible'});
 assert.deepEqual(await p.evaluate(()=>({save:localStorage.getItem(SAVE_KEY),score:JSON.stringify(scores())})),old);
 await p.locator('#sandboxEnter').click();await p.locator('#academyView').waitFor({state:'visible'});
-const mobile=await pageFor({width:390,height:844});await ready(mobile);await mobile.locator('#newGameBtn').click();await mobile.locator('#armyLaunchNew').waitFor({state:'visible'});await mobile.screenshot({path:'campaign-ux1b-evidence/full-mobile.png'});await mobile.locator('#cuxRoster summary').click();await mobile.locator('#cuxRosterDifficulty').selectOption('hard');await mobile.screenshot({path:'campaign-ux1b-evidence/roster-mobile.png'});assert.equal(await mobile.locator('#armyLaunchDifficulty').inputValue(),'easy');assert.equal(await mobile.locator('[data-cux-mode],#armyLaunchClassic').count(),0);await mobile.locator('[data-cm-pane=map]').click();await mobile.locator('[data-cm-region=valley]').waitFor({state:'visible'});
-assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('CUX1B PASS '+JSON.stringify({origin,desktop:true,mobile:true,archivedSavePreserved:true,singleCampaign:true,academy:true,rosterAdapter:[3,6,8],rosterMatrix:15,errors,missing}));
+const mobile=await pageFor({width:390,height:844});await ready(mobile);await mobile.locator('#newGameBtn').click();await mobile.locator('#armyLaunchNew').waitFor({state:'visible'});await mobile.screenshot({path:'campaign-ux1b-evidence/full-mobile.png'});await mobile.locator('[data-cm-pane=map]').click();await mobile.locator('[data-cm-region=forest]').click();await mobile.locator('[data-cm-pane=detail]').click();await mobile.locator('#cux-tab-enemies').click();await mobile.locator('#cuxRosterDifficulty').selectOption('hard');await mobile.locator('[data-roster-id=falcon]').scrollIntoViewIfNeeded();await mobile.screenshot({path:'campaign-ux1b-evidence/roster-mobile.png'});assert.equal(await mobile.locator('[data-roster-type=specialist][data-eligible=true]').count(),8);await mobile.locator('#cux-tab-expedition').click();assert.equal(await mobile.locator('#armyLaunchFormation').isVisible(),true);await mobile.screenshot({path:'campaign-ux1b-evidence/expedition-mobile.png'});assert.equal(await mobile.locator('#armyLaunchDifficulty').inputValue(),'easy');assert.equal(await mobile.locator('[data-cux-mode],#armyLaunchClassic').count(),0);await mobile.locator('[data-cm-pane=map]').click();await mobile.locator('[data-cm-region=valley]').waitFor({state:'visible'});
+assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);console.log('CUX1B PASS '+JSON.stringify({origin,desktop:true,mobile:true,archivedSavePreserved:true,singleCampaign:true,academy:true,rosterAdapter:[3,6,8],rosterMatrix:15,tabs:true,mobileForest:true,errors,missing}));
 }catch(e){console.error(e);process.exitCode=1;}finally{if(browser)await browser.close();server.close();}})();
