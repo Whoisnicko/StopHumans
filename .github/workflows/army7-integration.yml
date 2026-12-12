@@ -47,6 +47,14 @@ jobs:
       - name: Matched Summoner renderer performance and pixel comparison
         if: always()
         run: node tests/qa-final3-renderer.cjs
+      - name: Direct visual and timing equivalence against QA.FINAL.4B
+        if: always()
+        env:
+          QA_RENDER_BASELINE: d00fd7b645fd0ea73bcc9114339bf49875bd6388
+          QA_RENDER_OUTPUT: qa-final4c-renderer-evidence
+          QA_RENDER_MAX_MEAN: '0.5'
+          QA_RENDER_MAX_VISIBLE: '0.002'
+        run: node tests/qa-final3-renderer.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,6 +65,7 @@ jobs:
             qa-final2-evidence/
             boss2a-regression-evidence/
             qa-final3-evidence/
+            qa-final4c-renderer-evidence/
           if-no-files-found: warn
 
   native-campaign:
