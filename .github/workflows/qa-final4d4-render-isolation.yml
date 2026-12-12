@@ -1,0 +1,59 @@
+name: QA.FINAL.4D.4 graphical surface isolation
+on:
+  push:
+    branches: [qa-final4d4-render-isolation]
+    paths: ['.github/workflows/qa-final4d4-render-isolation.yml']
+permissions:
+  contents: read
+jobs:
+  isolate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      QA_CAMPAIGN_ENTRY: /index.html
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8b6892ff884e23f9d73470aa949a5189f98bed3f
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD)" = 8b6892ff884e23f9d73470aa949a5189f98bed3f
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Isolate paint surfaces in test only; no runtime changes
+        run: |
+          node <<'NODE'
+          (function patch(){
+          const fs=require('node:fs');
+          let s=fs.readFileSync('tests/qa-final4c-full-scene.cjs','utf8');
+          const edit=(a,b)=>{if(!s.includes(a))throw Error('missing diagnostic anchor '+a);s=s.replace(a,b);};
+          edit("for(const variant of ['baseline','candidate'])","for(const variant of ['candidate'])");
+          edit("for(const hero of ['warlord','sorcerer'])for(const boss of bosses)","for(const hero of ['warlord','sorcerer'])for(const boss of bosses.slice(0,1))");
+          edit("  await page.waitForTimeout(500);const prep=await measure();",`  const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
+            const info=await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id,cls:String(el.className).slice(0,200),area:Math.round(r.width*r.height),filter:s.filter,backdrop:s.backdropFilter,animation:s.animationName,visible:s.visibility,display:s.display};}).filter(x=>x.area>500&&x.visible==='visible'&&x.display!=='none'&&(x.filter!=='none'||x.backdrop!=='none'||x.animation!=='none')).sort((a,b)=>b.area-a.area).slice(0,80));
+            console.log('QA_SURFACES '+JSON.stringify({hero,region:boss.region,info}));
+            const isolate=async(phase)=>{const out=[];
+              for(const mode of ['reference','canvas-hidden','reference','css-filters-off','reference','css-animation-paused','reference']){
+                const style=mode==='canvas-hidden'?'canvas{visibility:hidden!important}':mode==='css-filters-off'?'*{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}':mode==='css-animation-paused'?'*,*::before,*::after{animation-play-state:paused!important}':'';
+                const element=await page.addStyleTag({content:style});await page.waitForTimeout(500);
+                const a=await cdp.send('Performance.getMetrics'),frame=await measure(),b=await cdp.send('Performance.getMetrics');const ma=Object.fromEntries(a.metrics.map(x=>[x.name,x.value])),mb=Object.fromEntries(b.metrics.map(x=>[x.name,x.value]));
+                await element.evaluate(el=>el.remove());
+                const row={hero,region:boss.region,phase,mode,...frame,taskMs:(mb.TaskDuration-ma.TaskDuration)*1000/frame.frames,scriptMs:(mb.ScriptDuration-ma.ScriptDuration)*1000/frame.frames};out.push(row);console.log('QA_ISOLATION '+JSON.stringify(row));
+              }return out;
+            };
+            await page.waitForTimeout(500);const prep=await measure(),prepIsolation=await isolate('prep');`);
+          edit("const fight=await measure();report.scenes.push({variant,hero,region:boss.region,setup,prep,fight});","const fight=await measure();report.scenes.push({variant,hero,region:boss.region,setup,prep,fight,prepIsolation});");
+          edit("assert.equal(report.scenes.length,20);","assert.equal(report.scenes.length,2);");
+          fs.writeFileSync('tests/qa-final4d4-render-isolation.tmp.cjs',s);
+          })();
+          NODE
+          node --check tests/qa-final4d4-render-isolation.tmp.cjs
+          node tests/qa-final4d4-render-isolation.tmp.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphical-surface-isolation
+          path: qa-final4c-evidence/
