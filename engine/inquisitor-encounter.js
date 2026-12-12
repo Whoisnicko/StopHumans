@@ -1,4 +1,4 @@
-/* BOSS.2B R2 — Frost Inquisitor. Free Sandbox only; all tuning in data. */
+/* BOSS.2B R3 — Frost Inquisitor. Free Sandbox only; all tuning in data. */
 const INQUISITOR_CONFIG=Object.freeze({
  title:'Heart of Eternal Winter',limit:65,limits:Object.freeze({easy:65,normal:65,veteran:55,hard:45,nightmare:45}),
  arrival:1.8,transform:.30,transformation:1.1,crystalThreshold:.72,
@@ -9,12 +9,13 @@ const INQUISITOR_CONFIG=Object.freeze({
  lance:Object.freeze({name:'Frost Lance',windup:1.8,radius:11,damage:1.85}),
  zero:Object.freeze({name:'Absolute Zero',windup:3,radius:36,damage:1.6,freeze:1.1}),
  blow:Object.freeze({name:'Frozen Verdict',windup:2,radius:28,damage:2.35}),
+ pacing:Object.freeze({phase1:Object.freeze({minStart:4.6,cdFactor:1,grace:.7}),phase2:Object.freeze({minStart:3.6,cdFactor:.82,grace:.25})}),
  counters:Object.freeze({'Glacial Prison':Object.freeze({spell:'fire',aim:'zone',hint:'FIRE ON MARKED ICE · OR BARRIER'}),'Frost Lance':Object.freeze({spell:'grasp',aim:'boss',hint:'GRASP ON BOSS · OR BARRIER'}),'Absolute Zero':Object.freeze({spell:'lightning',aim:'boss',hint:'LIGHTNING ON BOSS · OR BARRIER'}),'Frozen Verdict':Object.freeze({spell:'fire',aim:'boss',hint:'FIRE ON BOSS · OR BARRIER'})}),
  siegeWindup:1.8,rageWindup:2.5,rageSpeed:260,parryWindow:.40,parryRecovery:1.8,perfectRecovery:1
 });
 function inquisitorOwns(e,s){return bossLabSession(s)&&!s.momentumLab&&!s.resonanceLab&&e?.bossId==='inquisitor';}
 function inquisitorCrystals(e,s){const key=e?.bossLab?.crystalKey;return key?(s.enemies||[]).filter(q=>q.inquisitorCrystal===key&&q.hp>0):[];}
-function inquisitorNew(s){const c=INQUISITOR_CONFIG;return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,warning:0,cast:null,target:null,facing:-1,shieldUntil:0,abilityAt:2.2,cycle:0,crystalsSpawned:false,crystalKey:null};}
+function inquisitorNew(s){const c=INQUISITOR_CONFIG;return {elapsed:0,limit:bossLabLimit(c,s),mode:'arrival',left:c.arrival,phase:1,warning:0,cast:null,target:null,facing:-1,shieldUntil:0,abilityAt:2.2,cycle:0,crystalsSpawned:false,crystalKey:null,magicCycle:0,magicLast:{},magicNextAt:0};}
 function inquisitorSpawnCrystals(e,s){
  const c=INQUISITOR_CONFIG.crystals,b=e.bossLab;if(b.crystalsSpawned)return;
  b.crystalsSpawned=true;b.crystalKey='inquisitor-'+Math.random().toString(36).slice(2);
@@ -37,6 +38,23 @@ function inquisitorDamageFactor(e,s){return 1-INQUISITOR_CONFIG.crystals.reducti
 function inquisitorTarget(e,targets){return bossLabChooseTarget(e,S,targets);}
 function inquisitorCluster(targets,r){let best=null,score=-1;for(const u of targets){if(infusionHidden(u))continue;const n=targets.filter(v=>!infusionHidden(v)&&Math.hypot(v.x-u.x,v.y-u.y)<=r+radius(v)).length;if(n>score){score=n;best=u;}}return best;}
 function inquisitorMagicDuel(s){return s?.hero?.classId==='sorcerer';}
+// Timing is based only on authored spell cooldowns, never current player mana, cooldown or loadout.
+function inquisitorPace(b){return b.phase===2?INQUISITOR_CONFIG.pacing.phase2:INQUISITOR_CONFIG.pacing.phase1;}
+function inquisitorCounterInterval(def,b){
+ const spell=INQUISITOR_CONFIG.counters[def.name]?.spell,p=inquisitorPace(b);
+ const cd=typeof SPELL_DATA!=='undefined'?SPELL_DATA[spell]?.cd:undefined;
+ return (Number.isFinite(cd)?cd:({fire:8,grasp:12,lightning:6}[spell]||0))*p.cdFactor+p.grace;
+}
+function inquisitorMagicPick(b){
+ const c=INQUISITOR_CONFIG,seq=b.phase===2?[c.zero,c.prison,c.lance]:[c.prison,c.lance,c.zero];
+ if(b.elapsed+1e-6<(b.magicNextAt||0))return null;
+ for(let i=0;i<seq.length;i++){
+  const index=((b.magicCycle||0)+i)%seq.length,def=seq[index],key=c.counters[def.name].spell,last=b.magicLast?.[key];
+  if(Number.isFinite(last)&&b.elapsed-last+1e-6<inquisitorCounterInterval(def,b))continue;
+  b.magicCycle=(index+1)%seq.length;return def;
+ }
+ return null;
+}
 function inquisitorCounterHint(e){return e?.bossLab?.cast?.counter?.hint||'DODGE / STATIONARY PARRY';}
 function inquisitorClash(e,source,x,y,label){
  const b=e.bossLab;b.clash={x,y,source,left:.8,total:.8,fromX:e.x,fromY:e.y,label};
@@ -44,7 +62,7 @@ function inquisitorClash(e,source,x,y,label){
  floatText(x,y-25,label,'gold',12);sfx(source==='barrier'?'arcaneBlock':'clank');
 }
 function inquisitorCancel(e,source,x=e.x,y=e.y){
- const b=e.bossLab;b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+INQUISITOR_CONFIG.interruptRecovery;
+ const b=e.bossLab;b.cast=null;b.mode='hunt';b.abilityAt=Math.max(b.elapsed+INQUISITOR_CONFIG.interruptRecovery,b.magicNextAt||0);
  inquisitorClash(e,source,x,y,source==='fire'?'ICE SHATTERED':'SPELL CLASH');
  bossLabAnnounce(e,'INTERRUPTED · '+source.toUpperCase());return true;
 }
@@ -58,7 +76,7 @@ function inquisitorFireCounter(target,r,s){
 function inquisitorCast(e,d,u){
  const b=e.bossLab,c=INQUISITOR_CONFIG;b.mode='cast';
  const a=b.cast={name:d.name,x:u.x,y:u.y,left:d.windup,total:d.windup,radius:d.radius,factor:d.damage,freeze:d.freeze||0,target:u,single:d===c.blow,damage:0};
- if(inquisitorMagicDuel(S))a.counter=c.counters[d.name]||null;
+ if(inquisitorMagicDuel(S)){a.counter=c.counters[d.name]||null;if(a.counter){(b.magicLast||={})[a.counter.spell]=b.elapsed;b.magicNextAt=b.elapsed+inquisitorPace(b).minStart;}}
  if(d===c.lance)a.line=huntsmanRay(e.x,e.y,u.x-e.x,u.y-e.y);
  if(d===c.zero){
   // Three nonoverlapping fixed zones. At least one lateral safe route remains.
@@ -108,7 +126,7 @@ function inquisitorAdvance(e,dt){
  if(b.cast){
   const a=b.cast;if(controlled&&!a.counter){inquisitorTryInterrupt(e,'grasp',S);return true;}
   a.left-=dt;if(a.left>0)return true;
-  b.cast=null;b.mode='hunt';b.abilityAt=b.elapsed+(b.phase===2?c.phase2Recovery:c.recovery);
+  b.cast=null;b.mode='hunt';b.abilityAt=Math.max(b.elapsed+(b.phase===2?c.phase2Recovery:c.recovery),b.magicNextAt||0);
   for(const u of targets)if((!a.single||a.target===u)&&bossLabCastContains(a,u))inquisitorImpact(e,a,u);
   for(const z of a.zones||[a])S.fx.push({k:'ring',x:z.x,y:z.y,r:z.radius,c:'soul',t:.45,T:.45});e.lunge=.18;sfx('clash');return true;
  }
@@ -118,10 +136,9 @@ function inquisitorAdvance(e,dt){
   const d=Math.hypot(target.x-e.x,target.y-e.y),contact=e.r+radius(target)+3;
   if(b.elapsed>=b.abilityAt){
    const hero=targets.find(u=>heroIsTarget(u)&&!infusionHidden(u)),seq=b.phase===2?[c.zero,c.lance,c.prison,c.blow]:[c.prison,c.lance,c.zero,c.blow];
-   let def=seq[b.cycle%seq.length];b.cycle++;
+   const magic=inquisitorMagicDuel(S);let def=magic?inquisitorMagicPick(b):seq[b.cycle%seq.length];if(!magic)b.cycle++;
    if(def===c.blow&&(!hero||Math.hypot(hero.x-e.x,hero.y-e.y)>contact+10))def=c.lance;
-   const aim=def===c.blow?hero:def===c.prison||def===c.zero?inquisitorCluster(targets,def.radius)||target:target;
-   inquisitorCast(e,def,aim);return true;
+   if(def){const aim=def===c.blow?hero:def===c.prison||def===c.zero?inquisitorCluster(targets,def.radius)||target:target;inquisitorCast(e,def,aim);return true;}
   }
   if(d<=contact){if(!heroIsTarget(target)){e.cd=(e.cd||0)-dt;if(e.cd<=0){e.cd=b.phase===2?c.phase2Interval:c.basicInterval;inquisitorImpact(e,{factor:c.basicDamage,freeze:0},target);e.lunge=.15;}}}
   else bossLabMove(e,target.x,target.y,e.sp*(b.phase===2?c.phase2Move:c.move)*spellEnemySpeedFactor(e),dt);
