@@ -38,7 +38,7 @@ jobs:
             const isolate=async(phase)=>{const out=[];
               for(const mode of ['reference','canvas-hidden','reference','css-filters-off','reference','css-animation-paused','reference']){
                 const style=mode==='canvas-hidden'?'canvas{visibility:hidden!important}':mode==='css-filters-off'?'*{filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}':mode==='css-animation-paused'?'*,*::before,*::after{animation-play-state:paused!important}':'';
-                const element=await page.addStyleTag({content:style});await page.waitForTimeout(500);
+                const element=await page.addStyleTag({content:style||'/* unchanged reference */'});await page.waitForTimeout(500);
                 const a=await cdp.send('Performance.getMetrics'),frame=await measure(),b=await cdp.send('Performance.getMetrics');const ma=Object.fromEntries(a.metrics.map(x=>[x.name,x.value])),mb=Object.fromEntries(b.metrics.map(x=>[x.name,x.value]));
                 await element.evaluate(el=>el.remove());
                 const row={hero,region:boss.region,phase,mode,...frame,taskMs:(mb.TaskDuration-ma.TaskDuration)*1000/frame.frames,scriptMs:(mb.ScriptDuration-ma.ScriptDuration)*1000/frame.frames};out.push(row);console.log('QA_ISOLATION '+JSON.stringify(row));
