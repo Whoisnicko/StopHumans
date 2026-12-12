@@ -1,4 +1,4 @@
-name: WORLD UI LIVE reconciled candidate gate
+name: WORLD UI LIVE reconciled candidate gate R2
 on:
   push:
     branches: [integration-live-world-ui-reconciled-20261211]
