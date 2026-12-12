@@ -39,9 +39,18 @@ function masterySpell(id,tier=masteryTier(id)){
 function masteryFireDamage(d,wave){return classDamage(Math.round((d.damage+d.perTwoWaves*Math.floor(Math.max(0,classWave(wave)-1)/2))*(d.damageScale||1)),wave);}
 function masteryLightningDamage(d,wave){return d.damage.map(value=>classDamage(value,wave));}
 function masteryBurnDamage(d,wave){return Math.round(d.burnDps*classDamageFactor(wave)*10)/10;}
+/* Managed expeditions use their own stable regional receipt IDs, never the parked classic run. */
+function masteryPracticeRun(state){
+ if(!state)return null;
+ if(!state.sandbox)return sessionRunId||null;
+ const run=state.army5Run;
+ if(!globalThis.ArmyLab?.managed()||!run?.campaign||run.finished||run.failed||state.sandboxGod||state.magic?.infinite||state.magic?.noCooldown||!Number.isInteger(run.regionIndex)||run.regionIndex<0||run.regionIndex>4||run.expectedWave!==state.wave||state.wave<1||state.wave>5||typeof run.id!=='string'||!/^[-a-zA-Z0-9]{1,95}$/.test(run.id))return null;
+ return run.id+'-r'+run.regionIndex;
+}
 function masteryXp(id){
- if(!heroUsesMagic(S)||S.sandbox||S.phase!=='fight'||!knowledgeLearned(id)||!sessionRunId)return false;
- const key=sessionRunId+':'+S.wave+':'+id;if(!/^[a-zA-Z0-9_-]{1,100}:([1-9]|10):[a-z]+$/.test(key))return false;
+ if(!S||!heroUsesMagic(S)||S.phase!=='fight'||!knowledgeLearned(id))return false;
+ const runId=masteryPracticeRun(S);if(!runId)return false;
+ const key=runId+':'+S.wave+':'+id;if(!/^[a-zA-Z0-9_-]{1,100}:([1-9]|10):[a-z]+$/.test(key))return false;
  spellKnowledge=masteryMergeProfiles(knowledgeRead(),spellKnowledge);
  const rec=spellKnowledge.mastery[id],count=spellKnowledge.practiceCaps[key]||0;
  if(rec.xp>=20||count>=3)return false;
@@ -49,7 +58,7 @@ function masteryXp(id){
 }
 function masteryCastToken(){S.masteryCastSeq=(S.masteryCastSeq||0)+1;return String(S.masteryCastSeq);}
 function masteryCredit(id,token){
- if(!S||S.sandbox||S.phase!=='fight'||!token)return false;S.masteryCredited||={};if(S.masteryCredited[token])return false;S.masteryCredited[token]=true;return masteryXp(id);
+ if(!S||S.phase!=='fight'||!token||!masteryPracticeRun(S))return false;S.masteryCredited||={};if(S.masteryCredited[token])return false;S.masteryCredited[token]=true;return masteryXp(id);
 }
 function masteryClearWave(){S.masteryCastSeq=0;S.masteryCredited={};}
 function masteryRecover(state){
