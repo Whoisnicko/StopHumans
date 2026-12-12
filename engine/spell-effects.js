@@ -81,40 +81,44 @@ function spellExecute(id,target){
  if(id==='fire'){
   const dmg=masteryFireDamage(d,S.wave);
   const targets=spellArea(target,d.r);
+  for(const e of targets)bossLabTryInterrupt(e,'fire',S);
   const resonanceBefore=resonanceCapture(targets,true);
   if(labPlan)labBatch('fire',targets.map(e=>({e,d:dmg,c:'m',o:{pierce:true,kb:30,directAbility:true}})),'fire:'+token);else targets.forEach(e=>hitEnemy(e,dmg,'m',{pierce:true,kb:30,directAbility:true}));if(targets.length)masteryCredit('fire',token);
   if(d.burnDuration){S.arcaneBurns||=[];S.arcaneBurns.push({x:target.x,y:target.y,r:d.r,left:d.burnDuration,dps:masteryBurnDamage(d,S.wave),token});if(S.arcaneBurns.length>12)S.arcaneBurns.shift();}
-  spellEvent('arcaneFire',target.x,target.y,.88,{r:d.r});
-  burst(target.x,target.y,'m',24,140);burst(target.x,target.y,'gold',15,110);S.shake=Math.max(S.shake,3);
+  spellEvent('arcaneFire',target.x,target.y,[1.45,2.65,4][Math.max(0,Math.min(2,d.tier-1))]||1.45,{r:d.r,tier:d.tier});
+  // Fire particles are drawn inside the radius by the spell renderer, not global unbounded bursts.
+  S.shake=Math.max(S.shake,3);
   sfx('arcaneFire');return targets.length+' enemies hit.'+(d.burnDuration?' Burning field '+d.burnDuration+'s.':'')+resonanceAfter('fire',resonanceBefore,target);
  }
  if(id==='barrier'){
   const u=target.entity,capacity=Math.max(1,Math.round(u.maxHp*d.hpFraction));
-  const apply=(ally,n)=>{if((ally.arcaneShield||0)>n&&ally.arcaneShieldTime>0)return false;ally.arcaneShield=n;ally.arcaneShieldMax=n;ally.arcaneShieldTime=d.duration;ally.arcaneShieldToken=token;spellEvent('arcaneShield',ally.x,ally.y,.55,{r:radius(ally)+9});floatText(ally.x,ally.y-radius(ally)-16,'+'+n+' shield','soul',12);return true;};
+  const apply=(ally,n)=>{if((ally.arcaneShield||0)>n&&ally.arcaneShieldTime>0)return false;ally.arcaneShield=n;ally.arcaneShieldMax=n;ally.arcaneShieldTime=d.duration;ally.arcaneShieldToken=token;spellEvent('arcaneShield',ally.x,ally.y,.55,{r:radius(ally)+9,tier:d.tier});floatText(ally.x,ally.y-radius(ally)-16,'+'+n+' shield','soul',12);return true;};
   let nearby=0,primary=false;for(const {ally,n} of spellBarrierPlan(u,d))if(apply(ally,n)){if(ally===u)primary=true;else nearby++;}
   const reaction=primary||nearby?resonanceAfter('barrier',resonanceCapture(spellArea(u,180),true),u):'';sfx('arcaneShield');return (primary?capacity+' shield HP · '+d.duration+'s.':'Stronger primary shield retained.')+(nearby?' '+nearby+' nearby guardians shielded.':'')+reaction;
  }
  if(id==='lightning'){
   const chain=spellChain(target.entity,d);
+  for(const e of chain)bossLabTryInterrupt(e,'lightning',S);
   // Freeze endpoints before damage; no repeated targets or distance from original instead of last.
   const points=chain.map(e=>({x:e.x,y:e.y}));
   const contacts=spellLightningContacts(chain),resonanceBefore=resonanceCapture(contacts,true);
   const power=masteryLightningDamage(d,S.wave);if(labPlan){labBatch('lightning',chain.map((e,i)=>({e,d:power[i],c:'soul',o:{pierce:true,kb:0,directAbility:true}})));for(const e of chain)burst(e.x,e.y,'soul',8,80);}else chain.forEach((e,i)=>{hitEnemy(e,power[i],'soul',{pierce:true,kb:0,directAbility:true});burst(e.x,e.y,'soul',8,80);});
-  if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points,contactRadius:SmartCasting.rules.lightningContact});}
+  if(points.length){masteryCredit('lightning',token);spellEvent('arcaneLightning',points[0].x,points[0].y,.52,{points,contactRadius:SmartCasting.rules.lightningContact,tier:d.tier});}
   sfx('arcaneLightning');return chain.length+' enemies struck.'+resonanceAfter('lightning',resonanceBefore);
  }
  if(id==='grasp'||id==='frost'||id==='harvest'){
   const targets=spellArea(target,d.r),until=(S.fightT||0)+d.duration;
+  for(const foe of targets){huntsmanReveal(foe,S);bossLabTryInterrupt(foe,id,S);}
   if(id==='grasp'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneGraspUntil||0)){effective=true;foe.arcaneGraspUntil=until;}if(d.afterDuration)foe.arcaneAfterSlowUntil=Math.max(foe.arcaneAfterSlowUntil||0,foe.arcaneGraspUntil+d.afterDuration);}if(effective)masteryCredit('grasp',token);
    resonancePrime('grasp',targets);
-  spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
+  spellEvent('arcaneGrasp',target.x,target.y,.75,{r:d.r,tier:d.tier});burst(target.x,target.y,'a',14,85);sfx('arcaneGrasp');
    return targets.length+' enemies rooted · '+d.duration+'s.';
   }
   if(id==='frost'){
    let effective=false;for(const foe of targets){if(until>(foe.arcaneFrostUntil||0)){effective=true;foe.arcaneFrostUntil=until;}if(d.freezeDuration){const end=(S.fightT||0)+(foe.boss?d.bossFreezeDuration:d.freezeDuration);if(end>(foe.arcaneFreezeUntil||0))effective=true;foe.arcaneFreezeUntil=Math.max(foe.arcaneFreezeUntil||0,end);}}if(effective)masteryCredit('frost',token);
    resonancePrime('frost',targets);
-  spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
+  spellEvent('arcaneFrost',target.x,target.y,.80,{r:d.r,tier:d.tier});burst(target.x,target.y,'soul',18,120);sfx('arcaneFrost');
    return targets.length+' enemies slowed · '+Math.round(d.slow*100)+'% · '+d.duration+'s.';
   }
   if(targets.length){
@@ -123,7 +127,7 @@ function spellExecute(id,target){
    for(const foe of targets){foe.arcaneHarvestId=castId;foe.arcaneHarvestUntil=until;}
   }
   resonancePrime('harvest',targets);
-  spellEvent('arcaneHarvest',target.x,target.y,.8,{r:d.r});burst(target.x,target.y,'leaf',14,90);sfx('arcaneHarvest');
+  spellEvent('arcaneHarvest',target.x,target.y,.8,{r:d.r,tier:d.tier});burst(target.x,target.y,'leaf',14,90);sfx('arcaneHarvest');
   return targets.length+' marked · up to '+d.bonusCap+' bonus souls in '+d.duration+'s.';
  }
  return 'preview only.';
@@ -163,9 +167,11 @@ function spellDraw(){
   ctx.save();
   if(f.k==='arcaneFire'){
    const r=f.r,rr=reduced?r:r*Math.min(1,.22+p*2.4);
-   if(!minimal)glow(f.x,f.y,rr,'#ff7e26',a*(soft?.3:.60));
+   circle(f.x,f.y,r);ctx.clip();
+   const rich=!minimal&&!reduced&&typeof SUMMONER_A9_FX!=='undefined'&&SUMMONER_A9_FX.fireReady(f);
+   if(!minimal&&!rich)glow(f.x,f.y,rr,'#ff7e26',a*(soft?.3:.60));
    ctx.globalAlpha=a;ctx.strokeStyle='#ffb95e';ctx.lineWidth=3;circle(f.x,f.y,rr);ctx.stroke();ctx.strokeStyle='#8c3027';ctx.lineWidth=1.5;circle(f.x,f.y,r);ctx.stroke();
-   if(!minimal){
+   if(!minimal&&!rich){
     const n=soft?10:22;
     for(let i=0;i<n;i++){const ang=i*2.399963+f.seed,dist=r*(.15+.77*((i*17%23)/23))*Math.min(1,.3+p*2.1),x=f.x+Math.cos(ang)*dist,y=f.y+Math.sin(ang)*dist;const w=5+(i%4)*3,h=(10+(i%5)*5)*(1-p*.5);ctx.globalAlpha=a*.85;ctx.fillStyle=i%3?'#ec5e29':'#ffce67';ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.5,y-h*.45,x+Math.sin(ang)*5,y-h);ctx.quadraticCurveTo(x+w,y-h*.4,x+w,y);ctx.closePath();ctx.fill();ctx.fillStyle='#fff0b2';ctx.fillRect(x-1,y-4,2,4);}
    }
@@ -194,5 +200,6 @@ function spellDraw(){
   }
   ctx.restore();
  }
+ if(typeof SUMMONER_A9_FX!=='undefined')SUMMONER_A9_FX.draw(ctx,S,{width:worldW(),height:WORLD_H,off:minimal,soft,reduced});
  ctx.restore();
 }
