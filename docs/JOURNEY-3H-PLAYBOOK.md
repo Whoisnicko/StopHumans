@@ -10,3 +10,6 @@ Run locally with Playwright and Chromium installed: node tests/journey3h-browser
 
 ## Verified update
 3G.1 now on main commit 2bdd172c57ba15b6febeba656dbfa2acc64a5fe7; 34 simulated classic runs, six native victories/150 real waves. Production live-byte confirmation pending. 3H timing correction passed run 48929015047, evidence https://github.com/Whoisnicko/StopHumans/actions/runs/48929015047/artifacts/16597635587. 3H preview remains unverified; use the CI video rather than claiming a live playable build. Next 3H.2, not a production release.
+
+## Final publication status
+Production https://stophumans.pages.dev/ — selected live bytes verified on CI 48929470469 (job 150487900692). Experimental alias returned HTTP 500 (job 150487900405); not playable/verified. CI https://github.com/Whoisnicko/StopHumans/actions/runs/48929470469. Use actual 3H video artifact until preview resolved. Drive mirror folder https://drive.google.com/drive/folders/1TxAeu0S7SySTQlCC9HuMsQhhYv6gJW0f. GitHub authoritative.
