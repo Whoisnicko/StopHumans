@@ -1,0 +1,135 @@
+name: WORLD UI LIVE reconciled candidate gate
+on:
+  push:
+    branches: [integration-live-world-ui-reconciled-20261211]
+    paths: ['.github/workflows/world-ui-native-reconciled.yml']
+permissions:
+  contents: write
+concurrency:
+  group: world-ui-native-reconciled
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OLD: 184cee668813f1da45fbf6360ca1c6dbaf2bafa4
+      MAIN: 8b6892ff884e23f9d73470aa949a5189f98bed3f
+      BRANCH: integration-live-world-ui-reconciled-20261211
+      NODE_PATH: /tmp/native-ui/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconcile exact new main and preserve its runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main "$BRANCH"
+          test "$(git rev-parse origin/main)" = "$MAIN"
+          test "$(git rev-parse "origin/$BRANCH")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$OLD" "$MAIN"
+          git switch --detach "$GITHUB_SHA"
+          if ! git merge --no-ff --no-commit "$MAIN"; then
+            test -z "$(git diff --name-only --diff-filter=U | grep -vE '^(index\.html|engine/codex\.js|tools/balance/test-game4d5a\.cjs)$' || true)"
+          fi
+          git show "$MAIN:index.html" > /tmp/main-index
+          git show "$GITHUB_SHA:index.html" > /tmp/ui-index
+          git show "$MAIN:engine/codex.js" > /tmp/main-codex
+          git show "$MAIN:tools/balance/test-game4d5a.cjs" > /tmp/main-regression
+          python - <<'PY'
+          from pathlib import Path
+          def replace(s,a,b):
+              assert s.count(a)==1, 'Expected unique anchor: '+a[:150]
+              return s.replace(a,b)
+          main=Path('/tmp/main-index').read_text()
+          ui=Path('/tmp/ui-index').read_text()
+          suffix=ui[ui.index('<link data-world-live'):ui.rindex('</body></html>')]
+          assert 'world-live-warlord.js' in suffix and 'world-live-summoner.js' in suffix and 'codex-lab.js' in suffix
+          suffix=suffix.replace('world-live3','world-live3-r3').replace('world-live4','world-live4-r3').replace('world-live2','world-live2-r3')
+          main=replace(main,'ui-world-approved.css?v=world1r','ui-world-approved.css?v=world-live1')
+          main=replace(main,'engine/world-approved.js?v=world1r','engine/world-approved.js?v=world-live1')
+          import re
+          main,n=re.subn(r'engine/codex\.js\?[^"]+','engine/codex.js?v=world-live4-r3',main)
+          assert n==1
+          main=replace(main,'</body></html>',suffix+'</body></html>')
+          Path('index.html').write_text(main)
+          c=Path('/tmp/main-codex').read_text()
+          c=replace(c,'function codexRender(){',"function codexRender(){if(document.getElementById('codexView').dataset.liveCodex==='ready')return;")
+          c=replace(c,'function codexOpen(){if(!menuOpen)return;',"function codexOpen(){if(!menuOpen)return;if(document.getElementById('codexView').dataset.liveCodex==='ready'){front('codexView');$('#front').scrollTop=0;$('#codexView').scrollTop=0;return;}")
+          Path('engine/codex.js').write_text(c)
+          t=Path('/tmp/main-regression').read_text()
+          t=replace(t,"const base='http://127.0.0.1:'+server.address().port+'/';", """const base='http://127.0.0.1:'+server.address().port+'/';
+          const openSummonerEditor=async()=>{await page.locator('#summonerChamberView[data-live-summoner="ready"]').waitFor();await page.locator('#world2cStage.r4-art-ready').waitFor({timeout:30000});await page.locator('[data-r4-nav="Loadout"]').click();await page.locator('#hcLoadoutSlots').waitFor({state:'visible'});};""")
+          t=replace(t,"await page.locator('#heroChambersView [data-chamber=\"summoner\"]').click();const slots=","await page.locator('#heroChambersView [data-chamber=\"summoner\"]').click();await openSummonerEditor();const slots=")
+          t=replace(t,"await page.locator('#worldSharedBack').click();await page.locator('#heroChambersView').waitFor({state:'visible'});await page.locator('#heroChambersView [data-chamber=\"warlord\"]').click();await page.locator('#warlordChamberView [data-front=\"skill-mastery\"]').click();","await page.locator('#world2cStage .r4-scene').getByRole('button',{name:'Back',exact:true}).click();await page.locator('#heroChambersView').waitFor({state:'visible'});await page.locator('#heroChambersView [data-chamber=\"warlord\"]').click();await page.locator('#world2bStage').getByRole('button',{name:'Skills',exact:true}).click();")
+          t=replace(t,"await page.evaluate(()=>chamberOpen('summoner'));await page.locator('[data-spell=\"fire\"] summary').click();","await page.evaluate(()=>chamberOpen('summoner'));await openSummonerEditor();await page.locator('[data-spell=\"fire\"] summary').click();")
+          t=replace(t,"await page.locator('#summonerChamberView').waitFor({state:'visible'});await page.locator('#hcComboSummary [data-arcane-demo=\"frozen\"]').click();","await page.locator('#summonerChamberView').waitFor({state:'visible'});await openSummonerEditor();const combos=page.locator('[data-live-resonances]');if(!(await combos.evaluate(e=>e.open)))await combos.locator('summary').click();await page.locator('#hcComboSummary [data-arcane-demo=\"frozen\"]').click();")
+          Path('tools/balance/test-game4d5a.cjs').write_text(t)
+          PY
+          git add index.html engine/codex.js tools/balance/test-game4d5a.cjs
+          test -z "$(git diff --name-only --diff-filter=U)"
+          node tools/world-ui/build-menu-lab.cjs
+          git add menu-lab.html
+          git commit -m "Merge QA.FINAL.4D.4 and reconcile native world UI"
+          git merge-base --is-ancestor "$MAIN" HEAD
+          git diff --quiet "$MAIN" HEAD -- assets
+          git diff --name-status "$MAIN" HEAD
+          test -z "$(git diff --name-only --diff-filter=DMRT "$MAIN" HEAD | grep -vE '^(index\.html|engine/(codex|world-approved)\.js|menu-lab\.html|tools/balance/test-game4d5a\.cjs|tools/world-ui/(build-menu-lab\.cjs|check-codex-source\.cjs|codex-lab\.js)|ui-world-approved\.css)$' || true)"
+          echo "MERGED_NATIVE_CANDIDATE=$(git rev-parse HEAD)"
+      - name: Source parity and existing unit regressions
+        run: |
+          set -euo pipefail
+          for f in engine/{world-approved,world-live-warlord,world-live-summoner,codex}.js tools/world-ui/{codex-lab,codex-art,codex-lab-data}.js tools/world-ui/test-native-world-ui.cjs; do node --check "$f"; done
+          node tools/world-ui/check-codex-source.cjs --current
+          node tools/world-ui/build-menu-lab.cjs
+          git diff --exit-code -- menu-lab.html
+          for f in tests/{boss-encounter-lab,game4d4b-fusion,game4d5a-mechanics,game4d4a-contact,game4d4c1-nexus,warlord-e5e1,summoner-tier3}.test.cjs; do node "$f"; done
+          for f in tests/{army3-regression,army4-regression,army5a-director,army5a-progression,army5b-progress,army5b-runtime,army5c-journey,army5c-resume,army6-balance-regression,army6-campaign-model}.cjs; do node "$f"; done
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/native-ui playwright
+          /tmp/native-ui/node_modules/.bin/playwright install chromium --with-deps
+      - name: Actual index screens and live data on five resolutions
+        run: |
+          python -m http.server 8766 >/tmp/native-ui.log 2>&1 &
+          node tools/world-ui/test-native-world-ui.cjs
+      - name: Native gameplay, drag and save regression
+        run: |
+          node tools/balance/test-boss2a-release.cjs
+          node tools/balance/test-game4d5a.cjs
+          node tools/world-ui/test-approved.cjs
+          node tools/world-ui/test-chambers.cjs
+      - name: Existing campaign smoke and mastery
+        run: |
+          node tests/army7-browser-smoke.cjs
+          node tests/qa-final4c-mastery.cjs
+      - name: Existing laboratory motion acceptance
+        run: |
+          python -m http.server 8767 >/tmp/native-lab-http.log 2>&1 &
+          CODEX_TEST_URL=http://127.0.0.1:8767/menu-lab.html node tools/world-ui/test-codex-motion.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-reconciled-evidence
+          path: |
+            world-ui-native-evidence/
+            world-ui-1r-evidence/
+            world-ui-2a-evidence/
+            game4d7a-regression-evidence/
+            codex-evidence/
+            *-evidence/
+      - name: Publish tested candidate to isolated branch only
+        run: |
+          set -euo pipefail
+          git fetch origin main "$BRANCH"
+          test "$(git rev-parse origin/main)" = "$MAIN"
+          test "$(git rev-parse "origin/$BRANCH")" = "$GITHUB_SHA"
+          git diff --exit-code
+          git push origin HEAD:"refs/heads/$BRANCH"
+          echo "TESTED_NATIVE_CANDIDATE=$(git rev-parse HEAD)"
