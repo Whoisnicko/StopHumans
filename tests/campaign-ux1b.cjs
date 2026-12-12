@@ -34,6 +34,7 @@ await p.locator('#armyLaunchCancel').click();
 await p.evaluate(()=>{campaignMapSelected='valley';campaignMapDifficulty='normal';campaignMapStart();document.getElementById('playerName').value='CUX QA';beginNew();});
 // Create a real legacy save through existing launch and relic handlers.
 await p.evaluate(()=>{const ok=launchNew('sorcerer');if(ok!==true)throw Error(String(ok));const r=RELICS.findIndex(x=>regionalRelicAvailable(x));startRun(r);persist();showHome();});
+await ready(p);assert.equal(await p.evaluate(()=>S===null),true,'archived save not live in memory');
 const old=await p.evaluate(()=>({save:localStorage.getItem(SAVE_KEY),score:JSON.stringify(scores())}));assert.ok(old.save);assert.equal(await p.locator('#continueBtn').isDisabled(),true,'archive alone must not enable campaign Continue');
 await p.locator('#newGameBtn').click();await p.locator('#armyLaunchFormation').selectOption('balanced');await p.screenshot({path:'campaign-ux1b-evidence/full-desktop.png'});
 await p.locator('#armyLaunchNew').click();await p.locator('[data-army5hero=warlord]').click();await p.locator('#armyProductionControls').waitFor({state:'visible'});

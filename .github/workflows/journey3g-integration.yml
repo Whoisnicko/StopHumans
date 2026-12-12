@@ -1,0 +1,75 @@
+name: JOURNEY.3G Real Campaign Presentation Gate
+on:
+  push:
+    branches: [dev/journey-3g-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact source art and unchanged journey transactions
+        run: |
+          node --check engine/journey.js
+          node --check tests/journey3g-browser.cjs
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const base=cp.execFileSync('git',['show','2655fae2198b7a2a7b0e919b95c65ab57ce31c58:engine/journey.js'],{encoding:'utf8'}),now=fs.readFileSync('engine/journey.js','utf8');
+          const prefix=s=>s.slice(0,s.indexOf('function journeyMap(')).split('/* JOURNEY.3G:')[0];
+          assert.equal(prefix(base),prefix(now));assert.equal(base.slice(base.indexOf('function journeyShow(')),now.slice(now.indexOf('function journeyShow(')));
+          const expected={valley:'07a75a22d82c9ffbf5b7f55bee905b1cbd08d7ef',forest:'0f2ed388abfd991e2f0c51dc2655ac5f0f6de0f3',frozen:'c9d855af3e353d83b9bf5f9120f7cc45684099b2',ashen:'e9a802421dd3f8f004ad85c4d926fff898aa7a16',cathedral:'6480fe6c1f3c308cf99ded1baa2155a196c4172b',summoner:'e103ddc85f8781eb0f34f3fa130533872281a766'};
+          for(const [id,sha] of Object.entries(expected))assert.equal(cp.execFileSync('git',['hash-object','assets/journey/3g-'+id+'.webp'],{encoding:'utf8'}).trim(),sha);
+          NODE
+          node tools/balance/test-journey-bal5a.cjs
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/journey3g playwright
+          /tmp/journey3g/node_modules/.bin/playwright install chromium --with-deps
+      - name: Real campaign route transactions
+        env:
+          NODE_PATH: /tmp/journey3g/node_modules
+        run: node tests/journey3g-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journey3g-evidence
+          path: journey3g-evidence/
+  preview:
+    needs: validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify or deploy isolated Cloudflare preview (never main)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/dev/journey-3g-integration
+          url=https://dev-journey-3g-integration.stophumans.pages.dev
+          verify() {
+            for file in index.html engine/journey.js ui-journey-v22.css assets/journey/3g-valley.webp assets/journey/3g-forest.webp assets/journey/3g-frozen.webp assets/journey/3g-ashen.webp assets/journey/3g-cathedral.webp assets/journey/3g-summoner.webp assets/visual-lab/winter-regent-r31-guard.png; do
+              curl -fsSL --max-time 15 "$url/$file?journey3g=$GITHUB_SHA" -o /tmp/j3g-live || return 1
+              cmp -s "$file" /tmp/j3g-live || return 1
+            done
+          }
+          if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Preview not verified and Cloudflare credentials unavailable. Configure repository secrets or enable Git-connected preview for this branch only."
+            exit 1
+          fi
+          mkdir -p /tmp/journey3g-site
+          git archive HEAD | tar -x -C /tmp/journey3g-site
+          rm -rf /tmp/journey3g-site/.github /tmp/journey3g-site/docs /tmp/journey3g-site/tools /tmp/journey3g-site/tests
+          npx --yes wrangler@4 pages deploy /tmp/journey3g-site --project-name stophumans --branch dev-journey-3g-integration --commit-hash "$GITHUB_SHA"
+          for i in 1 2 3 4 5 6; do if verify; then echo "VERIFIED_PREVIEW=$url"; exit 0; fi; sleep 5; done
+          echo "::error::Preview exact bytes not verified"; exit 1

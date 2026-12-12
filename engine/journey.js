@@ -49,23 +49,32 @@ const journeySelected=()=>journeyOptions().find(n=>S.campaign.route.includes(n.i
 let journeyAnimation=null;
 const journeyIcons={vault:'M-11 10V-3L0-12 11-3V10ZM-5 10V2H5V10',crypt:'M-12 10H12M-9 10V-1Q-9-12 0-12Q9-12 9-1V10M0-7V5M-4-3H4',shrine:'M0-13L9 0 0 13-9 0ZM0-13V13M-9 0H9',forge:'M-13-8H8L13-3H4L1 4V9H8V12H-8V9H-1V4L-5-3H-13Z',sanctuary:'M0-13V13M-11-4L0 5 11-4M-7-10L0-3 7-10'};
 function journeyIcon(n,x,y){return `<g transform="translate(${x} ${y})" fill="none" stroke="${n.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${journeyIcons[n.icon]}"/></g>`;}
+/* JOURNEY.3G: presentation only; production Journey and transactions stay authoritative. */
+const JOURNEY3G_REGIONS=Object.freeze(['valley','forest','frozen','ashen','cathedral']);
 function journeyMap(animate=false){
- const done=journeyDone(),m=S.campaign,selected=journeySelected(),limit=campaignLimit(),mapWidth=96+(limit-1)*112,rows=Journey.generate(m.seed,limit,m.routeEconomy),bx=w=>48+(w-1)*112,by=126,ny=k=>k?207:45;
+ const done=journeyDone(),m=S.campaign,selected=journeySelected(),limit=campaignLimit(),rows=Journey.generate(m.seed,limit,m.routeEconomy);
+ const region=JOURNEY3G_REGIONS.includes(biomeId(S))?biomeId(S):'valley', art='assets/journey/3g-'+region+'.webp';
+ const width=1000,height=520,step=880/Math.max(1,limit-1),bx=w=>60+(w-1)*step,by=260,ny=k=>k?386:134;
  let paths='',nodes='',battle='';
  for(let w=1;w<=limit;w++){
   const x=bx(w),past=w<=done,boss=w%5===0;
-  battle+=`<g class="${past?'j-past':w===done+1?'j-next':'j-future'}"><circle cx="${x}" cy="${by}" r="${boss?20:16}"/><text x="${x}" y="${by+4}" class="j-num">${boss?'♛':w}</text><text x="${x}" y="${by+34}" class="j-label">${boss?'BOSS '+w:'WAVE '+w}</text></g>`;
+  battle+=`<g class="${past?'j-past':w===done+1?'j-next':'j-future'}"><circle cx="${x}" cy="${by}" r="${boss?20:16}"/><text x="${x}" y="${by+5}" class="j-num">${past?'✓':boss?'♛':w}</text><text x="${x}" y="${by+35}" class="j-label">${boss?'BOSS '+w:'WAVE '+w}</text></g>`;
   if(w===limit)break;
-  for(const n of rows[w-1]){const nx=x+56,y=ny(n.side),chosen=m.route.includes(n.id),available=w===done&&!selected,cls=chosen?'j-chosen':available?'j-available':w<done?'j-past-path':'j-future';
-   paths+=`<path class="${cls}" d="M${x} ${by} Q${x+29} ${by},${nx} ${y} Q${x+83} ${by},${x+112} ${by}"/>`;
-   nodes+=`<g class="${cls}"><circle cx="${nx}" cy="${y}" r="20" style="--node-color:${n.color}"/>${journeyIcon(n,nx,y)}${chosen?`<text x="${nx}" y="${y+34}" class="j-check">✓</text>`:''}</g>`;
+  for(const n of rows[w-1]){
+   const nx=x+step/2,y=ny(n.side),chosen=m.route.includes(n.id),available=w===done&&!selected,cls=chosen?'j-chosen':available?'j-available':w<done?'j-past-path':'j-future';
+   const d=`M${x} ${by} Q${x+step/4} ${by},${nx} ${y} Q${x+step*.75} ${by},${x+step} ${by}`;
+   paths+=`<path class="j-route-under" d="${d}"/><path class="${cls}" d="${d}"/>`;
+   nodes+=`<g class="${cls}" data-j3g-node="${n.id}"><circle cx="${nx}" cy="${y}" r="20" style="--node-color:${n.color}"/>${journeyIcon(n,nx,y)}${chosen?`<text x="${nx}" y="${y+36}" class="j-check">✓ CHOSEN</text>`:available?`<text x="${nx}" y="${y+36}" class="j-check">ROUTE ${n.side?'II':'I'}</text>`:''}</g>`;
   }
  }
- const x=selected?bx(done)+56:bx(done),y=selected?ny(selected.side):by;
- const marker=`<g transform="translate(${x} ${y})"><g class="j-carriage ${animate?'j-travel':''}" style="--dx:${bx(done)-x}px;--dy:${by-y}px"><circle r="24" fill="#102a31" stroke="#a6ecff" stroke-width="2"/><path d="M-17 7H17L13 13H-13Z" fill="#a58a57" stroke="#ffe1a1"/><circle cx="-10" cy="15" r="4" fill="#151b22" stroke="#d6b77d"/><circle cx="10" cy="15" r="4" fill="#151b22" stroke="#d6b77d"/><path d="M0-20L10-6 0 8-10-6Z" fill="#70dbf5" stroke="#e5fbff" stroke-width="1.4"/><path d="M0-20V8M-10-6H10" stroke="#e5fbff" opacity=".6"/></g></g>`;
- const contents=`<rect width="1104" height="252" rx="8" fill="#101923"/><path d="M0 104L36 72 62 90 98 54 145 89 188 44 241 84 286 64 345 101 405 65 460 91 512 44 562 92 628 62 681 86 735 42 785 82 834 50 898 89 948 62 1004 95 1060 56 1104 86V0H0Z" fill="#202b32" opacity=".6"/><path d="M0 221L52 184 115 219 180 187 248 230 310 190 390 226 463 185 540 217 610 182 698 223 760 186 833 220 909 182 980 220 1040 185 1104 218V252H0Z" fill="#24312d" opacity=".55"/>${paths}${nodes}${battle}${marker}`;
- const focusedX=Math.min(mapWidth-340,Math.max(0,bx(done)-112));
- return `<svg class="j-map-wide" viewBox="0 0 ${mapWidth} 252" role="img" aria-label="Campaign route, ${done} of ${limit} waves completed">${contents}</svg><svg class="j-map-focus" viewBox="${focusedX} 0 340 252" role="img" aria-label="Current route and next battle">${contents}</svg>`;
+ const start=bx(done),x=selected?start+step/2:start,y=selected?ny(selected.side):by;
+ const warlord=heroClass(S).id==='warlord',heroSrc=warlord?'assets/visual-lab/winter-regent-r31-guard.png':'assets/journey/3g-summoner.webp';
+ const heroVB=warlord?'0 0 384 256':'4 12 128 122';
+ const marker=`<g transform="translate(${x} ${y})"><g class="j-carriage ${animate?'j-travel j-travel-3g':''}" style="--dx:${start-x}px;--dy:${by-y}px;--mx:${(start-x)/2}px;--my:${(by-y)*.75}px"><ellipse cy="12" rx="30" ry="9" fill="#101820" stroke="#b8dfdf" stroke-width="2"/><path d="M-17 7H17L13 13H-13Z" fill="#a58a57" stroke="#ffe1a1"/><circle cx="-10" cy="15" r="4" fill="#151b22" stroke="#d6b77d"/><circle cx="10" cy="15" r="4" fill="#151b22" stroke="#d6b77d"/><path d="M0-20L10-6 0 8-10-6Z" fill="#70dbf5" stroke="#e5fbff" stroke-width="1.4"/><svg x="-32" y="-56" width="64" height="55" viewBox="${heroVB}" overflow="hidden"><image href="${heroSrc}" width="${warlord?1536:544}" height="${warlord?768:136}"/></svg></g></g>`;
+ const contents=`<rect width="${width}" height="${height}" fill="#101923"/><image class="j3g-art" href="${art}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice"/><rect width="${width}" height="${height}" fill="#09141a" opacity=".27"/>${paths}${nodes}${battle}${marker}`;
+ const focusedX=Math.max(0,Math.min(width-340,start+step/2-170));
+ const label=`Campaign route, ${done} of ${limit} waves completed, ${region}`;
+ return `<svg class="j-map-wide" viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${contents}</svg><svg class="j-map-focus" viewBox="${focusedX} 76 340 380" role="img" aria-label="Current route and next battle, ${region}">${contents}</svg>`;
 }
 function journeyShow(animate=false){
  if(!S||S.sandbox||S.phase!=='journey')return;
