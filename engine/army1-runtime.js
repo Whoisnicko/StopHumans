@@ -167,7 +167,7 @@ function routeNodes(run){const p=run.routePending;if(!p)return [];try{return Jou
 function campaignPrompt(){
  if(!managed()||S.phase!=='prep')return;
  const run=S.army5Run,J=globalThis.ArmyJourney;
- if(run.finished)return;
+ if(run.finished){const html=globalThis.ArmyRewards?.terminalHTML?.();if(html)showOv('<h2>'+ (run.failed?'The Nexus has fallen':'Campaign conquered')+'</h2>'+html+'<button type="button" class="btn" data-front="home">Main menu</button>');return;}
  if(run.routePending){
  const nodes=J.choices(run,routeNodes(run));const cards=nodes.map((n,i)=>'<button type="button" class="j-choice" data-army5route="'+n.id+'" style="--node-color:'+n.color+'"><span class="j-choice-icon"><svg viewBox="-18 -18 36 36">'+(typeof journeyIcon==='function'?journeyIcon(n,0,0):'')+'</svg></span><span><small>ROUTE '+(i?'II':'I')+'</small><strong>'+n.name+'</strong><span>'+(n.heal?'Restore '+Math.min(n.heal,S.wallMax-S.wallHp)+' Nexus HP (up to 2)':'Gain '+n.souls+' souls')+'</span></span><span>›</span></button>').join('');
  showOv('<section class="journey-screen"><div class="j-heading"><div><small>CAMPAIGN · THE UNDERWORLD JOURNEY</small><h2>Choose your path</h2><p>Nexus '+S.wallHp+'/'+S.wallMax+' · Next: '+BIOME_DATA[run.region].name+' · Wave '+run.expectedWave+'</p></div></div><div class="j-map"><svg viewBox="0 0 340 120" role="img" aria-label="Two possible routes to the next battle"><path d="M30 60 Q85 60 170 25 Q255 60 310 60 M30 60 Q85 60 170 95 Q255 60 310 60" fill="none" stroke="#b8a273" stroke-width="2"/><circle cx="30" cy="60" r="16" fill="#15303a" stroke="#8bd5e6"/><circle cx="310" cy="60" r="16" fill="#252133" stroke="#b8a273"/>'+nodes.map((n,i)=>'<circle cx="170" cy="'+(i?95:25)+'" r="19" fill="#17252a" stroke="'+n.color+'"/>'+(typeof journeyIcon==='function'?journeyIcon(n,170,i?95:25):'')).join('')+'</svg></div><div class="j-choices">'+cards+'</div><p id="army5notice" role="status"></p><button type="button" class="j-menu" data-army5save>Retry save</button> <button type="button" class="j-menu" data-front="home">Save &amp; menu</button></section>');
@@ -257,10 +257,10 @@ function completeWave(){
   if(!step||hp<=0||S.phase!=='fight'||S.queue?.length||S.enemies?.length||(w===5&&!Number.isFinite(S.army5BossStart))){failRun();return true;}
   const previousRegion=run.region,J=globalThis.ArmyJourney;const journey=managed();
   sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);Object.assign(run,journey?J.next(run,step,previousRegion,w):step.run);
-  if(step.kind==='campaign'){S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
+  if(step.kind==='campaign'){if(journey)globalThis.ArmyRewards?.prepareTerminal?.(run);S.nextQueue=[];S.wallHp=Math.min(hp,S.wallMax);const saved=(!journey||saveCheckpoint())&&saveVictory(run);setResult('Campaign conquered',run.difficulty.toUpperCase()+' · '+(saved?'Progress saved.':'Unlock available this session; storage unavailable.'));sandboxStatus('Full campaign complete.');log('CAMPAIGN VICTORY · '+run.difficulty);}
   else {const next=step.kind==='region'?1:w+1;if(!sandboxLoadEncounter(runEncounter(run,next),false)){failRun();return true;}if(step.kind==='wave'||journey)S.wallHp=Math.min(hp,S.wallMax);if(journey){S.spinsLeft=S.spinsPer||3;S.bought=0;S.cardBuys=0;saveCheckpoint();}if(step.kind==='region') log('REGION CONQUERED · '+run.completedRegions.at(-1)+' · next '+run.region);
    setResult(step.kind==='region'?'Region conquered':'Wave '+w+' survived','Prepare '+BIOME_DATA[run.region].name+' · wave '+next+'/5');}
-  S.sandboxGod=false;renderUI();if(journey&&!run.finished)campaignPrompt();return true;
+  S.sandboxGod=false;renderUI();if(journey)campaignPrompt();return true;
  }
  run.completed=w;
  sandboxResetBattle('Wave '+w+' survived · Nexus '+hp);
@@ -270,7 +270,7 @@ function completeWave(){
 }
 function failRun(){
  if(!globalThis.ArmyDirector?.running(S))return false;
- const run=S.army5Run;run.finished=true;run.failed=true;sandboxResetBattle('Regional trial failed. Load a new region to retry.');S.wallHp=0;S.nextQueue=[];if(managed())saveCheckpoint();setResult('Nexus destroyed','Regional trial failed on wave '+S.wave+'.');renderUI();return true;
+ const run=S.army5Run;run.finished=true;run.failed=true;sandboxResetBattle('Regional trial failed. Load a new region to retry.');S.wallHp=0;S.nextQueue=[];if(managed()){globalThis.ArmyRewards?.prepareTerminal?.(run);saveCheckpoint();}setResult('Nexus destroyed','Regional trial failed on wave '+S.wave+'.');renderUI();if(managed())campaignPrompt();return true;
 }
 function load(){
  if(managed()&&!S.army5Run.finished){sandboxStatus('Exit to the menu before changing practice mode.');return;}
