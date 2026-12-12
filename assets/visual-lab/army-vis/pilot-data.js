@@ -1,6 +1,6 @@
 window.ARMY_VIS_PILOT={
-  "stage": "ARMY.VIS.1B",
-  "status": "regional-review",
+  "stage": "ARMY.VIS.2A",
+  "status": "frozen-partial-approval",
   "sourceGeneration": "1a4bbbc9-a3af-43a6-81c9-734d35153724",
   "b61": "ec5738e5e2db183ee797de3dd7a89b8049d27de6",
   "characters": {
@@ -26,7 +26,7 @@ window.ARMY_VIS_PILOT={
       "style": "healer",
       "walkFrames": 6,
       "note": "Máscara de corteza, bastón de hongos, hojas y bolsa de esporas. Maestro nuevo; emisión de esporas pendiente.",
-      "status": "candidate"
+      "status": "approved"
     },
     "squad": {
       "path": "assets/visual-lab/army-vis/pilot/squad.png",
@@ -34,7 +34,7 @@ window.ARMY_VIS_PILOT={
       "style": "heavy",
       "walkFrames": 12,
       "note": "Líder con escudo de hoja y armadura forestal. Variante completa; sus dos arqueros conservan Ranger. Cobertura táctica sin cambios.",
-      "status": "candidate"
+      "status": "approved"
     },
     "captain": {
       "path": "assets/visual-lab/army-vis/pilot/captain.png",
@@ -42,7 +42,7 @@ window.ARMY_VIS_PILOT={
       "style": "scout",
       "walkFrames": 6,
       "note": "Capitán con pañuelo dorado, daga y cuerno de guerra. Variante completa, no accesorio aislado; pose de toque pendiente.",
-      "status": "candidate"
+      "status": "approved"
     },
     "bramble": {
       "path": "assets/visual-lab/army-vis/pilot/bramble.png",
@@ -50,7 +50,7 @@ window.ARMY_VIS_PILOT={
       "style": "heavy",
       "walkFrames": 12,
       "note": "Guardián de coraza vegetal y escudo de espinas. Maestro nuevo; rechazo de proyectiles pendiente de validación visual.",
-      "status": "candidate"
+      "status": "approved"
     },
     "purifier": {
       "path": "assets/visual-lab/army-vis/pilot/purifier.png",
@@ -58,7 +58,7 @@ window.ARMY_VIS_PILOT={
       "style": "ranged",
       "walkFrames": 6,
       "note": "Ballesta envuelta en viñas y virotes vegetales. Maestro nuevo; disparo enredador pendiente.",
-      "status": "candidate"
+      "status": "approved"
     },
     "pathfinder": {
       "path": "assets/forest-enemies-v40.png",
@@ -67,13 +67,85 @@ window.ARMY_VIS_PILOT={
       "cells": 3,
       "style": "scout",
       "walkFrames": 6,
-      "status": "retained",
-      "note": "Se conserva exactamente la celda oficial. Hunter’s Mark se distinguirá por su señal de habilidad, sin redibujar rostro, daga ni ropa."
+      "status": "approved",
+      "note": "Se conserva exactamente la celda oficial. Hunter’s Mark se distinguirá por su señal de habilidad, sin redibujar rostro, daga ni ropa. Arte original aprobado."
     }
   },
   "approvals": {
-    "root": "user-approved VIS.1A",
-    "falcon": "user-approved VIS.1A"
+    "root": "user-approved VIS.1C",
+    "falcon": "user-approved VIS.1C",
+    "blight": "user-approved VIS.1C",
+    "squad": "user-approved VIS.1C",
+    "captain": "user-approved VIS.1C",
+    "bramble": "user-approved VIS.1C",
+    "purifier": "user-approved VIS.1C",
+    "pathfinder": "user-approved VIS.1C"
   },
-  "sourceGeneration1B": "434f38f4-0d8a-47c9-939c-c9fdac79d925"
+  "sourceGeneration1B": "434f38f4-0d8a-47c9-939c-c9fdac79d925",
+  "frozenReview": {
+    "source": "assets/visual-lab/army-vis/frozen/approved-reference-v1.png",
+    "sha": "3866854bdc2b2f746d1dba7e4cae6c4afe8d356d",
+    "generation": "e3ec150f-872c-4e7c-b8e7-512690e75e58",
+    "format": "concept-reference",
+    "characters": {
+      "frost": {
+        "status": "approved",
+        "crop": [
+          8,
+          0,
+          378,
+          385
+        ],
+        "note": "Capucha y manto carmesí, bastón de estrella glacial."
+      },
+      "revenant": {
+        "status": "revision",
+        "note": "Pendiente de mockup del usuario; no aprobado."
+      },
+      "siege": {
+        "status": "revision",
+        "note": "Pendiente de mockup del usuario; no aprobado."
+      },
+      "icearcher": {
+        "status": "approved",
+        "crop": [
+          1157,
+          20,
+          379,
+          365
+        ],
+        "note": "Arquero de capucha clara, arco de hielo y bufanda roja."
+      },
+      "banner": {
+        "status": "approved",
+        "crop": [
+          104,
+          456,
+          430,
+          448
+        ],
+        "note": "Armadura, estandarte de hielo y penacho azul."
+      },
+      "conduit": {
+        "status": "approved",
+        "crop": [
+          540,
+          456,
+          430,
+          448
+        ],
+        "note": "Anillo arcano, bastón y energía violeta."
+      },
+      "binder": {
+        "status": "approved",
+        "crop": [
+          976,
+          472,
+          492,
+          432
+        ],
+        "note": "Cadenas de hielo, rostro cubierto y faldón carmesí."
+      }
+    }
+  }
 };
