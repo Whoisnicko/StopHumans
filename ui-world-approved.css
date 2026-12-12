@@ -72,3 +72,28 @@
 /* The legacy responsive stylesheet zooms every front-view at desktop widths.
    This art-anchored menu already scales to the viewport, so opt out locally. */
 #front > #homeView.world-approved.front-view{zoom:1!important}
+
+/* WORLD.UI.LIVE.1 — approved home frame, native game routing and wallet retained. */
+body.world-live-menu{--world-frame-width:min(calc(100vw - 24px),calc((100dvh - 24px) * 1672 / 941));--world-frame-height:calc(var(--world-frame-width) * 941 / 1672);--world-ember-font:clamp(11px,calc(var(--world-frame-width) * .0115),20px)}
+@media(min-width:851px) and (min-aspect-ratio:5/4){
+ body.world-live-menu #front:not([hidden]):has(> #homeView.world-art-ready:not([hidden])){isolation:isolate;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}
+ body.world-live-menu #front > #homeView.world-approved.world-art-ready:not([hidden]){width:var(--world-frame-width)!important;height:var(--world-frame-height)!important;max-width:100%!important;max-height:100%!important;position:relative!important;inset:auto!important;margin:0!important;overflow:hidden!important}
+ body.world-live-menu #front #homeView.world-approved.world-art-ready .world-stage::before{
+ right:0!important;top:0!important;width:12.7%!important;height:28.5%!important;
+ background:url('assets/ui/world-approved-menu.png') left top / 787.401575% 350.877193% no-repeat!important;
+ transform:scaleX(-1)!important;
+ -webkit-mask-image:linear-gradient(to left,transparent 0%,#000 9%,#000 100%),linear-gradient(to bottom,#000 0%,#000 89%,transparent 100%)!important;
+ mask-image:linear-gradient(to left,transparent 0%,#000 9%,#000 100%),linear-gradient(to bottom,#000 0%,#000 89%,transparent 100%)!important;
+ mask-composite:intersect!important;-webkit-mask-composite:source-in!important;pointer-events:none!important
+ }
+ body.world-live-menu.world-live-immersive #front:has(> #homeView.world-art-ready:not([hidden]))::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1!important;background-image:linear-gradient(0deg,#100a16 0%,transparent 45%,#100a16 100%),url('assets/ui/world-approved-menu.png')!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;filter:blur(24px) brightness(.52) saturate(.9)!important;transform:none!important;clip-path:inset(0)!important;pointer-events:none!important;opacity:1!important}
+ body.world-live-menu #front #homeWallet .ember-wallet{font:700 var(--world-ember-font)/1.15 Georgia,serif!important;gap:.3em!important;white-space:nowrap!important}
+ body.world-live-menu #front #homeWallet .ember-wallet > span:not(.ember-wallet-label){font-size:1em!important;font-variant-numeric:tabular-nums!important}
+ body.world-live-menu #front #homeWallet .ember-wallet-label{font-size:.85em!important;letter-spacing:0!important;text-transform:none!important}
+ body.world-live-menu #front #homeWallet .currency-icon{width:1.45em!important;height:1.45em!important}
+}
+#front #homeView #worldLiveFullscreen,#front #homeView #worldLiveFrame{position:relative!important;inset:auto!important;width:100%!important;min-height:30px!important;padding:5px 4px!important;border:1px solid #a58b60!important;border-radius:4px!important;background:linear-gradient(#30232a,#14151f)!important;color:#f4dfb5!important;font:700 clamp(11px,.9vw,15px)/1.2 Georgia,serif!important;cursor:pointer!important;white-space:normal!important;box-shadow:0 2px 8px #0007!important;transform:none!important}
+#front #homeView #worldLiveFullscreen[hidden],#front #homeView #worldLiveFrame[hidden],#worldLiveFullscreenOffer[hidden]{display:none!important}
+#worldLiveFullscreenOffer{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:109999;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 9px;background:#141720f2;border:1px solid #9d865e;border-radius:4px;color:#f1dfbd;font:12px system-ui;box-shadow:0 4px 18px #000a}
+#worldLiveFullscreenOffer button{font:12px system-ui!important;background:#222735!important;color:#f1dfbd!important;border:1px solid #73664f!important;border-radius:4px!important;padding:7px 9px!important;cursor:pointer;white-space:nowrap;min-height:0!important;transform:none!important;box-shadow:none!important}
+#worldLiveFullscreenOffer button:focus-visible{outline:2px solid #f1d7ff!important;outline-offset:2px}
