@@ -1,6 +1,6 @@
 # WORLD.CODEX.2C — The Living Codex
 
-Status: implementation candidate, automated validation pending; no production promotion. User explicitly approved 2B artwork on 2026-12-11. Base menu-lab 71920a10544442d319762a6da07b7e66c2dea92b; main observed 2655fae2198b7a2a7b0e919b95c65ab57ce31c58. Runtime changes committed through d7845e715e1d9afa87dbb0590a7dfe0bcb096dbd.
+Status: staging QA passed; promoted unchanged candidate to menu-lab, Cloudflare and cross-UI revalidation pending; no production promotion. User explicitly approved 2B artwork on 2026-12-11. Base menu-lab 71920a10544442d319762a6da07b7e66c2dea92b; main observed 2655fae2198b7a2a7b0e919b95c65ab57ce31c58. Runtime changes committed through d7845e715e1d9afa87dbb0590a7dfe0bcb096dbd.
 
 Design: six decorative motes per navigation, nine profiles (cover + eight chapter identities), 260 ms navigation easing, 180 ms explicit record/tier microinteraction, ambient expires within 4500 ms. No permanent ambient animation, no image movement or asset changes, no new game state or data changes. Filters do not replay the entry animation. Reduced motion, hidden tab, closing view and repeated navigation cancel owned Web Animations API effects; decorative overlays are non-interactive. Existing manual spell replay remains unchanged. CSS scoped to Codex.
 
@@ -8,4 +8,9 @@ Files: codex-lab.js/css, build-menu-lab.cjs, generated menu-lab.html, test-codex
 
 Parallel comparisons against base found no overlap in these UI files in qa-final4c1-performance-validation, human-b52n-staging, integration-fire-r5-20261211, lab-a92b-official-spell-art, dev/journey-3f-art, dev/menu-lab. Main is intentionally not merged. Git CLI DNS unavailable; GitHub API used for fetch/compare/staging. Browser results and Cloudflare exact-byte gate pending; do not claim pass until actual CI logs confirm.
 
-Next: validate candidate CI, promote only to isolated menu-lab via fast-forward if safe; confirm exact Cloudflare preview and visual acceptance. No production deployment.
+Next: confirm exact Cloudflare preview and cross-UI runs on the promoted candidate, then visual acceptance. No production deployment.
+
+## Validation handoff — 2026-12-11 (ART)
+Tested and promoted candidate bc8decb98ad6e4fdbaf14ff8685e4178940c6fce. Staging run 48916346064 completed success; job 150444202994 logs: PINNED SOURCE PASS (47 fragments), DATA PASS 105, 1366x768 PASS, 1920x1080 PASS, 3440x1440 PASS, 390x844 PASS, MOTION PASS (eight profiles, desktop/mobile, rapid navigation, details/tiers, filters, finite lifetime, reduced motion, hidden cleanup and unchanged art). Source cover blob 370479c2cef75811e770213639858c2fd04071b4 and data blob 24997fa3c03df96a65c42aa02c591c6c8aa02249 verified unchanged. Evidence artifact: https://github.com/Whoisnicko/StopHumans/actions/runs/48916346064/artifacts/16591146773 (screenshots generated, not independently visually inspected). Publication intentionally skipped on staging.
+
+Rechecked main and menu-lab immediately before promotion: lab had no divergence from staging base; fast-forward update succeeded without force; main still 2655fae2198b7a2a7b0e919b95c65ab57ce31c58. Candidate lab 60 ahead / 80 behind main. Subsequent lab runs: 48916512807 (Codex + exact bytes), 48916512989 (Cloudflare), 48916512753 (viewport), 48916512891 (Ice Regent), 48916512967 (Summoner). Results pending at this handoff; do not label preview verified before those gates finish. No visual FPS benchmark or manual artwork review was performed; no performance improvement claim.
