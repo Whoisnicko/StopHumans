@@ -4,7 +4,7 @@ const P=window.ArmyProgress;if(!P)return;
 const KEY='stophumans.army5c.checkpoint.v1',regions=P.rules.regions;
 const heroes=['sorcerer','warlord'],types=['W','A','M','N','B','L'],int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b,finite=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
 const copy=x=>JSON.parse(JSON.stringify(x));
-function init(run,id,hero){return {...run,journeyVersion:1,id,hero,heroPending:true,routePending:null,route:[],rewardStart:0,rewardHeroes:[]};}
+function init(run,id,hero){return {...run,journeyVersion:1,id,hero,heroPending:true,routePending:null,route:[],rewardStart:0,rewardHeroes:[],challengeTrack:{regionIndex:0,failed:false,earned:[]}};}
 function next(run,step,previousRegion,w){const n={...step.run,heroPending:step.kind==='region',routePending:step.kind==='campaign'?null:{region:previousRegion,wave:w},route:[...run.route],rewardStart:run.rewardStart??(regions.indexOf(previousRegion)*5+w-1),rewardHeroes:[...(run.rewardHeroes||[]),run.hero]};return n;}
 function choices(run,nodes=[]){
  if(!run?.routePending)return [];
@@ -32,10 +32,12 @@ function cleanRun(r){
  if(stages.length!==expected||!stages.every((x,i)=>x===i+1))throw Error('Invalid route history');
  if(r.heroPending&&r.completed!==0)throw Error('Invalid hero selection');
  const rewardStart=r.rewardStart??cleared,rewardHeroes=r.rewardHeroes??[];if(!int(rewardStart,0,cleared)||!Array.isArray(rewardHeroes)||rewardHeroes.length!==cleared-rewardStart||rewardHeroes.some(x=>!heroes.includes(x))||rewardHeroes.length&&r.id.length>95)throw Error('Invalid reward history');
+ const tracker=r.challengeTrack;
+ if(tracker!==undefined&&(!tracker||tracker.regionIndex!==r.regionIndex||typeof tracker.failed!=='boolean'||!Array.isArray(tracker.earned)||new Set(tracker.earned).size!==tracker.earned.length||tracker.earned.some(id=>!r.completedRegions.includes(id))))throw Error('Invalid regional challenge history');
  const optional=r.optionalReward;
  if(optional!==undefined&&(!pending||![2,4].includes(pending.wave)||r.finished||!Array.isArray(optional.offers)||optional.offers.length<1||optional.offers.length>3||new Set(optional.offers).size!==optional.offers.length||optional.offers.some(x=>typeof x!=='string'||!/^(?:b:[0-7]|c:[-a-zA-Z0-9_]{1,80})$/.test(x))||!(optional.chosen===null||optional.offers.includes(optional.chosen))))throw Error('Invalid optional reward');
  const offers=r.terminalCardOffers;if(offers!==undefined&&(!r.finished||!Array.isArray(offers)||offers.length<1||offers.length>3||new Set(offers).size!==offers.length||offers.some(x=>typeof x!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(x))))throw Error('Invalid terminal card offers');
- return {...(offers===undefined?{}:{terminalCardOffers:[...offers]}),...(optional===undefined?{}:{optionalReward:{offers:[...optional.offers],chosen:optional.chosen}}),campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
+ return {...(tracker===undefined?{}:{challengeTrack:{regionIndex:tracker.regionIndex,failed:tracker.failed,earned:[...tracker.earned]}}),...(offers===undefined?{}:{terminalCardOffers:[...offers]}),...(optional===undefined?{}:{optionalReward:{offers:[...optional.offers],chosen:optional.chosen}}),campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
 }
 function validate(v){
  if(!v||v.version!==1||!int(v.revision,1,1000000))throw Error('Invalid checkpoint version');
@@ -54,7 +56,9 @@ function rewardPlan(run){
  embers.push('wave:'+id+':'+w);if(hero==='warlord')xp.push('x2:'+id+':'+w+':'+difficulty+':5');
  if(w===5){embers.push('boss:'+id,'first:'+region+':'+id);if(difficulty!=='normal')embers.push('difficulty:'+id+':'+difficulty);regionsWon.push(region);mastery[region]=rank;}
  }
- return {embers,xp,regionsWon,mastery,heroWins};
+ const seals=(r.challengeTrack?.earned||[]).filter(region=>regionsWon.includes(region));
+ for(const region of seals)embers.push('challenge:'+r.id+'-r'+regions.indexOf(region));
+ return {embers,xp,regionsWon,mastery,heroWins,seals};
 }
 window.ArmyJourney={key:KEY,init,next,choices,choose,hero,validate,read,write,rewardPlan};
 })();
