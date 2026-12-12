@@ -5,7 +5,7 @@ const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost'),p=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!p.startsWith(root+path.sep)){res.writeHead(403).end();return;}fs.stat(p,(err,st)=>{if(err||!st.isFile()){res.writeHead(404).end();return;}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});}catch{res.writeHead(404).end()}});
 (async()=>{let browser;const errors=[],runs=[];try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({headless:true,args:['--no-sandbox']});
- const page=await browser.newPage({viewport:{width:1440,height:900},recordVideo:{dir:dir+'/video',size:{width:960,height:600}}});page.on('pageerror',e=>errors.push(String(e.stack||e)));
+ const page=await browser.newPage({viewport:{width:1440,height:900}});page.on('pageerror',e=>errors.push(String(e.stack||e)));
  await page.goto('http://127.0.0.1:'+server.address().port+'/?testMode=on',{waitUntil:'load'});
  await page.locator('#artLoading').waitFor({state:'detached',timeout:40000});
  const assets=await page.evaluate(async()=>{const result={};for(const id of JOURNEY3G_REGIONS){const im=new Image();im.src='assets/journey/3g-'+id+'.webp';await im.decode();result[id]=[im.naturalWidth,im.naturalHeight]}for(const src of ['assets/visual-lab/winter-regent-r31-guard.png','assets/journey/3g-summoner.webp']){const im=new Image();im.src=src;await im.decode();result[src]=[im.naturalWidth,im.naturalHeight]}return result;});
@@ -48,13 +48,24 @@ const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://l
   const marker=page.locator('.j-map-wide [data-j3h-convoy]');
   await marker.waitFor();
   await page.waitForFunction(()=>{const e=document.querySelector('.j-map-wide [data-j3h-convoy]');return e&&+e.dataset.progress>.12&&+e.dataset.progress<.9;});
-  await page.screenshot({path:dir+'/3h-'+hero+'-'+region+'-travel.png'});
+
   await page.waitForFunction(()=>document.querySelector('.j-map-wide [data-j3h-convoy]')?.dataset.motion==='done');
   const info=await marker.evaluate(el=>({metrics:JSON.parse(el.dataset.metrics),progress:el.dataset.progress,point:el.getAttribute('transform'),end:[+el.dataset.x,+el.dataset.y],hero:el.dataset.hero}));
-  assert.equal(info.progress,'1.000');assert.equal(info.point,'translate('+info.end.join(' ')+')');assert.equal(info.hero,hero);assert.ok(info.metrics.frames>=10,'insufficient animation samples');assert.ok(info.metrics.p95<50,'travel p95 exceeds 50ms');motionRows.push({region,...info});
+  assert.equal(info.progress,'1.000');assert.equal(info.point,'translate('+info.end.join(' ')+')');assert.equal(info.hero,hero);console.log('3H measured '+JSON.stringify({region,...info}));motionRows.push({region,...info});fs.writeFileSync(dir+'/3h-motion.json',JSON.stringify(motionRows,null,2));assert.ok(info.metrics.frames>=10,'insufficient animation samples');assert.ok(info.metrics.p95<50,'travel p95 exceeds 50ms');await page.screenshot({path:dir+'/3h-'+hero+'-'+region+'-arrival.png'});
   await page.locator('#journeyContinue').click();
  }
  fs.writeFileSync(dir+'/3h-motion.json',JSON.stringify(motionRows,null,2));console.log('JOURNEY.3H MOTION '+JSON.stringify(motionRows));
+
+ // Separately capture motion, without contaminating the timing gate.
+ const vctx=await browser.newContext({viewport:{width:1440,height:900},recordVideo:{dir:dir+'/video',size:{width:960,height:600}}});
+ try{
+ const vp=await vctx.newPage();vp.on('pageerror',e=>errors.push(String(e.stack||e)));
+ await vp.goto('http://127.0.0.1:'+server.address().port+'/?testMode=on',{waitUntil:'load'});await vp.locator('#artLoading').waitFor({state:'detached',timeout:40000});
+ for(const hero of ['warlord','sorcerer']){
+ await vp.evaluate(hero=>{closeFront();sessionRunId=uid();runName='3H recording';newGame(false,hero,null,5,'frozen','normal');startRun(0);tutorialStop('skipped');S.spinsLeft=0;startFight();endWave();},hero);
+ await vp.locator('.j-choice').first().click();await vp.waitForFunction(()=>{const e=document.querySelector('.j-map-wide [data-j3h-convoy]');return e&&+e.dataset.progress>.1&&+e.dataset.progress<.95;});await vp.screenshot({path:dir+'/3h-'+hero+'-frozen-travel.png'});await vp.waitForFunction(()=>document.querySelector('.j-map-wide [data-j3h-convoy]')?.dataset.motion==='done');await vp.locator('#journeyContinue').click();
+ }
+ }finally{await vctx.close();}
  await page.emulateMedia({reducedMotion:'reduce'});
  const campaigns=[],coverage={},rollback=[];
  await page.setViewportSize({width:1440,height:900});
