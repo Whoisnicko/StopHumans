@@ -1,8 +1,8 @@
-name: HUMAN.BATCH B5.2L Pathfinder modular pilot
+name: HUMAN.BATCH B5.2M original art fidelity
 on:
   push:
     branches: [human-army-animation]
-    paths: ['engine/human-pathfinder-rig*.js','engine/human-pathfinder-modular.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','tests/human-b52i*.cjs','tests/human-b52j*.cjs','tests/human-b52k*.cjs','tests/human-b52l*.cjs','.github/workflows/human-b52h.yml']
+    paths: ['engine/human-pathfinder-rig*.js','engine/human-pathfinder-modular.js','engine/human-pathfinder-fidelity.js','engine/human-animation.js','human-art-b52.html','index.html','tests/human-b52h*.cjs','tests/human-b52i*.cjs','tests/human-b52j*.cjs','tests/human-b52k*.cjs','tests/human-b52l*.cjs','tests/human-b52m*.cjs','.github/workflows/human-b52h.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
       - name: Rig and prior unit tests
         run: |
+          node tests/human-b52m-unit.cjs
           node tests/human-b52h-unit.cjs
           node tests/human-b52i-unit.cjs
           node tests/human-b0-unit.cjs
@@ -30,24 +31,26 @@ jobs:
           python3 -m http.server 8765 >/tmp/humanrig-server.log 2>&1 &
           NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52h-browser.cjs
           NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52l-browser.cjs
+          NODE_PATH=/tmp/humanrig/node_modules node tests/human-b52m-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: human-b52h-comparison
+          name: human-b52m-comparison
           path: |
             human-b52h-comparison.png
             human-b52l-*.png
+            human-b52m-*.png
       - name: Preview byte verification
         run: |
           set -eu
           url=https://human-army-animation.stophumans.pages.dev
           verify() {
-            for f in engine/human-pathfinder-modular.js engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
+            for f in engine/human-pathfinder-fidelity.js engine/human-pathfinder-modular.js engine/human-pathfinder-rig-data.js engine/human-pathfinder-rig.js engine/human-animation.js human-art-b52.html index.html; do
               curl -fsSL --max-time 15 "$url/$f?rev=$GITHUB_SHA" -o /tmp/rig-live && cmp -s "$f" /tmp/rig-live || return 1
             done
           }
           for attempt in 1 2 3; do
-            if verify; then echo "VERIFIED_B52L=$url/human-art-b52.html"; exit 0; fi
+            if verify; then echo "VERIFIED_B52M=$url/human-art-b52.html"; exit 0; fi
             if [ "$attempt" != 3 ]; then sleep 10; fi
           done
-          echo "::warning::B52L preview not verified"
+          echo "::warning::B52M preview not verified"
