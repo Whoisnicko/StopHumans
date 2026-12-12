@@ -18,7 +18,7 @@ function choices(run,nodes=[]){
 function choose(run,id,hp,max,gold,nodes=[]){
  if(!run?.routePending||run.finished||!finite(hp,0,max)||hp<=0)return null;
  const n=choices(run,nodes).find(x=>x.id===id);if(!n||run.route.some(x=>x.split(':')[0]===id.split(':')[0]))return null;
- return {run:{...run,route:[...run.route,id],routePending:null},hp:Math.min(max,hp+n.heal),gold:gold+n.souls,choice:n};
+ return {run:{...run,route:[...run.route,id],routePending:null,optionalReward:undefined},hp:Math.min(max,hp+n.heal),gold:gold+n.souls,choice:n};
 }
 function hero(run,id){if(!run?.heroPending||run.routePending||run.finished||!heroes.includes(id))return null;return {...run,hero:id,heroPending:false};}
 function unit(u){if(!u||!types.includes(u.type)||!int(u.lvl,1,3)||!finite(u.x,-100,10000)||!finite(u.y,-100,10000))throw Error('Invalid guardian');return {type:u.type,lvl:u.lvl,pile:int(u.pile,1,64)?u.pile:1,train:int(u.train,0,3)?u.train:0,x:u.x,y:u.y,...(['veil','bone','fury','speed','blood','sight','death'].includes(u.infusion)?{infusion:u.infusion}:{})};}
@@ -32,8 +32,10 @@ function cleanRun(r){
  if(stages.length!==expected||!stages.every((x,i)=>x===i+1))throw Error('Invalid route history');
  if(r.heroPending&&r.completed!==0)throw Error('Invalid hero selection');
  const rewardStart=r.rewardStart??cleared,rewardHeroes=r.rewardHeroes??[];if(!int(rewardStart,0,cleared)||!Array.isArray(rewardHeroes)||rewardHeroes.length!==cleared-rewardStart||rewardHeroes.some(x=>!heroes.includes(x))||rewardHeroes.length&&r.id.length>95)throw Error('Invalid reward history');
+ const optional=r.optionalReward;
+ if(optional!==undefined&&(!pending||![2,4].includes(pending.wave)||r.finished||!Array.isArray(optional.offers)||optional.offers.length<1||optional.offers.length>3||new Set(optional.offers).size!==optional.offers.length||optional.offers.some(x=>typeof x!=='string'||!/^(?:b:[0-7]|c:[-a-zA-Z0-9_]{1,80})$/.test(x))||!(optional.chosen===null||optional.offers.includes(optional.chosen))))throw Error('Invalid optional reward');
  const offers=r.terminalCardOffers;if(offers!==undefined&&(!r.finished||!Array.isArray(offers)||offers.length<1||offers.length>3||new Set(offers).size!==offers.length||offers.some(x=>typeof x!=='string'||!/^[-a-zA-Z0-9_]{1,80}$/.test(x))))throw Error('Invalid terminal card offers');
- return {...(offers===undefined?{}:{terminalCardOffers:[...offers]}),campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
+ return {...(offers===undefined?{}:{terminalCardOffers:[...offers]}),...(optional===undefined?{}:{optionalReward:{offers:[...optional.offers],chosen:optional.chosen}}),campaign:true,journeyVersion:1,id:r.id,difficulty:r.difficulty,region:r.region,regionIndex:r.regionIndex,completedRegions:[...r.completedRegions],completed:r.completed,expectedWave:r.expectedWave,variant:r.variant,finished:!!r.finished,failed:!!r.failed,hero:r.hero,heroPending:!!r.heroPending,routePending:pending?{region:pending.region,wave:pending.wave}:null,route:[...r.route],rewardStart,rewardHeroes:[...rewardHeroes]};
 }
 function validate(v){
  if(!v||v.version!==1||!int(v.revision,1,1000000))throw Error('Invalid checkpoint version');
