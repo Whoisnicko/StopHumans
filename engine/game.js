@@ -970,9 +970,11 @@ function update(dt){
     else moveHuman(e, -sp * dt, 0,dt);
   }
   if(biomeId(S)==='frozen'){for(const u of S.units){frostCoast(u,dt,Wd);u.y=fieldY(u.y,radius(u),WORLD_H-radius(u));}for(const e of alive){frostCoast(e,dt,Wd);e.y=fieldY(e.y,e.r,WORLD_H-e.r);}}
+  inquisitorCleanup(S);
   const deadE = S.enemies.filter(e => e.hp <= 0);
   if (deadE.length) {
     deadE.forEach(e => {
+      if(e.inquisitorCrystal){burst(e.x,e.y,'soul',14,90);floatText(e.x,e.y-23,'CRYSTAL SHATTERED','soul',11);sfx('clank');return;}
       if(e.breached){burst(WALL_X-6,e.y,'red',8,90);return;}
       if(typeof animCorpse==='function')animCorpse(e);
       if(e.catResurrected){burst(e.x,e.y,'red',10,110);feelImpact(e.x,e.y,'death');return;}
@@ -996,7 +998,7 @@ function update(dt){
       }
     });
     S.enemies = S.enemies.filter(e => e.hp > 0);
-    const rewarded=deadE.filter(e=>!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += typeof invasionKillReward==='function'?invasionKillReward(rewarded):rewarded; sfx('grunt');
+    const rewarded=deadE.filter(e=>!e.inquisitorCrystal&&!e.catResurrected&&!e.breached).length;S.kills += rewarded; S.gold += typeof invasionKillReward==='function'?invasionKillReward(rewarded):rewarded; sfx('grunt');
   }
   const dead = S.units.filter(u => u.hp <= 0 && !u.down);
   if (dead.length) {

@@ -1,0 +1,80 @@
+name: BOSS.2B preview diagnosis
+on:
+  push:
+    branches: [boss-frost-inquisitor-lab]
+    paths: ['.github/workflows/boss2b-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate branch preview identity (no production access)
+        shell: bash
+        run: |
+          url=https://boss-frost-inquisitor-lab.stophumans.pages.dev
+          for i in 1 2 3; do
+            echo "Attempt $i"
+            curl -sSL --max-time 15 -w '\nHTTP %{http_code}\n' -o /tmp/preview-index "$url/?commit=$GITHUB_SHA" || true
+            if curl -fsSL --max-time 15 "$url/engine/inquisitor-encounter.js?commit=$GITHUB_SHA" -o /tmp/preview-boss && grep -q 'engine/inquisitor-encounter.js' /tmp/preview-index && cmp -s engine/inquisitor-encounter.js /tmp/preview-boss; then
+              echo "VERIFIED_PREVIEW=$url"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::No matching Cloudflare preview found. Inspect branch deployment controls in the Pages dashboard."
+          exit 1
+  browser-and-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Boss tests and Warlord regression
+        run: |
+          node tests/boss-encounter-lab.test.cjs
+          node tests/warlord-e5e1.test.cjs
+      - name: Determine whether existing Fire art test already fails on original base
+        shell: bash
+        run: |
+          git worktree add --detach /tmp/frost-base 125daff82985e262c62988fbd9889605a4478be2
+          (cd /tmp/frost-base && node tests/summoner-tier3.test.cjs) > /tmp/base-fire.log 2>&1 || true
+          node tests/summoner-tier3.test.cjs > /tmp/lab-fire.log 2>&1 || true
+          echo 'BASE:'; cat /tmp/base-fire.log
+          echo 'LAB:'; cat /tmp/lab-fire.log
+      - name: Browser installation
+        run: |
+          npm install --prefix /tmp/boss2b playwright
+          /tmp/boss2b/node_modules/.bin/playwright install chromium --with-deps
+      - name: Native Sandbox browser test
+        env:
+          NODE_PATH: /tmp/boss2b/node_modules
+        run: node tools/balance/test-boss2b-lab.cjs
+      - name: Prepare offline lab
+        if: success()
+        run: |
+          mkdir -p /tmp/frost-lab
+          git archive HEAD | tar -x -C /tmp/frost-lab
+          rm -rf /tmp/frost-lab/.github /tmp/frost-lab/docs /tmp/frost-lab/tools /tmp/frost-lab/tests
+          printf '%s\n' '@echo off' 'cd /d "%~dp0"' 'start "" http://localhost:8765/' 'py -m http.server 8765 --bind 127.0.0.1' 'pause' > /tmp/frost-lab/START-LAB.cmd
+          printf '%s\n' 'Extract all files first. Run START-LAB.cmd with Python installed, or serve this folder with a local HTTP server. Sandbox -> Frost Inquisitor. Experimental only.' > /tmp/frost-lab/README-LAB.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: frost-inquisitor-local-lab
+          path: /tmp/frost-lab/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frost-preview-diagnostics
+          path: |
+            /tmp/base-fire.log
+            /tmp/lab-fire.log
+            boss2b-evidence/
