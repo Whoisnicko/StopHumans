@@ -1,0 +1,38 @@
+name: Pathfinder independent sprite intake QA
+on:
+  push:
+    branches: [human-army-animation]
+    paths: ['engine/pathfinder-sprite-intake.js','pathfinder-sprite-intake.html','tests/pathfinder-sprite-intake-*.cjs','.github/workflows/pathfinder-sprite-intake.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/pathfinder-sprite-intake-unit.cjs
+      - name: Browser intake smoke test
+        run: |
+          npm install --prefix /tmp/pathfinder-intake playwright
+          /tmp/pathfinder-intake/node_modules/.bin/playwright install chromium --with-deps
+          python3 -m http.server 8765 >/tmp/pathfinder-intake.log 2>&1 &
+          NODE_PATH=/tmp/pathfinder-intake/node_modules node tests/pathfinder-sprite-intake-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pathfinder-independent-intake
+          path: pathfinder-intake-smoke.png
+      - name: Exact preview byte verification
+        run: |
+          set -eu
+          url=https://human-army-animation.stophumans.pages.dev
+          for attempt in 1 2 3; do
+            if curl -fsSL --max-time 15 "$url/pathfinder-sprite-intake.html?rev=$GITHUB_SHA" -o /tmp/live-lab && cmp -s pathfinder-sprite-intake.html /tmp/live-lab && curl -fsSL --max-time 15 "$url/engine/pathfinder-sprite-intake.js?rev=$GITHUB_SHA" -o /tmp/live-js && cmp -s engine/pathfinder-sprite-intake.js /tmp/live-js; then echo "VERIFIED_INTAKE=$url/pathfinder-sprite-intake.html"; exit 0; fi
+            if [ "$attempt" != 3 ]; then sleep 10; fi
+          done
+          echo "::warning::Independent intake preview not verified"
